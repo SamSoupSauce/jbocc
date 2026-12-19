@@ -212,4 +212,12 @@ qemu-riscv64 ./scope-rv
 
 ## Continuous integration
 
-Place the contents of this directory at the repository root, including .github/workflows/ci.yml. Pushes, pull requests and manual dispatch run a read-only build matrix. Linux x64 also runs RISC-V binaries with QEMU and cross-assembles all seven targets. Windows ARM64 gets assembly checks only. The native example driver uses Python 3 as a test dependency. The compiler does not require Python.
+Pushes, pull requests and manual dispatch build seven compiler artifacts. Download the artifact named `jbocc-<host>` from the Actions run. Choose the machine that runs the compiler. The `-S --target` option independently selects the generated assembly target and defaults to linux-x64.
+
+| Compiler host | Build and checks |
+|---|---|
+| linux-x64, linux-arm64, macos-x64, macos-arm64, windows-x64 | Native Release builds and example execution |
+| linux-riscv | Static RV64GC LP64D cross-build on Linux x64. QEMU runs the compiler and a program it generates. |
+| windows-arm64 | MSVC ARM64 cross-build on Windows x64. CI checks the PE architecture, then downloads and runs the artifact on Windows ARM64. |
+
+Extract the downloaded ZIP. Windows includes jbocc.exe directly. On Linux and macOS unpack the enclosed tar.gz to preserve executable permissions. The archives include license notices and the source revision. Python 3 is used by the native test driver only.
