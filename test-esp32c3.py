@@ -44,3 +44,38 @@ with tempfile.TemporaryDirectory() as tmp:
                 sys.exit("QEMU exited before idle check")
         print(uart.decode(errors="replace"))
         assert uart.count(b"mi citka ti\r\n") == 1 and uart.count(b"entry 0x40380000") == 1
+
+    # Exercise real GPIO instructions instead of comparing precomputed text.
+    blink = root / "blink.bin"
+    subprocess.check_call([*cmd, "blink.jbo", "-o", blink])
+    data = blink.read_bytes()
+    assert data[:2] == bytes([0xe9, 1])
+    assert struct.unpack_from("<I", data, 4)[0] == 0x40380000
+    assert hashlib.sha256(data[:-32]).digest() == data[-32:]
+    subprocess.check_call([tool, "--chip", "esp32c3", "image-info", blink])
+    if emulator:
+        import re
+        shutil.copyfile(blink, flash)
+        os.truncate(flash, 4 * 1024 * 1024)
+        with subprocess.Popen([emulator, "-M", "esp32c3", "-nographic", "-nic", "none",
+                               "-drive", "file=flash.bin,if=mtd,format=raw",
+                               "-trace", "memory_region_ops_write"],
+                              cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+            try:
+                uart, trace = proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.terminate()
+                uart, trace = proc.communicate(timeout=5)
+            else:
+                sys.exit("QEMU exited during blink")
+        assert uart.count(b"entry 0x40380000") == 1
+        writes = re.findall(rb"addr (0x[0-9a-f]+) value (0x[0-9a-f]+) size 4", trace)
+        assert (b"0x60004560", b"0x280") in writes
+        assert (b"0x60009010", b"0x1800") in writes
+        start = writes.index((b"0x60004024", b"0x8"))
+        edges = [addr for addr, mask in writes[start+1:]
+                 if addr in (b"0x60004008", b"0x6000400c") and mask == b"0x8"]
+        assert len(edges) >= 4
+        assert all(a == (b"0x60004008" if i % 2 == 0 else b"0x6000400c")
+                   for i, a in enumerate(edges))
+        print(f"{len(edges)} alternating GPIO3 writes verified")

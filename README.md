@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/SamSoupSauce/jbocc?label=latest%20release)](https://github.com/SamSoupSauce/jbocc/releases/latest)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
 
-jbocc compiles a small subset of Lojban to native assembly or WebAssembly. It resolves facts, questions and lexical scopes at compile time. The current language has no runtime input.
+jbocc compiles a small subset of Lojban to native assembly or WebAssembly. It resolves facts, questions and lexical scopes at compile time. ESP32-C3 programs can also drive GPIO and execute timed loops at runtime.
 
 ```sh
 jbocc --eval "mi citka ti .i mi citka ma" -o meal
@@ -177,6 +177,18 @@ esptool --chip esp32c3 --port /dev/ttyUSB0 write-flash 0x0 print.bin
 ```
 
 Open UART0 at 115200 baud, 8N1, and reset the board. The expected line after the ROM log is `mi citka ti`. The firmware has been boot-tested in Espressif QEMU. Physical hardware remains unverified. Set JBOCC_C3_QEMU to the Espressif qemu-system-riscv32 executable to include the optional emulated boot in the CTest firmware check.
+
+#### Blink an external LED
+
+With power disconnected, wire **GPIO3 → 1 kΩ resistor → red LED anode**, with the LED cathode connected to **GND**. The [ESP32-C3-DevKitM-1 pinout](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html) labels the signal IO3. This uses an ordinary external LED, independent of any onboard addressable RGB LED.
+
+```sh
+jbocc --target esp32-c3 -S blink.jbo -o blink.S
+jbocc --target esp32-c3 blink.jbo -o blink.bin
+esptool --chip esp32c3 image-info blink.bin
+```
+
+[blink.jbo](blink.jbo) sets GPIO3 high for 500 ms and low for 500 ms in a repeating loop. The delay uses the ROM clock calibration. Only the function arguments are folded, so the GPIO transitions happen at runtime. Use the same flash precautions and offset as above, substituting blink.bin for print.bin. See the [GPIO and delay reference](docs/language.md#esp32-c3-gpio-and-delay). The optional QEMU test checks GPIO register writes, not physical LED timing.
 
 ### WebAssembly
 

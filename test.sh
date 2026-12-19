@@ -208,3 +208,14 @@ cp scope.jbo "$tmp/demo.jbo"
     grep -q 'missing-jbocc-tool' err
     test ! -e no-tool
 )
+"$compiler" --emit blink.jbo > "$tmp/blink"
+printf 'GPIO_OUTPUT 3\nLOOP\nGPIO_HIGH 3\nDELAY_MS 500\nGPIO_LOW 3\nDELAY_MS 500\nEND_LOOP\n' > "$tmp/expected"
+diff -u "$tmp/expected" "$tmp/blink"
+"$compiler" -S -o - -t esp32-c3 blink.jbo > "$tmp/blink.S"
+grep -q 'j .Lrepeat' "$tmp/blink.S"
+if "$compiler" --run blink.jbo > "$tmp/out" 2>&1; then exit 1; fi
+grep -q 'esp32-c3' "$tmp/out"
+for bad in '.gpio .output(12)' '.gpio .output(3.5)' '.gpio .high(3)' '.delay(-1)' '.delay(0.1)' '.delay(9999999)' 'rapli. .delay(1).' 'fanmo rapli.' 'rapli. fanmo rapli.' 'rapli. .delay(1). fanmo rapli. .delay(2).'; do
+    if "$compiler" --eval "$bad" -t esp32-c3 -S -o - > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done

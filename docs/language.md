@@ -140,3 +140,17 @@ Write one expression per sentence. Top-level assignments store a value silently.
 For example, `-2 ** 2` is `-4`, `2 ** -3` is `0.125`, `-7 // 3` is `-3`, and `-7 % 3` is `2`. Only `=` can introduce a new variable. Boolean results print as `true` or `false`. Zero is false, all other numbers are true. AND, OR, NAND, NOR and implication skip the right operand when the left determines the answer. Skipped expressions are still parsed.
 
 Numbers use C double precision. Equality compares numeric values directly. Bitwise operations take signed 32-bit integers with shift counts from 0 through 31. Division by zero, nonfinite results, invalid powers and invalid shifts are compilation errors. Limits include 16 parameters per function, 256 visible functions, 4,096 body expressions, 64 expression levels including calls, and 65,536 evaluated calls per compilation. All inputs are known at compile time. Generated programs print folded results without a runtime math interpreter.
+
+## ESP32-C3 GPIO and delay
+
+The [blink example](../blink.jbo) demonstrates an infinite hardware loop. The compiler folds variables, function arguments and arithmetic once, then emits the hardware operations in order. Hardware calls are intended as statements. They do not print numeric results. Use `--emit` to inspect the operation listing. Direct execution, desktop binaries and WebAssembly reject these operations.
+
+| Statement | Behavior |
+|---|---|
+| `.gpio .output(pin).` | Configure push-pull output, initially low. |
+| `.gpio .high(pin).` | Set the configured pin using GPIO_OUT_W1TS. |
+| `.gpio .low(pin).` | Clear the pin using GPIO_OUT_W1TC. |
+| `.delay(ms).` | Wait using the C3 ROM ets_delay_us routine. Takes integer milliseconds from 0 to 60,000. |
+| `rapli. ... fanmo rapli.` | Repeat the enclosed operation sequence forever. |
+
+Use one nonempty, top-level loop at the end of a program. Use GPIO 0, 1, 3, 4, 5, 6, 7 or 10 only when available on your board. The compiler excludes strapping, flash, USB and UART pins. Check for board-specific connections, including JTAG. Delays busy-wait and are not precise scheduling guarantees.

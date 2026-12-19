@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include "brivla.h"
 
-enum { ASSERT, ASK, FIND, TEST, PRINT, ENTER, LEAVE };
+enum { ASSERT, ASK, FIND, TEST, PRINT, ENTER, LEAVE, PIN_OUT, PIN_HIGH, PIN_LOW, WAIT_MS, REPEAT_BEGIN, REPEAT_END };
 enum { MA = 5, MAX_CODE = 4096 };
 typedef struct { int op, verb, x, y; } Instruction;
 
@@ -27,6 +27,8 @@ int math_line(const char *line);
 const char *compile_math(const char *line, size_t depth);
 void math_leave(size_t level);
 const char *compile_test(const char *line);
+extern int has_device_ops;
+void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruction));
 void execute(int emit, void (*line)(const char *));
 int eval_test(int id, const unsigned char *facts);
 extern FILE *assembly;

@@ -213,9 +213,35 @@ static Function *find_function(const char *name, size_t limit) {
     return NULL;
 }
 
+static int builtin(const char *name) {
+    static const char *names[] = {".gpio .output", ".gpio .high", ".gpio .low", ".delay"};
+    int i = lookup(name,names,4);
+    return i < 0 ? 0 : PIN_OUT+i;
+}
+
+static Value device_call(Parser *p, int op, Value arg) {
+    static unsigned configured;
+    if (!integer(arg.n)) return fail(p,"hardware arguments must be integers");
+    int n = (int)arg.n;
+    if (op == WAIT_MS) {
+        if (n < 0 || n > 60000) return fail(p,"delay must be 0..60000 milliseconds");
+    } else {
+        if (n < 0 || n > 10 || n == 2 || n == 8 || n == 9)
+            return fail(p,"use GPIO 0, 1, 3, 4, 5, 6, 7 or 10");
+        if (op == PIN_OUT) configured |= 1u << n;
+        else if (!(configured & (1u << n))) return fail(p,"configure pin with .gpio .output first");
+    }
+    if (!reserve_instruction()) return fail(p,"instruction storage exhausted");
+    code[count++] = (Instruction){op,0,n,0};
+    has_device_ops = 1;
+    return number(0);
+}
+
 static Value call_function(Parser *p, int active, int depth) {
     Function *f = find_function(p->dotted,p->function_limit);
-    if (!f) return fail(p,"undefined function");
+    int op = builtin(p->dotted);
+    if (!f && !op) return fail(p,"undefined function");
+    size_t arity = op ? 1 : f->arity;
     next(p);
     if (p->token.op != OPEN) return fail(p,"expected '(' after function name");
     next(p);
@@ -223,7 +249,7 @@ static Value call_function(Parser *p, int active, int depth) {
     size_t n = 0;
     if (p->token.op != CLOSE) {
         for (;;) {
-            if (n >= f->arity) return fail(p,"too many function arguments");
+            if (n >= arity) return fail(p,"too many function arguments");
             int nested;
             args[n++] = parse(p,1,active,depth+1,&nested);
             if (p->error || p->token.op != COMMA) break;
@@ -231,9 +257,10 @@ static Value call_function(Parser *p, int active, int depth) {
         }
     }
     if (p->token.op != CLOSE) return fail(p,"expected ')' after arguments");
-    if (n != f->arity) return fail(p,"too few function arguments");
+    if (n != arity) return fail(p,"too few function arguments");
     next(p);
     if (!active || p->error) return number(0);
+    if (op) return device_call(p,op,args[0]);
     if (++calls > 65536) return fail(p,"function call budget exceeded");
     Parser body = {.level=f->level+1, .base=nbindings,
                    .visible=f->visible, .function_limit=(size_t)(f-functions)+1};
@@ -252,6 +279,7 @@ static Value call_function(Parser *p, int active, int depth) {
 
 static const char *define_function(Parser *p) {
     if (p->token.op != DOTTED) return "expected a dotted function name after fancu";
+    if (builtin(p->dotted)) return "reserved hardware built-in";
     Function *prior = find_function(p->dotted,nfunctions);
     if (prior && prior->level == p->level) return "function already defined in this scope";
     if (nfunctions == MAX_FUNCTIONS) return "too many function definitions";
@@ -403,10 +431,11 @@ const char *compile_math(const char *line, size_t depth) {
     next(&p);
     if (defining) return define_function(&p);
     int assignment;
+    size_t before = count;
     Value result = parse(&p,1,1,1,&assignment);
     if (p.error) return p.error;
     if (p.token.op != END) return "unexpected token after expression";
-    if (assignment) return NULL;
+    if (assignment || count != before) return NULL;
     char *text = messages[count];
     if (result.boolean) strcpy(text, result.n ? "true" : "false");
     else if (trunc(result.n) == result.n && fabs(result.n) <= 9007199254740991.0)

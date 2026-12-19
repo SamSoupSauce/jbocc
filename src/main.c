@@ -37,6 +37,9 @@ int lookup(const char *word, const char **list, int n) {
     return -1;
 }
 
+int has_device_ops;
+static size_t loop_line, loop_first;
+static int loop_done;
 static int listing;
 static size_t opening[64], depth;
 static size_t line_number, function_start;
@@ -57,7 +60,26 @@ int english;
 const char *compile_sentence(char *line, size_t start) {
     line_number = start;
     const char *sep = " ";
+    if (loop_done) return "code after infinite loop";
     if (in_function() || !strcmp(line,"fanmo fancu")) return function_line(line);
+    if (!strcmp(line,"rapli") || !strcmp(line,"fanmo rapli")) {
+        if (depth) return "rapli must be at top level";
+        if (!reserve_instruction()) return "instruction storage exhausted";
+        if (!strcmp(line,"rapli")) {
+            if (loop_line) return "nested rapli is unsupported";
+            loop_line = start;
+            code[count++] = (Instruction){REPEAT_BEGIN,0,0,0};
+            loop_first = count;
+        } else {
+            if (!loop_line) return "unmatched fanmo rapli";
+            if (count == loop_first) return "empty rapli";
+            loop_line = 0;
+            loop_done = 1;
+            code[count++] = (Instruction){REPEAT_END,0,0,0};
+        }
+        has_device_ops = 1;
+        return NULL;
+    }
     if (!strcmp(line, "tu'e")) return scope_marker(ENTER);
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
@@ -73,12 +95,25 @@ const char *compile_sentence(char *line, size_t start) {
 static void print_line(const char *line) { puts(line); }
 
 void execute(int emit, void (*line)(const char *)) {
+    execute_stream(emit,line,NULL);
+}
+
+void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruction)) {
     /* Each binding records the first visible scope that asserted it. */
     unsigned char facts[RELATIONS * MA * MA] = {0};
     unsigned char level = 1;
     for (size_t i = 0; i < count; i++) {
         Instruction ins = code[i];
         int v = ins.verb, x = ins.x, y = ins.y;
+        if (ins.op >= PIN_OUT) {
+            if (emit) {
+                const char *names[] = {"GPIO_OUTPUT","GPIO_HIGH","GPIO_LOW","DELAY_MS","LOOP","END_LOOP"};
+                printf("%s",names[ins.op-PIN_OUT]);
+                if (ins.op <= WAIT_MS) printf(" %d", ins.x);
+                putchar('\n');
+            } else if (device) device(ins);
+            continue;
+        }
         if (ins.op == ENTER || ins.op == LEAVE) {
             if (emit) puts(ins.op == ENTER ? "ENTER" : "LEAVE");
             if (ins.op == ENTER) ++level;
@@ -195,6 +230,14 @@ int main(int argc, char **argv) {
     if (depth) {
         fprintf(stderr, "line %zu: missing tu'u for tu'e\n", opening[depth-1]);
         return 1;
+    }
+    if (loop_line) {
+        fprintf(stderr,"line %zu: missing fanmo rapli\n", loop_line);
+        return 1;
+    }
+    if (has_device_ops && !listing && (!target || strcmp(target,"esp32-c3"))) {
+        fputs("Error: GPIO, delay and rapli require --target esp32-c3\n",stderr);
+        return 2;
     }
     if (wasm_path) return emit_wasm(wasm_path);
     if (!listing && !run) return drive(stage, target, path, output, 0);
