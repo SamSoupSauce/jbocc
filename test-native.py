@@ -27,11 +27,19 @@ with tempfile.TemporaryDirectory() as tmp:
     cases.append((str(blank.with_suffix("")), [], ""))
     for name, flags, expected in cases:
         asm.write_bytes(subprocess.check_output(
-            [compiler, "-S", "--target", target, *flags, name + ".jbo"]))
+            [compiler, "-S", "-o", "-", "--target", target, *flags, name + ".jbo"]))
         if target != "linux-riscv":
-            inline = subprocess.check_output([compiler, *flags, "--eval", Path(name + ".jbo").read_text()])
+            inline = subprocess.check_output([compiler, "-S", "-o", "-", *flags, "--eval", Path(name + ".jbo").read_text()])
             if inline != asm.read_bytes():
                 sys.exit(f"Default target mismatch for {target}: {name}")
+            named = root / ("native app.exe" if windows else "native app")
+            subprocess.check_call([compiler, "-c", *flags, name + ".jbo", "-o", obj])
+            subprocess.check_call([compiler, obj, "-o", named])
+            if subprocess.check_output([named], text=True, timeout=10) != expected:
+                sys.exit("Object link mismatch")
+            subprocess.check_call([compiler, *flags, name + ".jbo", "-o", named])
+            if subprocess.check_output([named], text=True, timeout=10) != expected:
+                sys.exit("Native driver mismatch")
         run = [exe]
         if target == "linux-riscv":
             subprocess.check_call([clang, "--target=riscv64-linux-gnu",

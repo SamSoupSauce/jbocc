@@ -7,7 +7,8 @@
 jbocc compiles a small subset of Lojban to native assembly or WebAssembly. It resolves facts, questions and lexical scopes at compile time. The current language has no runtime input.
 
 ```sh
-jbocc --eval "mi citka ti .i mi citka ma" --target linux-x64 > meal.S
+jbocc --eval "mi citka ti .i mi citka ma" -o meal
+./meal
 jbocc --run --eval "mi citka ti .i mi citka ma"
 # ma = ti
 ```
@@ -81,16 +82,18 @@ Supply exactly one input. With no input jbocc writes `Error: no input files` to 
 | Option | Behavior |
 |---|---|
 | `--eval "STR"` | Compile a quoted source string. Accepts multiple lines. |
-| `-t NAME`, `--target NAME` | Select an assembly target from the table above. Defaults to the compiler host. |
+| `-t NAME`, `--target NAME` | Select a native target from the table above. Defaults to the compiler host. |
 | `--list-targets` | List the seven assembly targets. |
-| `-S`, `--asm` | Emit assembly to stdout (default). |
+| `-S`, `--asm` | Write assembly and stop before assembling. |
+| `-c`, `--compile` | Write a relocatable object without linking. |
+| `-o FILE`, `--output FILE` | Set the executable, object or assembly filename. Use `-S -o -` for stdout. |
 | `--wasm FILE` | Write a WebAssembly module to FILE. |
 | `--run` | Evaluate the program and print its results. |
 | `--emit` | List instructions for natural sentences. |
 | `-e`, `--english` | Translate supported quoted print statements into English. |
 | `-h`, `--help` | Show usage. |
 
-Choose one output mode. `--target` applies only to assembly. See the [language reference](docs/language.md) for the grammar, vocabulary, scope rules and limitations.
+The default is to build an executable. Choose at most one of `-c`, `-S`, `--run`, `--emit` and `--wasm`. The options `--target` and `-o` apply to native compilation only. See the [language reference](docs/language.md) for the grammar, vocabulary, scope rules and limitations.
 
 ```sh
 jbocc --run -e --eval "mi cusku lu mi citka ti li'u"
@@ -101,25 +104,30 @@ jbocc --emit --eval "mi citka ti"
 # ASSERT citka(mi, ti)
 ```
 
-### Assemble and link
+### Native compiler driver
 
-From the repository root, generate a Linux x64 executable with GNU binutils.
+Run these examples from the repository root. Each command selects a different stopping point.
 
 ```sh
-jbocc --target linux-x64 scope.jbo > scope.S
-as --64 scope.S -o scope.o
-ld scope.o -o scope
+jbocc -S scope.jbo                 # scope.S
+jbocc -c scope.jbo                 # scope.o
+jbocc scope.o -o scope             # link the saved object
 ./scope
+jbocc scope.jbo -o demo            # compile and link in one command
+jbocc -S -o - scope.jbo            # inspect assembly on stdout
+jbocc -c -o meal.o --eval "mi citka ti"
 ```
 
-Linux x64 and RISC-V use Linux syscalls. For Linux ARM64, macOS and Windows, generate assembly for your host and link with the host C runtime using `clang scope.S -o scope` (use `scope.exe` on Windows). Use PowerShell 7.4+ or cmd.exe for native output redirection on Windows.
+The default executable is `a.out` on Linux and macOS, or `a.exe` for Windows. With `-S` or `-c`, the compiler replaces the input extension with `.S` or `.o` in the current directory. Stdin and inline sources default to `a.S` or `a.o`. On Windows, use `jbocc scope.jbo -o demo.exe` and run `.\demo.exe`.
 
-Cross-compile for a RISC-V Linux board and test with QEMU.
+**Toolchain requirements.** Assembly emission, WebAssembly and evaluation work with jbocc alone. Object generation and linking pass assembly to the system toolchain without generating C. Install GCC or Clang on Linux, Xcode Command Line Tools on macOS, or Clang with the Visual Studio C++ tools and Windows SDK on Windows. The driver uses `cc` on Linux and `clang` on Windows and macOS. Set `JBOCC_CC` to override the native tool executable. Use a single executable path without extra flags.
+
+Cross-compiling uses Clang (`JBOCC_CLANG` overrides its path). Cross-linking requires a target linker and any platform SDKs or runtime libraries. Linux x64 and RV64GC use a standalone `_start` and direct Linux syscalls, with LLD for cross-linking. Other targets export `main` and use the platform C runtime. The driver currently links one complete program object (`.o` or `.obj`) at a time.
 
 ```sh
-jbocc -t linux-riscv scope.jbo > scope-rv.S
-clang --target=riscv64-linux-gnu -march=rv64gc -mabi=lp64d -c scope-rv.S -o scope-rv.o
-ld.lld scope-rv.o -o scope-rv
+jbocc -S --target macos-arm64 scope.jbo -o apple.S
+jbocc -c --target windows-x64 scope.jbo -o win.o
+jbocc --target linux-riscv scope.jbo -o scope-rv
 qemu-riscv64 ./scope-rv
 ```
 
@@ -146,7 +154,7 @@ Run `./build/jbocc --help` on Unix or `.\build\Release\jbocc.exe --help` with th
 
 ## Continuous integration
 
-Pushes, pull requests and manual dispatch build seven compiler artifacts. Download the artifact named `jbocc-<host>` from the Actions run. Choose the machine that runs the compiler. The `-S --target` option independently selects the generated assembly target and defaults to linux-x64.
+Pushes, pull requests and manual dispatch build seven compiler artifacts. Download the artifact named `jbocc-<host>` from the Actions run. Choose the machine that runs the compiler. The `--target` option selects the output platform independently and defaults to the host.
 
 | Compiler host | Build and checks |
 |---|---|

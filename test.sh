@@ -29,7 +29,7 @@ echo '8 checks passed'
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 run_asm() {
-    "$compiler" --asm "$1" > "$tmp/program.S"
+    "$compiler" --asm -o - "$1" > "$tmp/program.S"
     as --64 "$tmp/program.S" -o "$tmp/program.o"
     ld "$tmp/program.o" -o "$tmp/program"
     "$tmp/program" > "$tmp/result"
@@ -72,7 +72,7 @@ for mode in '' -e --english; do
     if [ -n "$mode" ]; then echo 'I eat this.'; else echo 'mi citka ti'; fi > "$tmp/expected"
     "$compiler" --run $mode print.jbo > "$tmp/result"
     diff -u "$tmp/expected" "$tmp/result"
-    "$compiler" --asm $mode print.jbo > "$tmp/program.S"
+    "$compiler" --asm -o - $mode print.jbo > "$tmp/program.S"
     as --64 "$tmp/program.S" -o "$tmp/program.o"
     ld "$tmp/program.o" -o "$tmp/program"
     "$tmp/program" > "$tmp/result"
@@ -99,7 +99,7 @@ for example in example natural scope; do
     grep -q 'syscall' "$tmp/program.S"
     if grep -Eq '#include|puts@|call ' "$tmp/program.S"; then exit 1; fi
 done
-"$compiler" -S scope.jbo > "$tmp/short.S"
+"$compiler" -S -o - scope.jbo > "$tmp/short.S"
 diff -u "$tmp/program.S" "$tmp/short.S"
 minimal_case() {
     echo "$1" > "$tmp/input"
@@ -112,7 +112,7 @@ minimal_case 'mi citka ti' '' 'rodata|write|include'
 minimal_case 'test na (je true false)' 'true\n' 'facts|find|terms|bool ja'
 minimal_case 'test ja false (mi citka ti)' 'false\n' 'find|terms|bool (je|na)'
 minimal_case 'xu mi citka ti' 'unknown\n' 'find|terms|bool (ja|je|na)'
-"$compiler" --asm logic.jbo > "$tmp/program.S"
+"$compiler" --asm -o - logic.jbo > "$tmp/program.S"
 minimal_case 'ma prami do' 'unknown\n' 'facts|stdbool'
 minimal_case 'ma prami do .i ti prami do .i mi prami do .i do se prami mi .i ma prami do .i mi prami ma' 'unknown\nma = mi, ti\nma = do\n' 'terms|find'
 if grep -Eq "fact_|stdbool" "$tmp/program.S"; then exit 1; fi
@@ -159,14 +159,14 @@ run_asm "$tmp/block" "$tmp/expected"
 if "$compiler" </dev/null > "$tmp/out" 2> "$tmp/error"; then exit 1; fi
 test ! -s "$tmp/out"
 printf 'Error: no input files\n' | diff -u - "$tmp/error"
-"$compiler" --eval "mi cusku lu mi citka ti li'u" -e > "$tmp/inline"
-"$compiler" --target linux-x64 -e print.jbo > "$tmp/file"
+"$compiler" -S -o - --eval "mi cusku lu mi citka ti li'u" -e > "$tmp/inline"
+"$compiler" -S -o - --target linux-x64 -e print.jbo > "$tmp/file"
 diff -u "$tmp/file" "$tmp/inline"
 "$compiler" --list-targets > "$tmp/targets"
 test "$(wc -l < "$tmp/targets")" -eq 7
 while read -r target; do
-    "$compiler" --target="$target" --eval "$(cat scope.jbo)" > "$tmp/inline"
-    "$compiler" -S -t "$target" scope.jbo > "$tmp/file"
+    "$compiler" -S -o - --target="$target" --eval "$(cat scope.jbo)" > "$tmp/inline"
+    "$compiler" -S -o - -t "$target" scope.jbo > "$tmp/file"
     diff -u "$tmp/file" "$tmp/inline"
 done < "$tmp/targets"
 "$compiler" --run --eval 'test je true false' | grep -qx false
@@ -176,3 +176,35 @@ cmp "$tmp/old.wasm" "$tmp/new.wasm"
 for args in '--eval foo print.jbo' '--target bad print.jbo' '--run --target linux-x64 print.jbo' '--run --asm print.jbo'; do
     if "$compiler" $args > "$tmp/out" 2>&1; then exit 1; fi
 done
+driver=$(realpath "$compiler")
+cp scope.jbo "$tmp/demo.jbo"
+(
+    cd "$tmp"
+    "$driver" -S demo.jbo
+    grep -q '^_start:' demo.S
+    "$driver" -c demo.jbo
+    test -s demo.o
+    "$driver" demo.o -o 'demo binary'
+    "$driver" demo.jbo
+    ./a.out > result
+    './demo binary' > linked
+    diff -u linked result
+    "$driver" --eval "mi cusku lu mi citka ti li'u" -e -o say
+    ./say | grep -qx 'I eat this.'
+    "$driver" -S --eval 'mi citka ti' -o 'name with spaces.S'
+    test -s 'name with spaces.S'
+    for opts in '-S -c' '-c --run' '-o demo.jbo' '-o -' '--run -o file'; do
+        if "$driver" $opts demo.jbo 2>err; then exit 1; fi
+    done
+    test -s demo.jbo
+)
+(
+    cd "$tmp"
+    printf 'mi citka ti\n' | "$driver" -c -
+    test -s a.o
+    "$driver" -S --eval 'mi citka ti'
+    test -s a.S
+    if JBOCC_CC=missing-jbocc-tool "$driver" demo.jbo -o no-tool 2>err; then exit 1; fi
+    grep -q 'missing-jbocc-tool' err
+    test ! -e no-tool
+)

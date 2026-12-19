@@ -69,7 +69,7 @@ Assembly, WebAssembly and `--run` accept test directives. The `--emit` listing d
 
 ## Lexical fact scopes
 
-Run `jbocc --run scope.jbo` or inspect the compiled program with `jbocc --asm scope.jbo`. Put tu'e and tu'u on separate lines to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
+Run `jbocc --run scope.jbo` or inspect the compiled program with `jbocc -S -o - scope.jbo`. Put tu'e and tu'u on separate lines to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
 
 Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. This implements lexical scope for facts only, without variables, closures or function definitions.
 

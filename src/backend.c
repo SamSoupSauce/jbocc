@@ -87,26 +87,26 @@ int eval_test(int id, const unsigned char *facts) {
 static int has_output;
 static size_t output_bytes;
 static void emit_line(const char *line) {
-    if (!has_output) puts(".section .rodata\n.Loutput:");
+    if (!has_output) asm_line(".section .rodata\n.Loutput:");
     has_output = 1;
     output_bytes += strlen(line) + 1;
-    fputs("    .ascii \"", stdout);
+    fputs("    .ascii \"", assembly);
     for (const unsigned char *p = (const unsigned char *)line; *p; ++p) {
         if (*p < 32 || *p > 126 || *p == '"' || *p == '\\')
-            printf("\\%03o", (unsigned)*p);
-        else putchar(*p);
+            fprintf(assembly, "\\%03o", (unsigned)*p);
+        else fputc(*p, assembly);
     }
-    puts("\\n\"");
+    asm_line("\\n\"");
 }
 
 void emit_linux(int riscv) {
     execute(0, emit_line);
-    if (has_output && !riscv) puts(".set length, . - .Loutput\n");
-    puts(".text\n.globl _start\n.type _start, @function\n_start:");
+    if (has_output && !riscv) asm_line(".set length, . - .Loutput\n");
+    asm_line(".text\n.globl _start\n.type _start, @function\n_start:");
     if (riscv) {
         if (has_output) {
-            printf("    lla a1, .Loutput\n    li a2, %zu\n", output_bytes);
-            puts(".Lwrite:\n"
+            fprintf(assembly, "    lla a1, .Loutput\n    li a2, %zu\n", output_bytes);
+            asm_line(".Lwrite:\n"
                  "    li a0, 1\n"
                  "    li a7, 64\n"
                  "    ecall\n"
@@ -117,16 +117,16 @@ void emit_linux(int riscv) {
                  "    sub a2, a2, a0\n"
                  "    bnez a2, .Lwrite");
         }
-        puts("    li a0, 0\n"
+        asm_line("    li a0, 0\n"
              ".Lexit:\n"
              "    li a7, 93\n"
              "    ecall");
-        if (has_output) puts(".Lerror:\n    li a0, 1\n    j .Lexit");
-        puts(".size _start, . - _start\n.section .note.GNU-stack,\"\",@progbits");
+        if (has_output) asm_line(".Lerror:\n    li a0, 1\n    j .Lexit");
+        asm_line(".size _start, . - _start\n.section .note.GNU-stack,\"\",@progbits");
         return;
     }
     if (has_output) {
-        puts("    leaq .Loutput(%rip), %rsi\n"
+        asm_line("    leaq .Loutput(%rip), %rsi\n"
              "    movl $length, %edx\n"
              "    movl $1, %edi\n"
              ".Lwrite:\n"
@@ -141,7 +141,7 @@ void emit_linux(int riscv) {
              "    jne .Lwrite");
     }
     /* edi is still 1 on a failed write. */
-    puts("    xorl %edi, %edi\n"
+    asm_line("    xorl %edi, %edi\n"
          ".Lexit:\n"
          "    movl $60, %eax\n"
          "    syscall\n"

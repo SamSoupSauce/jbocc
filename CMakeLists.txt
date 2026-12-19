@@ -4,7 +4,7 @@ project(jbocc LANGUAGES C)
 add_library(argparse STATIC vendor/argparse/argparse.c)
 target_include_directories(argparse PUBLIC vendor/argparse)
 
-add_executable(jbocc src/main.c src/natural.c src/backend.c src/print.c src/targets.c src/wasm.c)
+add_executable(jbocc src/main.c src/driver.c src/natural.c src/backend.c src/print.c src/targets.c src/wasm.c)
 target_link_libraries(jbocc PRIVATE argparse)
 target_include_directories(jbocc PRIVATE include)
 set_target_properties(jbocc PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)

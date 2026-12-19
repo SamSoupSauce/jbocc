@@ -104,17 +104,19 @@ void execute(int emit, void (*line)(const char *)) {
 }
 
 int main(int argc, char **argv) {
-    int run = 0, asm_mode = 0, list_targets = 0;
+    int run = 0, object = 0, asm_mode = 0, list_targets = 0;
     const char *source = NULL, *wasm_path = NULL;
-    const char *target = NULL;
+    const char *target = NULL, *output = NULL;
     const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
     struct argparse_option options[] = {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),
-        OPT_BOOLEAN('S', "asm", &asm_mode, "emit assembly to stdout (default)", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN('S', "asm", &asm_mode, "stop after emitting assembly (.S)", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN('c', "compile", &object, "assemble without linking (.o)", NULL, 0, OPT_NONEG),
+        OPT_STRING('o', "output", &output, "name the output file (- for assembly stdout)", NULL, 0, 0),
         OPT_STRING(0, "eval", &source, "compile inline source instead of a file", NULL, 0, 0),
-        OPT_BOOLEAN(0, "run", &run, "execute directly instead of emitting assembly", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "run", &run, "evaluate without compiling a binary", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "list-targets", &list_targets, "list assembly targets and exit", NULL, 0, OPT_NONEG),
         OPT_STRING('t', "target", &target, "linux-riscv (RV64GC), or linux, macos, windows with -x64 or -arm64", NULL, 0, 0),
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),
@@ -122,7 +124,7 @@ int main(int argc, char **argv) {
     };
     struct argparse parser;
     argparse_init(&parser, options, usage, 0);
-    argparse_describe(&parser, "Use - for standard input. Assembly defaults to the host architecture.", NULL);
+    argparse_describe(&parser, "Use - for stdin. By default, link a host executable.", NULL);
     const char **args = calloc((size_t)argc + 1, sizeof *args);
     if (!args) { perror("arguments"); return 1; }
     for (int i = 0; i < argc; i++) args[i] = argv[i];
@@ -138,10 +140,23 @@ int main(int argc, char **argv) {
         fputs("Error: specify one input file or --eval STR\n", stderr);
         return 2;
     }
-    if (!!listing + !!run + !!asm_mode + !!wasm_path > 1 ||
-        (target && (listing || run || wasm_path))) {
-        fputs("Error: select one output mode; --target requires assembly output\n", stderr);
+    if (!!listing + !!run + !!asm_mode + !!object + !!wasm_path > 1 ||
+        ((target || output) && (listing || run || wasm_path))) {
+        fputs("Error: conflicting output modes or options\n", stderr);
         return 2;
+    }
+    enum Stage stage = asm_mode ? ASSEMBLY : object ? OBJECT : LINK;
+    if (wasm_path && same_file(path, wasm_path)) {
+        fputs("Error: output would overwrite input\n", stderr);
+        return 2;
+    }
+    const char *ext = path ? strrchr(path, '.') : NULL;
+    if (ext && (!strcmp(ext, ".o") || !strcmp(ext, ".obj"))) {
+        if (run || listing || wasm_path || stage != LINK) {
+            fputs("Error: object files are only accepted for linking\n", stderr);
+            return 2;
+        }
+        return drive(stage, target, path, output, 1);
     }
     FILE *in = NULL;
     if (path) {
@@ -175,7 +190,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     if (wasm_path) return emit_wasm(wasm_path);
-    if (!listing && !run) return emit_target(target);
+    if (!listing && !run) return drive(stage, target, path, output, 0);
     execute(listing, print_line);
     return 0;
 }

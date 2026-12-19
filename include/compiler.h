@@ -2,6 +2,7 @@
 #define LOJBAN_COMPILER_H
 
 #include <stddef.h>
+#include <stdio.h>
 #include "brivla.h"
 
 enum { ASSERT, ASK, FIND, TEST, PRINT, ENTER, LEAVE };
@@ -20,6 +21,14 @@ const char *natural(char *line, const char *sep);
 const char *compile_test(const char *line);
 void execute(int emit, void (*line)(const char *));
 int eval_test(int id, const unsigned char *facts);
+extern FILE *assembly;
+void asm_line(const char *text);
+const char *host_target(void);
+const char *target_triple(const char *target);
+enum Stage { ASSEMBLY, OBJECT, LINK };
+int drive(enum Stage stage, const char *target, const char *input,
+          const char *output, int object_input);
+int same_file(const char *a, const char *b);
 void print_targets(void);
 int emit_target(const char *target);
 void emit_linux(int riscv);
