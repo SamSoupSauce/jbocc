@@ -163,7 +163,7 @@ printf 'Error: no input files\n' | diff -u - "$tmp/error"
 "$compiler" -S -o - --target linux-x64 -e print.jbo > "$tmp/file"
 diff -u "$tmp/file" "$tmp/inline"
 "$compiler" --list-targets > "$tmp/targets"
-test "$(wc -l < "$tmp/targets")" -eq 7
+test "$(wc -l < "$tmp/targets")" -eq 8
 while read -r target; do
     "$compiler" -S -o - --target="$target" --eval "$(cat scope.jbo)" > "$tmp/inline"
     "$compiler" -S -o - -t "$target" scope.jbo > "$tmp/file"

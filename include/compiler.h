@@ -38,6 +38,7 @@ int drive(enum Stage stage, const char *target, const char *input,
           const char *output, int object_input);
 int same_file(const char *a, const char *b);
 void print_targets(void);
+int emit_esp32c3(void);
 int emit_target(const char *target);
 void emit_linux(int riscv);
 int emit_wasm(const char *path);

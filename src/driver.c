@@ -120,6 +120,7 @@ static int build(enum Stage stage, const char *target, const char *input,
     }
     const char *host = host_target();
     int cross = !host || strcmp(host, target);
+    int c3 = !strcmp(target, "esp32-c3");
     int bare = !strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv");
     const char *driver = getenv(cross ? "JBOCC_CLANG" : "JBOCC_CC");
     if (!driver || !*driver) driver = cross || strncmp(target,"linux-",6) ? "clang" : "cc";
@@ -128,9 +129,16 @@ static int build(enum Stage stage, const char *target, const char *input,
     if (cross) {
         args[n++] = "-target";
         args[n++] = target_triple(target);
-        if (bare && stage == LINK) args[n++] = "-fuse-ld=lld";
+        if ((bare || c3) && stage == LINK) args[n++] = "-fuse-ld=lld";
     }
-    if (!strcmp(target, "linux-riscv")) {
+    if (c3) {
+        args[n++] = "-march=rv32imc";
+        args[n++] = "-mabi=ilp32";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = "-Wl,-Ttext=0x40380000,-Tdata=0x3fc90000,--no-relax";
+        }
+    } else if (!strcmp(target, "linux-riscv")) {
         args[n++] = "-march=rv64gc";
         args[n++] = "-mabi=lp64d";
     }
@@ -150,6 +158,38 @@ static int build(enum Stage stage, const char *target, const char *input,
     return invoke(args);
 }
 
+/* The ROM consumes an Espressif image, not a raw ELF or flat text dump. */
+static int firmware(const char *input, const char *output, int object_input) {
+    if (same_file(input,output)) {
+        fputs("Error: output would overwrite input\n",stderr);
+        return 2;
+    }
+#ifdef _WIN32
+    char dir[MAX_PATH+1], elf[MAX_PATH+1];
+    DWORD n = GetTempPathA(sizeof dir,dir);
+    if (!n || n > MAX_PATH || !GetTempFileNameA(dir,"jbo",0,elf)) {
+        fputs("Error: cannot create temporary ELF\n",stderr);
+        return 1;
+    }
+#else
+    char elf[] = "/tmp/jbocc-elf-XXXXXX";
+    int fd = mkstemp(elf);
+    if (fd < 0) { perror("temporary ELF"); return 1; }
+    close(fd);
+#endif
+    int result = build(LINK,"esp32-c3",input,elf,object_input);
+    if (!result) {
+        const char *tool = getenv("JBOCC_ESPTOOL");
+        if (!tool || !*tool) tool = "esptool";
+        const char *args[] = {tool, "--chip", "esp32c3", "elf2image",
+            "--flash-mode", "dio", "--flash-freq", "40m", "--flash-size", "4MB",
+            "-o", output, elf, NULL};
+        result = invoke(args);
+    }
+    remove(elf);
+    return result;
+}
+
 int drive(enum Stage stage, const char *target, const char *input,
           const char *output, int object_input) {
     if (!target) target = host_target();
@@ -157,6 +197,8 @@ int drive(enum Stage stage, const char *target, const char *input,
         fprintf(stderr, "Error: unknown target %s (see --list-targets)\n", target ? target : "host");
         return 2;
     }
+    int c3 = !strcmp(target,"esp32-c3");
+    if (c3 && !output && stage == LINK) output = "a.bin";
     if (!output && stage == LINK) output = !strncmp(target, "windows-", 8) ? "a.exe" : "a.out";
     char *name = NULL;
     if (!output) {
@@ -176,6 +218,9 @@ int drive(enum Stage stage, const char *target, const char *input,
         output[0] == '@' || (object_input && (input[0] == '-' || input[0] == '@'))) {
         fputs("Error: invalid driver path (use ./ for special file names)\n", stderr);
         result = 2;
+    } else if (c3 && stage == LINK &&
+               (strlen(output) < 4 || strcmp(output + strlen(output)-4, ".elf"))) {
+        result = firmware(input,output,object_input);
     } else result = build(stage, target, input, output, object_input);
     free(name);
     return result;

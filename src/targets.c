@@ -11,7 +11,7 @@ static void string_line(const char *line) {
 }
 
 static const char *names[] = {"linux-arm64", "macos-x64", "macos-arm64",
-                              "windows-x64", "windows-arm64", "linux-x64", "linux-riscv"};
+                              "windows-x64", "windows-arm64", "linux-x64", "linux-riscv", "esp32-c3"};
 
 void print_targets(void) {
     for (size_t i = 0; i < sizeof names / sizeof *names; ++i) puts(names[i]);
@@ -41,13 +41,14 @@ const char *target_triple(const char *target) {
     static const char *triples[] = {
         "aarch64-linux-gnu", "x86_64-apple-darwin", "arm64-apple-darwin",
         "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
-        "x86_64-linux-gnu", "riscv64-linux-gnu"
+        "x86_64-linux-gnu", "riscv64-linux-gnu", "riscv32-unknown-elf"
     };
-    int i = lookup(target, names, 7);
+    int i = lookup(target, names, 8);
     return i < 0 ? NULL : triples[i];
 }
 
 int emit_target(const char *target) {
+    if (target && !strcmp(target, "esp32-c3")) return emit_esp32c3();
     if (!target) target = host_target();
     if (!target) {
         fputs("Error: unsupported host, specify --target NAME\n", stderr);

@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
         OPT_STRING(0, "eval", &source, "compile inline source instead of a file", NULL, 0, 0),
         OPT_BOOLEAN(0, "run", &run, "evaluate without compiling a binary", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "list-targets", &list_targets, "list assembly targets and exit", NULL, 0, OPT_NONEG),
-        OPT_STRING('t', "target", &target, "linux-riscv (RV64GC), or linux, macos, windows with -x64 or -arm64", NULL, 0, 0),
+        OPT_STRING('t', "target", &target, "esp32-c3 (RV32IMC), linux-riscv (RV64GC), or linux, macos, windows with -x64 or -arm64", NULL, 0, 0),
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),
         OPT_END()
     };

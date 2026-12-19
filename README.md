@@ -42,7 +42,7 @@ See [functions.jbo](functions.jbo), [math.jbo](math.jbo) and the [operator refer
 
 ## Install a release
 
-Choose the host that will **run jbocc**. Every build can generate assembly for all seven targets. Download the archive and [SHA256SUMS](https://github.com/SamSoupSauce/jbocc/releases/latest/download/SHA256SUMS) from the same release.
+Choose the host that will **run jbocc**. Every build can generate assembly for all seven hosts and the [ESP32-C3](#esp32-c3-firmware). Download the archive and [SHA256SUMS](https://github.com/SamSoupSauce/jbocc/releases/latest/download/SHA256SUMS) from the same release.
 
 | Host | Target name | Latest download |
 |---|---|---|
@@ -107,8 +107,8 @@ Supply exactly one input. With no input jbocc writes `Error: no input files` to 
 | Option | Behavior |
 |---|---|
 | `--eval "STR"` | Compile a quoted source string. Accepts multiple lines. |
-| `-t NAME`, `--target NAME` | Select a native target from the table above. Defaults to the compiler host. |
-| `--list-targets` | List the seven assembly targets. |
+| `-t NAME`, `--target NAME` | Select a host target or `esp32-c3`. Defaults to the compiler host. |
+| `--list-targets` | List all eight assembly targets. |
 | `-S`, `--asm` | Write assembly and stop before assembling. |
 | `-c`, `--compile` | Write a relocatable object without linking. |
 | `-o FILE`, `--output FILE` | Set the executable, object or assembly filename. Use `-S -o -` for stdout. |
@@ -147,7 +147,7 @@ The default executable is `a.out` on Linux and macOS, or `a.exe` for Windows. Wi
 
 **Toolchain requirements.** Assembly emission, WebAssembly and evaluation work with jbocc alone. Object generation and linking pass assembly to the system toolchain without generating C. Install GCC or Clang on Linux, Xcode Command Line Tools on macOS, or Clang with the Visual Studio C++ tools and Windows SDK on Windows. The driver uses `cc` on Linux and `clang` on Windows and macOS. Set `JBOCC_CC` to override the native tool executable. Use a single executable path without extra flags.
 
-Cross-compiling uses Clang (`JBOCC_CLANG` overrides its path). Cross-linking requires a target linker and any platform SDKs or runtime libraries. Linux x64 and RV64GC use a standalone `_start` and direct Linux syscalls, with LLD for cross-linking. Other targets export `main` and use the platform C runtime. The driver currently links one complete program object (`.o` or `.obj`) at a time.
+Cross-compiling uses Clang (`JBOCC_CLANG` overrides its path). Cross-linking requires a target linker and any platform SDKs or runtime libraries. Linux x64 and RV64GC use a standalone `_start` and direct Linux syscalls, with LLD for cross-linking. Other desktop targets export `main` and use the platform C runtime. The driver currently links one complete program object (`.o` or `.obj`) at a time.
 
 ```sh
 jbocc -S --target macos-arm64 scope.jbo -o apple.S
@@ -155,6 +155,28 @@ jbocc -c --target windows-x64 scope.jbo -o win.o
 jbocc --target linux-riscv scope.jbo -o scope-rv
 qemu-riscv64 ./scope-rv
 ```
+
+### ESP32-C3 firmware
+
+`esp32-c3` is a bare-metal output target for RV32IMC, ILP32. Use the build from main with Clang's RISC-V target, LLD and Espressif's esptool v5 on PATH. Override tool paths with JBOCC_CLANG and JBOCC_ESPTOOL. Only the final conversion to a flash image needs esptool.
+
+```sh
+jbocc --target esp32-c3 -S print.jbo -o print.S
+jbocc --target esp32-c3 -c print.jbo -o print.o
+jbocc --target esp32-c3 print.jbo -o print.elf
+jbocc --target esp32-c3 print.jbo -o print.bin
+esptool --chip esp32c3 image-info print.bin
+```
+
+The default image is a.bin. Naming the output with a .elf suffix stops after linking. The [ROM loader](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/firmware-image-format.html) loads the code at 0x40380000 and data at 0x3fc90000. This single-purpose demo clears the RTC watchdog enable bit, writes precomputed lines to the ROM-configured UART0 FIFO with CRLF, then waits for interrupts. UART output is limited to 64 KiB. There is no USB CDC driver, ESP-IDF startup, partition table or OTA support.
+
+**Flashing replaces the existing bootloader at offset 0x0.** Back up the board first. Use a compatible 4 MB ESP32-C3 development board with 40 MHz DIO flash and standard ROM UART0 settings. This unsigned image is for boards without secure boot or flash encryption. Never flash the ELF or object file. Substitute your serial port below.
+
+```sh
+esptool --chip esp32c3 --port /dev/ttyUSB0 write-flash 0x0 print.bin
+```
+
+Open UART0 at 115200 baud, 8N1, and reset the board. The expected line after the ROM log is `mi citka ti`. The firmware has been boot-tested in Espressif QEMU. Physical hardware remains unverified. Set JBOCC_C3_QEMU to the Espressif qemu-system-riscv32 executable to include the optional emulated boot in the CTest firmware check.
 
 ### WebAssembly
 
