@@ -2,12 +2,12 @@
 #include <string.h>
 #include "compiler.h"
 
-char messages[MAX_CODE][128];
+
 
 const char *compile_print(char **w, int n) {
     if (n < 5 || strcmp(w[2], "lu") || strcmp(w[n-1], "li'u"))
         return "expected mi cusku lu ... li'u";
-    if (count == MAX_CODE) return "program exceeds 4096 instructions";
+    if (!reserve_instruction()) return "instruction storage exhausted";
     char *out = messages[count];
     if (english) {
         const char *unsupported = "unsupported English translation: use mi or do, a supported predicate and mi, do or ti";

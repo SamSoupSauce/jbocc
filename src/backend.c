@@ -66,7 +66,7 @@ const char *compile_test(const char *line) {
     int root = expression(&l, 1);
     if (problem) return problem;
     if (*l.word) return "unexpected text after expression";
-    if (count == MAX_CODE) return "program exceeds 4096 instructions";
+    if (!reserve_instruction()) return "instruction storage exhausted";
     code[count++] = (Instruction){TEST, 0, root, 0};
     return NULL;
 }

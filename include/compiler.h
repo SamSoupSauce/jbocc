@@ -10,14 +10,22 @@ enum { MA = 5, MAX_CODE = 4096 };
 typedef struct { int op, verb, x, y; } Instruction;
 
 extern const char *terms[MA + 1];
-extern Instruction code[MAX_CODE];
+extern Instruction *code;
 extern size_t count;
 extern int english;
-extern char messages[MAX_CODE][128];
+extern char (*messages)[128];
+int reserve_instruction(void);
+const char *compile_sentence(char *text, size_t line);
+int compile_source(FILE *in, const char *source);
 const char *compile_print(char **words, int n);
 
 int lookup(const char *word, const char **list, int n);
 const char *natural(char *line, const char *sep);
+int in_function(void);
+const char *function_line(const char *line);
+int math_line(const char *line);
+const char *compile_math(const char *line, size_t depth);
+void math_leave(size_t level);
 const char *compile_test(const char *line);
 void execute(int emit, void (*line)(const char *));
 int eval_test(int id, const unsigned char *facts);

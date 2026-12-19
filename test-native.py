@@ -10,6 +10,8 @@ windows = os.name == "nt"
 compiler = Path("build/Release/jbocc.exe" if windows else "build/jbocc")
 clang = os.getenv("CLANG", "clang")
 cases = [
+    ("functions", [], "42\n25\n36\n"),
+    ("math", [], "16\n1.6\n2\n2\n11\ntrue\n12\n13\n8\nfalse\n8\n"),
     ("scope", [], "ma = ti, ta, tu\nma = ti, ta\nma = ti\n"),
     ("example", [], "yes\nma = mi\nunknown\nma = ti\n"),
     ("logic", [], "true\ntrue\nfalse\n"),

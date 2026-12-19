@@ -10,7 +10,25 @@ const char *verbs[BASE] = {
 };
 static const char *ops[] = {"ASSERT", "ASK", "FIND"};
 const char *terms[] = {"mi","do","ti","ta","tu","ma"};
-Instruction code[MAX_CODE];
+Instruction *code;
+char (*messages)[128];
+static size_t capacity;
+
+int reserve_instruction(void) {
+    if (count < capacity) return 1;
+    if (capacity >= 1048576) return 0;
+    size_t next = capacity ? 2*capacity : 128;
+    Instruction *instructions = realloc(code,next*sizeof *code);
+    if (!instructions) return 0;
+    code = instructions;
+    char (*strings)[128] = realloc(messages,next*sizeof *messages);
+    if (!strings) return 0;
+    messages = strings;
+    capacity = next;
+    return 1;
+}
+
+static void cleanup(void) { free(code); free(messages); }
 size_t count;
 
 int lookup(const char *word, const char **list, int n) {
@@ -21,31 +39,34 @@ int lookup(const char *word, const char **list, int n) {
 
 static int listing;
 static size_t opening[64], depth;
-static size_t line_number;
+static size_t line_number, function_start;
 static const char *scope_marker(int op) {
-    if (count == MAX_CODE) return "program exceeds 4096 instructions";
+    if (!reserve_instruction()) return "instruction storage exhausted";
     if (op == ENTER) {
         if (depth == 64) return "scope depth exceeds 64";
         opening[depth++] = line_number;
     } else {
         if (!depth) return "unmatched tu'u";
+        math_leave(depth);
         --depth;
     }
     code[count++] = (Instruction){op, 0, 0, 0};
     return NULL;
 }
 int english;
-static const char *compile_line(char *line) {
-    line[strcspn(line, "#")] = 0;
-    for (char *p = line; *p; p++) *p = (char)tolower((unsigned char)*p);
-    const char *sep = " \t\r\n";
-    line += strspn(line, sep);
-    size_t len = strlen(line);
-    while (len && isspace((unsigned char)line[len-1])) line[--len] = 0;
+const char *compile_sentence(char *line, size_t start) {
+    line_number = start;
+    const char *sep = " ";
+    if (in_function() || !strcmp(line,"fanmo fancu")) return function_line(line);
     if (!strcmp(line, "tu'e")) return scope_marker(ENTER);
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (math_line(line)) {
+        const char *error = compile_math(line, depth);
+        if (in_function()) function_start = line_number;
+        return error;
+    }
     return natural(line, sep);
 }
 
@@ -163,28 +184,14 @@ int main(int argc, char **argv) {
         in = !strcmp(path, "-") ? stdin : fopen(path, "r");
         if (!in) { perror(path); return 1; }
     }
-    char line[1026];
-    for (;;) {
-        if (source) {
-            if (!*source) break;
-            size_t n = strcspn(source, "\n");
-            if (n >= sizeof line) n = sizeof line - 1;
-            memcpy(line, source, n);
-            line[n] = 0;
-            source += n;
-            if (*source == '\n') ++source;
-        } else if (!fgets(line, sizeof line, in)) break;
-        line_number++;
-        const char *error = strcspn(line, "\n") > 1024 ?
-            "line exceeds 1024 bytes" : compile_line(line);
-        if (error) {
-            fprintf(stderr, "line %zu: %s\n", line_number, error);
-            if (in && in != stdin) fclose(in);
-            return 1;
-        }
-    }
-    if (in && ferror(in)) { perror("read"); return 1; }
+    atexit(cleanup);
+    int failed = compile_source(in,source);
     if (in && in != stdin) fclose(in);
+    if (failed) return 1;
+    if (in_function()) {
+        fprintf(stderr, "line %zu: missing fanmo fancu\n", function_start);
+        return 1;
+    }
     if (depth) {
         fprintf(stderr, "line %zu: missing tu'u for tu'e\n", opening[depth-1]);
         return 1;

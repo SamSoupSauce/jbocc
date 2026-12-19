@@ -1,0 +1,118 @@
+#include "compiler.h"
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* A full stop delimits a sentence. Keep decimal points and dotted names.
+   A dot followed by an identifier after a completed word is a separator,
+   except for conventional decimal exponents such as 1.e3. */
+static int stop(const char *s, size_t i) {
+    if (s[i] != '.') return 0;
+    unsigned char after = s[i+1];
+    if (isdigit(after)) return 0;
+    if (isalpha(after) || after == '_') {
+        if (!i || (!isalnum((unsigned char)s[i-1]) && s[i-1] != ')')) return 0;
+        if (after == 'e' && isdigit((unsigned char)s[i-1]) &&
+            (isdigit((unsigned char)s[i+2]) || s[i+2] == '+' || s[i+2] == '-')) return 0;
+    }
+    return 1;
+}
+
+static int word(const char *s, const char *key) {
+    size_t len = strlen(key);
+    return !strncmp(s,key,len) && (!s[len] || isspace((unsigned char)s[len]) || s[len] == '.');
+}
+
+static int submit(char *sentence, size_t n, size_t start) {
+    if (!n) return 0;
+    sentence[n] = 0;
+    const char *error = compile_sentence(sentence,start);
+    if (!error) return 0;
+    fprintf(stderr,"line %zu: %s\n",start,error);
+    return 1;
+}
+
+static int scan(const char *s, int delimited) {
+    char sentence[1025];
+    size_t n = 0, line = 1, start = 1;
+    int space = 0;
+    for (size_t i = 0; s[i]; ++i) {
+        if (stop(s,i) || (s[i] == '\n' && !delimited)) {
+            if (submit(sentence,n,start)) return 1;
+            n = 0;
+            space = 0;
+            if (s[i] == '\n') ++line;
+            continue;
+        }
+        if (isspace((unsigned char)s[i])) {
+            if (s[i] == '\n') ++line;
+            space = n != 0;
+            continue;
+        }
+        if (!n) start = line;
+        if ((!n || space) && word(s+i,"fanmo") && (in_function() || !n)) {
+            size_t j = i+5, extra = 0;
+            while (isspace((unsigned char)s[j])) {
+                if (s[j] == '\n') ++extra;
+                ++j;
+            }
+            if (word(s+j,"fancu")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo fancu";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
+        }
+        if (n && (space || sentence[n-1] == ')') && n >= 6 &&
+            !memcmp(sentence,"fancu ",6) && word(s+i,"gasnu")) {
+            if (n + 6 >= sizeof sentence) goto too_long;
+            memcpy(sentence+n," gasnu",6);
+            if (submit(sentence,n+6,start)) return 1;
+            i += 4;
+            n = space = 0;
+            continue;
+        }
+        if (n + space + 1 >= sizeof sentence) goto too_long;
+        if (space) sentence[n++] = ' ';
+        space = 0;
+        sentence[n++] = s[i];
+    }
+    return submit(sentence,n,start);
+too_long:
+    fprintf(stderr,"line %zu: sentence exceeds 1024 bytes\n",start);
+    return 1;
+}
+
+/* File, stdin and --eval share one scanner. Preserve line-oriented sources
+   when no explicit full stops occur outside comments. */
+int compile_source(FILE *in, const char *source) {
+    size_t used = 0, cap = 4096;
+    char *text = malloc(cap);
+    int comment = 0, delimited = 0;
+    if (!text) { perror("source"); return 1; }
+    for (;;) {
+        int c = in ? fgetc(in) : (*source ? (unsigned char)*source++ : EOF);
+        if (c == EOF) break;
+        if (!c) { free(text); fputs("Error: NUL in source\n",stderr); return 1; }
+        if (c == '#') comment = 1;
+        if (c == '\n') comment = 0;
+        if (comment) continue;
+        if (used+1 == cap) {
+            char *next = cap > (size_t)-1 / 2 ? NULL : realloc(text,cap*2);
+            if (!next) { free(text); fputs("Error: source too large\n",stderr); return 1; }
+            text = next;
+            cap *= 2;
+        }
+        text[used++] = (char)tolower((unsigned char)c);
+    }
+    if (in && ferror(in)) { free(text); perror("read"); return 1; }
+    text[used] = 0;
+    for (size_t i = 0; i < used; ++i)
+        if (stop(text,i)) { delimited = 1; break; }
+    int result = scan(text,delimited);
+    free(text);
+    return result;
+}

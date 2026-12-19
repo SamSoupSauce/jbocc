@@ -1,0 +1,17 @@
+# Arithmetic is evaluated before code generation.
+x = 2
+x **= 3
+x + 4 * 2
+x / 5
+x // 3
+x % 3
+x ^ 3
+x == 8 && !(x < 0)
+tu'e
+    x += 4
+    x++
+    x
+tu'u
+x
+false && (++x > 0)
+x

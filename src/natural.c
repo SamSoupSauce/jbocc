@@ -48,7 +48,7 @@ static const char *sentence(char **w, int n) {
     if (x == MA && y == MA) return "only one ma is supported";
     int find = x == MA || y == MA;
     if (ask && find) return "use either xu or ma";
-    if (count == MAX_CODE) return "program exceeds 4096 instructions";
+    if (!reserve_instruction()) return "instruction storage exhausted";
     code[count++] = (Instruction){ask ? ASK : find ? FIND : ASSERT, verb, x, y};
     return NULL;
 }

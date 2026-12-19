@@ -13,7 +13,32 @@ jbocc --run --eval "mi citka ti .i mi citka ma"
 # ma = ti
 ```
 
-**Version note.** This README describes `main`. [v0.1.0](https://github.com/SamSoupSauce/jbocc/tree/v0.1.0) runs files by default and uses `-S --target NAME` for assembly. For `--eval`, `--run` and the new defaults, [build from source](#build-from-source) or use a [recent CI artifact](https://github.com/SamSoupSauce/jbocc/actions/workflows/ci.yml).
+**Version note.** Math and function definitions are available on `main` after [v0.2.0](https://github.com/SamSoupSauce/jbocc/releases/tag/v0.2.0). [Build from source](#build-from-source) or download a [recent CI artifact](https://github.com/SamSoupSauce/jbocc/actions/workflows/ci.yml) to try them.
+
+## Math and functions
+
+```text
+fancu .area .of .rectangle(width, height) gasnu
+    width * height.
+fanmo fancu.
+
+.area .of .rectangle(6, 7).
+```
+
+The call prints `42`. The dotted words form one name. A body can use local assignments and returns its final expression. The two words `fanmo fancu` close the function. With period separators the same program fits on one line or wraps across many.
+
+```sh
+jbocc --run --eval "fancu .area .of .rectangle(w,h) gasnu w*h. fanmo fancu. .area .of .rectangle(6,7)."
+```
+
+```sh
+jbocc --run functions.jbo
+jbocc --run --eval '2 ** 3 + 4 * 5'
+jbocc math.jbo -o math-demo
+./math-demo
+```
+
+See [functions.jbo](functions.jbo), [math.jbo](math.jbo) and the [operator reference](docs/language.md#math-and-functions). These extensions are folded at compile time.
 
 ## Install a release
 
@@ -162,7 +187,7 @@ Pushes, pull requests and manual dispatch build seven compiler artifacts. Downlo
 | linux-riscv | Static RV64GC LP64D cross-build on Linux x64. QEMU runs the compiler and a program it generates. |
 | windows-arm64 | MSVC ARM64 cross-build on Windows x64. CI checks the PE architecture, then downloads and runs the artifact on Windows ARM64. |
 
-Extract the downloaded ZIP. Windows includes jbocc.exe directly. On Linux and macOS unpack the enclosed tar.gz to preserve executable permissions. The archives include license notices and the source revision. Python 3 is used by the native test driver only.
+Extract the downloaded ZIP. Windows includes jbocc.exe directly. On Linux and macOS unpack the enclosed tar.gz to preserve executable permissions. The archives include license notices and the source revision. Python 3 runs the math and native driver tests.
 
 ## GitHub Releases
 
