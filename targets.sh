@@ -1,0 +1,15 @@
+set -eu
+compiler=$1
+clang=$2
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for pair in linux-riscv:riscv64-linux-gnu linux-x64:x86_64-linux-gnu linux-arm64:aarch64-linux-gnu macos-x64:x86_64-apple-darwin macos-arm64:arm64-apple-darwin windows-x64:x86_64-pc-windows-msvc windows-arm64:aarch64-pc-windows-msvc; do
+    target=${pair%:*}
+    for file in *.jbo; do
+        "$compiler" -S --target "$target" "$file" > "$tmp/p.S"
+        set --
+        if [ "$target" = linux-riscv ]; then set -- -march=rv64gc -mabi=lp64d; fi
+        "$clang" -target "${pair#*:}" "$@" -c "$tmp/p.S" -o "$tmp/p.o"
+    done
+    echo "$target passed"
+done

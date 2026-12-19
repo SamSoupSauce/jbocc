@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.16)
+project(jbocc LANGUAGES C)
+
+add_library(argparse STATIC vendor/argparse/argparse.c)
+target_include_directories(argparse PUBLIC vendor/argparse)
+
+add_executable(jbocc src/main.c src/natural.c src/backend.c src/print.c src/targets.c src/wasm.c)
+target_link_libraries(jbocc PRIVATE argparse)
+target_include_directories(jbocc PRIVATE include)
+set_target_properties(jbocc PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(jbocc PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+include(CTest)
+if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+    add_test(NAME compiler_regression
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/test.sh" "$<TARGET_FILE:jbocc>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+endif()
+
+if(BUILD_TESTING)
+    find_program(NODE_EXECUTABLE node)
+    if(NODE_EXECUTABLE)
+        add_test(NAME portable_wasm COMMAND "${CMAKE_COMMAND}" "-Dnode=${NODE_EXECUTABLE}"
+                 "-Dcompiler=$<TARGET_FILE:jbocc>" -P "${CMAKE_CURRENT_SOURCE_DIR}/test-wasm.cmake")
+    endif()
+    find_program(CLANG_EXECUTABLE clang)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CLANG_EXECUTABLE)
+        add_test(NAME assemble_targets COMMAND sh targets.sh "$<TARGET_FILE:jbocc>" "${CLANG_EXECUTABLE}"
+                 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+endif()

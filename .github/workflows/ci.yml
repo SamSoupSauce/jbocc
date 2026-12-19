@@ -1,0 +1,47 @@
+name: jbocc CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: macos-15-intel, target: macos-x64 }
+          - { os: macos-15, target: macos-arm64 }
+          - { os: windows-2025, target: windows-x64 }
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install RISC-V test tools
+        if: matrix.target == 'linux-x64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld qemu-user
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build --target jbocc --config Release --parallel
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Compile and run native examples
+        run: python3 test-native.py ${{ matrix.target }}
+        if: runner.os != 'Windows'
+      - name: Compile and run Windows examples
+        if: runner.os == 'Windows'
+        run: python test-native.py windows-x64
+      - name: Run RV64GC examples with QEMU
+        if: matrix.target == 'linux-x64'
+        run: python3 test-native.py linux-riscv

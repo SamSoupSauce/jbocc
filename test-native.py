@@ -1,0 +1,45 @@
+"""Assemble, link and check generated programs on the target OS or QEMU."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+target = sys.argv[1]
+windows = os.name == "nt"
+compiler = Path("build/Release/jbocc.exe" if windows else "build/jbocc")
+clang = os.getenv("CLANG", "clang")
+cases = [
+    ("scope", [], "ma = ti, ta, tu\nma = ti, ta\nma = ti\n"),
+    ("example", [], "yes\nma = mi\nunknown\nma = ti\n"),
+    ("logic", [], "true\ntrue\nfalse\n"),
+    ("natural", [], "yes\nyes\nunknown\nyes\nyes\nunknown\n"),
+    ("print", [], "mi citka ti\n"),
+    ("print", ["-e"], "I eat this.\n"),
+]
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    asm = root / "example.S"
+    obj = root / "example.o"
+    exe = root / ("example.exe" if windows else "example")
+    blank = root / "empty.jbo"
+    blank.write_text("mi citka ti\n")
+    cases.append((str(blank.with_suffix("")), [], ""))
+    for name, flags, expected in cases:
+        asm.write_bytes(subprocess.check_output(
+            [compiler, "-S", "--target", target, *flags, name + ".jbo"]))
+        run = [exe]
+        if target == "linux-riscv":
+            subprocess.check_call([clang, "--target=riscv64-linux-gnu",
+                                   "-march=rv64gc", "-mabi=lp64d", "-c", asm, "-o", obj])
+            subprocess.check_call([os.getenv("LLD", "ld.lld"), obj, "-o", exe])
+            run = [os.getenv("QEMU", "qemu-riscv64"), exe]
+        elif target == "linux-x64":
+            subprocess.check_call(["as", "--64", asm, "-o", obj])
+            subprocess.check_call(["ld", obj, "-o", exe])
+        else:
+            subprocess.check_call([clang, asm, "-o", exe])
+        result = subprocess.check_output(run, text=True, timeout=10)
+        if result != expected:
+            sys.exit(f"{target} {name}: expected {expected!r}, got {result!r}")
+        print(target, name, *flags, "passed")
