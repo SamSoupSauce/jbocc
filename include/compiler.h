@@ -20,6 +20,7 @@ const char *natural(char *line, const char *sep);
 const char *compile_test(const char *line);
 void execute(int emit, void (*line)(const char *));
 int eval_test(int id, const unsigned char *facts);
+void print_targets(void);
 int emit_target(const char *target);
 void emit_linux(int riscv);
 int emit_wasm(const char *path);

@@ -19,8 +19,7 @@ int lookup(const char *word, const char **list, int n) {
     return -1;
 }
 
-static int asm_mode;
-static const char *wasm_path;
+static int listing;
 static size_t opening[64], depth;
 static size_t line_number;
 static const char *scope_marker(int op) {
@@ -46,7 +45,7 @@ static const char *compile_line(char *line) {
     if (!strcmp(line, "tu'e")) return scope_marker(ENTER);
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
-        return (asm_mode || wasm_path) ? compile_test(line + 4) : "test requires --asm or --wasm";
+        return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
     return natural(line, sep);
 }
 
@@ -105,54 +104,78 @@ void execute(int emit, void (*line)(const char *)) {
 }
 
 int main(int argc, char **argv) {
-    int emit = 0;
+    int run = 0, asm_mode = 0, list_targets = 0;
+    const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL;
-    const char *usage[] = {"jbocc [-e|--english] [--emit|-S [--target NAME]|--wasm FILE] [file]", NULL};
+    const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
     struct argparse_option options[] = {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
-        OPT_BOOLEAN(0, "emit", &emit, "show instructions", NULL, 0, OPT_NONEG),
-        OPT_BOOLEAN('S', "asm", &asm_mode, "emit assembly (default linux-x64)", NULL, 0, OPT_NONEG),
-        OPT_STRING(0, "target", &target, "linux-riscv (RV64GC), or linux, macos, windows with -x64 or -arm64", NULL, 0, 0),
+        OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN('S', "asm", &asm_mode, "emit assembly to stdout (default)", NULL, 0, OPT_NONEG),
+        OPT_STRING(0, "eval", &source, "compile inline source instead of a file", NULL, 0, 0),
+        OPT_BOOLEAN(0, "run", &run, "execute directly instead of emitting assembly", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "list-targets", &list_targets, "list assembly targets and exit", NULL, 0, OPT_NONEG),
+        OPT_STRING('t', "target", &target, "linux-riscv (RV64GC), or linux, macos, windows with -x64 or -arm64", NULL, 0, 0),
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),
         OPT_END()
     };
     struct argparse parser;
     argparse_init(&parser, options, usage, 0);
-    argparse_describe(&parser, "Read from standard input when no file is supplied.", NULL);
+    argparse_describe(&parser, "Use - for standard input. Assembly defaults to the host architecture.", NULL);
     const char **args = calloc((size_t)argc + 1, sizeof *args);
     if (!args) { perror("arguments"); return 1; }
     for (int i = 0; i < argc; i++) args[i] = argv[i];
     int files = argparse_parse(&parser, argc, args);
     const char *path = files == 1 ? args[0] : NULL;
     free(args);
-    if ((!!emit + !!asm_mode + !!wasm_path > 1) || (target && !asm_mode) || files > 1) {
-        fprintf(stderr, "%s\n", files > 1 ? "expected at most one file" :
-                "select one output mode and use --target only with -S");
+    if (list_targets) { print_targets(); return 0; }
+    if (!files && !source) {
+        fputs("Error: no input files\n", stderr);
         return 2;
     }
-    FILE *in = path ? fopen(path, "r") : stdin;
-    if (!in) { perror(path); return 1; }
+    if (files > 1 || (files && source)) {
+        fputs("Error: specify one input file or --eval STR\n", stderr);
+        return 2;
+    }
+    if (!!listing + !!run + !!asm_mode + !!wasm_path > 1 ||
+        (target && (listing || run || wasm_path))) {
+        fputs("Error: select one output mode; --target requires assembly output\n", stderr);
+        return 2;
+    }
+    FILE *in = NULL;
+    if (path) {
+        in = !strcmp(path, "-") ? stdin : fopen(path, "r");
+        if (!in) { perror(path); return 1; }
+    }
     char line[1026];
-
-    while (fgets(line, sizeof line, in)) {
+    for (;;) {
+        if (source) {
+            if (!*source) break;
+            size_t n = strcspn(source, "\n");
+            if (n >= sizeof line) n = sizeof line - 1;
+            memcpy(line, source, n);
+            line[n] = 0;
+            source += n;
+            if (*source == '\n') ++source;
+        } else if (!fgets(line, sizeof line, in)) break;
         line_number++;
         const char *error = strcspn(line, "\n") > 1024 ?
             "line exceeds 1024 bytes" : compile_line(line);
         if (error) {
             fprintf(stderr, "line %zu: %s\n", line_number, error);
-            if (in != stdin) fclose(in);
+            if (in && in != stdin) fclose(in);
             return 1;
         }
     }
-    if (ferror(in)) { perror("read"); return 1; }
-    if (in != stdin) fclose(in);
+    if (in && ferror(in)) { perror("read"); return 1; }
+    if (in && in != stdin) fclose(in);
     if (depth) {
         fprintf(stderr, "line %zu: missing tu'u for tu'e\n", opening[depth-1]);
         return 1;
     }
     if (wasm_path) return emit_wasm(wasm_path);
-    if (asm_mode) return emit_target(target);
-    else execute(emit, print_line);
+    if (!listing && !run) return emit_target(target);
+    execute(listing, print_line);
     return 0;
 }

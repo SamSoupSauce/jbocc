@@ -1,7 +1,9 @@
 set -eu
 compiler=${1:-./build/jbocc}
 check() {
-    actual=$(printf '%s\n' "$1" | "$compiler" ${3:-})
+    mode=--run
+    if [ "${3:-}" = --emit ]; then mode=; fi
+    actual=$(printf '%s\n' "$1" | "$compiler" $mode ${3:-} -)
     [ "$actual" = "$2" ] || { echo "Expected $2, got $actual"; exit 1; }
 }
 check "$(cat example.jbo)" 'yes
@@ -19,7 +21,7 @@ mi prami do
 mi prami ma' 'unknown
 ma = do, ti'
 for bad in 'mi prami' 'mi foo do' 'ma prami ma' 'xu mi prami ma' 'mi nelci xyz'; do
-    if result=$(printf 'xu mi prami do\n%s\n' "$bad" | "$compiler" 2>&1); then exit 1; fi
+    if result=$(printf 'xu mi prami do\n%s\n' "$bad" | "$compiler" - 2>&1); then exit 1; fi
     case "$result" in "line 2:"*) ;; *) exit 1 ;; esac
 done
 echo '8 checks passed'
@@ -49,26 +51,26 @@ printf 'test mi prami do\nmi prami do\ntest na (na (mi prami do))\nmi prami ma\n
 printf 'false\ntrue\nma = do\nunknown\n' > "$tmp/expected"
 run_asm "$tmp/order" "$tmp/expected"
 for bad in 'je true' 'na' 'ja true false true' '(true' 'ma prami do' 'mi foo do' 'true)' 'xor true false'; do
-    if printf 'mi prami do\ntest %s\n' "$bad" | "$compiler" --asm > "$tmp/out" 2> "$tmp/error"; then exit 1; fi
+    if printf 'mi prami do\ntest %s\n' "$bad" | "$compiler" - --asm > "$tmp/out" 2> "$tmp/error"; then exit 1; fi
     test ! -s "$tmp/out"
     grep -q '^line 2:' "$tmp/error"
 done
 echo '10 truth table cases, 3 nested/example results, 4 order/query results and 8 invalid expressions passed'
 printf 'yes\nyes\nunknown\nyes\nyes\nunknown\n' > "$tmp/expected"
 run_asm natural.jbo "$tmp/expected"
-"$compiler" natural.jbo > "$tmp/result"
+"$compiler" --run natural.jbo > "$tmp/result"
 diff -u "$tmp/expected" "$tmp/result"
 check "mi ja'a je'a prami do .i ma se prami mi" 'ma = do'
 for word in te ve xe "na'e" "no'e" "to'e"; do
-    if echo "mi $word prami do" | "$compiler" --asm 2>"$tmp/error"; then exit 1; fi
+    if echo "mi $word prami do" | "$compiler" - --asm 2>"$tmp/error"; then exit 1; fi
     grep -Eq 'binary|scalar' "$tmp/error"
 done
-if echo 'mi klama do' | "$compiler" 2>"$tmp/error"; then exit 1; fi
+if echo 'mi klama do' | "$compiler" - 2>"$tmp/error"; then exit 1; fi
 grep -q catalog "$tmp/error"
 echo 'Natural syntax and vocabulary checks passed'
 for mode in '' -e --english; do
     if [ -n "$mode" ]; then echo 'I eat this.'; else echo 'mi citka ti'; fi > "$tmp/expected"
-    "$compiler" $mode print.jbo > "$tmp/result"
+    "$compiler" --run $mode print.jbo > "$tmp/result"
     diff -u "$tmp/expected" "$tmp/result"
     "$compiler" --asm $mode print.jbo > "$tmp/program.S"
     as --64 "$tmp/program.S" -o "$tmp/program.o"
@@ -79,7 +81,7 @@ done
 check "mi cusku lu do nelci mi li'u .i xu do nelci mi" 'You like me.
 unknown' --english
 for mode in '' --asm; do
-    if echo "mi cusku lu mi klama do li'u" | "$compiler" --english $mode > "$tmp/out" 2>"$tmp/error"; then exit 1; fi
+    if echo "mi cusku lu mi klama do li'u" | "$compiler" - --english $mode > "$tmp/out" 2>"$tmp/error"; then exit 1; fi
     grep -q 'line 1: unsupported English translation' "$tmp/error"
     test ! -s "$tmp/out"
 done
@@ -91,7 +93,7 @@ for args in '--c' '--bogus' '--emit --asm' 'print.jbo print.jbo'; do
     if "$compiler" $args > "$tmp/out" 2>&1; then exit 1; fi
 done
 for example in example natural scope; do
-    "$compiler" "$example.jbo" > "$tmp/expected"
+    "$compiler" --run "$example.jbo" > "$tmp/expected"
     run_asm "$example.jbo" "$tmp/expected"
     grep -q '^_start:' "$tmp/program.S"
     grep -q 'syscall' "$tmp/program.S"
@@ -118,7 +120,7 @@ minimal_case 'xu mi prami do .i mi prami do .i xu do se prami mi' 'unknown\nyes\
 printf 'ma = ti, ta, tu\nma = ti, ta\nma = ti\n' > "$tmp/expected"
 run_asm scope.jbo "$tmp/expected"
 if grep -Eq 'fact|stdbool|= false' "$tmp/program.S"; then exit 1; fi
-"$compiler" scope.jbo > "$tmp/result"
+"$compiler" --run scope.jbo > "$tmp/result"
 diff -u "$tmp/expected" "$tmp/result"
 cat > "$tmp/local" <<'JBO'
 mi citka ti
@@ -134,13 +136,13 @@ tu'u
 JBO
 printf 'yes\nunknown\nyes\n' > "$tmp/expected"
 run_asm "$tmp/local" "$tmp/expected"
-"$compiler" "$tmp/local" > "$tmp/result"
+"$compiler" --run "$tmp/local" > "$tmp/result"
 diff -u "$tmp/expected" "$tmp/result"
 sed 's/^xu /test /' "$tmp/local" > "$tmp/local-test"
 printf 'true\nfalse\ntrue\n' > "$tmp/expected"
 run_asm "$tmp/local-test" "$tmp/expected"
 for bad in "tu'e" "tu'u"; do
-    if echo "$bad" | "$compiler" --asm > "$tmp/out" 2>"$tmp/error"; then exit 1; fi
+    if echo "$bad" | "$compiler" - --asm > "$tmp/out" 2>"$tmp/error"; then exit 1; fi
     grep -q '^line 1:' "$tmp/error"
     test ! -s "$tmp/out"
 done
@@ -154,3 +156,23 @@ test mi citka ta
 JBO
 printf 'true\nfalse\n' > "$tmp/expected"
 run_asm "$tmp/block" "$tmp/expected"
+if "$compiler" </dev/null > "$tmp/out" 2> "$tmp/error"; then exit 1; fi
+test ! -s "$tmp/out"
+printf 'Error: no input files\n' | diff -u - "$tmp/error"
+"$compiler" --eval "mi cusku lu mi citka ti li'u" -e > "$tmp/inline"
+"$compiler" --target linux-x64 -e print.jbo > "$tmp/file"
+diff -u "$tmp/file" "$tmp/inline"
+"$compiler" --list-targets > "$tmp/targets"
+test "$(wc -l < "$tmp/targets")" -eq 7
+while read -r target; do
+    "$compiler" --target="$target" --eval "$(cat scope.jbo)" > "$tmp/inline"
+    "$compiler" -S -t "$target" scope.jbo > "$tmp/file"
+    diff -u "$tmp/file" "$tmp/inline"
+done < "$tmp/targets"
+"$compiler" --run --eval 'test je true false' | grep -qx false
+"$compiler" --wasm "$tmp/new.wasm" --eval "$(cat logic.jbo)"
+"$compiler" --wasm "$tmp/old.wasm" logic.jbo
+cmp "$tmp/old.wasm" "$tmp/new.wasm"
+for args in '--eval foo print.jbo' '--target bad print.jbo' '--run --target linux-x64 print.jbo' '--run --asm print.jbo'; do
+    if "$compiler" $args > "$tmp/out" 2>&1; then exit 1; fi
+done

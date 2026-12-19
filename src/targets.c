@@ -10,13 +10,43 @@ static void string_line(const char *line) {
     printf("    .ascii \"%s\"\n", line);
 }
 
+static const char *names[] = {"linux-arm64", "macos-x64", "macos-arm64",
+                              "windows-x64", "windows-arm64", "linux-x64", "linux-riscv"};
+
+void print_targets(void) {
+    for (size_t i = 0; i < sizeof names / sizeof *names; ++i) puts(names[i]);
+}
+
+static const char *host_target(void) {
+#if defined(_WIN32) && (defined(_M_ARM64) || defined(__aarch64__))
+    return "windows-arm64";
+#elif defined(_WIN32) && (defined(_M_X64) || defined(__x86_64__))
+    return "windows-x64";
+#elif defined(__APPLE__) && defined(__aarch64__)
+    return "macos-arm64";
+#elif defined(__APPLE__) && defined(__x86_64__)
+    return "macos-x64";
+#elif defined(__linux__) && defined(__aarch64__)
+    return "linux-arm64";
+#elif defined(__linux__) && defined(__riscv) && __riscv_xlen == 64
+    return "linux-riscv";
+#elif defined(__linux__) && defined(__x86_64__)
+    return "linux-x64";
+#else
+    return NULL;
+#endif
+}
+
 int emit_target(const char *target) {
-    if (!target || !strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv")) {
-        emit_linux(target && !strcmp(target, "linux-riscv"));
+    if (!target) target = host_target();
+    if (!target) {
+        fputs("Error: unsupported host, specify --target NAME\n", stderr);
+        return 2;
+    }
+    if (!strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv")) {
+        emit_linux(!strcmp(target, "linux-riscv"));
         return 0;
     }
-    const char *names[] = {"linux-arm64", "macos-x64", "macos-arm64",
-                           "windows-x64", "windows-arm64"};
     int id = lookup(target, names, 5);
     if (id < 0) {
         fprintf(stderr, "unknown assembly target: %s\n", target);

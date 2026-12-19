@@ -28,6 +28,10 @@ with tempfile.TemporaryDirectory() as tmp:
     for name, flags, expected in cases:
         asm.write_bytes(subprocess.check_output(
             [compiler, "-S", "--target", target, *flags, name + ".jbo"]))
+        if target != "linux-riscv":
+            inline = subprocess.check_output([compiler, *flags, "--eval", Path(name + ".jbo").read_text()])
+            if inline != asm.read_bytes():
+                sys.exit(f"Default target mismatch for {target}: {name}")
         run = [exe]
         if target == "linux-riscv":
             subprocess.check_call([clang, "--target=riscv64-linux-gnu",

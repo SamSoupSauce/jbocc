@@ -58,9 +58,9 @@ jobs:
         run: |
           set -eu
           riscv64-linux-gnu-readelf -h build/jbocc | grep 'RISC-V'
-          qemu-riscv64 build/jbocc scope.jbo > actual
+          qemu-riscv64 build/jbocc --run scope.jbo > actual
           printf 'ma = ti, ta, tu\nma = ti, ta\nma = ti\n' | diff -u - actual
-          qemu-riscv64 build/jbocc -S --target linux-riscv logic.jbo > logic.S
+          qemu-riscv64 build/jbocc --eval "$(cat logic.jbo)" > logic.S
           riscv64-linux-gnu-gcc -nostdlib -static -march=rv64gc -mabi=lp64d logic.S -o logic
           qemu-riscv64 ./logic > actual
           printf 'true\ntrue\nfalse\n' | diff -u - actual
@@ -121,9 +121,9 @@ jobs:
       - name: Run the downloaded compiler on Windows ARM64
         shell: pwsh
         run: |
-          $lines = & .\compiler\jbocc.exe scope.jbo
+          $lines = & .\compiler\jbocc.exe --run scope.jbo
           if ($LASTEXITCODE -ne 0 -or ($lines -join '|') -ne 'ma = ti, ta, tu|ma = ti, ta|ma = ti') { throw 'Scope test failed' }
-          $asm = & .\compiler\jbocc.exe -S --target windows-arm64 logic.jbo
+          $asm = & .\compiler\jbocc.exe --eval (Get-Content -Raw logic.jbo)
           if ($LASTEXITCODE -ne 0 -or !($asm -match 'bl puts')) { throw 'Assembly test failed' }
 
   package-release:
