@@ -125,3 +125,85 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or ($lines -join '|') -ne 'ma = ti, ta, tu|ma = ti, ta|ma = ti') { throw 'Scope test failed' }
           $asm = & .\compiler\jbocc.exe -S --target windows-arm64 logic.jbo
           if ($LASTEXITCODE -ne 0 -or !($asm -match 'bl puts')) { throw 'Assembly test failed' }
+
+  package-release:
+    needs: [build, verify-windows-arm64]
+    if: github.event_name == 'push' && !github.event.deleted && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Identify version tags
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: jbocc-*
+          path: artifacts
+      - name: Check the seven packages and generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          for target in linux-x64 linux-arm64 linux-riscv macos-x64 macos-arm64; do
+            archive="jbocc-$target.tar.gz"
+            cp "artifacts/jbocc-$target/$archive" release/
+            tar -tzf "release/$archive" > members
+            for file in jbocc LICENSE argparse-LICENSE SOURCE.txt; do
+              grep -Fxq "./$file" members
+            done
+          done
+          for target in windows-x64 windows-arm64; do
+            (
+              cd "artifacts/jbocc-$target"
+              for file in jbocc.exe LICENSE argparse-LICENSE SOURCE.txt; do
+                test -s "$file"
+              done
+              zip -q "../../release/jbocc-$target.zip" jbocc.exe LICENSE argparse-LICENSE SOURCE.txt
+            )
+          done
+          cd release
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 7
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.tag != ''
+        with:
+          name: release-assets
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish-release:
+    needs: package-release
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.package-release.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release
+      - name: Publish GitHub Release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.package-release.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          flags=()
+          if [[ "${TAG%%+*}" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "jbocc $TAG" --generate-notes "${flags[@]}" \
+            *.tar.gz *.zip SHA256SUMS
