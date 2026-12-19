@@ -45,3 +45,25 @@ jobs:
       - name: Run RV64GC examples with QEMU
         if: matrix.target == 'linux-x64'
         run: python3 test-native.py linux-riscv
+      - name: Package tested compiler and licenses
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p dist package
+          cp LICENSE package/
+          cp vendor/argparse/LICENSE package/argparse-LICENSE
+          echo "Source under MPL 2.0: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > package/SOURCE.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cp build/Release/jbocc.exe package/
+            mv package/* dist/
+          else
+            cp build/jbocc package/
+            tar -czf "dist/jbocc-${{ matrix.target }}.tar.gz" -C package .
+          fi
+      - name: Upload jbocc for ${{ matrix.target }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: jbocc-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
