@@ -10,8 +10,17 @@ static void string_line(const char *line) {
     fprintf(assembly, "    .ascii \"%s\"\n", line);
 }
 
-static const char *names[] = {"linux-arm64", "macos-x64", "macos-arm64",
-                              "windows-x64", "windows-arm64", "linux-x64", "linux-riscv", "esp32-c3"};
+static const char *names[] = {
+    "linux-arm64", "macos-x64", "macos-arm64",
+    "windows-x64", "windows-arm64", "linux-x64", "linux-riscv", "sensecap-m4-square", "sensecap-multi", "linkstar-h68k-v2", "recomputer-j4012", "recomputer-j4012-super",
+    "rpi-armv6", "rpi-armv7", "rpi-arm64",
+    "esp8266", "esp8266-nodemcu", "esp8266-d1-mini", "esp32", "esp32-devkitc-32", "esp32-d1-mini", "esp32-st7789-19", "esp32-2432s028r", "esp32-c3", "xteink-x3", "esp32-c5",
+    "esp32-c6", "m5stack-nanoc6", "esp32-c6-watch", "esp32-p4", "esp32-p4-nano", "klayers-p4-eth",
+    "esp32-s3", "esp32-s3-n8r8", "esp32-s3-n16r8", "heltec-lora-v4", "thinknode-m2",
+    "waveshare-s3-watch", "waveshare-s3-epaper", "klayers-s3-349", "nano-esp32", "esp32-s3-eth-poe", "esp32-s3-cam-ov3660", "m5sticks3",
+    "rp2040", "rp2350-geek", "rp2350b-plus-w", "rp2350-matrix", "xiao-mg24", "xiao-samd21", "uno-r3", "uno-r4-wifi",
+    "uno-q-mpu", "uno-q-mcu", "microbit-wukong", "rak4631", "nrf54l15-dk", "an54lq-db-15", "an54lq-uat", "teensy2pp", "teensy41", "artemis-atp", "adf4351-rf", "nucleo-l010rb", "zynq-7010"
+};
 
 void print_targets(void) {
     for (size_t i = 0; i < sizeof names / sizeof *names; ++i) puts(names[i]);
@@ -32,6 +41,10 @@ const char *host_target(void) {
     return "linux-riscv";
 #elif defined(__linux__) && defined(__x86_64__)
     return "linux-x64";
+#elif defined(__linux__) && defined(__ARM_ARCH) && __ARM_ARCH >= 7
+    return "rpi-armv7";
+#elif defined(__linux__) && defined(__arm__)
+    return "rpi-armv6";
 #else
     return NULL;
 #endif
@@ -41,23 +54,65 @@ const char *target_triple(const char *target) {
     static const char *triples[] = {
         "aarch64-linux-gnu", "x86_64-apple-darwin", "arm64-apple-darwin",
         "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc",
-        "x86_64-linux-gnu", "riscv64-linux-gnu", "riscv32-unknown-elf"
+        "x86_64-linux-gnu", "riscv64-linux-gnu", "x86_64-linux-gnu", "aarch64-linux-gnu", "aarch64-linux-gnu", "aarch64-linux-gnu", "aarch64-linux-gnu",
+        "arm-linux-gnueabi", "arm-linux-gnueabihf", "aarch64-linux-gnu",
+        "xtensa-lx106-elf", "xtensa-lx106-elf", "xtensa-lx106-elf", "xtensa-esp32-elf", "xtensa-esp32-elf", "xtensa-esp32-elf", "xtensa-esp32-elf", "xtensa-esp32-elf", "riscv32-unknown-elf", "riscv32-unknown-elf", "riscv32-unknown-elf",
+        "riscv32-unknown-elf", "riscv32-unknown-elf", "riscv32-unknown-elf", "riscv32-unknown-elf", "riscv32-unknown-elf", "riscv32-unknown-elf",
+        "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf",
+        "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf", "xtensa-esp32s3-elf",
+        "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "avr", "arm-none-eabi",
+        "aarch64-linux-gnu", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "avr", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi", "arm-none-eabi"
     };
-    int i = lookup(target, names, 8);
+    int i = lookup(target, names, (int)(sizeof names / sizeof *names));
     return i < 0 ? NULL : triples[i];
 }
 
+static void emit_arm32_linux(int armv7) {
+    asm_line(".section .rodata\nLoutput:");
+    execute(0, string_line);
+    asm_line("    .byte 0\n.syntax unified");
+    asm_line(armv7 ? ".arch armv7-a" : ".arch armv6");
+    asm_line(".text\n.align 2\n.globl main\nmain:");
+    if (lines) {
+        asm_line("    push {fp, lr}\n    ldr r0, =Loutput\n    bl puts\n    pop {fp, lr}");
+    }
+    asm_line("    mov r0, #0\n    bx lr\n.section .note.GNU-stack,\"\",%progbits");
+}
+
 int emit_target(const char *target) {
-    if (target && !strcmp(target, "esp32-c3")) return emit_esp32c3();
     if (!target) target = host_target();
     if (!target) {
         fputs("Error: unsupported host, specify --target NAME\n", stderr);
         return 2;
     }
-    if (!strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv")) {
+    if (!strcmp(target, "esp8266") || !strcmp(target, "esp8266-nodemcu") || !strcmp(target, "esp8266-d1-mini")) return emit_esp8266();
+    if (!strcmp(target, "esp32") || !strcmp(target, "esp32-devkitc-32") || !strcmp(target, "esp32-d1-mini") || !strcmp(target, "esp32-st7789-19") || !strcmp(target, "esp32-2432s028r")) return emit_esp32_lx6();
+    if (!strcmp(target, "esp32-c3") || !strcmp(target, "xteink-x3")) return emit_esp32(0);
+    if (!strcmp(target, "esp32-c6") || !strcmp(target, "m5stack-nanoc6") || !strcmp(target, "esp32-c6-watch"))
+        return emit_esp32(1);
+    if (!strcmp(target, "esp32-c5")) return emit_esp32(2);
+    if (!strcmp(target, "esp32-p4") || !strcmp(target, "esp32-p4-nano") || !strcmp(target, "klayers-p4-eth")) return emit_esp32(3);
+    if (!strcmp(target, "esp32-s3") || !strcmp(target, "esp32-s3-n8r8") ||
+        !strcmp(target, "esp32-s3-n16r8") || !strcmp(target, "heltec-lora-v4") ||
+        !strcmp(target, "thinknode-m2") || !strcmp(target, "waveshare-s3-watch") ||
+        !strcmp(target, "waveshare-s3-epaper") || !strcmp(target, "klayers-s3-349") ||
+        !strcmp(target, "nano-esp32") || !strcmp(target, "esp32-s3-eth-poe") || !strcmp(target, "esp32-s3-cam-ov3660") || !strcmp(target, "m5sticks3"))
+        return emit_esp32s3();
+    if (!strcmp(target, "rp2040") || !strcmp(target, "rp2350-geek") || !strcmp(target, "rp2350b-plus-w") || !strcmp(target, "rp2350-matrix") || !strcmp(target, "xiao-mg24") || !strcmp(target, "xiao-samd21") ||
+        !strcmp(target, "uno-r4-wifi") || !strcmp(target, "uno-q-mcu") ||
+        !strcmp(target, "microbit-wukong") || !strcmp(target, "rak4631") ||
+        !strcmp(target, "nrf54l15-dk") || !strcmp(target, "an54lq-db-15") || !strcmp(target, "an54lq-uat") || !strcmp(target, "teensy41") ||
+        !strcmp(target, "artemis-atp") || !strcmp(target, "adf4351-rf") || !strcmp(target, "nucleo-l010rb"))
+        return emit_arm_mcu(target);
+    if (!strcmp(target, "uno-r3") || !strcmp(target, "teensy2pp")) return emit_avr();
+    if (!strcmp(target, "zynq-7010")) return emit_zynq();
+    if (!strcmp(target, "rpi-armv6")) { emit_arm32_linux(0); return 0; }
+    if (!strcmp(target, "rpi-armv7")) { emit_arm32_linux(1); return 0; }
+    if (!strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv") || !strcmp(target, "sensecap-m4-square")) {
         emit_linux(!strcmp(target, "linux-riscv"));
         return 0;
     }
+    if (!strcmp(target, "rpi-arm64") || !strcmp(target, "uno-q-mpu") || !strcmp(target, "sensecap-multi") || !strcmp(target, "linkstar-h68k-v2") || !strcmp(target, "recomputer-j4012") || !strcmp(target, "recomputer-j4012-super")) target = "linux-arm64";
     int id = lookup(target, names, 5);
     if (id < 0) {
         fprintf(stderr, "unknown assembly target: %s\n", target);

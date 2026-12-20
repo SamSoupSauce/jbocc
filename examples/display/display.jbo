@@ -1,0 +1,15 @@
+# Standard ESP32-C6 SPI ST7789 (240x240) display example.
+# For SSD1306 (128x64 I2C OLED), use .display .i2c(sda, scl). and .display .init(0).
+# For ILI9341 (240x320 SPI TFT), use .display .init(2).
+
+sclk = 18.
+mosi = 19.
+cs = 20.
+dc = 21.
+rst = 22.
+
+.display .spi(sclk, mosi, cs, dc, rst).
+.display .init(1).
+.display .clear(0).
+.display .rect(40, 40, 160, 160, 63488).
+.display .pixel(120, 120, 65535).

@@ -120,23 +120,105 @@ static int build(enum Stage stage, const char *target, const char *input,
     }
     const char *host = host_target();
     int cross = !host || strcmp(host, target);
-    int c3 = !strcmp(target, "esp32-c3");
-    int bare = !strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv");
-    const char *driver = getenv(cross ? "JBOCC_CLANG" : "JBOCC_CC");
-    if (!driver || !*driver) driver = cross || strncmp(target,"linux-",6) ? "clang" : "cc";
+    int esp8266 = !strcmp(target, "esp8266") || !strcmp(target, "esp8266-nodemcu") || !strcmp(target, "esp8266-d1-mini");
+    int esp32_orig = !strcmp(target, "esp32") || !strcmp(target, "esp32-devkitc-32") || !strcmp(target, "esp32-d1-mini") || !strcmp(target, "esp32-st7789-19") || !strcmp(target, "esp32-2432s028r");
+    int c3 = !strcmp(target, "esp32-c3") || !strcmp(target, "xteink-x3");
+    int c5 = !strcmp(target, "esp32-c5");
+    int c6 = !strcmp(target, "esp32-c6") || !strcmp(target, "m5stack-nanoc6") || !strcmp(target, "esp32-c6-watch");
+    int p4 = !strcmp(target, "esp32-p4") || !strcmp(target, "esp32-p4-nano") || !strcmp(target, "klayers-p4-eth");
+    int s3 = !strcmp(target, "esp32-s3") || !strcmp(target, "esp32-s3-n8r8") ||
+             !strcmp(target, "esp32-s3-n16r8") || !strcmp(target, "heltec-lora-v4") ||
+             !strcmp(target, "thinknode-m2") || !strcmp(target, "waveshare-s3-watch") ||
+             !strcmp(target, "waveshare-s3-epaper") || !strcmp(target, "klayers-s3-349") ||
+             !strcmp(target, "nano-esp32") || !strcmp(target, "esp32-s3-eth-poe") || !strcmp(target, "esp32-s3-cam-ov3660") || !strcmp(target, "m5sticks3");
+    int esp_rv = c3 || c5 || c6 || p4;
+    int avr = !strcmp(target, "uno-r3") || !strcmp(target, "teensy2pp");
+    int arm_mcu = !strcmp(target, "rp2040") || !strcmp(target, "rp2350-geek") || !strcmp(target, "rp2350b-plus-w") || !strcmp(target, "rp2350-matrix") || !strcmp(target, "xiao-mg24") || !strcmp(target, "xiao-samd21") ||
+                  !strcmp(target, "uno-r4-wifi") || !strcmp(target, "uno-q-mcu") ||
+                  !strcmp(target, "microbit-wukong") || !strcmp(target, "rak4631") ||
+                  !strcmp(target, "nrf54l15-dk") || !strcmp(target, "an54lq-db-15") || !strcmp(target, "an54lq-uat") || !strcmp(target, "teensy41") ||
+                  !strcmp(target, "artemis-atp") || !strcmp(target, "adf4351-rf") || !strcmp(target, "nucleo-l010rb");
+    int zynq = !strcmp(target, "zynq-7010");
+    int bare = !strcmp(target, "linux-x64") || !strcmp(target, "linux-riscv") || !strcmp(target, "sensecap-m4-square");
+    const char *driver = NULL;
+    if (s3) {
+        driver = getenv("JBOCC_XTENSA_CC");
+        if (!driver || !*driver) driver = "xtensa-esp32s3-elf-gcc";
+    } else if (esp32_orig) {
+        driver = getenv("JBOCC_XTENSA_ESP32_CC");
+        if (!driver || !*driver) driver = "xtensa-esp32-elf-gcc";
+    } else if (esp8266) {
+        driver = getenv("JBOCC_XTENSA_LX106_CC");
+        if (!driver || !*driver) driver = "xtensa-lx106-elf-gcc";
+    } else if (avr) {
+        driver = getenv("JBOCC_AVR_CC");
+        if (!driver || !*driver) driver = "avr-gcc";
+    } else if (arm_mcu || zynq) {
+        driver = getenv("JBOCC_ARM_CC");
+        if (!driver || !*driver) driver = "arm-none-eabi-gcc";
+    } else {
+        driver = getenv(cross ? "JBOCC_CLANG" : "JBOCC_CC");
+        if (!driver || !*driver) driver = cross || strncmp(target,"linux-",6) ? "clang" : "cc";
+    }
     const char *args[24] = {driver};
     int n = 1;
-    if (cross) {
-        args[n++] = "-target";
-        args[n++] = target_triple(target);
-        if ((bare || c3) && stage == LINK) args[n++] = "-fuse-ld=lld";
-    }
-    if (c3) {
-        args[n++] = "-march=rv32imc";
-        args[n++] = "-mabi=ilp32";
+    if (s3) {
+        args[n++] = "-mlongcalls";
+        args[n++] = "-mtext-section-literals";
         if (stage == LINK) {
             args[n++] = "-nostdlib";
-            args[n++] = "-Wl,-Ttext=0x40380000,-Tdata=0x3fc90000,--no-relax";
+            args[n++] = "-Wl,-Ttext=0x40378000,-Tdata=0x3fc98000";
+        }
+    } else if (esp8266) {
+        args[n++] = "-mlongcalls";
+        args[n++] = "-mtext-section-literals";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = "-Wl,-Ttext=0x40100000,-Tdata=0x3ffe8000";
+        }
+    } else if (esp32_orig) {
+        args[n++] = "-mlongcalls";
+        args[n++] = "-mtext-section-literals";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = "-Wl,-Ttext=0x40080000,-Tdata=0x3ffb0000";
+        }
+    } else if (avr) {
+        args[n++] = !strcmp(target, "teensy2pp") ? "-mmcu=at90usb1286" : "-mmcu=atmega328p";
+        if (stage == LINK) args[n++] = "-nostdlib";
+    } else if (arm_mcu) {
+        args[n++] = (!strcmp(target, "rp2040") || !strcmp(target, "nucleo-l010rb") || !strcmp(target, "xiao-samd21")) ? "-mcpu=cortex-m0plus"
+                  : !strcmp(target, "teensy41") ? "-mcpu=cortex-m7"
+                  : (!strcmp(target, "rp2350-geek") || !strcmp(target, "rp2350b-plus-w") || !strcmp(target, "rp2350-matrix") || !strcmp(target, "xiao-mg24") ||
+                     !strcmp(target, "uno-q-mcu") || !strcmp(target, "nrf54l15-dk") || !strcmp(target, "an54lq-db-15") || !strcmp(target, "an54lq-uat")) ? "-mcpu=cortex-m33"
+                  : "-mcpu=cortex-m4";
+        args[n++] = "-mthumb";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = (!strcmp(target, "rp2040") || !strcmp(target, "rp2350-geek") || !strcmp(target, "rp2350b-plus-w") || !strcmp(target, "rp2350-matrix")) ? "-Wl,-Ttext=0x20000000"
+                      : !strcmp(target, "teensy41") ? "-Wl,-Ttext=0x60000000"
+                      : (!strcmp(target, "xiao-mg24") || !strcmp(target, "uno-q-mcu") || !strcmp(target, "adf4351-rf") || !strcmp(target, "nucleo-l010rb")) ? "-Wl,-Ttext=0x08000000"
+                      : "-Wl,-Ttext=0x00000000";
+        }
+    } else if (zynq) {
+        args[n++] = "-mcpu=cortex-a9";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = "-Wl,-Ttext=0x00100000";
+        }
+    } else if (cross) {
+        args[n++] = "-target";
+        args[n++] = target_triple(target);
+        if ((bare || esp_rv) && stage == LINK) args[n++] = "-fuse-ld=lld";
+    }
+    if (esp_rv) {
+        args[n++] = c3 ? "-march=rv32imc" : p4 ? "-march=rv32imafc" : "-march=rv32imac";
+        args[n++] = p4 ? "-mabi=ilp32f" : "-mabi=ilp32";
+        if (stage == LINK) {
+            args[n++] = "-nostdlib";
+            args[n++] = c3 ? "-Wl,-Ttext=0x40380000,-Tdata=0x3fc90000,--no-relax"
+                      : p4 ? "-Wl,-Ttext=0x4ff00000,-Tdata=0x4ff10000,--no-relax"
+                      : "-Wl,-Ttext=0x40800000,-Tdata=0x40810000,--no-relax";
         }
     } else if (!strcmp(target, "linux-riscv")) {
         args[n++] = "-march=rv64gc";
@@ -159,7 +241,7 @@ static int build(enum Stage stage, const char *target, const char *input,
 }
 
 /* The ROM consumes an Espressif image, not a raw ELF or flat text dump. */
-static int firmware(const char *input, const char *output, int object_input) {
+static int firmware(const char *target, const char *input, const char *output, int object_input) {
     if (same_file(input,output)) {
         fputs("Error: output would overwrite input\n",stderr);
         return 2;
@@ -177,12 +259,31 @@ static int firmware(const char *input, const char *output, int object_input) {
     if (fd < 0) { perror("temporary ELF"); return 1; }
     close(fd);
 #endif
-    int result = build(LINK,"esp32-c3",input,elf,object_input);
+    const char *chip = (!strncmp(target, "esp32-s3", 8) || !strcmp(target, "heltec-lora-v4") ||
+                        !strcmp(target, "thinknode-m2") || !strcmp(target, "waveshare-s3-watch") ||
+                        !strcmp(target, "waveshare-s3-epaper") || !strcmp(target, "klayers-s3-349") ||
+                        !strcmp(target, "nano-esp32") || !strcmp(target, "m5sticks3")) ? "esp32s3"
+                     : (!strcmp(target, "esp32-c6") || !strcmp(target, "m5stack-nanoc6") ||
+                        !strcmp(target, "esp32-c6-watch")) ? "esp32c6"
+                     : !strcmp(target, "esp32-c5") ? "esp32c5"
+                     : (!strcmp(target, "esp32-p4") || !strcmp(target, "esp32-p4-nano") || !strcmp(target, "klayers-p4-eth")) ? "esp32p4"
+                     : (!strcmp(target, "esp8266") || !strcmp(target, "esp8266-nodemcu") || !strcmp(target, "esp8266-d1-mini")) ? "esp8266"
+                     : (!strcmp(target, "esp32") || !strcmp(target, "esp32-devkitc-32") || !strcmp(target, "esp32-d1-mini") || !strcmp(target, "esp32-st7789-19") || !strcmp(target, "esp32-2432s028r")) ? "esp32" : "esp32c3";
+    const char *flash_size = !strcmp(target, "waveshare-s3-watch") ? "32MB"
+                           : (!strcmp(target, "esp32-s3-n16r8") || !strcmp(target, "heltec-lora-v4") ||
+                              !strcmp(target, "thinknode-m2") || !strcmp(target, "esp32-p4") || !strcmp(target, "esp32-p4-nano") || !strcmp(target, "klayers-p4-eth") ||
+                              !strcmp(target, "waveshare-s3-epaper") || !strcmp(target, "klayers-s3-349") ||
+                              !strcmp(target, "xteink-x3") || !strcmp(target, "nano-esp32") ||
+                              !strcmp(target, "esp32-s3-eth-poe") || !strcmp(target, "esp32-s3-cam-ov3660") || !strcmp(target, "esp32-c6-watch") ||
+                              !strcmp(target, "esp32-st7789-19")) ? "16MB"
+                           : (!strcmp(target, "esp32-s3-n8r8") || !strcmp(target, "esp32-c5") || !strcmp(target, "m5sticks3")) ? "8MB"
+                           : "4MB";
+    int result = build(LINK,target,input,elf,object_input);
     if (!result) {
         const char *tool = getenv("JBOCC_ESPTOOL");
         if (!tool || !*tool) tool = "esptool";
-        const char *args[] = {tool, "--chip", "esp32c3", "elf2image",
-            "--flash-mode", "dio", "--flash-freq", "40m", "--flash-size", "4MB",
+        const char *args[] = {tool, "--chip", chip, "elf2image",
+            "--flash-mode", "dio", "--flash-freq", "40m", "--flash-size", flash_size,
             "-o", output, elf, NULL};
         result = invoke(args);
     }
@@ -197,8 +298,12 @@ int drive(enum Stage stage, const char *target, const char *input,
         fprintf(stderr, "Error: unknown target %s (see --list-targets)\n", target ? target : "host");
         return 2;
     }
-    int c3 = !strcmp(target,"esp32-c3");
-    if (c3 && !output && stage == LINK) output = "a.bin";
+    int esp = !strncmp(target,"esp32",5) || !strcmp(target,"esp8266") || !strcmp(target,"esp8266-nodemcu") || !strcmp(target,"esp8266-d1-mini") ||
+              !strcmp(target,"heltec-lora-v4") || !strcmp(target,"thinknode-m2") ||
+              !strcmp(target,"waveshare-s3-watch") || !strcmp(target,"waveshare-s3-epaper") ||
+              !strcmp(target,"klayers-s3-349") || !strcmp(target,"nano-esp32") ||
+              !strcmp(target,"m5stack-nanoc6") || !strcmp(target,"xteink-x3") || !strcmp(target,"m5sticks3") || !strcmp(target,"klayers-p4-eth");
+    if (esp && !output && stage == LINK) output = "a.bin";
     if (!output && stage == LINK) output = !strncmp(target, "windows-", 8) ? "a.exe" : "a.out";
     char *name = NULL;
     if (!output) {
@@ -218,9 +323,9 @@ int drive(enum Stage stage, const char *target, const char *input,
         output[0] == '@' || (object_input && (input[0] == '-' || input[0] == '@'))) {
         fputs("Error: invalid driver path (use ./ for special file names)\n", stderr);
         result = 2;
-    } else if (c3 && stage == LINK &&
+    } else if (esp && stage == LINK &&
                (strlen(output) < 4 || strcmp(output + strlen(output)-4, ".elf"))) {
-        result = firmware(input,output,object_input);
+        result = firmware(target,input,output,object_input);
     } else result = build(stage, target, input, output, object_input);
     free(name);
     return result;

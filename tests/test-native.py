@@ -10,14 +10,14 @@ windows = os.name == "nt"
 compiler = Path("build/Release/jbocc.exe" if windows else "build/jbocc")
 clang = os.getenv("CLANG", "clang")
 cases = [
-    ("functions", [], "42\n25\n36\n"),
-    ("math", [], "16\n1.6\n2\n2\n11\ntrue\n12\n13\n8\nfalse\n8\n"),
-    ("scope", [], "ma = ti, ta, tu\nma = ti, ta\nma = ti\n"),
-    ("example", [], "yes\nma = mi\nunknown\nma = ti\n"),
-    ("logic", [], "true\ntrue\nfalse\n"),
-    ("natural", [], "yes\nyes\nunknown\nyes\nyes\nunknown\n"),
-    ("print", [], "mi citka ti\n"),
-    ("print", ["-e"], "I eat this.\n"),
+    ("examples/functions/functions", [], "42\n25\n36\n"),
+    ("examples/math/math", [], "16\n1.6\n2\n2\n11\ntrue\n12\n13\n8\nfalse\n8\n"),
+    ("examples/scope/scope", [], "ma = ti, ta, tu\nma = ti, ta\nma = ti\n"),
+    ("examples/example/example", [], "yes\nma = mi\nunknown\nma = ti\n"),
+    ("examples/logic/logic", [], "true\ntrue\nfalse\n"),
+    ("examples/natural/natural", [], "yes\nyes\nunknown\nyes\nyes\nunknown\n"),
+    ("examples/print/print", [], "mi citka ti\n"),
+    ("examples/print/print", ["-e"], "I eat this.\n"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)

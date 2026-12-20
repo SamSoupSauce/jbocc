@@ -4,7 +4,7 @@ project(jbocc LANGUAGES C)
 add_library(argparse STATIC vendor/argparse/argparse.c)
 target_include_directories(argparse PUBLIC vendor/argparse)
 
-add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/natural.c src/backend.c src/print.c src/esp32c3.c src/targets.c src/wasm.c)
+add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/natural.c src/backend.c src/print.c src/esp8266.c src/esp32.c src/esp32_lx6.c src/esp32s3.c src/arm_mcu.c src/avr.c src/zynq.c src/targets.c src/wasm.c)
 target_link_libraries(jbocc PRIVATE argparse)
 if(NOT MSVC)
     target_link_libraries(jbocc PRIVATE m)
@@ -18,7 +18,7 @@ endif()
 include(CTest)
 if(BUILD_TESTING AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
     add_test(NAME compiler_regression
-        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/test.sh" "$<TARGET_FILE:jbocc>"
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/test.sh" "$<TARGET_FILE:jbocc>"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
@@ -26,11 +26,11 @@ if(BUILD_TESTING)
     find_program(NODE_EXECUTABLE node)
     if(NODE_EXECUTABLE)
         add_test(NAME portable_wasm COMMAND "${CMAKE_COMMAND}" "-Dnode=${NODE_EXECUTABLE}"
-                 "-Dcompiler=$<TARGET_FILE:jbocc>" -P "${CMAKE_CURRENT_SOURCE_DIR}/test-wasm.cmake")
+                 "-Dcompiler=$<TARGET_FILE:jbocc>" -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/test-wasm.cmake")
     endif()
     find_program(CLANG_EXECUTABLE clang)
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CLANG_EXECUTABLE)
-        add_test(NAME assemble_targets COMMAND sh targets.sh "$<TARGET_FILE:jbocc>" "${CLANG_EXECUTABLE}"
+        add_test(NAME assemble_targets COMMAND sh tests/targets.sh "$<TARGET_FILE:jbocc>" "${CLANG_EXECUTABLE}"
                  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     endif()
 endif()
@@ -38,7 +38,7 @@ endif()
 if(BUILD_TESTING)
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
-        add_test(NAME math COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test-math.py" "$<TARGET_FILE:jbocc>")
+        add_test(NAME math COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test-math.py" "$<TARGET_FILE:jbocc>")
     endif()
 endif()
 
@@ -46,9 +46,24 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND CLANG_EXECUTABLE)
     find_program(ESPTOOL_EXECUTABLE esptool)
     find_program(LLD_EXECUTABLE ld.lld)
     if(ESPTOOL_EXECUTABLE AND LLD_EXECUTABLE)
-        add_test(NAME esp32c3 COMMAND "${Python3_EXECUTABLE}" test-esp32c3.py
+        add_test(NAME esp32c3 COMMAND "${Python3_EXECUTABLE}" tests/test-esp32c3.py
                  "$<TARGET_FILE:jbocc>" "${ESPTOOL_EXECUTABLE}"
                  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
         set_tests_properties(esp32c3 PROPERTIES ENVIRONMENT "JBOCC_CLANG=${CLANG_EXECUTABLE}")
+        add_test(NAME esp32c6 COMMAND "${Python3_EXECUTABLE}" tests/test-esp32c6.py
+                 "$<TARGET_FILE:jbocc>" "${ESPTOOL_EXECUTABLE}"
+                 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(esp32c6 PROPERTIES ENVIRONMENT "JBOCC_CLANG=${CLANG_EXECUTABLE}")
+    endif()
+endif()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    find_program(ESPTOOL_EXECUTABLE esptool)
+    find_program(XTENSA_S3_GCC xtensa-esp32s3-elf-gcc)
+    if(ESPTOOL_EXECUTABLE AND XTENSA_S3_GCC)
+        add_test(NAME esp32s3 COMMAND "${Python3_EXECUTABLE}" tests/test-esp32s3.py
+                 "$<TARGET_FILE:jbocc>" "${ESPTOOL_EXECUTABLE}"
+                 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+        set_tests_properties(esp32s3 PROPERTIES ENVIRONMENT "JBOCC_XTENSA_CC=${XTENSA_S3_GCC}")
     endif()
 endif()

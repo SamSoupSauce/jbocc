@@ -1,0 +1,10 @@
+# Arduino UNO R4 WiFi (Renesas RA4M1) 12x8 LED Matrix demo.
+
+.matrix .clear().
+.matrix .set(0, 0, 1).
+.matrix .set(3, 5, 1).
+.matrix .set(3, 6, 1).
+.matrix .set(4, 5, 1).
+.matrix .set(4, 6, 1).
+.matrix .set(7, 11, 1).
+.matrix .show().

@@ -27,11 +27,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install RISC-V test tools
+      - name: Install cross-compilation and test tools
         if: matrix.target == 'linux-x64'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld qemu-user
+          sudo apt-get install -y clang lld qemu-user gcc-arm-none-eabi gcc-avr avr-libc
       - name: Install RISC-V cross toolchain
         if: matrix.target == 'linux-riscv'
         run: |
@@ -58,9 +58,9 @@ jobs:
         run: |
           set -eu
           riscv64-linux-gnu-readelf -h build/jbocc | grep 'RISC-V'
-          qemu-riscv64 build/jbocc --run scope.jbo > actual
+          qemu-riscv64 build/jbocc --run examples/scope/scope.jbo > actual
           printf 'ma = ti, ta, tu\nma = ti, ta\nma = ti\n' | diff -u - actual
-          qemu-riscv64 build/jbocc -S -o - --eval "$(cat logic.jbo)" > logic.S
+          qemu-riscv64 build/jbocc -S -o - --eval "$(cat examples/logic/logic.jbo)" > logic.S
           riscv64-linux-gnu-gcc -nostdlib -static -march=rv64gc -mabi=lp64d logic.S -o logic
           qemu-riscv64 ./logic > actual
           printf 'true\ntrue\nfalse\n' | diff -u - actual
@@ -75,14 +75,14 @@ jobs:
         if: ${{ !matrix.cross }}
         run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
       - name: Compile and run native examples
-        run: python3 test-native.py ${{ matrix.target }}
+        run: python3 tests/test-native.py ${{ matrix.target }}
         if: runner.os != 'Windows' && matrix.cross != true
       - name: Compile and run Windows examples
         if: matrix.target == 'windows-x64'
-        run: python test-native.py windows-x64
+        run: python tests/test-native.py windows-x64
       - name: Run RV64GC examples with QEMU
         if: matrix.target == 'linux-x64'
-        run: python3 test-native.py linux-riscv
+        run: python3 tests/test-native.py linux-riscv
       - name: Package tested compiler and licenses
         shell: bash
         run: |
@@ -121,9 +121,9 @@ jobs:
       - name: Run the downloaded compiler on Windows ARM64
         shell: pwsh
         run: |
-          $lines = & .\compiler\jbocc.exe --run scope.jbo
+          $lines = & .\compiler\jbocc.exe --run examples/scope/scope.jbo
           if ($LASTEXITCODE -ne 0 -or ($lines -join '|') -ne 'ma = ti, ta, tu|ma = ti, ta|ma = ti') { throw 'Scope test failed' }
-          $asm = & .\compiler\jbocc.exe -S -o - --eval (Get-Content -Raw logic.jbo)
+          $asm = & .\compiler\jbocc.exe -S -o - --eval (Get-Content -Raw examples/logic/logic.jbo)
           if ($LASTEXITCODE -ne 0 -or !($asm -match 'bl puts')) { throw 'Assembly test failed' }
 
   package-release:

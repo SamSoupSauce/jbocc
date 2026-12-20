@@ -213,35 +213,388 @@ static Function *find_function(const char *name, size_t limit) {
     return NULL;
 }
 
-static int builtin(const char *name) {
-    static const char *names[] = {".gpio .output", ".gpio .high", ".gpio .low", ".delay"};
-    int i = lookup(name,names,4);
-    return i < 0 ? 0 : PIN_OUT+i;
+typedef struct { const char *name; int op; size_t arity; } Builtin;
+static const Builtin *find_builtin(const char *name) {
+    static const Builtin table[] = {
+        {".gpio .output",  PIN_OUT,      1},
+        {".gpio .high",    PIN_HIGH,     1},
+        {".gpio .low",     PIN_LOW,      1},
+        {".delay",         WAIT_MS,      1},
+        {".cam .sccb",     CAM_SCCB,     2},
+        {".cam .sync",     CAM_SYNC,     4},
+        {".cam .data",     CAM_DATA,     8},
+        {".cam .sensor",   CAM_SENSOR,   1},
+        {".cam .init",     CAM_INIT,     1},
+        {".cam .reg",      CAM_REG,      3},
+        {".cam .capture",  CAM_CAPTURE,  0},
+        {".display .spi",  DISP_SPI,     5},
+        {".display .i2c",  DISP_I2C,     2},
+        {".display .init", DISP_INIT,    1},
+        {".display .clear",DISP_CLEAR,   1},
+        {".display .pixel",DISP_PIXEL,   3},
+        {".display .rect", DISP_RECT,    5},
+        {".antenna .mode", ANTENNA_MODE, 2},
+        {".matrix .set",   MATRIX_SET,   3},
+        {".matrix .clear", MATRIX_CLEAR, 0},
+        {".matrix .show",  MATRIX_SHOW,  0},
+        {".rf .init",       RF_INIT,      1},
+        {".rf .reg",        RF_REG,       2},
+        {".lora .spi",      LORA_SPI,     7},
+        {".lora .init",     LORA_INIT,    1},
+        {".lora .tx",       LORA_TX,      2},
+        {".servo .set",     SERVO_SET,    2},
+        {".motor .set",     MOTOR_SET,    2},
+    };
+    for (size_t i = 0; i < sizeof table / sizeof *table; ++i)
+        if (!strcmp(name, table[i].name)) return &table[i];
+    return NULL;
 }
 
-static Value device_call(Parser *p, int op, Value arg) {
-    static unsigned configured;
-    if (!integer(arg.n)) return fail(p,"hardware arguments must be integers");
-    int n = (int)arg.n;
+static int is_s3_target(const char *t) {
+    return t && (!strcmp(t,"esp32-s3") || !strcmp(t,"esp32-s3-n8r8") ||
+                 !strcmp(t,"esp32-s3-n16r8") || !strcmp(t,"heltec-lora-v4") ||
+                 !strcmp(t,"thinknode-m2") || !strcmp(t,"waveshare-s3-watch") ||
+                 !strcmp(t,"waveshare-s3-epaper") || !strcmp(t,"klayers-s3-349") ||
+                 !strcmp(t,"nano-esp32") || !strcmp(t,"esp32-s3-eth-poe") || !strcmp(t,"esp32-s3-cam-ov3660") || !strcmp(t,"m5sticks3"));
+}
+
+static int valid_s3_gpio(int n) {
+    return n >= 0 && n <= 48 && ((0x000187c00027fffeULL & (1ULL << n)) != 0);
+}
+
+static int valid_esp32_gpio(int n) {
+    /* Output-capable ESP32-WROOM-32 GPIOs (exclude flash 6..11, UART0 1/3, input-only 34..39). */
+    return n >= 0 && n <= 33 && ((0x000000030eeff034ULL & (1ULL << n)) != 0);
+}
+
+static int valid_c5_gpio(int n) {
+    /* ESP32-C5 safe GPIOs (exclude strapping/USB/UART0/flash). */
+    return n >= 0 && n <= 28 && ((0x0000000007c3c7cfULL & (1ULL << n)) != 0);
+}
+
+static int valid_c6_gpio(int n) {
+    return n >= 0 && n <= 30 && ((0x0000000000fc4ccfULL & (1ULL << n)) != 0);
+}
+
+static int valid_c3_gpio(int n) {
+    return n >= 0 && n <= 10 && ((0x00000000000004fbULL & (1ULL << n)) != 0);
+}
+
+static int valid_pin_for_target(int n, const char *t, const char **err) {
+    if (is_s3_target(t)) {
+        *err = "use ESP32-S3 GPIO 1..18, 21, 38..42, 47 or 48";
+        return valid_s3_gpio(n);
+    }
+    if (t && (!strcmp(t,"esp32-c6") || !strcmp(t,"m5stack-nanoc6") || !strcmp(t,"esp32-c6-watch"))) {
+        *err = "use GPIO 0, 1, 2, 3, 6, 7, 10, 11, 14 or 18..23";
+        return valid_c6_gpio(n);
+    }
+    if (t && (!strcmp(t,"esp32-p4") || !strcmp(t,"esp32-p4-nano") || !strcmp(t,"klayers-p4-eth"))) {
+        *err = "use ESP32-P4 GPIO 0..54";
+        return n >= 0 && n <= 54;
+    }
+    if (t && !strcmp(t,"uno-q-mcu")) {
+        *err = "use STM32U585 GPIO 0..15 (PA0..PA15)";
+        return n >= 0 && n <= 15;
+    }
+    if (t && !strcmp(t,"artemis-atp")) {
+        *err = "use SparkFun Artemis ATP pin 0..47";
+        return n >= 0 && n <= 47;
+    }
+    if (t && !strcmp(t,"adf4351-rf")) {
+        *err = "use ADF4351 RF board GPIO 0..15";
+        return n >= 0 && n <= 15;
+    }
+    if (t && !strcmp(t,"nucleo-l010rb")) {
+        *err = "use STM32L010RB GPIO 0..15 (PA0..PA15)";
+        return n >= 0 && n <= 15;
+    }
+    if (t && !strcmp(t,"microbit-wukong")) {
+        *err = "use micro:bit nRF52833 P0 pin 0..31";
+        return n >= 0 && n <= 31;
+    }
+    if (t && (!strcmp(t,"esp8266") || !strcmp(t,"esp8266-nodemcu") || !strcmp(t,"esp8266-d1-mini"))) {
+        *err = "use ESP8266 GPIO 0, 2, 4, 5, 12, 13, 14, 15 or 16";
+        return n >= 0 && n <= 16 && ((0x1f035u & (1u << n)) != 0);
+    }
+    if (t && !strcmp(t,"rak4631")) {
+        *err = "use RAK4631 nRF52840 GPIO 0..47";
+        return n >= 0 && n <= 47;
+    }
+    if (t && !strcmp(t,"esp32-c5")) {
+        *err = "use ESP32-C5 GPIO 0..3, 6..10, 14..17 or 22..26";
+        return valid_c5_gpio(n);
+    }
+    if (t && (!strcmp(t,"esp32-c3") || !strcmp(t,"xteink-x3"))) {
+        *err = "use GPIO 0, 1, 3, 4, 5, 6, 7 or 10";
+        return valid_c3_gpio(n);
+    }
+    if (t && (!strcmp(t,"nrf54l15-dk") || !strcmp(t,"an54lq-db-15") || !strcmp(t,"an54lq-uat"))) {
+        *err = "use nRF54L15 GPIO 0..31";
+        return n >= 0 && n <= 31;
+    }
+    if (t && !strcmp(t,"teensy41")) {
+        *err = "use Teensy 4.1 pin 0..41";
+        return n >= 0 && n <= 41;
+    }
+    if (t && (!strcmp(t,"esp32") || !strcmp(t,"esp32-devkitc-32") || !strcmp(t,"esp32-d1-mini") || !strcmp(t,"esp32-st7789-19") || !strcmp(t,"esp32-2432s028r"))) {
+        *err = "use ESP32 GPIO 2, 4, 5, 12..19, 21..23, 25..27, 32 or 33";
+        return valid_esp32_gpio(n);
+    }
+    if (t && (!strcmp(t,"rp2040") || !strcmp(t,"rp2350-geek") || !strcmp(t,"rp2350b-plus-w") || !strcmp(t,"rp2350-matrix"))) {
+        *err = "use RP2040/RP2350 GPIO 0..29";
+        return n >= 0 && n <= 29;
+    }
+    if (t && !strcmp(t,"xiao-mg24")) {
+        *err = "use XIAO MG24 pin 0..19";
+        return n >= 0 && n <= 19;
+    }
+    if (t && !strcmp(t,"xiao-samd21")) {
+        *err = "use XIAO SAMD21 pin 0..10";
+        return n >= 0 && n <= 10;
+    }
+    if (t && !strcmp(t,"uno-r3")) {
+        *err = "use Arduino UNO R3 pin 0..19 (D0..D13, A0..A5)";
+        return n >= 0 && n <= 19;
+    }
+    if (t && !strcmp(t,"teensy2pp")) {
+        *err = "use Teensy 2.0++ pin 0..19 (PORTD/B/C)";
+        return n >= 0 && n <= 19;
+    }
+    if (t && !strcmp(t,"uno-r4-wifi")) {
+        *err = "use Arduino UNO R4 WiFi pin 0..19 (D0..D13, A0..A5)";
+        return n >= 0 && n <= 19;
+    }
+    if (t && !strcmp(t,"zynq-7010")) {
+        *err = "use Zynq-7010 MIO GPIO 0..53";
+        return n >= 0 && n <= 53;
+    }
+    *err = "use a supported GPIO pin for the selected target";
+    return n >= 0 && n <= 53;
+}
+
+static Value device_call(Parser *p, int op, Value *args, size_t nargs) {
+    static uint64_t configured, cam_pins;
+    int vals[MAX_ARGS];
+    for (size_t i = 0; i < nargs; ++i) {
+        if (!integer(args[i].n)) return fail(p,"hardware arguments must be integers");
+        vals[i] = (int)args[i].n;
+    }
+    Instruction ins = {op, 0, 0, 0};
     if (op == WAIT_MS) {
+        int n = vals[0];
         if (n < 0 || n > 60000) return fail(p,"delay must be 0..60000 milliseconds");
-    } else {
-        if (n < 0 || n > 10 || n == 2 || n == 8 || n == 9)
-            return fail(p,"use GPIO 0, 1, 3, 4, 5, 6, 7 or 10");
-        if (op == PIN_OUT) configured |= 1u << n;
-        else if (!(configured & (1u << n))) return fail(p,"configure pin with .gpio .output first");
+        ins.x = n;
+    } else if (op == PIN_OUT || op == PIN_HIGH || op == PIN_LOW) {
+        int n = vals[0];
+        const char *msg = NULL;
+        if (!valid_pin_for_target(n, selected_target, &msg)) return fail(p, msg);
+        if (op == PIN_OUT) configured |= 1ULL << n;
+        else if (!(configured & (1ULL << n))) return fail(p,"configure pin with .gpio .output first");
+        ins.x = n;
+    } else if (op == CAM_SCCB || op == CAM_SYNC || op == CAM_DATA) {
+        if ((op == CAM_SCCB && cam_cfg.has_sccb) ||
+            (op == CAM_SYNC && cam_cfg.has_sync) ||
+            (op == CAM_DATA && cam_cfg.has_data))
+            return fail(p,"camera pin group already configured");
+        uint64_t group = 0;
+        for (size_t i = 0; i < nargs; ++i) {
+            if (!valid_s3_gpio(vals[i]))
+                return fail(p,"use ESP32-S3 GPIO 1..18, 21, 38..42, 47 or 48");
+            uint64_t bit = 1ULL << vals[i];
+            if ((cam_pins | group) & bit) return fail(p,"duplicate camera GPIO pin");
+            group |= bit;
+        }
+        cam_pins |= group;
+        if (op == CAM_SCCB) {
+            cam_cfg.has_sccb = 1;
+            cam_cfg.siod = vals[0];
+            cam_cfg.sioc = vals[1];
+            ins.x = vals[0];
+            ins.y = vals[1];
+        } else if (op == CAM_SYNC) {
+            cam_cfg.has_sync = 1;
+            cam_cfg.xclk = vals[0];
+            cam_cfg.pclk = vals[1];
+            cam_cfg.vsync = vals[2];
+            cam_cfg.href = vals[3];
+        } else {
+            cam_cfg.has_data = 1;
+            for (int i = 0; i < 8; ++i) cam_cfg.data[i] = vals[i];
+        }
+        has_cam_ops = 1;
+    } else if (op == CAM_SENSOR) {
+        if (vals[0] != 2640 && vals[0] != 3660)
+            return fail(p,"camera sensor must be 2640 (OV2640) or 3660 (OV3660)");
+        cam_cfg.sensor = vals[0];
+        ins.x = vals[0];
+        has_cam_ops = 1;
+    } else if (op == CAM_INIT) {
+        if (!cam_cfg.has_sccb || !cam_cfg.has_sync || !cam_cfg.has_data)
+            return fail(p,"configure .cam .sccb, .cam .sync and .cam .data before .cam .init");
+        if (vals[0] < 1 || vals[0] > 20) return fail(p,"camera XCLK must be 1..20 MHz");
+        if (!cam_cfg.sensor) cam_cfg.sensor = 2640;
+        cam_cfg.initialized = 1;
+        ins.x = vals[0];
+        ins.y = cam_cfg.sensor;
+        has_cam_ops = 1;
+    } else if (op == CAM_REG) {
+        if (!cam_cfg.has_sccb) return fail(p,"configure .cam .sccb before .cam .reg");
+        if (vals[0] < 0 || vals[0] > 127) return fail(p,"SCCB address must be 0..127");
+        if (vals[1] < 0 || vals[1] > 65535 || vals[2] < 0 || vals[2] > 255)
+            return fail(p,"camera register must be 0..65535 and value 0..255");
+        ins.verb = vals[0];
+        ins.x = vals[1];
+        ins.y = vals[2];
+        has_cam_ops = 1;
+    } else if (op == CAM_CAPTURE) {
+        if (!cam_cfg.initialized) return fail(p,"call .cam .init before .cam .capture");
+        has_cam_ops = 1;
+    } else if (op == DISP_SPI) {
+        const char *msg = NULL;
+        uint64_t used = 0;
+        for (size_t i = 0; i < 5; ++i) {
+            if (!valid_pin_for_target(vals[i], selected_target, &msg)) return fail(p, msg);
+            if (used & (1ULL << vals[i])) return fail(p,"duplicate display SPI GPIO pin");
+            used |= 1ULL << vals[i];
+        }
+        disp_cfg.has_spi = 1;
+        disp_cfg.sclk = vals[0];
+        disp_cfg.mosi = vals[1];
+        disp_cfg.cs = vals[2];
+        disp_cfg.dc = vals[3];
+        disp_cfg.rst = vals[4];
+        has_display_ops = 1;
+    } else if (op == DISP_I2C) {
+        const char *msg = NULL;
+        if (!valid_pin_for_target(vals[0], selected_target, &msg) ||
+            !valid_pin_for_target(vals[1], selected_target, &msg)) return fail(p, msg);
+        if (vals[0] == vals[1]) return fail(p,"duplicate display I2C GPIO pin");
+        disp_cfg.has_i2c = 1;
+        disp_cfg.sda = vals[0];
+        disp_cfg.scl = vals[1];
+        has_display_ops = 1;
+    } else if (op == DISP_INIT) {
+        if (vals[0] < 0 || vals[0] > 4)
+            return fail(p,"display type must be 0 (SSD1306), 1 (ST7789), 2 (ILI9341), 3 (E6 e-paper) or 4 (172x640 IPS)");
+        if (vals[0] == 0 && !disp_cfg.has_i2c)
+            return fail(p,"configure .display .i2c before SSD1306 init");
+        if (vals[0] >= 1 && !disp_cfg.has_spi)
+            return fail(p,"configure .display .spi before SPI display init");
+        disp_cfg.initialized = 1;
+        disp_cfg.type = vals[0];
+        disp_cfg.w = vals[0] == 0 ? 128 : vals[0] == 3 ? 400 : vals[0] == 4 ? 172 : 240;
+        disp_cfg.h = vals[0] == 0 ? 64 : vals[0] == 1 ? 240 : vals[0] == 3 ? 400 : vals[0] == 4 ? 640 : 320;
+        ins.x = vals[0];
+        has_display_ops = 1;
+    } else if (op == DISP_CLEAR || op == DISP_PIXEL || op == DISP_RECT) {
+        if (!disp_cfg.initialized) return fail(p,"call .display .init first");
+        if (disp_op_count >= 256) return fail(p,"too many display drawing commands");
+        DisplayOp dop = {0, 0, 1, 1, 0};
+        if (op == DISP_CLEAR) {
+            dop.w = disp_cfg.w;
+            dop.h = disp_cfg.h;
+            dop.color = vals[0] & 0xffff;
+        } else if (op == DISP_PIXEL) {
+            if (vals[0] < 0 || vals[0] >= disp_cfg.w || vals[1] < 0 || vals[1] >= disp_cfg.h)
+                return fail(p,"display pixel coordinates out of bounds");
+            dop.x = vals[0];
+            dop.y = vals[1];
+            dop.color = vals[2] & 0xffff;
+        } else {
+            if (vals[0] < 0 || vals[1] < 0 || vals[2] <= 0 || vals[3] <= 0 ||
+                vals[0] + vals[2] > disp_cfg.w || vals[1] + vals[3] > disp_cfg.h)
+                return fail(p,"display rect out of bounds");
+            dop.x = vals[0];
+            dop.y = vals[1];
+            dop.w = vals[2];
+            dop.h = vals[3];
+            dop.color = vals[4] & 0xffff;
+        }
+        ins.x = (int)disp_op_count;
+        disp_ops[disp_op_count++] = dop;
+        has_display_ops = 1;
+    } else if (op == ANTENNA_MODE) {
+        const char *msg = NULL;
+        if (!valid_pin_for_target(vals[0], selected_target, &msg)) return fail(p, msg);
+        if (vals[1] != 0 && vals[1] != 1) return fail(p,"antenna mode must be 0 (internal) or 1 (external)");
+        ins.x = vals[0];
+        ins.y = vals[1];
+    } else if (op == MATRIX_SET) {
+        if (vals[0] < 0 || vals[0] > 7 || vals[1] < 0 || vals[1] > 11 || (vals[2] != 0 && vals[2] != 1))
+            return fail(p,"matrix requires row 0..7, col 0..11 and value 0..1");
+        ins.verb = vals[0];
+        ins.x = vals[1];
+        ins.y = vals[2];
+        has_matrix_ops = 1;
+    } else if (op == MATRIX_CLEAR || op == MATRIX_SHOW) {
+        has_matrix_ops = 1;
+    } else if (op == RF_INIT) {
+        if (vals[0] < 70 || vals[0] > 6000)
+            return fail(p,"AD9363 frequency must be 70..6000 MHz");
+        ins.x = vals[0];
+        has_rf_ops = 1;
+    } else if (op == RF_REG) {
+        if (vals[0] < 0 || vals[0] > 1023 || vals[1] < 0 || vals[1] > 255)
+            return fail(p,"AD9363 reg must be 0..1023 and val 0..255");
+        ins.x = vals[0];
+        ins.y = vals[1];
+        has_rf_ops = 1;
+    } else if (op == LORA_SPI) {
+        const char *msg = NULL;
+        uint64_t used = 0;
+        for (size_t i = 0; i < 7; ++i) {
+            if (!valid_pin_for_target(vals[i], selected_target, &msg)) return fail(p, msg);
+            if (used & (1ULL << vals[i])) return fail(p,"duplicate LoRa GPIO pin");
+            used |= 1ULL << vals[i];
+        }
+        lora_cfg.configured = 1;
+        lora_cfg.sclk = vals[0];
+        lora_cfg.mosi = vals[1];
+        lora_cfg.miso = vals[2];
+        lora_cfg.cs = vals[3];
+        lora_cfg.rst = vals[4];
+        lora_cfg.busy = vals[5];
+        lora_cfg.dio1 = vals[6];
+        has_lora_ops = 1;
+    } else if (op == LORA_INIT) {
+        if (!lora_cfg.configured) return fail(p,"configure .lora .spi before .lora .init");
+        if (vals[0] < 150 || vals[0] > 960) return fail(p,"SX1262 LoRa frequency must be 150..960 MHz");
+        lora_cfg.initialized = 1;
+        lora_cfg.freq_mhz = vals[0];
+        ins.x = vals[0];
+        has_lora_ops = 1;
+    } else if (op == LORA_TX) {
+        if (!lora_cfg.initialized) return fail(p,"call .lora .init before .lora .tx");
+        if (vals[0] < 0 || vals[0] > 255 || vals[1] < 0 || vals[1] > 255)
+            return fail(p,"LoRa opcode and byte must be 0..255");
+        ins.x = vals[0];
+        ins.y = vals[1];
+        has_lora_ops = 1;
+    } else if (op == SERVO_SET) {
+        if (vals[0] < 0 || vals[0] > 7 || vals[1] < 0 || vals[1] > 180)
+            return fail(p,"servo requires channel 0..7 and angle 0..180");
+        ins.x = vals[0];
+        ins.y = vals[1];
+        has_wukong_ops = 1;
+    } else if (op == MOTOR_SET) {
+        if (vals[0] < 1 || vals[0] > 2 || vals[1] < -100 || vals[1] > 100)
+            return fail(p,"motor requires channel 1..2 and speed -100..100");
+        ins.x = vals[0];
+        ins.y = vals[1];
+        has_wukong_ops = 1;
     }
     if (!reserve_instruction()) return fail(p,"instruction storage exhausted");
-    code[count++] = (Instruction){op,0,n,0};
+    code[count++] = ins;
     has_device_ops = 1;
     return number(0);
 }
 
 static Value call_function(Parser *p, int active, int depth) {
     Function *f = find_function(p->dotted,p->function_limit);
-    int op = builtin(p->dotted);
-    if (!f && !op) return fail(p,"undefined function");
-    size_t arity = op ? 1 : f->arity;
+    const Builtin *b = find_builtin(p->dotted);
+    if (!f && !b) return fail(p,"undefined function");
+    size_t arity = b ? b->arity : f->arity;
     next(p);
     if (p->token.op != OPEN) return fail(p,"expected '(' after function name");
     next(p);
@@ -260,7 +613,7 @@ static Value call_function(Parser *p, int active, int depth) {
     if (n != arity) return fail(p,"too few function arguments");
     next(p);
     if (!active || p->error) return number(0);
-    if (op) return device_call(p,op,args[0]);
+    if (b) return device_call(p,b->op,args,n);
     if (++calls > 65536) return fail(p,"function call budget exceeded");
     Parser body = {.level=f->level+1, .base=nbindings,
                    .visible=f->visible, .function_limit=(size_t)(f-functions)+1};
@@ -279,7 +632,7 @@ static Value call_function(Parser *p, int active, int depth) {
 
 static const char *define_function(Parser *p) {
     if (p->token.op != DOTTED) return "expected a dotted function name after fancu";
-    if (builtin(p->dotted)) return "reserved hardware built-in";
+    if (find_builtin(p->dotted)) return "reserved hardware built-in";
     Function *prior = find_function(p->dotted,nfunctions);
     if (prior && prior->level == p->level) return "function already defined in this scope";
     if (nfunctions == MAX_FUNCTIONS) return "too many function definitions";

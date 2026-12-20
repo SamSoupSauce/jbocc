@@ -47,7 +47,7 @@ The compiler treats `mi cusku lu mi citka ti li'u` as a print instruction by con
 Default printing normalizes case and spacing and accepts 1–11 words of letters and apostrophes, up to 127 characters, without nested quotes or sentence separators. English mode accepts only three words inside the quotation. Use mi or do as subject, prami, pendo, nelci or citka as predicate and mi, do or ti as object. Other translations give a line-numbered error. --english affects only print instructions.
 ## Boolean expressions
 
-`logic.jbo` uses a **custom prefix language**, not standard Lojban grammar.
+`examples/logic/logic.jbo` uses a **custom prefix language**, not standard Lojban grammar.
 
 ```
 mi prami do
@@ -71,7 +71,7 @@ Assembly, WebAssembly and `--run` accept test directives. The `--emit` listing d
 
 ## Lexical fact scopes
 
-Run `jbocc --run scope.jbo` or inspect the compiled program with `jbocc -S -o - scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
+Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
 
 Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. Math bindings and function definitions also follow these blocks.
 
@@ -141,16 +141,93 @@ For example, `-2 ** 2` is `-4`, `2 ** -3` is `0.125`, `-7 // 3` is `-3`, and `-7
 
 Numbers use C double precision. Equality compares numeric values directly. Bitwise operations take signed 32-bit integers with shift counts from 0 through 31. Division by zero, nonfinite results, invalid powers and invalid shifts are compilation errors. Limits include 16 parameters per function, 256 visible functions, 4,096 body expressions, 64 expression levels including calls, and 65,536 evaluated calls per compilation. All inputs are known at compile time. Generated programs print folded results without a runtime math interpreter.
 
-## ESP32-C3 GPIO and delay
+## ESP32 GPIO, delay, display and camera
 
-The [blink example](../blink.jbo) demonstrates an infinite hardware loop. The compiler folds variables, function arguments and arithmetic once, then emits the hardware operations in order. Hardware calls are intended as statements. They do not print numeric results. Use `--emit` to inspect the operation listing. Direct execution, desktop binaries and WebAssembly reject these operations.
+The [blink example](../examples/blink/README.md) ([blink.jbo](../examples/blink/blink.jbo)) demonstrates an infinite hardware loop, [examples/display](../examples/display/README.md) demonstrates SPI/I2C displays on ESP32-C6/C5/C3, [examples/cam](../examples/cam/README.md) demonstrates OV2640 capture, and [examples/cam-ov3660](../examples/cam-ov3660/README.md) demonstrates OV3660 + external antenna on ESP32-S3-N16R8. The compiler folds variables, function arguments and arithmetic once, then emits the hardware operations in order. Hardware calls are intended as statements and do not print numeric results. Use `--emit` to inspect the operation listing. Direct execution, desktop binaries and WebAssembly reject these operations.
 
 | Statement | Behavior |
 |---|---|
 | `.gpio .output(pin).` | Configure push-pull output, initially low. |
-| `.gpio .high(pin).` | Set the configured pin using GPIO_OUT_W1TS. |
-| `.gpio .low(pin).` | Clear the pin using GPIO_OUT_W1TC. |
-| `.delay(ms).` | Wait using the C3 ROM ets_delay_us routine. Takes integer milliseconds from 0 to 60,000. |
+| `.gpio .high(pin).` | Set the configured pin high. |
+| `.gpio .low(pin).` | Clear the configured pin low. |
+| `.delay(ms).` | Wait integer milliseconds from `0` to `60,000`. |
 | `rapli. ... fanmo rapli.` | Repeat the enclosed operation sequence forever. |
+| `.antenna .mode(pin, ext).` | Drive RF antenna switch GPIO (`0` = internal, `1` = external). |
+| `.display .spi(sclk, mosi, cs, dc, rst).` | Configure SPI display pins (ESP32-C6/C5/C3). |
+| `.display .i2c(sda, scl).` | Configure I2C OLED pins (ESP32-C6/C5/C3). |
+| `.display .init(type).` | Initialize display (`0` = SSD1306 128×64, `1` = ST7789 240×240, `2` = ILI9341 240×320). |
+| `.display .clear(color).` | Clear display to 1-bit or RGB565 color. |
+| `.display .pixel(x, y, color).` | Set a pixel. |
+| `.display .rect(x, y, w, h, color).` | Fill a rectangle. |
+| `.cam .sensor(model).` | Select sensor: `2640` (OV2640 default, 8-bit regs) or `3660` (OV3660, 16-bit regs). |
+| `.cam .sccb(siod, sioc).` | Configure open-drain SCCB/I2C SDA and SCL pins (ESP32-S3*). |
+| `.cam .sync(xclk, pclk, vsync, href).` | Configure DVP XCLK, PCLK, VSYNC and HREF pins (ESP32-S3*). |
+| `.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).` | Configure 8-bit parallel DVP data pins Y2..Y9 (ESP32-S3*). |
+| `.cam .init(xclk_mhz).` | Enable `LCD_CAM` and `GDMA`, drive XCLK (`1..20` MHz), route DVP pins, and initialize sensor to QQVGA (`160x120`) YUV422. |
+| `.cam .reg(addr, reg, val).` | Write an 8-bit value to an SCCB register (`addr` 0..127, `reg` 0..65535, `val` 0..255). |
+| `.cam .capture().` | Capture one QQVGA frame into SRAM (`0x3fca0000`) and stream `P5` PGM luminance over UART0. |
 
-Use one nonempty, top-level loop at the end of a program. Use GPIO 0, 1, 3, 4, 5, 6, 7 or 10 only when available on your board. The compiler excludes strapping, flash, USB and UART pins. Check for board-specific connections, including JTAG. Delays busy-wait and are not precise scheduling guarantees.
+Supported GPIO pins exclude strapping, flash, PSRAM, USB and UART0 pins:
+
+- **ESP32-WROOM-32 (`esp32`):** GPIO `2, 4, 5, 12..19, 21..23, 25..27, 32, 33`
+- **ESP32-C3 (`esp32-c3`):** GPIO `0, 1, 3, 4, 5, 6, 7, 10`
+- **ESP32-C5 (`esp32-c5`):** GPIO `0..3, 6..10, 14..17, 22..26`
+- **ESP32-C6 (`esp32-c6`):** GPIO `0, 1, 2, 3, 6, 7, 10, 11, 14, 18..23`
+- **ESP32-S3 (`esp32-s3`, `esp32-s3-n8r8`, `esp32-s3-n16r8`):** GPIO `1..18, 21, 38..42, 47, 48` (all 14 camera pins must be distinct)
+
+## Additional embedded targets
+
+| Target | Hardware | Extra built-ins |
+|---|---|---|
+| `rpi-armv6`, `rpi-armv7`, `rpi-arm64` | All Raspberry Pi boards (Pi 1/Zero, Pi 2/3/4/5, Zero 2 W, CM3/4/5) + Seeed 2-Ch CAN-Bus(FD) HAT | Hosted Linux ELF (`puts`); SocketCAN (`can0`/`can1`) via MCP2518FD |
+| `sensecap-m4-square` | Seeed Studio SenseCAP M4 Square (x86-64 Linux, LoRaWAN edge gateway) | Static `linux-x64` ELF (`_start` / syscall) |
+| `sensecap-multi` | Seeed Studio SenseCAP Multi (ARM64 Linux, PoE LoRaWAN gateway) | Hosted `linux-arm64` ELF (`puts`) |
+| `linkstar-h68k-v2` | Seeed Studio LinkStar-H68K V2 (RK3568 Cortex-A55, 4 GB RAM, 32 GB eMMC, 2.5GbE) | Hosted `linux-arm64` ELF (`puts`) |
+| `recomputer-j4012`, `recomputer-j4012-super` | Seeed Studio reComputer J4012 Classic / Super (NVIDIA Orin NX 16GB, Cortex-A78AE v8.2) | Hosted `linux-arm64` ELF (`puts`) |
+| `rp2040` | Raspberry Pi Pico / RP2040 (ARM Cortex-M0+) | GPIO `0..29`, UART0, 1 MHz timer delay |
+| `xiao-mg24` | Seeed Studio XIAO MG24 / EFR32MG24 (ARM Cortex-M33) | GPIO `0..19`, EUSART0, SysTick delay (39 MHz) |
+| `xiao-samd21` | Seeed Studio XIAO SAMD21 (ATSAMD21G18A Cortex-M0+ @ 48 MHz, 256 KB Flash, 32 KB RAM) | Pins `0..10`, SysTick delay (48 MHz) |
+| `uno-r3` | Arduino UNO R3 (AVR ATmega328P, 16 MHz) | Pins `0..19` (D0..D13, A0..A5), USART0 9600 8N1, ms delay |
+| `uno-r4-wifi` | Arduino UNO R4 WiFi [ABX00087] (Renesas RA4M1 + ESP32-S3 bridge, CAN, DAC, OPAMP, Qwiic) | Pins `0..19`, SCI2 UART, SysTick (48 MHz), `.matrix .clear().`, `.matrix .set(row, col, on).`, `.matrix .show().` |
+| `zynq-7010` | 7010 AD9363 SDR Board (XC7Z010CLG400 + AD9363ABCZ, 512 MB DDR3, 32 MB QSPI) | MIO `0..53`, PS7 UART0, `.rf .init(freq_mhz).`, `.rf .reg(reg, val).` |
+| `heltec-lora-v4` | Heltec WiFi LoRa 32 V4 (ESP32-S3, 16 MB Flash, 2 MB PSRAM, SX1262 915 MHz, OLED, GPS/solar) | ESP32-S3 GPIOs, `.lora .spi(sclk, mosi, miso, cs, rst, busy, dio1).`, `.lora .init(freq_mhz).`, `.lora .tx(op, byte).`, I2C OLED (`.display .i2c`) |
+| `uno-q-mpu` / `uno-q-mcu` | Arduino UNO Q 2GB [ABX00162] / 4GB / GeeekPi Starter Kit (QRB2210 ARM64 Linux + STM32U585 Cortex-M33) | Debian ARM64 ELF (`uno-q-mpu`); PA0..PA15, USART1, SysTick 160 MHz (`uno-q-mcu`); Modulino Knob (rotary encoder) & Modulino Pixels (RGB LED, Qwiic I2C) |
+| `esp32-p4` | ESP32-P4-WIFI6-DEV-KIT (RV32IMACF @ 400 MHz, 16 MB Flash, + ESP32-C6, MIPI-CSI/DSI, Ethernet) | GPIO `0..54`, UART0 (`0x500ca000`), LP_WDT/TIMG0, displays |
+| `klayers-p4-eth` | KLAYERS ESP32-P4 Dev Board (RV32IMACF @ 400 MHz, 16 MB Flash, 100 Mbps RJ45) | GPIO `0..54`, UART0 (`0x500ca000`), LP_WDT/TIMG0, displays |
+| `esp32-p4-nano` | ESP32-P4-NANO (RV32IMACF, 16 MB Flash, 32 MB PSRAM, MIPI-CSI/DSI, H.264, 100M RJ45) | GPIO `0..54`, UART0 (`0x500ca000`), LP_WDT/TIMG0, displays |
+| `waveshare-s3-watch` | Waveshare ESP32-S3 2.06" AMOLED Touch Watch (ESP32-S3R8, 32 MB Flash, 8 MB PSRAM) | ESP32-S3 GPIOs, 32 MB flash sizing, CO5300 AMOLED / FT3168 touch notes |
+| `m5stack-nanoc6` | M5Stack NanoC6 Dev Kit (ESP32-C6, Wi-Fi 6, Zigbee, IR, RGB LED, Grove) | ESP32-C6 GPIOs, IR TX GPIO 3, Grove SDA=2/SCL=1, Blue LED=7, RGB LED=20 |
+| `m5sticks3` | M5Stack M5StickS3 (ESP32-S3, 8 MB Flash, Mini IoT dev kit) | ESP32-S3 GPIOs, 8 MB flash sizing |
+| `microbit-wukong` | ELECFREAKS micro:bit Wukong Expansion Board (nRF52833 Cortex-M4) | P0 `0..31`, UARTE0, SysTick 64 MHz, `.servo .set(ch, angle).`, `.motor .set(ch, speed).` |
+| `esp8266` | Freenove ESP8266 Dev Board (Xtensa LX106 @ 160 MHz, 2.4 GHz Wi-Fi) | GPIO `0, 2, 4, 5, 12..16`, UART0 (`0x60000000`), ROM `ets_delay_us` |
+| `esp8266-nodemcu` | Hosyond ESP8266 ESP-12E CP2102 NodeMCU Lua (Xtensa LX106 @ 160 MHz, 4 MB Flash) | GPIO `0, 2, 4, 5, 12..16`, UART0 (`0x60000000`), ROM `ets_delay_us` |
+| `esp8266-d1-mini` | D1 Mini NodeMCU ESP8266 Type-C (Xtensa LX106 @ 160 MHz, 4 MB Flash, USB-C) | GPIO `0, 2, 4, 5, 12..16`, UART0 (`0x60000000`), ROM `ets_delay_us` |
+| `rak4631` | RAKwireless WisBlock (RAK19007 Base + RAK4631 Core, nRF52840 + SX1262 915 MHz LoRa) | GPIO `0..47`, UARTE0, SysTick 64 MHz, `.lora .spi`/`.init`/`.tx` |
+| `waveshare-s3-epaper` | Waveshare ESP32-S3 1.69" E6 Full-Color e-Paper AIoT Dev Board (16 MB Flash) | ESP32-S3 GPIOs, `.display .spi`, `.display .init(3).` (E6 Spectra 6 e-paper) |
+| `xteink-x3` | XTEINK X3 3.7" Pocket eBook Reader (ESP32-C3, 16 MB Flash, gyro page turn) | ESP32-C3 GPIOs, `.display .spi`, `.display .init(3).` (SPI e-paper) |
+| `nrf54l15-dk` | Nordic Semiconductor nRF54L15-DK (ARM Cortex-M33 @ 128 MHz, BLE 6.x/Thread/Matter/Zigbee) | P1 `0..31`, UARTE00 (`0x5004a000`), SysTick 128 MHz |
+| `an54lq-db-15` | Raytac AN54LQ-DB-15 Nordic nRF54L15 Demo Board (31 GPIO, chip antenna) | P1 `0..31`, UARTE00 (`0x5004a000`), SysTick 128 MHz |
+| `an54lq-uat` | Raytac AN54LQ-UAT Nordic nRF54L15 BLE 6.0 UART AT Module (u.FL external antenna) | P1 `0..31`, UARTE00 (`0x5004a000`), SysTick 128 MHz |
+| `klayers-s3-349` | KLAYERS ESP32-S3 3.49" IPS Touchscreen 172×640 (ESP32-S3R8, 16 MB Flash, 8 MB PSRAM) | ESP32-S3 GPIOs, `.display .spi`, `.display .init(4).` (172×640 IPS) |
+| `rp2350-geek` | Waveshare RP2350 GEEK Dev Board (RP2350 Cortex-M33, 1.14" LCD, I2C, TF card) | GPIO `0..29`, UART0 (`0x40070000`), 1 MHz timer (`0x400b0028`) |
+| `rp2350b-plus-w` | Waveshare RP2350B-Plus-W Dev Board (RP2350B Cortex-M33, Wi-Fi/Bluetooth) | GPIO `0..29`, UART0 (`0x40070000`), 1 MHz timer (`0x400b0028`) |
+| `rp2350-matrix` | RP2350 Matrix Dev Board (8×8 RGB LED matrix, 6-axis IMU, Dout) | GPIO `0..29`, UART0 (`0x40070000`), 1 MHz timer (`0x400b0028`) |
+| `nano-esp32` | Arduino Nano ESP32 [ABX00083] (u-blox NORA-W106 ESP32-S3, 16 MB Flash, 8 MB PSRAM) | ESP32-S3 GPIOs, 16 MB flash sizing |
+| `teensy41` | Teensy 4.1 (NXP i.MX RT1062 ARM Cortex-M7 @ 600 MHz) | Pins `0..41`, LPUART1 (`0x40184000`), SysTick 600 MHz |
+| `teensy2pp` | Teensy 2.0++ (AVR AT90USB1286 @ 16 MHz, USB HID/ISP) | Pins `0..19` (PORTD/B/C), USART 9600 8N1, ms delay |
+| `artemis-atp` | SparkFun RedBoard Artemis ATP (Apollo3 Cortex-M4F, 1 MB Flash, Qwiic, MEMS mic) | Pins `0..47`, SysTick delay |
+| `adf4351-rf` | RF Signal Generator Dev Board (35 MHz–4.4 GHz, ADF4351, SPI lock detect, STM32) | Pins `0..15`, USART1, SysTick delay |
+| `nucleo-l010rb` | ST NUCLEO-L010RB Nucleo-64 (STM32L010RB Cortex-M0+, 128 KB Flash) | PA0..PA15 (`0..15`), USART1, SysTick delay |
+| `thinknode-m2` | ThinkNode M2 LoRa (ESP32-S3 + SX1262 915 MHz + 1.3" OLED, 16 MB Flash) | ESP32-S3 GPIOs, `.lora .spi`/`.init`/`.tx`, I2C OLED (`.display .i2c`) |
+| `esp32-c6-watch` | ESP32-C6 2.06" AMOLED Touch Watch 410×502 (RV32IMAC, 16 MB Flash, AI voice) | ESP32-C6 GPIOs, 16 MB flash sizing, display support |
+| `esp32-st7789-19` | ESP32 16MB + integrated 1.9" ST7789 170×320 TFT LCD (Xtensa LX6) | ESP32 GPIOs, 16 MB flash sizing |
+| `esp32-2432s028r` | ESP32-2432S028R 2.8" ILI9341 240×320 Resistive Touch (CYD, Xtensa LX6) | ESP32 GPIOs, UART0, 4 MB flash sizing |
+| `esp32-s3-eth-poe` | ESP32-S3 Ethernet Dev Board w/ PoE (RJ45 10/100, camera, TF card, 16 MB Flash) | ESP32-S3 GPIOs, `.cam .*` camera interface, 16 MB flash sizing |
+| `esp32-s3-cam-ov3660` | Waveshare ESP32-S3-CAM-OV3660 (OV3660 DVP, SPI/QSPI display, audio, 16 MB Flash) | ESP32-S3 GPIOs, `.cam .*` OV3660 (16-bit SCCB), 16 MB flash sizing |
+| `esp32-d1-mini` | Type-C D1 Mini NodeMCU ESP32 (ESP32-WROOM-32 Xtensa LX6, 4 MB Flash, 5V USB-C) | ESP32 GPIOs, UART0, 4 MB flash sizing |
+| `esp32-devkitc-32` | ESP32-DevKitC-32 (ESP-32S Xtensa LX6, CP2102, 4 MB Flash, 30-pin shield) | ESP32 GPIOs, UART0, 4 MB flash sizing |
+| ADA254 (peripheral) | Adafruit MicroSD Card Breakout Board+ [ADA254] (5V/3.3V SPI, `CLK`/`DO`/`DI`/`CS`/`CD`) | See [examples/microsd](../examples/microsd/README.md) |
+| T-Radar A121 (peripheral) | LILYGO T-Radar V1.0 (Acconeer A121 PCR SPI, `CS`/`CLK`/`MISO`/`MOSI`/`INTERRUPT`/`ENABLE`) | See [examples/t-radar](../examples/t-radar/README.md) |
+| EPM240 (CPLD) | Altera / Intel MAX II EPM240T100C5 CPLD (240 LE, 50 MHz, 10-pin JTAG) | Verilog starter in [examples/epm240](../examples/epm240/README.md) |
+
+Only use pins that are available on your board, and check for board-specific connections including JTAG. Delays busy-wait and are not precise scheduling guarantees.

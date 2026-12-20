@@ -1,0 +1,27 @@
+# ESP32-S3-N16R8 CAM with OV3660 sensor and external antenna switch.
+# 16MB Flash, 8MB Octal PSRAM. Pins are configurable for your board.
+
+ant_sw = 21.
+.antenna .mode(ant_sw, 1).
+
+siod = 4.
+sioc = 5.
+xclk = 15.
+pclk = 13.
+vsync = 6.
+href = 7.
+d0 = 11.
+d1 = 9.
+d2 = 8.
+d3 = 10.
+d4 = 12.
+d5 = 18.
+d6 = 17.
+d7 = 16.
+
+.cam .sensor(3660).
+.cam .sccb(siod, sioc).
+.cam .sync(xclk, pclk, vsync, href).
+.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
+.cam .init(10).
+.cam .capture().

@@ -1,0 +1,25 @@
+# ESP32-S3 OV2640 camera capture (QQVGA 160x120 grayscale PGM over UART0).
+# Edit the pin variables below for your board (no hardcoded board pinout).
+# Shown: Freenove ESP32-S3-WROOM CAM / ESP32-S3-EYE.
+# See README.md for Seeed Studio XIAO ESP32S3 Sense and custom pinouts.
+
+siod = 4.
+sioc = 5.
+xclk = 15.
+pclk = 13.
+vsync = 6.
+href = 7.
+d0 = 11.
+d1 = 9.
+d2 = 8.
+d3 = 10.
+d4 = 12.
+d5 = 18.
+d6 = 17.
+d7 = 16.
+
+.cam .sccb(siod, sioc).
+.cam .sync(xclk, pclk, vsync, href).
+.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
+.cam .init(10).
+.cam .capture().
