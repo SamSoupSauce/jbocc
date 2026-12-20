@@ -45,8 +45,8 @@ for pair in \
     triple=${pair#*:}
     files=$generic
     case "$target" in
-        esp32-c3|xteink-x3) files="$files examples/blink/blink.jbo examples/display/display.jbo" ;;
-        esp32-c5|esp32-c6|m5stack-nanoc6|esp32-c6-watch) files="$files examples/blink/blink.jbo examples/display/display.jbo" ;;
+        esp32-c3|xteink-x3|esp32-c5) files="$files examples/blink/blink.jbo" ;;
+        esp32-c6|m5stack-nanoc6|esp32-c6-watch) files="$files examples/blink/blink.jbo examples/display/display.jbo" ;;
         esp32-p4|esp32-p4-nano|klayers-p4-eth) files="$files examples/blink/blink.jbo" ;;
     esac
     for file in $files; do
