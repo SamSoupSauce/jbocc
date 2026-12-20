@@ -1,0 +1,14 @@
+# Compile-time conditionals using Lojban ganai (if), gi (then), fanmo ganai (end if).
+x = 10.
+
+ganai x > 5 gi
+    mi cusku lu x is greater than five li'u.
+    ganai x == 10 gi
+        x * 2.
+    fanmo ganai.
+fanmo ganai.
+
+ganai x < 0 gi
+    mi cusku lu this branch is skipped li'u.
+    999.
+fanmo ganai.

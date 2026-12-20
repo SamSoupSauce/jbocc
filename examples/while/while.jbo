@@ -1,0 +1,11 @@
+# Compile-time while loop using Lojban cabna (while), gasnu (do), fanmo cabna (end while).
+i = 1.
+sum = 0.
+
+cabna i <= 5 gasnu
+    sum += i.
+    i.
+    i += 1.
+fanmo cabna.
+
+sum.

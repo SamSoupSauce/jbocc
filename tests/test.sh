@@ -454,3 +454,110 @@ grep -q 'armv7-a' "$tmp/a-armv7.S"
 grep -q 'leaq Loutput' "$tmp/a-x64.S"
 "$compiler" -S -o - -t android-x86 examples/print/print.jbo > "$tmp/a-x86.S"
 grep -q 'pushl \$Loutput' "$tmp/a-x86.S"
+
+# Conditionals: ganai (if) ... gi (then) ... fanmo ganai (end if)
+printf "x is greater than five\n20\n" > "$tmp/expected"
+"$compiler" --run examples/if/if.jbo > "$tmp/if-out"
+diff -u "$tmp/expected" "$tmp/if-out"
+"$compiler" --run --eval "ganai true gi 42. fanmo ganai." | grep -qx '42'
+"$compiler" --run --eval "ganai false gi 42. fanmo ganai." | test ! -s /dev/stdin
+"$compiler" --run --eval "a = 3. ganai a == 3 gi ganai a > 1 gi 7. fanmo ganai. fanmo ganai." | grep -qx '7'
+"$compiler" --run --eval "ganai 0 gi ganai 1 gi 99. fanmo ganai. 88. fanmo ganai. 11." | grep -qx '11'
+"$compiler" --run --eval "ganai 1 gi 5 fanmo ganai" | grep -qx '5'
+for bad in 'ganai true' 'ganai gi 1. fanmo ganai.' 'fanmo ganai.' 'ganai true gi 1.' 'ganai x = 1 gi 1. fanmo ganai.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# While loops: cabna (while) ... gasnu (do) ... fanmo cabna (end while)
+printf "1\n2\n3\n4\n5\n15\n" > "$tmp/expected"
+"$compiler" --run examples/while/while.jbo > "$tmp/while-out"
+diff -u "$tmp/expected" "$tmp/while-out"
+"$compiler" --run --eval "i = 0. cabna i < 3 gasnu i. i += 1. fanmo cabna." > "$tmp/w1"
+printf "0\n1\n2\n" | diff -u - "$tmp/w1"
+"$compiler" --run --eval "cabna false gasnu 99. fanmo cabna. 7." | grep -qx '7'
+"$compiler" --run --eval "i = 0. cabna i < 4 gasnu ganai i % 2 == 0 gi i. fanmo ganai. i += 1. fanmo cabna." > "$tmp/w2"
+printf "0\n2\n" | diff -u - "$tmp/w2"
+"$compiler" --run --eval "a = 0. c = 0. cabna a < 2 gasnu b = 0. cabna b < 2 gasnu c += 1. b += 1. fanmo cabna. a += 1. fanmo cabna. c." | grep -qx '4'
+for bad in 'cabna true' 'cabna gasnu 1. fanmo cabna.' 'fanmo cabna.' 'cabna true gasnu 1.' 'cabna true gasnu 1. fanmo cabna.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# For loops: ro (for) init; cond; step gasnu (do) ... fanmo ro (end for)
+printf "1\n2\n3\n4\n5\n15\n" > "$tmp/expected"
+"$compiler" --run examples/for/for.jbo > "$tmp/for-out"
+diff -u "$tmp/expected" "$tmp/for-out"
+"$compiler" --run --eval "ro i; i < 3; i += 1 gasnu i. fanmo ro." > "$tmp/f1"
+printf "0\n1\n2\n" | diff -u - "$tmp/f1"
+"$compiler" --run --eval "sum = 0. ro r = 0; r < 2; r += 1 gasnu ro c = 0; c < 3; c += 1 gasnu sum += 1. fanmo ro. fanmo ro. sum." | grep -qx '6'
+"$compiler" --run --eval "ganai false gi ro i = 0; i < 5; i += 1 gasnu i. fanmo ro. fanmo ganai. 42." | grep -qx '42'
+for bad in 'ro i = 0; i < 3 gasnu 1. fanmo ro.' 'ro ; i < 3; i += 1 gasnu 1. fanmo ro.' 'ro i = 0; i < 3; i += 1 gasnu 1.' 'fanmo ro.' 'ro i = 0; i < 3; i += 1 gasnu 1. fanmo cabna.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# Do-while loops: gasnu (do) ... cabna (while) cond ... fanmo gasnu (end do)
+printf "1\n2\n3\n99\n" > "$tmp/expected"
+"$compiler" --run examples/do-while/do-while.jbo > "$tmp/dw-out"
+diff -u "$tmp/expected" "$tmp/dw-out"
+"$compiler" --run --eval "x = 10. gasnu x. cabna x < 5. fanmo gasnu." | grep -qx '10'
+"$compiler" --run --eval "ganai false gi gasnu 99. cabna true. fanmo gasnu. fanmo ganai. 7." | grep -qx '7'
+for bad in 'gasnu 1. fanmo gasnu.' 'fanmo gasnu.' 'gasnu 1. cabna false.' 'gasnu 1. cabna false. fanmo cabna.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# Arrays: cnino liste <name> [vasru n] <type>
+printf "12\nhello world\nlojban array\n70\ntrue\n" > "$tmp/expected"
+"$compiler" --run examples/array/array.jbo > "$tmp/arr-out"
+diff -u "$tmp/expected" "$tmp/arr-out"
+"$compiler" --run --eval "cnino liste empty namcu. klani empty." | grep -qx '0'
+"$compiler" --run --eval "cnino liste s vasru 2 lerfu. s[0]." > "$tmp/arr-empty"
+printf "\n" | diff -u - "$tmp/arr-empty"
+"$compiler" --run --eval "cnino liste b vasru 2 jetnu. b[0] = -1. b[1] = 5. b[0]. b[1]." > "$tmp/arr-bool"
+printf "false\ntrue\n" | diff -u - "$tmp/arr-bool"
+"$compiler" --run --eval "cnino liste f vasru 3 * 4 strings. klani f." | grep -qx '12'
+for bad in \
+    'cnino liste a vasru -1 namcu.' \
+    'cnino liste a vasru 2 bogus.' \
+    'cnino liste a vasru 2 namcu. cnino liste a vasru 2 namcu.' \
+    'cnino liste a vasru 2 namcu. a[2] = 1.' \
+    'cnino liste a vasru 2 namcu. a[0] = lu hi li'\''u.' \
+    'cnino liste a vasru 2 lerfu. a[0] = 42.' \
+    'cnino liste a vasru 2 namcu. a[0] = true.' \
+    'cnino liste a namcu. a[0] = 1.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# Heterogeneous dynamic lists: cnino porsi <name>
+printf "5\nmixed list\n42\ntrue\n3.5\ntrue\n45.5\n" > "$tmp/expected"
+"$compiler" --run examples/list/list.jbo > "$tmp/list-out"
+diff -u "$tmp/expected" "$tmp/list-out"
+"$compiler" --run --eval "cnino porsi empty. klani empty." | grep -qx '0'
+"$compiler" --run --eval "cnino porsi p. p[3] = 7. klani p. p[0]. p[3]." > "$tmp/list-grow"
+printf "4\n\n7\n" | diff -u - "$tmp/list-grow"
+for bad in \
+    'cnino porsi p. cnino porsi p.' \
+    'cnino porsi p. p[-1] = 1.' \
+    'cnino liste a vasru 2 namcu. jmina a 1.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done
+
+# Heterogeneous maps: cnino mapti <name> (any-type key & value)
+printf "5\njbocc\nanswer\n100\ntrue\ncoi ro do\n123\n" > "$tmp/expected"
+"$compiler" --run examples/map/map.jbo > "$tmp/map-out"
+diff -u "$tmp/expected" "$tmp/map-out"
+"$compiler" --run --eval 'cnino mapti m. m[1] = "one". m[true] = "yes". m["1"] = "str". klani m. m[1]. m[true]. m["1"].' > "$tmp/map-keys"
+printf "3\none\nyes\nstr\n" | diff -u - "$tmp/map-keys"
+"$compiler" --run --eval 'cnino mapti m. m["k"] = 1. m["k"] = 2. klani m. m["k"].' > "$tmp/map-upd"
+printf "1\n2\n" | diff -u - "$tmp/map-upd"
+for bad in \
+    'cnino mapti m. cnino mapti m.' \
+    'cnino mapti m extra.' \
+    'cnino mapti m. jmina m 1.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done

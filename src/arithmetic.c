@@ -1,4 +1,5 @@
 #include "compiler.h"
+#include "array.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
@@ -51,7 +52,11 @@ static const Token operators[] = {
     {"+",ADD,12},{"-",SUB,12},{"*",MUL,13},{"/",DIVIDE,13},{"%",MOD,13},
     {"&",BAND,9},{"|",BOR,7},{"^",BXOR,8},{"~",BNOT,0},{"!",NEGATE,0},
     {",",COMMA,0},{"(",OPEN,0},{")",CLOSE,0},
-    {"true",TRUE_LIT,0},{"false",FALSE_LIT,0},{"not",NEGATE,0},
+    {"true",TRUE_LIT,0},{"false",FALSE_LIT,0},
+    {"yes",TRUE_LIT,0},{"no",FALSE_LIT,0},
+    {"positive",TRUE_LIT,0},{"negative",FALSE_LIT,0},
+    {"jetnu",TRUE_LIT,0},{"jitfa",FALSE_LIT,0},
+    {"not",NEGATE,0},
     {"and",BOTH,6},{"or",EITHER,4},{"xor",XOR,5},{"nand",NAND,6},
     {"nor",NOR,4},{"xnor",XNOR,5},{"implies",IMPLIES,3},{"iff",IFF,2}
 };
@@ -67,6 +72,7 @@ typedef struct {
     double literal;
 } Parser;
 
+static int truthy(double n) { return n > 0; }
 static Value number(double x) { return (Value){x,0}; }
 static Value boolean(int x) { return (Value){!!x,1}; }
 static Value fail(Parser *p, const char *message) {
@@ -111,6 +117,18 @@ static void next(Parser *p) {
         p->cursor = s;
         p->token.op = DOTTED;
         return;
+    }
+    static const struct { const char *text; enum Op op; } lojban_bools[] = {
+        {"go'i",TRUE_LIT},{"ja'a",TRUE_LIT},{"je'a",TRUE_LIT},
+        {"na'e",FALSE_LIT},{"to'e",FALSE_LIT},{"no'e",FALSE_LIT}
+    };
+    for (size_t i = 0; i < sizeof lojban_bools / sizeof *lojban_bools; ++i) {
+        size_t n = strlen(lojban_bools[i].text);
+        if (!strncmp(s, lojban_bools[i].text, n) && !word_char((unsigned char)s[n]) && s[n] != '\'') {
+            p->cursor = s + n;
+            p->token = (Token){lojban_bools[i].text, lojban_bools[i].op, 0};
+            return;
+        }
     }
     size_t length = 0;
     while (word_char((unsigned char)s[length])) ++length;
@@ -179,13 +197,13 @@ static Value apply(Parser *p, enum Op op, double a, double b) {
     case GE: return boolean(a>=b);
     case EQ: return boolean(a==b);
     case NE: return boolean(a!=b);
-    case BOTH: return boolean(a && b);
-    case EITHER: return boolean(a || b);
-    case XOR: return boolean((a!=0) != (b!=0));
-    case NAND: return boolean(!(a && b));
-    case NOR: return boolean(!(a || b));
-    case XNOR: case IFF: return boolean((a!=0) == (b!=0));
-    case IMPLIES: return boolean(!a || b);
+    case BOTH: return boolean(truthy(a) && truthy(b));
+    case EITHER: return boolean(truthy(a) || truthy(b));
+    case XOR: return boolean(truthy(a) != truthy(b));
+    case NAND: return boolean(!(truthy(a) && truthy(b)));
+    case NOR: return boolean(!(truthy(a) || truthy(b)));
+    case XNOR: case IFF: return boolean(truthy(a) == truthy(b));
+    case IMPLIES: return boolean(!truthy(a) || truthy(b));
     case SHL: case SHR: case BAND: case BOR: case BXOR: case BNOT: {
         if (!integer(a) || !integer(b)) return fail(p,"bitwise operators require signed 32-bit integers");
         uint32_t x = (uint32_t)(int32_t)a, y = (uint32_t)(int32_t)b;
@@ -699,10 +717,34 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         left = call_function(p,active,depth);
     } else if (first.op == NAME) {
         strcpy(name,p->name);
-        next(p);
-        Binding *b = find_name(p,name);
-        if (active && !b && p->token.op != SET) return fail(p,"undefined variable");
-        if (b) left = b->value;
+        const char *after = p->cursor;
+        while (isspace((unsigned char)*after)) ++after;
+        if (*after == '[') {
+            const char *rb = strchr(after + 1, ']');
+            if (!rb) return fail(p, "expected ']' after array index");
+            size_t il = (size_t)(rb - (after + 1));
+            char idx_buf[1025];
+            if (!il || il >= sizeof idx_buf) return fail(p, "invalid array index");
+            memcpy(idx_buf, after + 1, il);
+            idx_buf[il] = 0;
+            p->cursor = rb + 1;
+            next(p);
+            if (active) {
+                int type = 0;
+                double num = 0;
+                const char *str = NULL;
+                const char *err = array_read(name, idx_buf, p->level, &type, &num, &str);
+                if (err) return fail(p, err);
+                if (type == ARR_STR) return fail(p, "cannot use string array element in numeric/boolean expression");
+                left = type == ARR_BOOL ? boolean(num > 0) : number(num);
+            }
+            *name = 0;
+        } else {
+            next(p);
+            Binding *b = find_name(p,name);
+            if (active && !b && p->token.op != SET) return fail(p,"undefined variable");
+            if (b) left = b->value;
+        }
     } else if (first.op == NUM || first.op == TRUE_LIT || first.op == FALSE_LIT) {
         left = first.op == NUM ? number(p->literal) : boolean(first.op == TRUE_LIT);
         next(p);
@@ -725,7 +767,7 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         next(p);
         Value v = parse(p,14,active,depth+1,&nested);
         if (active) {
-            if (first.op == NEGATE) left = boolean(!v.n);
+            if (first.op == NEGATE) left = boolean(!truthy(v.n));
             else if (first.op == BNOT) left = apply(p,BNOT,v.n,0);
             else left = number(first.op == SUB ? -v.n : v.n);
         }
@@ -744,8 +786,8 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         if (*assignment && !*name) return fail(p,"assignment requires a variable");
         int right_assoc = *assignment || t.op == POWER || t.op == IMPLIES;
         /* Skipped operands still have to parse, but cannot change bindings. */
-        int skip = (!left.n && (t.op == BOTH || t.op == NAND || t.op == IMPLIES))
-                || (left.n && (t.op == EITHER || t.op == NOR));
+        int skip = (!truthy(left.n) && (t.op == BOTH || t.op == NAND || t.op == IMPLIES))
+                || (truthy(left.n) && (t.op == EITHER || t.op == NOR));
         Value right = parse(p,t.precedence + !right_assoc,active && !skip,depth+1,&nested);
         if (active && !p->error) {
             left = t.op == SET ? right : apply(p,t.op,left.n,right.n);
@@ -764,7 +806,7 @@ int math_line(const char *line) {
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) return 1;
     if (strpbrk(line,"+-*/^%=!<>&|~()") || isdigit((unsigned char)*line) || *line == '.') return 1;
     const char *s = line;
-    while (word_char((unsigned char)*s)) ++s;
+    while (word_char((unsigned char)*s) || *s == '\'') ++s;
     size_t n = (size_t)(s-line);
     if (!n || n >= 64) return 0;
     char word[64];
@@ -773,7 +815,38 @@ int math_line(const char *line) {
     while (isspace((unsigned char)*s)) ++s;
     if (*s && (lookup(word,terms,MA+1) >= 0 || !strcmp(word,"xu"))) return 0;
     Parser p = {0};
-    return find_name(&p,word) || !strcmp(word,"true") || !strcmp(word,"false") || !strcmp(word,"not");
+    return find_name(&p,word) || !strcmp(word,"true") || !strcmp(word,"false") ||
+           !strcmp(word,"yes") || !strcmp(word,"no") ||
+           !strcmp(word,"positive") || !strcmp(word,"negative") ||
+           !strcmp(word,"jetnu") || !strcmp(word,"jitfa") ||
+           !strcmp(word,"go'i") || !strcmp(word,"ja'a") || !strcmp(word,"je'a") ||
+           !strcmp(word,"na'e") || !strcmp(word,"to'e") || !strcmp(word,"no'e") ||
+           !strcmp(word,"not");
+}
+
+const char *eval_expr(const char *expr, size_t depth, double *out, int *out_bool) {
+    Parser p = {.cursor=expr,.level=depth,.function_limit=nfunctions};
+    next(&p);
+    int assignment;
+    Value value = parse(&p,1,1,1,&assignment);
+    if (p.error) return p.error;
+    if (p.token.op != END) return "unexpected token in expression";
+    if (assignment) return "assignment not allowed in expression";
+    *out = value.n;
+    *out_bool = value.boolean;
+    return NULL;
+}
+
+const char *eval_cond(const char *expr, size_t depth, int *result) {
+    Parser p = {.cursor=expr,.level=depth,.function_limit=nfunctions};
+    next(&p);
+    int assignment;
+    Value value = parse(&p,1,1,1,&assignment);
+    if (p.error) return p.error;
+    if (p.token.op != END) return "unexpected token in ganai condition";
+    if (assignment) return "assignment not allowed in ganai condition";
+    *result = truthy(value.n);
+    return NULL;
 }
 
 const char *compile_math(const char *line, size_t depth) {

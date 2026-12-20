@@ -1,0 +1,531 @@
+#include "array.h"
+#include "compiler.h"
+#include <ctype.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    int type; /* ARR_NUM, ARR_STR, ARR_BOOL, or -1 (empty) */
+    double num;
+    char str[MAX_ARRAY_STR];
+} ListItem;
+
+typedef struct {
+    ListItem key;
+    ListItem val;
+} MapEntry;
+
+typedef struct {
+    char name[64];
+    int type; /* ARR_NUM/ARR_STR/ARR_BOOL for arrays, -1 for lists/maps */
+    int is_list;
+    int is_map;
+    size_t len;
+    size_t cap;
+    double *nums;
+    char (*strs)[MAX_ARRAY_STR];
+    ListItem *items;
+    MapEntry *entries;
+} Array;
+
+static Array arrays[MAX_ARRAYS];
+static size_t narrays;
+
+static int find_array(const char *name) {
+    for (size_t i = 0; i < narrays; ++i)
+        if (!strcmp(arrays[i].name, name)) return (int)i;
+    return -1;
+}
+
+int array_exists(const char *name) { return find_array(name) >= 0; }
+int array_get_type(const char *name) {
+    int id = find_array(name);
+    return id < 0 ? -1 : arrays[id].type;
+}
+size_t array_get_len(const char *name) {
+    int id = find_array(name);
+    return id < 0 ? 0 : arrays[id].len;
+}
+
+static int parse_type_word(const char *w) {
+    if (!strcmp(w, "namcu") || !strcmp(w, "number") || !strcmp(w, "numbers") ||
+        !strcmp(w, "int") || !strcmp(w, "ints") || !strcmp(w, "float") || !strcmp(w, "floats"))
+        return ARR_NUM;
+    if (!strcmp(w, "lerfu") || !strcmp(w, "string") || !strcmp(w, "strings") ||
+        !strcmp(w, "text"))
+        return ARR_STR;
+    if (!strcmp(w, "jetnu") || !strcmp(w, "bool") || !strcmp(w, "bools") ||
+        !strcmp(w, "boolean") || !strcmp(w, "booleans"))
+        return ARR_BOOL;
+    return -1;
+}
+
+static int is_ident(const char *s) {
+    if (!*s || (!isalpha((unsigned char)*s) && *s != '_')) return 0;
+    for (const char *p = s; *p; ++p)
+        if (!isalnum((unsigned char)*p) && *p != '_') return 0;
+    return 1;
+}
+
+static const char *trim(const char *s, char *out, size_t cap) {
+    while (isspace((unsigned char)*s)) ++s;
+    size_t len = strlen(s);
+    while (len && isspace((unsigned char)s[len - 1])) --len;
+    if (len >= cap) return NULL;
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+const char *array_decl(const char *line, size_t depth) {
+    /* Syntax: cnino liste <name> [vasru <n>] <type> */
+    char buf[1025];
+    if (!trim(line, buf, sizeof buf)) return "array declaration too long";
+    char *toks[64];
+    int n = 0;
+    for (char *p = buf; *p && n < 64; ) {
+        while (isspace((unsigned char)*p)) ++p;
+        if (!*p) break;
+        toks[n++] = p;
+        while (*p && !isspace((unsigned char)*p)) ++p;
+        if (*p) *p++ = 0;
+    }
+    if (n < 3 || strcmp(toks[0], "cnino"))
+        return "expected: cnino liste <name> [vasru <n>] <type>, cnino porsi <name>, or cnino mapti <name>";
+    int is_list = !strcmp(toks[1], "porsi");
+    int is_map = !strcmp(toks[1], "mapti");
+    if (!is_list && !is_map && strcmp(toks[1], "liste"))
+        return "expected: cnino liste <name> [vasru <n>] <type>, cnino porsi <name>, or cnino mapti <name>";
+    const char *name = toks[2];
+    if (strlen(name) >= 64 || !is_ident(name)) return "invalid collection name";
+    if (find_array(name) >= 0) return "array, list or map already declared";
+    if (narrays == MAX_ARRAYS) return "too many collections";
+
+    if (is_map) {
+        if (n != 3) return "expected: cnino mapti <name>";
+        Array *a = &arrays[narrays++];
+        strcpy(a->name, name);
+        a->type = -1;
+        a->is_list = 0;
+        a->is_map = 1;
+        a->len = 0;
+        a->cap = 0;
+        a->nums = NULL;
+        a->strs = NULL;
+        a->items = NULL;
+        a->entries = NULL;
+        return NULL;
+    }
+
+    if (is_list) {
+        size_t count_elems = 0;
+        if (n != 3) {
+            if (n < 5 || strcmp(toks[3], "vasru"))
+                return "expected: cnino porsi <name> [vasru <n>]";
+            char expr[1025] = {0};
+            size_t used = 0;
+            for (int i = 4; i < n; ++i) {
+                size_t tl = strlen(toks[i]);
+                if (used + tl + 2 >= sizeof expr) return "list size expression too long";
+                if (used) expr[used++] = ' ';
+                memcpy(expr + used, toks[i], tl);
+                used += tl;
+            }
+            expr[used] = 0;
+            double d = 0;
+            int is_bool = 0;
+            const char *err = eval_expr(expr, depth, &d, &is_bool);
+            if (err) return err;
+            if (is_bool || !isfinite(d) || d < 0 || d > MAX_ARRAY_LEN || trunc(d) != d)
+                return "list length must be an integer 0..4096";
+            count_elems = (size_t)d;
+        }
+        Array *a = &arrays[narrays++];
+        strcpy(a->name, name);
+        a->type = -1;
+        a->is_list = 1;
+        a->is_map = 0;
+        a->len = count_elems;
+        a->cap = count_elems;
+        a->nums = NULL;
+        a->strs = NULL;
+        a->items = NULL;
+        a->entries = NULL;
+        if (count_elems) {
+            a->items = calloc(count_elems, sizeof *a->items);
+            if (!a->items) return "out of memory allocating list";
+            for (size_t k = 0; k < count_elems; ++k) a->items[k].type = -1;
+        }
+        return NULL;
+    }
+
+    if (n < 4)
+        return "expected: cnino liste <name> [vasru <n>] <type>";
+
+    size_t count_elems = 0;
+    int type_idx = 3;
+    if (!strcmp(toks[3], "vasru")) {
+        if (n < 6) return "expected: cnino liste <name> vasru <n> <type>";
+        /* Join tokens between vasru and type word to allow expressions like 3 * 4. */
+        char expr[1025] = {0};
+        size_t used = 0;
+        for (int i = 4; i < n - 1; ++i) {
+            size_t tl = strlen(toks[i]);
+            if (used + tl + 2 >= sizeof expr) return "array size expression too long";
+            if (used) expr[used++] = ' ';
+            memcpy(expr + used, toks[i], tl);
+            used += tl;
+        }
+        expr[used] = 0;
+        double d = 0;
+        int is_bool = 0;
+        const char *err = eval_expr(expr, depth, &d, &is_bool);
+        if (err) return err;
+        if (is_bool || !isfinite(d) || d < 0 || d > MAX_ARRAY_LEN || trunc(d) != d)
+            return "array length must be an integer 0..4096";
+        count_elems = (size_t)d;
+        type_idx = n - 1;
+    } else if (n != 4) {
+        return "expected: cnino liste <name> [vasru <n>] <type>";
+    }
+
+    int type = parse_type_word(toks[type_idx]);
+    if (type < 0) return "unknown array element type (use namcu, lerfu or jetnu)";
+
+    Array *a = &arrays[narrays++];
+    strcpy(a->name, name);
+    a->type = type;
+    a->is_list = 0;
+    a->is_map = 0;
+    a->len = count_elems;
+    a->cap = count_elems;
+    a->nums = NULL;
+    a->strs = NULL;
+    a->items = NULL;
+    a->entries = NULL;
+    if (count_elems) {
+        if (type == ARR_STR) {
+            a->strs = calloc(count_elems, sizeof *a->strs);
+            if (!a->strs) return "out of memory allocating string array";
+        } else {
+            a->nums = calloc(count_elems, sizeof *a->nums);
+            if (!a->nums) return "out of memory allocating array";
+        }
+    }
+    return NULL;
+}
+
+static const char *eval_index(const Array *a, const char *idx_expr, size_t depth, size_t *out) {
+    double d = 0;
+    int is_bool = 0;
+    const char *err = eval_expr(idx_expr, depth, &d, &is_bool);
+    if (err) return err;
+    if (is_bool || !isfinite(d) || trunc(d) != d) return "array index must be an integer";
+    if (d < 0 || (size_t)d >= a->len) return "array index out of bounds";
+    *out = (size_t)d;
+    return NULL;
+}
+
+static int parse_quoted_string(const char *val, char *out, size_t cap) {
+    size_t len = strlen(val);
+    if (len >= 2 && val[0] == '"' && val[len - 1] == '"') {
+        size_t n = len - 2;
+        if (n >= cap) return -1;
+        memcpy(out, val + 1, n);
+        out[n] = 0;
+        return 1;
+    }
+    if (!strncmp(val, "lu ", 3) && len >= 7 && !strcmp(val + len - 5, " li'u")) {
+        size_t n = len - 8;
+        if (n >= cap) return -1;
+        memcpy(out, val + 3, n);
+        out[n] = 0;
+        return 1;
+    }
+    if (!strcmp(val, "lu li'u")) {
+        out[0] = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static const char *list_ensure(Array *a, size_t idx) {
+    if (idx >= MAX_ARRAY_LEN) return "list index out of bounds (max 4095)";
+    if (idx >= a->cap) {
+        size_t new_cap = a->cap ? a->cap : 8;
+        while (new_cap <= idx) new_cap *= 2;
+        if (new_cap > MAX_ARRAY_LEN) new_cap = MAX_ARRAY_LEN;
+        ListItem *next = realloc(a->items, new_cap * sizeof *next);
+        if (!next) return "out of memory growing list";
+        for (size_t k = a->cap; k < new_cap; ++k) {
+            next[k].type = -1;
+            next[k].num = 0;
+            next[k].str[0] = 0;
+        }
+        a->items = next;
+        a->cap = new_cap;
+    }
+    if (idx >= a->len) a->len = idx + 1;
+    return NULL;
+}
+
+static int keys_equal(const ListItem *a, const ListItem *b) {
+    if (a->type != b->type) return 0;
+    if (a->type == ARR_STR) return !strcmp(a->str, b->str);
+    return a->num == b->num;
+}
+
+static const char *parse_any_item(const char *raw, size_t depth, ListItem *out) {
+    char buf[1025];
+    if (!trim(raw, buf, sizeof buf)) return "value too long";
+    char sbuf[MAX_ARRAY_STR];
+    int quoted = parse_quoted_string(buf, sbuf, sizeof sbuf);
+    if (quoted < 0) return "string exceeds 127 characters";
+    if (quoted) {
+        out->type = ARR_STR;
+        out->num = 0;
+        strcpy(out->str, sbuf);
+        return NULL;
+    }
+    double d = 0;
+    int is_bool = 0;
+    const char *err = eval_expr(buf, depth, &d, &is_bool);
+    if (err) return err;
+    if (is_bool) {
+        out->type = ARR_BOOL;
+        out->num = d > 0 ? 1.0 : 0.0;
+    } else {
+        out->type = ARR_NUM;
+        out->num = d;
+    }
+    out->str[0] = 0;
+    return NULL;
+}
+
+const char *array_assign(const char *name, const char *idx_expr, const char *val_expr, size_t depth) {
+    int id = find_array(name);
+    if (id < 0) return "undefined array/list/map";
+    Array *a = &arrays[id];
+
+    if (a->is_map) {
+        ListItem key = {0}, val = {0};
+        const char *err = parse_any_item(idx_expr, depth, &key);
+        if (err) return err;
+        err = parse_any_item(val_expr, depth, &val);
+        if (err) return err;
+        for (size_t k = 0; k < a->len; ++k) {
+            if (keys_equal(&a->entries[k].key, &key)) {
+                a->entries[k].val = val;
+                return NULL;
+            }
+        }
+        if (a->len == MAX_ARRAY_LEN) return "map capacity exceeded (max 4096)";
+        if (a->len == a->cap) {
+            size_t new_cap = a->cap ? a->cap * 2 : 8;
+            if (new_cap > MAX_ARRAY_LEN) new_cap = MAX_ARRAY_LEN;
+            MapEntry *next = realloc(a->entries, new_cap * sizeof *next);
+            if (!next) return "out of memory growing map";
+            a->entries = next;
+            a->cap = new_cap;
+        }
+        a->entries[a->len].key = key;
+        a->entries[a->len].val = val;
+        ++a->len;
+        return NULL;
+    }
+
+    char vbuf[1025];
+    if (!trim(val_expr, vbuf, sizeof vbuf)) return "value too long";
+    char sbuf[MAX_ARRAY_STR];
+    int quoted = parse_quoted_string(vbuf, sbuf, sizeof sbuf);
+    if (quoted < 0) return "string exceeds 127 characters";
+
+    if (a->is_list) {
+        double idxd = 0;
+        int idx_bool = 0;
+        const char *err = eval_expr(idx_expr, depth, &idxd, &idx_bool);
+        if (err) return err;
+        if (idx_bool || !isfinite(idxd) || idxd < 0 || trunc(idxd) != idxd)
+            return "list index must be a non-negative integer";
+        size_t idx = (size_t)idxd;
+        err = list_ensure(a, idx);
+        if (err) return err;
+        if (quoted) {
+            a->items[idx].type = ARR_STR;
+            strcpy(a->items[idx].str, sbuf);
+        } else {
+            double d = 0;
+            int is_bool = 0;
+            err = eval_expr(vbuf, depth, &d, &is_bool);
+            if (err) return err;
+            if (is_bool) {
+                a->items[idx].type = ARR_BOOL;
+                a->items[idx].num = d > 0 ? 1.0 : 0.0;
+            } else {
+                a->items[idx].type = ARR_NUM;
+                a->items[idx].num = d;
+            }
+        }
+        return NULL;
+    }
+
+    size_t idx = 0;
+    const char *err = eval_index(a, idx_expr, depth, &idx);
+    if (err) return err;
+
+    if (a->type == ARR_STR) {
+        if (!quoted) return "type mismatch: string array requires a quoted string";
+        strcpy(a->strs[idx], sbuf);
+        return NULL;
+    }
+    if (quoted) return "type mismatch: cannot assign string to numeric/boolean array";
+    double d = 0;
+    int is_bool = 0;
+    err = eval_expr(vbuf, depth, &d, &is_bool);
+    if (err) return err;
+    if (a->type == ARR_BOOL) {
+        a->nums[idx] = d > 0 ? 1.0 : 0.0;
+    } else {
+        if (is_bool) return "type mismatch: cannot assign boolean to numeric array";
+        a->nums[idx] = d;
+    }
+    return NULL;
+}
+
+const char *array_read(const char *name, const char *idx_expr, size_t depth,
+                       int *out_type, double *out_num, const char **out_str) {
+    int id = find_array(name);
+    if (id < 0) return "undefined array/list/map";
+    Array *a = &arrays[id];
+    if (a->is_map) {
+        ListItem key = {0};
+        const char *err = parse_any_item(idx_expr, depth, &key);
+        if (err) return err;
+        for (size_t k = 0; k < a->len; ++k) {
+            if (keys_equal(&a->entries[k].key, &key)) {
+                const ListItem *v = &a->entries[k].val;
+                *out_type = v->type;
+                if (v->type == ARR_STR) *out_str = v->str;
+                else *out_num = v->num;
+                return NULL;
+            }
+        }
+        *out_type = -1;
+        *out_str = "";
+        return NULL;
+    }
+    size_t idx = 0;
+    const char *err = eval_index(a, idx_expr, depth, &idx);
+    if (err) return err;
+    *out_type = a->is_list ? a->items[idx].type : a->type;
+    if (a->is_list) {
+        if (a->items[idx].type == ARR_STR) *out_str = a->items[idx].str;
+        else if (a->items[idx].type < 0) *out_str = "";
+        else *out_num = a->items[idx].num;
+    } else if (a->type == ARR_STR) *out_str = a->strs[idx];
+    else *out_num = a->nums[idx];
+    return NULL;
+}
+
+const char *array_len_stmt(const char *name, size_t *out_len) {
+    int id = find_array(name);
+    if (id < 0) return "undefined array";
+    *out_len = arrays[id].len;
+    return NULL;
+}
+
+static int emit_print(const char *text) {
+    if (!reserve_instruction()) return 0;
+    snprintf(messages[count], sizeof messages[0], "%s", text);
+    code[count++] = (Instruction){PRINT, 0, 0, 0};
+    return 1;
+}
+
+static int split_index(const char *s, char *name, size_t ncap, char *idx, size_t icap, const char **rest) {
+    const char *lb = strchr(s, '[');
+    if (!lb) return 0;
+    const char *rb = strchr(lb + 1, ']');
+    if (!rb) return 0;
+    size_t nl = (size_t)(lb - s);
+    while (nl && isspace((unsigned char)s[nl - 1])) --nl;
+    if (!nl || nl >= ncap) return 0;
+    memcpy(name, s, nl);
+    name[nl] = 0;
+    if (!is_ident(name)) return 0;
+    const char *ip = lb + 1;
+    size_t il = (size_t)(rb - ip);
+    while (il && isspace((unsigned char)*ip)) { ++ip; --il; }
+    while (il && isspace((unsigned char)ip[il - 1])) --il;
+    if (!il || il >= icap) return 0;
+    memcpy(idx, ip, il);
+    idx[il] = 0;
+    *rest = rb + 1;
+    return 1;
+}
+
+int array_is_stmt(const char *line) {
+    if (!strncmp(line, "cnino", 5) && (!line[5] || isspace((unsigned char)line[5]))) return 1;
+    if (!strncmp(line, "klani", 5) && isspace((unsigned char)line[5])) return 1;
+    if (!strncmp(line, "jmina", 5) && isspace((unsigned char)line[5])) return 1;
+    char name[64], idx[1025];
+    const char *rest = NULL;
+    if (split_index(line, name, sizeof name, idx, sizeof idx, &rest)) {
+        while (isspace((unsigned char)*rest)) ++rest;
+        if (!*rest || (*rest == '=' && rest[1] != '=')) return 1;
+    }
+    return 0;
+}
+
+const char *array_stmt(const char *line, size_t depth) {
+    if (!strncmp(line, "cnino", 5) && (!line[5] || isspace((unsigned char)line[5])))
+        return array_decl(line, depth);
+    if (!strncmp(line, "jmina", 5) && isspace((unsigned char)line[5])) {
+        const char *p = line + 5;
+        while (isspace((unsigned char)*p)) ++p;
+        const char *sp = p;
+        while (*sp && !isspace((unsigned char)*sp)) ++sp;
+        size_t nl = (size_t)(sp - p);
+        if (!nl || nl >= 64) return "invalid list name";
+        char name[64];
+        memcpy(name, p, nl);
+        name[nl] = 0;
+        int id = find_array(name);
+        if (id < 0) return "undefined list";
+        if (!arrays[id].is_list) return "jmina requires a heterogeneous list (cnino porsi)";
+        char idx_buf[32];
+        snprintf(idx_buf, sizeof idx_buf, "%zu", arrays[id].len);
+        return array_assign(name, idx_buf, sp, depth);
+    }
+    if (!strncmp(line, "klani", 5) && isspace((unsigned char)line[5])) {
+        char name[64];
+        if (!trim(line + 5, name, sizeof name)) return "invalid array name";
+        size_t len = 0;
+        const char *err = array_len_stmt(name, &len);
+        if (err) return err;
+        char buf[64];
+        snprintf(buf, sizeof buf, "%zu", len);
+        return emit_print(buf) ? NULL : "too many statements";
+    }
+    char name[64], idx[1025];
+    const char *rest = NULL;
+    if (!split_index(line, name, sizeof name, idx, sizeof idx, &rest))
+        return "invalid array statement";
+    while (isspace((unsigned char)*rest)) ++rest;
+    if (*rest == '=' && rest[1] != '=')
+        return array_assign(name, idx, rest + 1, depth);
+    int type = 0;
+    double num = 0;
+    const char *str = NULL;
+    const char *err = array_read(name, idx, depth, &type, &num, &str);
+    if (err) return err;
+    if (type == ARR_STR || type < 0) return emit_print(str) ? NULL : "too many statements";
+    if (type == ARR_BOOL) return emit_print(num > 0 ? "true" : "false") ? NULL : "too many statements";
+    char buf[64];
+    if (trunc(num) == num && fabs(num) <= 9007199254740991.0)
+        snprintf(buf, sizeof buf, "%.0f", num == 0 ? 0 : num);
+    else
+        snprintf(buf, sizeof buf, "%.15g", num);
+    return emit_print(buf) ? NULL : "too many statements";
+}

@@ -1,0 +1,21 @@
+#ifndef LOJBAN_ARRAY_H
+#define LOJBAN_ARRAY_H
+
+#include <stddef.h>
+
+enum ArrayType { ARR_NUM = 0, ARR_STR = 1, ARR_BOOL = 2 };
+
+enum { MAX_ARRAYS = 128, MAX_ARRAY_LEN = 4096, MAX_ARRAY_STR = 128 };
+
+int array_exists(const char *name);
+int array_get_type(const char *name);
+size_t array_get_len(const char *name);
+const char *array_decl(const char *line, size_t depth);
+const char *array_assign(const char *name, const char *idx_expr, const char *val_expr, size_t depth);
+const char *array_read(const char *name, const char *idx_expr, size_t depth,
+                       int *out_type, double *out_num, const char **out_str);
+const char *array_len_stmt(const char *name, size_t *out_len);
+int array_is_stmt(const char *line);
+const char *array_stmt(const char *line, size_t depth);
+
+#endif

@@ -1,0 +1,14 @@
+# Compile-time do-while loop using Lojban gasnu (do), cabna (while), fanmo gasnu (end do).
+i = 1.
+
+gasnu
+    i.
+    i += 1.
+cabna i <= 3.
+fanmo gasnu.
+
+# Always executes body at least once even when condition starts false.
+gasnu
+    99.
+cabna false.
+fanmo gasnu.

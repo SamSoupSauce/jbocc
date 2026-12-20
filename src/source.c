@@ -50,13 +50,13 @@ static int scan(const char *s, int delimited) {
             continue;
         }
         if (!n) start = line;
-        if ((!n || space) && word(s+i,"fanmo") && (in_function() || !n)) {
+        if ((!n || space) && word(s+i,"fanmo")) {
             size_t j = i+5, extra = 0;
             while (isspace((unsigned char)s[j])) {
                 if (s[j] == '\n') ++extra;
                 ++j;
             }
-            if (word(s+j,"fancu")) {
+            if ((in_function() || !n) && word(s+j,"fancu")) {
                 if (submit(sentence,n,start)) return 1;
                 char end[] = "fanmo fancu";
                 if (submit(end,sizeof end-1,line)) return 1;
@@ -65,13 +65,66 @@ static int scan(const char *s, int delimited) {
                 n = space = 0;
                 continue;
             }
+            if (word(s+j,"ganai")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo ganai";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
+            if (word(s+j,"cabna")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo cabna";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
+            if (word(s+j,"ro")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo ro";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+1;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
+            if (word(s+j,"gasnu")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo gasnu";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
         }
-        if (n && (space || sentence[n-1] == ')') && n >= 6 &&
-            !memcmp(sentence,"fancu ",6) && word(s+i,"gasnu")) {
+        if (!n && word(s+i,"gasnu")) {
+            char kw[] = "gasnu";
+            if (submit(kw,sizeof kw-1,start)) return 1;
+            i += 4;
+            n = space = 0;
+            continue;
+        }
+        if (n && (space || sentence[n-1] == ')') &&
+            ((n >= 6 && (!memcmp(sentence,"fancu ",6) || !memcmp(sentence,"cabna ",6))) ||
+             (n >= 3 && !memcmp(sentence,"ro ",3))) && word(s+i,"gasnu")) {
             if (n + 6 >= sizeof sentence) goto too_long;
             memcpy(sentence+n," gasnu",6);
             if (submit(sentence,n+6,start)) return 1;
             i += 4;
+            n = space = 0;
+            continue;
+        }
+        if (n && (space || sentence[n-1] == ')') && n >= 6 &&
+            !memcmp(sentence,"ganai ",6) && word(s+i,"gi")) {
+            if (n + 3 >= sizeof sentence) goto too_long;
+            memcpy(sentence+n," gi",3);
+            if (submit(sentence,n+3,start)) return 1;
+            i += 1;
             n = space = 0;
             continue;
         }

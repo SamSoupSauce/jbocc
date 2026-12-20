@@ -107,4 +107,34 @@ check("fancu .one() gasnu 1 fanmo fancu. fancu .two() gasnu .one()+.one() fanmo 
 check("x=1. tu'e. x=2. x. tu'u. x.", "2\n1\n")
 check("1. 2. 3. 4.", "1\n2\n3\n4\n")
 check("mi prami do .i xu do se prami mi. 2.5 ** 2.", "yes\n6.25\n")
+# Numbers coerced to booleans: > 0 is true, <= 0 is false.
+for expr, expected in [
+    ("!(-1)", "true"), ("!(-0.5)", "true"), ("!0", "true"),
+    ("!0.001", "false"), ("!1", "false"), ("not (-5)", "true"),
+    ("-1 && true", "false"), ("0 && true", "false"), ("0.5 && true", "true"), ("1 && true", "true"),
+    ("-1 || false", "false"), ("0 || false", "false"), ("0.5 || false", "true"),
+    ("-1 ^^ false", "false"), ("-1 ^^ true", "true"), ("-1 ^^ 0", "false"), ("-1 ^^ 1", "true"),
+    ("-1 nand true", "true"), ("-1 nor 0", "true"),
+    ("-1 xnor 0", "true"), ("-1 iff 0", "true"), ("-1 implies false", "true"),
+    ("-1 && (1/0)", "false"), ("0 && (1/0)", "false"),
+    ("-1 nand (1/0)", "true"), ("-1 implies (1/0)", "true"),
+    ("1 || (1/0)", "true"), ("1 nor (1/0)", "false"),
+]:
+    check(expr, f"{expected}\n")
+check("x=-1\nx &&= true\nx", "false\n")
+check("x=-2\nx ||= false\nx", "false\n")
+check("x=-3\nx ||= 1\nx", "true\n")
+check("ganai -1 gi 99. fanmo ganai. ganai 0 gi 88. fanmo ganai. ganai 0.5 gi 42. fanmo ganai.", "42\n")
+# Lojban and English polarity/truth-value words coerce to booleans.
+for word in ("true", "yes", "positive", "go'i", "ja'a", "je'a", "jetnu"):
+    check(word, "true\n")
+    check(f"{word} && true", "true\n")
+    check(f"!{word}", "false\n")
+for word in ("false", "no", "negative", "jitfa", "na'e", "to'e", "no'e"):
+    check(word, "false\n")
+    check(f"{word} || false", "false\n")
+    check(f"!{word}", "true\n")
+check("go'i && ja'a && jetnu", "true\n")
+check("jitfa || to'e || no", "false\n")
+check("ganai go'i gi 123. fanmo ganai. ganai jitfa gi 456. fanmo ganai.", "123\n")
 print(f"{checks} math and function checks passed")

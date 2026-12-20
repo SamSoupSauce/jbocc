@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "compiler.h"
+#include "array.h"
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka"
 };
@@ -54,7 +55,28 @@ static size_t loop_line, loop_first;
 static int loop_done;
 static int listing;
 static size_t opening[64], depth;
+static size_t if_line[64], if_depth;
+static unsigned char if_active[64];
+enum { MAX_WHILE_DEPTH = 16, MAX_WHILE_BODY = 256, MAX_WHILE_ITERS = 100000 };
+typedef struct {
+    size_t start_line;
+    int is_for;
+    int is_do;
+    int has_cond;
+    char cond[1025];
+    char step[1025];
+    char body[MAX_WHILE_BODY][1025];
+    size_t body_lines[MAX_WHILE_BODY];
+    size_t nbody;
+    int nested;
+} WhileFrame;
+static WhileFrame while_stack[MAX_WHILE_DEPTH];
+static WhileFrame while_replay[MAX_WHILE_DEPTH];
+static size_t while_depth;
+static size_t while_replay_depth;
+static size_t while_iters;
 static size_t line_number, function_start;
+static int branch_active(void) { return !if_depth || if_active[if_depth - 1]; }
 static const char *scope_marker(int op) {
     if (!reserve_instruction()) return "instruction storage exhausted";
     if (op == ENTER) {
@@ -74,6 +96,209 @@ const char *compile_sentence(char *line, size_t start) {
     const char *sep = " ";
     if (loop_done) return "code after infinite loop";
     if (in_function() || !strcmp(line,"fanmo fancu")) return function_line(line);
+    if (while_depth) {
+        WhileFrame *wf = &while_stack[while_depth - 1];
+        int end_while = !strcmp(line,"fanmo cabna");
+        int end_for = !strcmp(line,"fanmo ro");
+        int end_do = !strcmp(line,"fanmo gasnu");
+        if (wf->is_do && !wf->nested && !wf->has_cond &&
+            !strncmp(line,"cabna",5) && isspace((unsigned char)line[5])) {
+            size_t len = strlen(line);
+            if (!(len >= 12 && !strcmp(line + len - 6, " gasnu"))) {
+                const char *cond = line + 5;
+                while (isspace((unsigned char)*cond)) ++cond;
+                size_t clen = strlen(cond);
+                while (clen && isspace((unsigned char)cond[clen - 1])) --clen;
+                if (!clen) return "missing condition after cabna";
+                memcpy(wf->cond, cond, clen);
+                wf->cond[clen] = 0;
+                wf->has_cond = 1;
+                return NULL;
+            }
+        }
+        if (end_while || end_for || end_do) {
+            if (wf->nested > 0) {
+                --wf->nested;
+                if (wf->nbody == MAX_WHILE_BODY) return "loop body exceeds 256 statements";
+                strcpy(wf->body[wf->nbody], line);
+                wf->body_lines[wf->nbody++] = start;
+                return NULL;
+            }
+            if ((end_for && !wf->is_for) || (end_while && (wf->is_for || wf->is_do)) || (end_do && !wf->is_do))
+                return wf->is_for ? "expected fanmo ro to close ro loop"
+                     : wf->is_do  ? "expected fanmo gasnu to close gasnu loop"
+                                  : "expected fanmo cabna to close cabna loop";
+            if (wf->is_do && !wf->has_cond)
+                return "missing cabna condition before fanmo gasnu";
+            if (while_replay_depth == MAX_WHILE_DEPTH) return "loop nesting depth exceeds 16";
+            size_t slot = while_replay_depth++;
+            while_replay[slot] = *wf;
+            WhileFrame *frame = &while_replay[slot];
+            --while_depth;
+            const char *err = NULL;
+            for (;;) {
+                int ok = 1;
+                if (!frame->is_do) {
+                    err = eval_cond(frame->cond, depth, &ok);
+                    if (err || !ok) break;
+                }
+                if (++while_iters > MAX_WHILE_ITERS) {
+                    err = "loop iteration limit exceeded";
+                    break;
+                }
+                for (size_t j = 0; j < frame->nbody; ++j) {
+                    char copy[1025];
+                    strcpy(copy, frame->body[j]);
+                    err = compile_sentence(copy, frame->body_lines[j]);
+                    if (err) break;
+                }
+                if (err) break;
+                if (frame->is_for) {
+                    char step[1025];
+                    strcpy(step, frame->step);
+                    err = compile_math(step, depth);
+                    if (err) break;
+                }
+                if (frame->is_do) {
+                    err = eval_cond(frame->cond, depth, &ok);
+                    if (err || !ok) break;
+                }
+            }
+            --while_replay_depth;
+            return err;
+        }
+        if ((!strncmp(line,"cabna",5) && (!line[5] || isspace((unsigned char)line[5])) &&
+             strlen(line) >= 12 && !strcmp(line + strlen(line) - 6, " gasnu")) ||
+            (!strncmp(line,"ro",2) && (!line[2] || isspace((unsigned char)line[2]))) ||
+            !strcmp(line,"gasnu"))
+            ++wf->nested;
+        if (wf->nbody == MAX_WHILE_BODY) return "loop body exceeds 256 statements";
+        strcpy(wf->body[wf->nbody], line);
+        wf->body_lines[wf->nbody++] = start;
+        return NULL;
+    }
+    if (!strcmp(line,"fanmo cabna")) return branch_active() ? "unmatched fanmo cabna" : NULL;
+    if (!strcmp(line,"fanmo ro")) return branch_active() ? "unmatched fanmo ro" : NULL;
+    if (!strcmp(line,"fanmo gasnu")) return branch_active() ? "unmatched fanmo gasnu" : NULL;
+    if (!strcmp(line,"gasnu")) {
+        if (!branch_active()) return NULL;
+        if (while_depth == MAX_WHILE_DEPTH) return "loop nesting depth exceeds 16";
+        WhileFrame *wf = &while_stack[while_depth++];
+        wf->start_line = start;
+        wf->is_for = 0;
+        wf->is_do = 1;
+        wf->has_cond = 0;
+        wf->cond[0] = 0;
+        wf->step[0] = 0;
+        wf->nbody = 0;
+        wf->nested = 0;
+        return NULL;
+    }
+    if (!strncmp(line,"ro",2) && (!line[2] || isspace((unsigned char)line[2]))) {
+        if (!branch_active()) return NULL;
+        if (while_depth == MAX_WHILE_DEPTH) return "loop nesting depth exceeds 16";
+        size_t len = strlen(line);
+        if (len < 9 || strcmp(line + len - 6, " gasnu"))
+            return "expected gasnu after ro header";
+        const char *hdr = line + 2;
+        while (isspace((unsigned char)*hdr)) ++hdr;
+        const char *end = line + len - 6;
+        const char *s1 = memchr(hdr, ';', (size_t)(end - hdr));
+        if (!s1) return "expected 'init; condition; step' in ro loop";
+        const char *s2 = memchr(s1 + 1, ';', (size_t)(end - (s1 + 1)));
+        if (!s2) return "expected 'init; condition; step' in ro loop";
+        char init[1025], cond[1025], step[1025];
+        size_t l1 = (size_t)(s1 - hdr);
+        size_t l2 = (size_t)(s2 - (s1 + 1));
+        size_t l3 = (size_t)(end - (s2 + 1));
+        while (l1 && isspace((unsigned char)hdr[l1 - 1])) --l1;
+        const char *p2 = s1 + 1; while (l2 && isspace((unsigned char)*p2)) { ++p2; --l2; }
+        while (l2 && isspace((unsigned char)p2[l2 - 1])) --l2;
+        const char *p3 = s2 + 1; while (l3 && isspace((unsigned char)*p3)) { ++p3; --l3; }
+        while (l3 && isspace((unsigned char)p3[l3 - 1])) --l3;
+        if (!l1 || !l2 || !l3) return "ro loop requires non-empty init, condition and step";
+        memcpy(init, hdr, l1); init[l1] = 0;
+        memcpy(cond, p2, l2);  cond[l2] = 0;
+        memcpy(step, p3, l3);  step[l3] = 0;
+        /* If init is a bare identifier without assignment/operators, default it to 0 if undefined. */
+        int bare = 1;
+        for (size_t k = 0; k < l1; ++k)
+            if (!isalnum((unsigned char)init[k]) && init[k] != '_') { bare = 0; break; }
+        if (bare) {
+            if (!math_line(init)) {
+                char assign[1032];
+                snprintf(assign, sizeof assign, "%s = 0", init);
+                const char *err = compile_math(assign, depth);
+                if (err) return err;
+            }
+        } else {
+            const char *err = compile_math(init, depth);
+            if (err) return err;
+        }
+        WhileFrame *wf = &while_stack[while_depth++];
+        wf->start_line = start;
+        wf->is_for = 1;
+        wf->is_do = 0;
+        wf->has_cond = 1;
+        strcpy(wf->cond, cond);
+        strcpy(wf->step, step);
+        wf->nbody = 0;
+        wf->nested = 0;
+        return NULL;
+    }
+    if (!strncmp(line,"cabna",5) && (!line[5] || isspace((unsigned char)line[5]))) {
+        if (!branch_active()) return NULL;
+        if (while_depth == MAX_WHILE_DEPTH) return "loop nesting depth exceeds 16";
+        size_t len = strlen(line);
+        if (len < 12 || strcmp(line + len - 6, " gasnu"))
+            return "expected gasnu after cabna condition";
+        const char *cond = line + 5;
+        while (isspace((unsigned char)*cond)) ++cond;
+        size_t clen = (size_t)((line + len - 6) - cond);
+        while (clen && isspace((unsigned char)cond[clen - 1])) --clen;
+        if (!clen) return "missing condition after cabna";
+        WhileFrame *wf = &while_stack[while_depth++];
+        wf->start_line = start;
+        wf->is_for = 0;
+        wf->is_do = 0;
+        wf->has_cond = 1;
+        memcpy(wf->cond, cond, clen);
+        wf->cond[clen] = 0;
+        wf->step[0] = 0;
+        wf->nbody = 0;
+        wf->nested = 0;
+        return NULL;
+    }
+    if (!strcmp(line,"fanmo ganai")) {
+        if (!if_depth) return "unmatched fanmo ganai";
+        --if_depth;
+        return NULL;
+    }
+    if (!strncmp(line,"ganai",5) && (!line[5] || isspace((unsigned char)line[5]))) {
+        if (if_depth == 64) return "ganai nesting depth exceeds 64";
+        size_t len = strlen(line);
+        if (len < 9 || strcmp(line + len - 3, " gi"))
+            return "expected gi after ganai condition";
+        if_line[if_depth] = start;
+        if (!branch_active()) {
+            if_active[if_depth++] = 0;
+            return NULL;
+        }
+        const char *cond = line + 5;
+        while (isspace((unsigned char)*cond)) ++cond;
+        size_t clen = (size_t)((line + len - 3) - cond);
+        while (clen && isspace((unsigned char)cond[clen - 1])) --clen;
+        if (!clen) return "missing condition after ganai";
+        char buf[1025];
+        memcpy(buf, cond, clen);
+        buf[clen] = 0;
+        int ok = 0;
+        const char *error = eval_cond(buf, depth, &ok);
+        if (error) return error;
+        if_active[if_depth++] = (unsigned char)ok;
+        return NULL;
+    }
+    if (!branch_active()) return NULL;
     if (!strcmp(line,"rapli") || !strcmp(line,"fanmo rapli")) {
         if (depth) return "rapli must be at top level";
         if (!reserve_instruction()) return "instruction storage exhausted";
@@ -96,6 +321,7 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (array_is_stmt(line)) return array_stmt(line, depth);
     if (math_line(line)) {
         const char *error = compile_math(line, depth);
         if (in_function()) function_start = line_number;
@@ -302,6 +528,16 @@ int main(int argc, char **argv) {
     }
     if (loop_line) {
         fprintf(stderr,"line %zu: missing fanmo rapli\n", loop_line);
+        return 1;
+    }
+    if (if_depth) {
+        fprintf(stderr,"line %zu: missing fanmo ganai\n", if_line[if_depth-1]);
+        return 1;
+    }
+    if (while_depth) {
+        WhileFrame *wf = &while_stack[while_depth-1];
+        fprintf(stderr,"line %zu: missing %s\n", wf->start_line,
+                wf->is_for ? "fanmo ro" : wf->is_do ? "fanmo gasnu" : "fanmo cabna");
         return 1;
     }
     int is_s3 = target && (!strcmp(target,"esp32-s3") || !strcmp(target,"esp32-s3-n8r8") ||

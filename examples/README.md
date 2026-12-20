@@ -11,6 +11,13 @@ Each subfolder contains an example `.jbo` program, a `Makefile`, and its support
 | [scope](scope/README.md) | Lexical fact scopes with `tu'e` and `tu'u` (native, cross and WebAssembly) | All |
 | [math](math/README.md) | Compile-time arithmetic, operators, short-circuit logic and scoped bindings | All |
 | [functions](functions/README.md) | Multi-word dotted `fancu ... gasnu ... fanmo fancu` definitions | All |
+| [if](if/README.md) | Compile-time conditionals with `ganai ... gi ... fanmo ganai` (`if`/`then`/`end if`) | All |
+| [while](while/README.md) | Compile-time while loops with `cabna ... gasnu ... fanmo cabna` (`while`/`do`/`end while`) | All |
+| [for](for/README.md) | Compile-time for loops with `ro ...; ...; ... gasnu ... fanmo ro` (`for`/`do`/`end for`) | All |
+| [do-while](do-while/README.md) | Compile-time do-while loops with `gasnu ... cabna <cond> fanmo gasnu` (`do`/`while`/`end do`) | All |
+| [array](array/README.md) | Homogeneous compile-time arrays with `cnino liste <name> [vasru n] <type>` | All |
+| [list](list/README.md) | Heterogeneous dynamic lists with `cnino porsi <name>` | All |
+| [map](map/README.md) | Heterogeneous maps (any-type keys & values) with `cnino mapti <name>` | All |
 | [blink](blink/README.md) | Bare-metal ESP32 / C3 / C5 / C6 / S3 / RP2040 / XIAO MG24 / UNO R3 & R4 / Zynq-7010 LED blink loop | All MCU targets |
 | [cam](cam/README.md) | Bare-metal ESP32-S3 OV2640 camera capture (configurable pins, LCD_CAM + GDMA + PGM UART0) | `esp32-s3*` |
 | [cam-ov3660](cam-ov3660/README.md) | ESP32-S3-N16R8 OV3660 camera (16-bit SCCB) + external antenna switch | `esp32-s3-n16r8` |

@@ -1,0 +1,18 @@
+# Heterogeneous dynamic list using Lojban cnino (new), porsi (list), jmina (append), klani (length).
+cnino porsi foo.
+
+foo[0] = lu mixed list li'u.
+foo[1] = 42.
+foo[2] = true.
+jmina foo 3.5.
+jmina foo go'i.
+
+klani foo.
+foo[0].
+foo[1].
+foo[2].
+foo[3].
+foo[4].
+
+# Numeric elements can participate directly in math expressions.
+foo[1] + foo[3].

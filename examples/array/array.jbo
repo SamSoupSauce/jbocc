@@ -1,0 +1,22 @@
+# Homogeneous arrays using Lojban cnino (new), liste (array), vasru (contains), klani (length).
+# Types: lerfu (string), namcu (number), jetnu (boolean).
+
+cnino liste foo vasru 12 lerfu.
+foo[0] = lu hello world li'u.
+foo[1] = lu lojban array li'u.
+klani foo.
+foo[0].
+foo[1].
+
+cnino liste nums vasru 5 namcu.
+ro i = 0; i < 5; i += 1 gasnu
+    nums[i] = i * 10.
+fanmo ro.
+nums[0] + nums[3] + nums[4].
+
+cnino liste flags vasru 3 jetnu.
+flags[0] = true.
+flags[2] = go'i.
+ganai flags[0] && !flags[1] gi
+    flags[2].
+fanmo ganai.

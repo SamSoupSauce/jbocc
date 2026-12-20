@@ -69,6 +69,124 @@ Use na for NOT, je for AND and ja for inclusive OR. Parentheses group one expres
 
 Assembly, WebAssembly and `--run` accept test directives. The `--emit` listing does not. There is no variable binding inside prefix test expressions, rule inference or persistent storage. Limits are 64 expression levels including parentheses and 65536 expression nodes across the file.
 
+## Conditionals (if)
+
+`jbocc` supports compile-time conditional blocks using Lojban keywords matching the `fancu ... gasnu ... fanmo fancu` and `rapli ... fanmo rapli` conventions:
+
+- `ganai <condition> gi` — start conditional (**if** `<condition>` **then**)
+- `fanmo ganai` — close conditional (**end if**)
+
+```text
+x = 10.
+ganai x > 5 gi
+    mi cusku lu x is greater than five li'u.
+fanmo ganai.
+```
+
+Conditions are evaluated with the compile-time math and Boolean expression parser (nonzero is true, zero is false; assignments are disallowed inside the condition). Statements inside a false branch are skipped at compile time, so conditionals work uniformly across `--run`, `--emit`, WebAssembly, and all 78 native/embedded targets. Up to 64 nested `ganai` blocks are supported. See [examples/if](../examples/if/README.md).
+
+## While loops
+
+`jbocc` supports compile-time `while` loops using Lojban keywords:
+
+- `cabna <condition> gasnu` — start loop (**while** `<condition>` **do**)
+- `fanmo cabna` — close loop (**end while**)
+
+```text
+i = 1.
+sum = 0.
+cabna i <= 5 gasnu
+    sum += i.
+    i += 1.
+fanmo cabna.
+sum.
+```
+
+Conditions are re-evaluated before each iteration with `eval_cond()` (`> 0` is true, `<= 0` is false; Lojban truth-value words are accepted). Supports up to 16 nested `cabna` loops, up to 256 statements per loop body, and a safety cap of 100,000 total iterations per compilation. Works uniformly across `--run`, `--emit`, WebAssembly, and all 78 native/embedded targets. See [examples/while](../examples/while/README.md).
+
+## For loops
+
+`jbocc` supports compile-time `for` loops using Lojban keywords:
+
+- `ro <init>; <condition>; <step> gasnu` — start loop (**for** `<init>; <condition>; <step>` **do**)
+- `fanmo ro` — close loop (**end for**)
+
+```text
+sum = 0.
+ro i = 1; i <= 5; i += 1 gasnu
+    sum += i.
+fanmo ro.
+sum.
+```
+
+`<init>` may be an assignment (`i = 1`) or a bare iterator name (`i`, initialized to `0` if undefined or keeping its existing value). Conditions use `eval_cond()` (`> 0` is true, `<= 0` is false; Lojban truth-value words are accepted). Shares the same nesting (up to 16 levels), body size (256 statements), and iteration safety cap (100,000) as `cabna` loops, and works across `--run`, `--emit`, WebAssembly, and all 78 targets. See [examples/for](../examples/for/README.md).
+
+## Do-while loops
+
+`jbocc` supports compile-time `do ... while` loops using Lojban keywords:
+
+- `gasnu` — start loop (**do**)
+- `cabna <condition>` — loop condition (**while** `<condition>`)
+- `fanmo gasnu` — close loop (**end do**)
+
+```text
+i = 1.
+gasnu
+    i.
+    i += 1.
+cabna i <= 3.
+fanmo gasnu.
+```
+
+The body always executes at least once before `<condition>` is evaluated via `eval_cond()` (`> 0` is true, `<= 0` is false; Lojban truth-value words are accepted). Shares the same nesting (16 levels), body size (256 statements), and iteration safety cap (100,000) as `cabna` and `ro` loops. See [examples/do-while](../examples/do-while/README.md).
+
+## Arrays
+
+`jbocc` supports compile-time **homogeneous** (single-type) arrays using Lojban keywords:
+
+- `cnino liste <name> [vasru <n>] <type>.` — declare a new array (**new array** `<name>` [**contains** `<n>`] `<type>`)
+- `klani <name>.` — print the array length
+- `<name>[i] = <value>.` — assign element `i` (type- and bounds-checked at compile time)
+- `<name>[i].` — read/print element `i` (`namcu`/`jetnu` elements may also be used inside math/Boolean expressions)
+
+Each array holds exactly one element type:
+
+- `lerfu` (`string`, `strings`, `text`) — initialized to empty string `""`
+- `namcu` (`number`, `numbers`, `int`, `ints`, `float`, `floats`) — initialized to `0`
+- `jetnu` (`bool`, `bools`, `boolean`, `booleans`) — initialized to `false`
+
+```text
+cnino liste foo vasru 12 lerfu.
+foo[0] = lu hello world li'u.
+klani foo.
+foo[0].
+```
+
+Size `<n>` accepts any integer expression in `0..4096`. Up to 128 arrays may be declared per program. Assigning the wrong type or indexing out of bounds is a compile error. See [examples/array](../examples/array/README.md).
+
+## Lists
+
+`jbocc` also supports compile-time **heterogeneous** (any-type) dynamic lists using Lojban keywords:
+
+- `cnino porsi <name>.` — declare a new list (**new list** `<name>`, optionally `vasru <n>`)
+- `jmina <name> <value>.` — append a value of any type
+- `<name>[i] = <value>.` — assign any type at numeric index `i` (auto-grows up to 4096 slots)
+- `<name>[i].` — read/print element `i` (numeric/Boolean elements may also be used in expressions)
+- `klani <name>.` — print list length
+
+Unlike `cnino liste` arrays (which enforce a single element type), `cnino porsi` lists allow mixing strings, numbers, and Booleans freely across numeric indices. See [examples/list](../examples/list/README.md).
+
+## Maps
+
+`jbocc` supports compile-time **heterogeneous** key-value maps using Lojban keywords where **both keys and values can be any type** (string, number, or Boolean):
+
+- `cnino mapti <name>.` — declare a new empty map (**new map** `<name>`)
+- `<name>[<key>] = <value>.` — insert or update an entry (up to 4096 entries)
+- `<name>[<key>].` — look up and print value (numeric/Boolean values may also be used in expressions)
+- `klani <name>.` — print entry count
+
+Keys are matched by both type and value, so `1`, `true`, and `"1"` are distinct keys. See [examples/map](../examples/map/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
@@ -137,7 +255,7 @@ Write one expression per sentence. Top-level assignments store a value silently.
 | `=`, `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=` | Assignment and arithmetic updates, right associative |
 | `&=`, `^=`, `\|=`, `<<=`, `>>=`, `&&=`, `^^=`, `\|\|=` | Bitwise and logical updates, same precedence as assignment |
 
-For example, `-2 ** 2` is `-4`, `2 ** -3` is `0.125`, `-7 // 3` is `-3`, and `-7 % 3` is `2`. Only `=` can introduce a new variable. Boolean results print as `true` or `false`. Zero is false, all other numbers are true. AND, OR, NAND, NOR and implication skip the right operand when the left determines the answer. Skipped expressions are still parsed.
+For example, `-2 ** 2` is `-4`, `2 ** -3` is `0.125`, `-7 // 3` is `-3`, and `-7 % 3` is `2`. Only `=` can introduce a new variable. Boolean results print as `true` or `false`. Numbers greater than zero (`> 0`) are true; zero and negative numbers (`<= 0`) are false. Truth-value literals also accept `yes`, `positive`, `go'i`, `ja'a`, `je'a`, and `jetnu` as `true`, and `no`, `negative`, `jitfa`, `na'e`, `to'e`, and `no'e` as `false` (examples default to `true` and `false`). AND, OR, NAND, NOR and implication skip the right operand when the left determines the answer. Skipped expressions are still parsed.
 
 Numbers use C double precision. Equality compares numeric values directly. Bitwise operations take signed 32-bit integers with shift counts from 0 through 31. Division by zero, nonfinite results, invalid powers and invalid shifts are compilation errors. Limits include 16 parameters per function, 256 visible functions, 4,096 body expressions, 64 expression levels including calls, and 65,536 evaluated calls per compilation. All inputs are known at compile time. Generated programs print folded results without a runtime math interpreter.
 

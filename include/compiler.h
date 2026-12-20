@@ -54,6 +54,8 @@ int in_function(void);
 const char *function_line(const char *line);
 int math_line(const char *line);
 const char *compile_math(const char *line, size_t depth);
+const char *eval_cond(const char *expr, size_t depth, int *result);
+const char *eval_expr(const char *expr, size_t depth, double *out, int *out_bool);
 void math_leave(size_t level);
 const char *compile_test(const char *line);
 extern int has_device_ops;
