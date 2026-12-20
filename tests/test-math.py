@@ -57,29 +57,33 @@ for bad in ["1/0","0//0","1%0","0**-1","(-1)**.5","2**1024","1e999",
             "missing+1","x+=1","++x","1++","(1+2)=3","2+","2 3",
             "1.5 & 2","1<<32","true || (2+)","1==","("*70+"2"+")"*70]:
     reject(bad)
-check("fancu .answer() gasnu\n42\nfanmo fancu\n.answer()", "42\n")
-check("fancu .add .two(x) gasnu\nx+2\nfanmo fancu\n.ADD   .two(40)", "42\n")
-check("fancu .name .of .thing(x,y) gasnu\nx*y\nfanmo fancu\n.name .of .thing(6, 7)", "42\n")
-check("fancu .double(x) gasnu\nx*2\nfanmo fancu\n.double(.double(3))", "12\n")
-check("fancu .is .even(n) gasnu\nn % 2 == 0\nfanmo fancu\n.is .even(4) && !.is .even(3)", "true\n")
-check("x=5\nfancu .get() gasnu\nx\nfanmo fancu\nfancu .caller(x) gasnu\n.get()+x\nfanmo fancu\n.caller(7)\nx","12\n5\n")
-check("x=3\nfancu .get() gasnu\nx\nfanmo fancu\ntu'e\nx=99\n.get()\ntu'u\nx","3\n3\n")
-check("x=3\nfancu .inc(x) gasnu\n++x\nfanmo fancu\n.inc(5)\nx", "6\n3\n")
-check("fancu .f(x) gasnu\nx+1\nfanmo fancu\nfancu .g(x) gasnu\n.f(x)\nfanmo fancu\ntu'e\nfancu .f(x) gasnu\nx+2\nfanmo fancu\n.f(1)\n.g(1)\ntu'u\n.f(1)", "3\n2\n2\n")
-check("fancu .div(x,y) gasnu\nx/y\nfanmo fancu\ntrue || .div(1,0)", "true\n")
+check("fancu .answer() namcu gasnu\nxruti 42\nfanmo fancu\n.answer()", "42\n")
+check("fancu .add .two(x) namcu gasnu\nxruti x+2\nfanmo fancu\n.ADD   .two(40)", "42\n")
+check("fancu .name .of .thing(x,y) namcu gasnu\nxruti x*y\nfanmo fancu\n.name .of .thing(6, 7)", "42\n")
+check("fancu .double(x) namcu gasnu\nxruti x*2\nfanmo fancu\n.double(.double(3))", "12\n")
+check("fancu .is .even(n) jetnu gasnu\nxruti n % 2 == 0\nfanmo fancu\n.is .even(4) && !.is .even(3)", "true\n")
+check("x=5\nfancu .get() namcu gasnu\nxruti x\nfanmo fancu\nfancu .caller(x) namcu gasnu\nxruti .get()+x\nfanmo fancu\n.caller(7)\nx","12\n5\n")
+check("x=3\nfancu .get() namcu gasnu\nxruti x\nfanmo fancu\ntu'e\nx=99\n.get()\ntu'u\nx","3\n3\n")
+check("x=3\nfancu .inc(x) namcu gasnu\nxruti ++x\nfanmo fancu\n.inc(5)\nx", "6\n3\n")
+check("fancu .f(x) namcu gasnu\nxruti x+1\nfanmo fancu\nfancu .g(x) namcu gasnu\nxruti .f(x)\nfanmo fancu\ntu'e\nfancu .f(x) namcu gasnu\nxruti x+2\nfanmo fancu\n.f(1)\n.g(1)\ntu'u\n.f(1)", "3\n2\n2\n")
+check("fancu .div(x,y) namcu gasnu\nxruti x/y\nfanmo fancu\ntrue || .div(1,0)", "true\n")
 check(".i mi citka ti .i xu mi citka ti","yes\n")
-for bad in ["fancu name(x) gasnu","fancu .a(x,x) gasnu","fancu .b()=2+",
-            ".missing(2)", "fancu .f(x) x", "fancu .f(x,) gasnu", "fancu .f() = 1",
-            "fanmo","fancu .bad(x) gasnu x"]:
+for bad in ["fancu name(x) namcu gasnu","fancu .a(x,x) namcu gasnu","fancu .b()=2+",
+            ".missing(2)", "fancu .f(x) x", "fancu .f(x,) namcu gasnu", "fancu .f() = 1",
+            "fanmo","fancu .bad(x) namcu gasnu xruti x",
+            "fancu .notype(x) gasnu"]:
     reject(bad)
-check("fancu .a(x) gasnu\n # comment\n y=x*2\n y+1\n  fanmo fancu  # end\n.a(3)", "7\n")
-check("fancu .f(fanmo) gasnu\nfanmo + 2\nfanmo fancu\n.f(3)", "5\n")
-for source in ["fancu .f(x) gasnu\nx\nfanmo fancu\n.f()", "fancu .f(x) gasnu\nx\nfanmo fancu\n.f(1,2)",
-               "fancu .f(x) gasnu\nx\nfanmo fancu\nfancu .f(y) gasnu\ny\nfanmo fancu",
-               "fancu .f() gasnu\n.f()\nfanmo fancu\n.f()",
-               "fancu .f() gasnu\n1", "fancu .f() gasnu\nfanmo fancu",
-               "fancu .f() gasnu\n1 fanmo", "fancu .f() gasnu\n1+\nfanmo fancu",
-               "tu'e\nfancu .local() gasnu\n1\nfanmo fancu\ntu'u\n.local()"]:
+check("fancu .a(x) namcu gasnu\n # comment\n y=x*2\n xruti y+1\n  fanmo fancu  # end\n.a(3)", "7\n")
+check("fancu .f(fanmo) namcu gasnu\nxruti fanmo + 2\nfanmo fancu\n.f(3)", "5\n")
+for source in ["fancu .f(x) namcu gasnu\nxruti x\nfanmo fancu\n.f()", "fancu .f(x) namcu gasnu\nxruti x\nfanmo fancu\n.f(1,2)",
+               "fancu .f(x) namcu gasnu\nxruti x\nfanmo fancu\nfancu .f(y) namcu gasnu\nxruti y\nfanmo fancu",
+               "fancu .f() namcu gasnu\nxruti .f()\nfanmo fancu\n.f()",
+               "fancu .f() namcu gasnu\nxruti 1", "fancu .f() namcu gasnu\nfanmo fancu",
+               "fancu .f() namcu gasnu\n1 fanmo", "fancu .f() namcu gasnu\n1+\nfanmo fancu",
+               "fancu .f() namcu gasnu\n1\nfanmo fancu",
+               "fancu .v() noda gasnu\nxruti 1\nfanmo fancu",
+               "fancu .bad() namcu gasnu\nxruti true\nfanmo fancu\n.bad()",
+               "tu'e\nfancu .local() namcu gasnu\nxruti 1\nfanmo fancu\ntu'u\n.local()"]:
     result = subprocess.run([compiler, "--run", "--eval", source], capture_output=True)
     if not result.returncode or result.stdout or b"line " not in result.stderr:
         sys.exit(f"Expected function error for {source}")
@@ -88,22 +92,22 @@ check("x=0\ny=false\ny &&= ++x\ny ||= true\ny ^^= true\nx\ny", "0\nfalse\n")
 check("x=3\nx<<=3\nx|=3\nx&=10\nx^=1\nx>>=1\nx", "5\n")
 check("x=0\nfalse nand ++x\ntrue nor ++x\nx", "true\nfalse\n0\n")
 check("true !& false\ntrue !| true\ntrue !^ true", "true\nfalse\ntrue\n")
-check("fancu .i .add(x,y) gasnu\nx+y\nfanmo fancu\n.i .add(1,2)\n.i\tmi citka ti .i xu mi citka ti", "3\nyes\n")
+check("fancu .i .add(x,y) namcu gasnu\nxruti x+y\nfanmo fancu\n.i .add(1,2)\n.i\tmi citka ti .i xu mi citka ti", "3\nyes\n")
 check("mi=4\nmi citka ti\nmi\nxu mi citka ti", "4\nyes\n")
 check("2**52+1","4503599627370497\n")
-check("fancu .count .down(n) gasnu\nn == 0 || .count .down(n-1)\nfanmo fancu\n.count .down(5)", "true\n")
-check("fancu .area .of .rect(w,h) gasnu. w*h. fanmo fancu. .area .of .rect(6,7).", "42\n")
-check("fancu .inc(x) gasnu x + 1 fanmo fancu. .inc(.5). .inc(1.5).", "1.5\n2.5\n")
-check("fancu\n .name .with\n .spaces(x,\n y) gasnu z = x +\n y. z*2. fanmo\n fancu. .name .with .spaces(1,2).", "6\n")
+check("fancu .count .down(n) jetnu gasnu\nxruti n == 0 || .count .down(n-1)\nfanmo fancu\n.count .down(5)", "true\n")
+check("fancu .area .of .rect(w,h) namcu gasnu. xruti w*h. fanmo fancu. .area .of .rect(6,7).", "42\n")
+check("fancu .inc(x) namcu gasnu xruti x + 1 fanmo fancu. .inc(.5). .inc(1.5).", "1.5\n2.5\n")
+check("fancu\n .name .with\n .spaces(x,\n y) namcu gasnu z = x +\n y. xruti z*2. fanmo\n fancu. .name .with .spaces(1,2).", "6\n")
 check("mi citka ti. xu mi citka ti. mi citka ma.", "yes\nma = ti\n")
 check("x = 1.5. x *= 2. x. # ignored.\n x + .5.", "3\n3.5\n")
-check("fancu .f(x) gasnu x**2. fanmo fancu. " + ".f(2). "*5000, "4\n"*5000)
-for source in ["fancu .f(x) gasnu. x+1. fanmo.", "fanmo fancu.", "fancu .f() gasnu. fanmo fancu."]:
+check("fancu .f(x) namcu gasnu xruti x**2. fanmo fancu. " + ".f(2). "*5000, "4\n"*5000)
+for source in ["fancu .f(x) namcu gasnu. xruti x+1. fanmo.", "fanmo fancu.", "fancu .f() namcu gasnu. fanmo fancu."]:
     result = subprocess.run([compiler, "--run", "--eval", source], capture_output=True)
     if not result.returncode or result.stdout: sys.exit("invalid function ending accepted")
     checks += 1
-check("fancu .multiply .by .two(n) gasnu. n*2. fanmo fancu. .multiply .by .two(21).", "42\n")
-check("fancu .one() gasnu 1 fanmo fancu. fancu .two() gasnu .one()+.one() fanmo fancu. .two().", "2\n")
+check("fancu .multiply .by .two(n) namcu gasnu. xruti n*2. fanmo fancu. .multiply .by .two(21).", "42\n")
+check("fancu .one() namcu gasnu xruti 1 fanmo fancu. fancu .two() namcu gasnu xruti .one()+.one() fanmo fancu. .two().", "2\n")
 check("x=1. tu'e. x=2. x. tu'u. x.", "2\n1\n")
 check("1. 2. 3. 4.", "1\n2\n3\n4\n")
 check("mi prami do .i xu do se prami mi. 2.5 ** 2.", "yes\n6.25\n")

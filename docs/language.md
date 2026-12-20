@@ -206,14 +206,14 @@ ma = ti
 These are jbocc extensions. The [Lojban root list](https://mw.lojban.org/papri/Simple_gismu) supplies the words `fancu` (function), `gasnu` (does) and `fanmo` (end).
 
 ```text
-fancu .square(x) gasnu
-    x ** 2.
+fancu .square(x) namcu gasnu
+    xruti x ** 2.
 fanmo fancu.
 
-fancu .sum .of .squares(a, b) gasnu
+fancu .sum .of .squares(a, b) namcu gasnu
     first = .square(a).
     second = .square(b).
-    first + second.
+    xruti first + second.
 fanmo fancu.
 
 .sum .of .squares(3, 4).
@@ -221,10 +221,10 @@ fanmo fancu.
 
 This prints `25`. Define functions before use. Each segment of a function name starts with a dot followed by a letter or underscore and then letters, digits or underscores. Whitespace separates segments. Identifiers are case insensitive. Calls always use parentheses, even with zero arguments. Arguments evaluate left to right.
 
-A header ends with `gasnu`. The body contains one or more math expressions and returns the last value. The two-word marker `fanmo fancu` means “end function” in jbocc. It is a compiler convention, not a claim about standard Lojban grammar. It can share a line with the body and the next statement. Bare `fanmo` no longer closes a definition. The markers themselves delimit the header and body, so the following definition and call work on a single line.
+Every function header **must declare a return type** before `gasnu`: `namcu` (number), `jetnu` (boolean, coerced via `> 0`), `lerfu` (string), or `noda` (void/none). Non-`noda` functions **must return a value using `xruti <expr>`**; `noda` functions cannot return a value. The two-word marker `fanmo fancu` means “end function” in jbocc. It is a compiler convention, not a claim about standard Lojban grammar. It can share a line with the body and the next statement. Bare `fanmo` no longer closes a definition. The markers themselves delimit the header and body, so the following definition and call work on a single line.
 
 ```text
-fancu .square(x) gasnu x**2. fanmo fancu. .square(7).
+fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).
 ```
 
 Bodies cannot contain nested declarations, bridi or print statements.

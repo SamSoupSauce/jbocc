@@ -1,15 +1,15 @@
-fancu .square(x) gasnu
-    x ** 2.
+fancu .square(x) namcu gasnu
+    xruti x ** 2.
 fanmo fancu.
 
-fancu .area .of .rectangle(width, height) gasnu
-    width * height.
+fancu .area .of .rectangle(width, height) namcu gasnu
+    xruti width * height.
 fanmo fancu.
 
-fancu .sum .of .squares(a, b) gasnu
+fancu .sum .of .squares(a, b) namcu gasnu
     first = .square(a).
     second = .square(b).
-    first + second.
+    xruti first + second.
 fanmo fancu.
 
 .area .of .rectangle(6, 7).

@@ -10,11 +10,15 @@
 
 From the repository root:
 
+Functions declare a required return type (`namcu`, `jetnu`, `lerfu`, or `noda`) before `gasnu` and return values explicitly with `xruti <expr>`.
+
 ```sh
 jbocc --run examples/functions/functions.jbo
 ```
 
 Or compile to a native executable:
+
+Functions declare a required return type (`namcu`, `jetnu`, `lerfu`, or `noda`) before `gasnu` and return values explicitly with `xruti <expr>`.
 
 ```sh
 jbocc examples/functions/functions.jbo -o functions-demo

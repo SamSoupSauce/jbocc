@@ -18,17 +18,17 @@ jbocc --run --eval "mi citka ti .i mi citka ma"
 ## Math and functions
 
 ```text
-fancu .area .of .rectangle(width, height) gasnu
-    width * height.
+fancu .area .of .rectangle(width, height) namcu gasnu
+    xruti width * height.
 fanmo fancu.
 
 .area .of .rectangle(6, 7).
 ```
 
-The call prints `42`. The dotted words form one name. A body can use local assignments and returns its final expression. The two words `fanmo fancu` close the function. With period separators the same program fits on one line or wraps across many.
+The call prints `42`. The dotted words form one name. Functions require a return type (`namcu`, `jetnu`, `lerfu`, or `noda`) before `gasnu`, and return values explicitly with `xruti <expr>`. The two words `fanmo fancu` close the function. With period separators the same program fits on one line or wraps across many.
 
 ```sh
-jbocc --run --eval "fancu .area .of .rectangle(w,h) gasnu w*h. fanmo fancu. .area .of .rectangle(6,7)."
+jbocc --run --eval "fancu .area .of .rectangle(w,h) namcu gasnu xruti w*h. fanmo fancu. .area .of .rectangle(6,7)."
 ```
 
 ```sh

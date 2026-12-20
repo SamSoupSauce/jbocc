@@ -13,10 +13,13 @@ static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
 
 enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256 };
+enum { RET_NUM = 0, RET_BOOL = 1, RET_STR = 2, RET_VOID = 3 };
 typedef struct {
     char name[128], params[MAX_ARGS][64];
     size_t start, lines;
     size_t arity, level, visible;
+    int ret_type;
+    int has_return;
 } Function;
 static Function functions[MAX_FUNCTIONS];
 static size_t nfunctions, calls, nlines;
@@ -637,15 +640,46 @@ static Value call_function(Parser *p, int active, int depth) {
                    .visible=f->visible, .function_limit=(size_t)(f-functions)+1};
     for (size_t i = 0; i < n; ++i) store(&body,f->params[i],args[i]);
     Value value = number(0);
+    int returned = 0;
     for (size_t i = 0; i < f->lines && !body.error; ++i) {
-        body.cursor = body_lines[f->start+i];
+        const char *line = body_lines[f->start+i];
+        int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+        if (is_ret) {
+            if (f->ret_type == RET_VOID) {
+                returned = 1;
+                break;
+            }
+            body.cursor = line + 5;
+            next(&body);
+            int assignment;
+            value = parse(&body,1,1,depth+1,&assignment);
+            if (!body.error) {
+                if (f->ret_type == RET_BOOL) value = boolean(truthy(value.n));
+                else if (f->ret_type == RET_NUM && value.boolean) {
+                    body.error = "type mismatch: expected namcu return value";
+                }
+            }
+            returned = 1;
+            break;
+        }
+        body.cursor = line;
         next(&body);
         int assignment;
-        value = parse(&body,1,1,depth+1,&assignment);
+        parse(&body,1,1,depth+1,&assignment);
     }
     nbindings = body.base;
     if (body.error) return fail(p,body.error);
+    if (f->ret_type != RET_VOID && !returned)
+        return fail(p,"function exited without xruti return statement");
     return value;
+}
+
+static int parse_ret_type(const char *w) {
+    if (!strcmp(w,"namcu") || !strcmp(w,"number") || !strcmp(w,"int") || !strcmp(w,"float")) return RET_NUM;
+    if (!strcmp(w,"jetnu") || !strcmp(w,"bool") || !strcmp(w,"boolean")) return RET_BOOL;
+    if (!strcmp(w,"lerfu") || !strcmp(w,"string") || !strcmp(w,"text")) return RET_STR;
+    if (!strcmp(w,"noda") || !strcmp(w,"void") || !strcmp(w,"none")) return RET_VOID;
+    return -1;
 }
 
 static const char *define_function(Parser *p) {
@@ -676,8 +710,17 @@ static const char *define_function(Parser *p) {
     }
     if (p->token.op != CLOSE) return "expected ')' after parameters";
     next(p);
+    if (p->token.op == CLOSE) return "expected return type (namcu, jetnu, lerfu or noda) before gasnu";
+    int rtype = -1;
+    if (p->token.op == NAME) rtype = parse_ret_type(p->name);
+    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) rtype = RET_BOOL;
+    if (rtype < 0)
+        return "expected return type (namcu, jetnu, lerfu or noda) before gasnu";
+    f->ret_type = rtype;
+    f->has_return = 0;
+    next(p);
     if (p->token.op != NAME || strcmp(p->name,"gasnu"))
-        return "expected gasnu after parameters";
+        return "expected gasnu after return type";
     next(p);
     if (p->error || p->token.op != END) return "gasnu must end the header";
     f->start = nlines;
@@ -690,11 +733,32 @@ static const char *define_function(Parser *p) {
 const char *function_line(const char *line) {
     if (!strcmp(line,"fanmo fancu")) {
         if (!pending) return "unmatched fanmo fancu";
-        if (!pending->lines) return "function needs a result expression";
+        if (pending->ret_type != RET_VOID && !pending->has_return)
+            return "function with return type requires an xruti return statement";
         pending = NULL;
         return NULL;
     }
     if (nlines == MAX_CODE) return "too many function body lines";
+    int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+    if (is_ret) {
+        const char *expr = line + 5;
+        while (isspace((unsigned char)*expr)) ++expr;
+        if (pending->ret_type == RET_VOID) {
+            if (*expr) return "noda function cannot return a value";
+        } else {
+            if (!*expr) return "expected return expression after xruti";
+            Parser p = {.cursor=expr,.function_limit=nfunctions};
+            next(&p);
+            int assignment;
+            parse(&p,1,0,1,&assignment);
+            if (p.error) return p.error;
+            if (p.token.op != END) return "unexpected text after xruti expression";
+            pending->has_return = 1;
+        }
+        strcpy(body_lines[nlines++],line);
+        ++pending->lines;
+        return NULL;
+    }
     Parser p = {.cursor=line,.function_limit=nfunctions};
     next(&p);
     int assignment;
