@@ -1,0 +1,11 @@
+# M5Stack NanoC6 — NanoC6 blue LED (GPIO 7) + IR TX (GPIO 3) demo
+blue = 7.
+ir = 3.
+.gpio .output(blue).
+.gpio .output(ir).
+rapli.
+.gpio .high(blue).
+.delay(250).
+.gpio .low(blue).
+.delay(250).
+fanmo rapli.

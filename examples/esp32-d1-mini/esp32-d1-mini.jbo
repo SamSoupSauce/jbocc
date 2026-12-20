@@ -1,0 +1,9 @@
+# Type-C D1 Mini ESP32 — D1 Mini ESP32 GPIO 2 fast pulse
+led = 2.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(100).
+.gpio .low(led).
+.delay(400).
+fanmo rapli.

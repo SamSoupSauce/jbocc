@@ -1,0 +1,13 @@
+# D1 Mini ESP8266 Type-C — D1 Mini Type-C D4/D2 dual-pin toggle
+led = 2.
+d2 = 4.
+.gpio .output(led).
+.gpio .output(d2).
+rapli.
+.gpio .high(led).
+.gpio .low(d2).
+.delay(300).
+.gpio .low(led).
+.gpio .high(d2).
+.delay(300).
+fanmo rapli.

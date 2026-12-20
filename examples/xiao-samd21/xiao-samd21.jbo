@@ -1,0 +1,9 @@
+# Seeed XIAO SAMD21 — ATSAMD21G18A Cortex-M0+ pin 10 blink
+led = 10.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(300).
+.gpio .low(led).
+.delay(300).
+fanmo rapli.

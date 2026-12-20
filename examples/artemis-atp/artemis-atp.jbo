@@ -1,0 +1,9 @@
+# SparkFun Artemis ATP — Apollo3 Cortex-M4F pin 47 LED pulse
+led = 47.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(400).
+.gpio .low(led).
+.delay(400).
+fanmo rapli.

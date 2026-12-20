@@ -1,0 +1,9 @@
+# ESP32-WROOM-32 — ESP32-WROOM-32 GPIO 2 onboard LED blink
+led = 2.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(500).
+.gpio .low(led).
+.delay(500).
+fanmo rapli.

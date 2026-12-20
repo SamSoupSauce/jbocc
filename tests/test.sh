@@ -163,7 +163,7 @@ printf 'Error: no input files\n' | diff -u - "$tmp/error"
 "$compiler" -S -o - --target linux-x64 -e examples/print/print.jbo > "$tmp/file"
 diff -u "$tmp/file" "$tmp/inline"
 "$compiler" --list-targets > "$tmp/targets"
-test "$(wc -l < "$tmp/targets")" -eq 65
+test "$(wc -l < "$tmp/targets")" -eq 78
 while read -r target; do
     "$compiler" -S -o - --target="$target" --eval "$(cat examples/scope/scope.jbo)" > "$tmp/inline"
     "$compiler" -S -o - -t "$target" examples/scope/scope.jbo > "$tmp/file"
@@ -431,7 +431,26 @@ grep -q '^_start:' "$tmp/sensecap.S"
 grep -q 'syscall' "$tmp/sensecap.S"
 "$compiler" -S -o - -t xiao-samd21 examples/blink/blink.jbo > "$tmp/samd21.S"
 grep -q 'cortex-m4' "$tmp/samd21.S"
-for t in sensecap-multi linkstar-h68k-v2 recomputer-j4012 recomputer-j4012-super; do
+for t in sensecap-multi linkstar-h68k-v2 recomputer-j4012 recomputer-j4012-super freebsd-arm64 openbsd-arm64 netbsd-arm64; do
     "$compiler" -S -o - -t "$t" examples/print/print.jbo > "$tmp/$t.S"
     grep -q 'adrp x0' "$tmp/$t.S"
 done
+for t in freebsd-x64 openbsd-x64 netbsd-x64; do
+    "$compiler" -S -o - -t "$t" examples/print/print.jbo > "$tmp/$t.S"
+    grep -q 'leaq Loutput' "$tmp/$t.S"
+done
+"$compiler" -S -o - -t linux-ppc64le examples/print/print.jbo > "$tmp/ppc64le.S"
+grep -q 'bl puts' "$tmp/ppc64le.S"
+"$compiler" -S -o - -t linux-sparc64 examples/print/print.jbo > "$tmp/sparc64.S"
+grep -q 'call puts' "$tmp/sparc64.S"
+"$compiler" -S -o - -t cuda-ptx examples/print/print.jbo > "$tmp/cuda.ptx"
+grep -q '\.version 7\.0' "$tmp/cuda.ptx"
+grep -q 'vprintf' "$tmp/cuda.ptx"
+"$compiler" -S -o - -t android-arm64 examples/print/print.jbo > "$tmp/a-arm64.S"
+grep -q 'adrp x0' "$tmp/a-arm64.S"
+"$compiler" -S -o - -t android-armv7 examples/print/print.jbo > "$tmp/a-armv7.S"
+grep -q 'armv7-a' "$tmp/a-armv7.S"
+"$compiler" -S -o - -t android-x64 examples/print/print.jbo > "$tmp/a-x64.S"
+grep -q 'leaq Loutput' "$tmp/a-x64.S"
+"$compiler" -S -o - -t android-x86 examples/print/print.jbo > "$tmp/a-x86.S"
+grep -q 'pushl \$Loutput' "$tmp/a-x86.S"

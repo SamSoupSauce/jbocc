@@ -1,0 +1,4 @@
+# RAKwireless RAK4631 — nRF52840 + SX1262 915 MHz LoRa init & TX
+.lora .spi(43, 44, 45, 42, 38, 46, 47).
+.lora .init(915).
+.lora .tx(131, 0).

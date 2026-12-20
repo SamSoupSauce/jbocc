@@ -180,6 +180,13 @@ Supported GPIO pins exclude strapping, flash, PSRAM, USB and UART0 pins:
 | Target | Hardware | Extra built-ins |
 |---|---|---|
 | `rpi-armv6`, `rpi-armv7`, `rpi-arm64` | All Raspberry Pi boards (Pi 1/Zero, Pi 2/3/4/5, Zero 2 W, CM3/4/5) + Seeed 2-Ch CAN-Bus(FD) HAT | Hosted Linux ELF (`puts`); SocketCAN (`can0`/`can1`) via MCP2518FD |
+| `freebsd-x64`, `freebsd-arm64` | FreeBSD x86-64 / ARM64 | Hosted ELF (`puts`) |
+| `openbsd-x64`, `openbsd-arm64` | OpenBSD x86-64 / ARM64 | Hosted ELF (`puts`) |
+| `netbsd-x64`, `netbsd-arm64` | NetBSD x86-64 / ARM64 | Hosted ELF (`puts`) |
+| `linux-ppc64le` | PowerPC64 LE Linux (`powerpc64le-linux-gnu`) | Hosted ELF (`puts`, ELFv2 ABI) |
+| `linux-sparc64` | SPARC64 Linux (`sparc64-linux-gnu`) | Hosted SPARC V9 ELF (`puts`) |
+| `cuda-ptx` | NVIDIA CUDA PTX (`nvptx64-nvidia-cuda`) | PTX 7.0 `sm_50` kernel (`jbocc_main`, `vprintf`) |
+| `android-arm64`, `android-armv7`, `android-x64`, `android-x86` | All Android NDK ABIs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`) | Hosted Android ELF (`puts`, Termux auto-detected) |
 | `sensecap-m4-square` | Seeed Studio SenseCAP M4 Square (x86-64 Linux, LoRaWAN edge gateway) | Static `linux-x64` ELF (`_start` / syscall) |
 | `sensecap-multi` | Seeed Studio SenseCAP Multi (ARM64 Linux, PoE LoRaWAN gateway) | Hosted `linux-arm64` ELF (`puts`) |
 | `linkstar-h68k-v2` | Seeed Studio LinkStar-H68K V2 (RK3568 Cortex-A55, 4 GB RAM, 32 GB eMMC, 2.5GbE) | Hosted `linux-arm64` ELF (`puts`) |

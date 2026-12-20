@@ -1,0 +1,9 @@
+# Waveshare RP2350B-Plus-W — RP2350B-Plus-W Wi-Fi/BT GPIO 25 blink
+led = 25.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(250).
+.gpio .low(led).
+.delay(750).
+fanmo rapli.

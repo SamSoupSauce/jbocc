@@ -1,0 +1,9 @@
+# ESP32-P4-WIFI6-DEV-KIT — ESP32-P4 400 MHz RV32IMACF high-pin GPIO 40 blink
+led = 40.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(500).
+.gpio .low(led).
+.delay(500).
+fanmo rapli.

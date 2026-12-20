@@ -4,10 +4,10 @@ clang=$2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# Verify all 65 targets emit non-empty assembly for a portable program.
+# Verify all 78 targets emit non-empty assembly for a portable program.
 "$compiler" --list-targets > "$tmp/all-targets"
 count=$(wc -l < "$tmp/all-targets")
-[ "$count" -eq 65 ] || { echo "Expected 65 targets, got $count"; exit 1; }
+[ "$count" -eq 78 ] || { echo "Expected 78 targets, got $count"; exit 1; }
 while read -r t; do
     "$compiler" -S -o - --target "$t" examples/scope/scope.jbo > "$tmp/out.S"
     test -s "$tmp/out.S"
@@ -40,7 +40,15 @@ for pair in \
     macos-x64:x86_64-apple-darwin \
     macos-arm64:arm64-apple-darwin \
     windows-x64:x86_64-pc-windows-msvc \
-    windows-arm64:aarch64-pc-windows-msvc; do
+    windows-arm64:aarch64-pc-windows-msvc \
+    freebsd-x64:x86_64-unknown-freebsd \
+    freebsd-arm64:aarch64-unknown-freebsd \
+    openbsd-x64:x86_64-unknown-openbsd \
+    openbsd-arm64:aarch64-unknown-openbsd \
+    netbsd-x64:x86_64-unknown-netbsd \
+    netbsd-arm64:aarch64-unknown-netbsd \
+    android-arm64:aarch64-linux-android \
+    android-x64:x86_64-linux-android; do
     target=${pair%:*}
     triple=${pair#*:}
     files=$generic

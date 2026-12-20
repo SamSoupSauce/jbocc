@@ -1,0 +1,13 @@
+# ADF4351 RF Signal Generator — STM32 + ADF4351 3-wire SPI LE/CLK/DAT pulse
+le = 4.
+clk = 5.
+dat = 7.
+.gpio .output(le).
+.gpio .output(clk).
+.gpio .output(dat).
+.gpio .high(le).
+.delay(10).
+.gpio .low(le).
+.gpio .high(clk).
+.gpio .low(clk).
+.gpio .high(le).

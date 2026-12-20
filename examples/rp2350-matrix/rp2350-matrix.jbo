@@ -1,0 +1,9 @@
+# RP2350 Matrix — RP2350 8x8 RGB Matrix Dout pin (GPIO 25) pulse
+dout = 25.
+.gpio .output(dout).
+rapli.
+.gpio .high(dout).
+.delay(100).
+.gpio .low(dout).
+.delay(400).
+fanmo rapli.

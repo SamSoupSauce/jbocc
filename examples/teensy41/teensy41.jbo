@@ -1,0 +1,9 @@
+# Teensy 4.1 — i.MX RT1062 @ 600 MHz pin 13 onboard LED blink
+led = 13.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(250).
+.gpio .low(led).
+.delay(250).
+fanmo rapli.

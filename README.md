@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/SamSoupSauce/jbocc?label=latest%20release)](https://github.com/SamSoupSauce/jbocc/releases/latest)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
 
-jbocc compiles a small subset of Lojban to native assembly, WebAssembly, or bare-metal firmware across 65 targets—including Linux/macOS/Windows hosts, all Raspberry Pi boards, Espressif ESP8266 / ESP32 / C3 / C5 / C6 / P4 / S3 (including N8R8, N16R8, antenna switching, displays, OV2640/OV3660 cameras), RP2040/RP2350, XIAO SAMD21/MG24, Arduino UNO R3/R4/Q, Nordic nRF52/nRF54L15, Teensy 2.0++/4.1, STM32 Nucleo, Artemis ATP, ADF4351 RF, Zynq-7010 + AD9363 SDR, SenseCAP, LinkStar, and reComputer Orin NX.
+jbocc compiles a small subset of Lojban to native assembly, WebAssembly, or bare-metal firmware across 78 targets—including Linux/macOS/Windows/FreeBSD/OpenBSD/NetBSD/Android hosts, PowerPC64 LE, SPARC64, CUDA PTX, all Raspberry Pi boards, Espressif ESP8266 / ESP32 / C3 / C5 / C6 / P4 / S3 (including N8R8, N16R8, antenna switching, displays, OV2640/OV3660 cameras), RP2040/RP2350, XIAO SAMD21/MG24, Arduino UNO R3/R4/Q, Nordic nRF52/nRF54L15, Teensy 2.0++/4.1, STM32 Nucleo, Artemis ATP, ADF4351 RF, Zynq-7010 + AD9363 SDR, SenseCAP, LinkStar, and reComputer Orin NX.
 
 ```sh
 jbocc --eval "mi citka ti .i mi citka ma" -o meal
@@ -214,7 +214,13 @@ esptool --chip esp32s3 image-info cam.bin
 
 ### Additional targets: Raspberry Pi, RP2040, XIAO MG24, Arduino UNO R3/R4, ESP32/C5/S3 variants, Zynq-7010
 
-Run `jbocc --list-targets` to see all 65 supported targets:
+Run `jbocc --list-targets` to see all 78 supported targets:
+
+- **Android (all 4 NDK ABIs, Termux auto-detected):** `android-arm64` (`arm64-v8a`), `android-armv7` (`armeabi-v7a`), `android-x64` (`x86_64`), `android-x86` (`x86`)
+
+- **Additional architectures & GPU:** `linux-ppc64le` (PowerPC64 LE ELF `puts`), `linux-sparc64` (SPARC V9 64-bit ELF `puts`), `cuda-ptx` (NVIDIA CUDA PTX 7.0 `sm_50` kernel emitting `vprintf`)
+
+- **BSD hosts (ELF `puts`, auto-detected natively):** `freebsd-x64`, `freebsd-arm64`, `openbsd-x64`, `openbsd-arm64`, `netbsd-x64`, `netbsd-arm64`
 
 - **All Raspberry Pi boards (Linux):** `rpi-armv6` (Pi 1, Zero, Zero W), `rpi-armv7` (Pi 2/3/4/Zero 2 W 32-bit), `rpi-arm64` / `linux-arm64` (Pi 3/4/5/Zero 2 W/CM3/4/5 64-bit) — compatible with Seeed Studio 2-Channel CAN-Bus(FD) Shield HAT (MCP2518FD SPI)
 - **Seeed Studio SenseCAP M4 Square:** `sensecap-m4-square` (x86-64 Linux edge gateway, LoRaWAN network; emits static `linux-x64` ELF)

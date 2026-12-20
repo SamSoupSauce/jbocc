@@ -1,0 +1,9 @@
+# M5Stack M5StickS3 — M5StickS3 mini IoT status LED GPIO 10 pulse
+led = 10.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(200).
+.gpio .low(led).
+.delay(200).
+fanmo rapli.

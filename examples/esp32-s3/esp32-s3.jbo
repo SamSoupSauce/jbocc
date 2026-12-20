@@ -1,0 +1,6 @@
+# ESP32-S3 — ESP32-S3 OV2640 camera capture (LCD_CAM + GDMA)
+.cam .sccb(4, 5).
+.cam .sync(15, 13, 6, 7).
+.cam .data(11, 9, 8, 10, 12, 18, 17, 16).
+.cam .init(10).
+.cam .capture().

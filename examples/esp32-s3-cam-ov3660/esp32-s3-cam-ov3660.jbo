@@ -1,0 +1,7 @@
+# Waveshare ESP32-S3-CAM-OV3660 — S3-CAM OV3660 16-bit SCCB capture demo
+.cam .sensor(3660).
+.cam .sccb(4, 5).
+.cam .sync(15, 13, 6, 7).
+.cam .data(11, 9, 8, 10, 12, 18, 17, 16).
+.cam .init(10).
+.cam .capture().

@@ -1,0 +1,9 @@
+# ESP32-C3 — ESP32-C3 RV32IMC GPIO 3 blink
+led = 3.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(500).
+.gpio .low(led).
+.delay(500).
+fanmo rapli.

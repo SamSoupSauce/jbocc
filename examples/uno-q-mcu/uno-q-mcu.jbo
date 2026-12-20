@@ -1,0 +1,9 @@
+# Arduino UNO Q MCU — STM32U585 PA5 status LED blink
+pa5 = 5.
+.gpio .output(pa5).
+rapli.
+.gpio .high(pa5).
+.delay(400).
+.gpio .low(pa5).
+.delay(400).
+fanmo rapli.

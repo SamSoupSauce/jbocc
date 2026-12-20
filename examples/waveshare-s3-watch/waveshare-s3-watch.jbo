@@ -1,0 +1,9 @@
+# Waveshare S3 2.06" Watch — S3R8 32MB Flash watch GPIO 21 haptic/LED pulse
+led = 21.
+.gpio .output(led).
+rapli.
+.gpio .high(led).
+.delay(150).
+.gpio .low(led).
+.delay(850).
+fanmo rapli.

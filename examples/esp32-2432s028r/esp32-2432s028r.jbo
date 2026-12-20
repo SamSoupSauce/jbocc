@@ -1,0 +1,12 @@
+# ESP32-2432S028R (CYD) — Cheap Yellow Display 2.8" ILI9341 backlight GPIO 21 + RGB red GPIO 4
+bl = 21.
+red = 4.
+.gpio .output(bl).
+.gpio .output(red).
+.gpio .high(bl).
+rapli.
+.gpio .high(red).
+.delay(500).
+.gpio .low(red).
+.delay(500).
+fanmo rapli.

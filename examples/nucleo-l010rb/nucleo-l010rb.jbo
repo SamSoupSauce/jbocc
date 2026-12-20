@@ -1,0 +1,9 @@
+# ST NUCLEO-L010RB — STM32L010RB Nucleo-64 LD2 (PA5) blink
+ld2 = 5.
+.gpio .output(ld2).
+rapli.
+.gpio .high(ld2).
+.delay(500).
+.gpio .low(ld2).
+.delay(500).
+fanmo rapli.
