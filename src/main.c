@@ -7,6 +7,7 @@
 #include "compiler.h"
 #include "array.h"
 #include "struct.h"
+#include "package.h"
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka"
 };
@@ -322,6 +323,7 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (package_is_stmt(line)) return package_stmt(line);
     if (struct_is_stmt(line)) return struct_stmt(line, depth);
     if (array_is_stmt(line)) return array_stmt(line, depth);
     if (math_line(line)) {

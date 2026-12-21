@@ -206,4 +206,57 @@ for bad in [
     if not result.returncode or result.stdout:
         sys.exit(f"Expected method error for {bad!r} (rc={result.returncode}, out={result.stdout!r}, err={result.stderr!r})")
     checks += 1
+# Package namespaces (girzu, girzu ., pilno)
+check(
+    "girzu .my .cool .shit. "
+    "stura .apple w: f64. fanmo stura. "
+    "fancu .dbl(x) f64 gasnu xruti x * 2. fanmo fancu. "
+    "girzu .my .cool. "
+    "cnino .shit .apple a. a.w = 10. a.w. "
+    "girzu . "
+    "cnino .my .cool .shit .apple b. b.w = 20. b.w. "
+    "pilno .my .cool .shit. "
+    "cnino .apple c. c.w = 30. c.w. "
+    ".dbl(c.w).",
+    "10\n20\n30\n60\n",
+)
+# girzu overrides previous girzu completely (does not append)
+check(
+    "girzu .a .b. "
+    "girzu .c. "
+    "stura .item v: f64. fanmo stura. "
+    "girzu . "
+    "cnino .c .item x. x.v = 7. x.v.",
+    "7\n",
+)
+# Packaged struct with pe method
+check(
+    "girzu .orchard. "
+    "stura .pear n: f64. fanmo stura. "
+    "fancu .grow(k) pe .pear f64 gasnu sevzi.n += k. xruti sevzi.n. fanmo fancu. "
+    "girzu . "
+    "pilno .orchard. "
+    "cnino .pear p. p.n = 2. gasnu .grow(5) fi p.",
+    "7\n",
+)
+# URL-style package path
+check(
+    "girzu .github.com/user/repo. "
+    "stura .cfg v: f64. fanmo stura. "
+    "girzu . "
+    "pilno .github.com/user/repo. "
+    "cnino .cfg k. k.v = 99. k.v.",
+    "99\n",
+)
+# Error cases: unqualified access without pilno, pilno with no path, pilno relative
+for bad in [
+    "girzu .my .cool .shit. stura .apple w: f64. fanmo stura. girzu . cnino .apple a.",
+    "girzu .my .cool .shit. stura .apple w: f64. fanmo stura. girzu .my .cool. cnino .apple a.",
+    "girzu .a .b. girzu .c. stura .item v: f64. fanmo stura. girzu . cnino .a .b .c .item x.",
+    "pilno .",
+]:
+    result = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
+    if not result.returncode or result.stdout:
+        sys.exit(f"Expected package error for {bad!r} (rc={result.returncode}, out={result.stdout!r}, err={result.stderr!r})")
+    checks += 1
 print(f"{checks} math and function checks passed")

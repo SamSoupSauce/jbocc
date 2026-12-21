@@ -1,4 +1,5 @@
 #include "struct.h"
+#include "package.h"
 #include "compiler.h"
 #include "types.h"
 #include <ctype.h>
@@ -22,7 +23,7 @@ typedef struct {
 } StructField;
 
 typedef struct {
-    char name[128];
+    char name[256];
     StructField fields[MAX_FIELDS];
     size_t nfields;
     int templates[MAX_TEMPLATES];
@@ -87,6 +88,18 @@ static int find_def(const char *name) {
     for (size_t i = 0; i < ndefs; ++i)
         if (!strcmp(defs[i].name, name)) return (int)i;
     return -1;
+}
+
+static int def_exists_cb(const char *cand, void *ctx) {
+    (void)ctx;
+    return find_def(cand) >= 0;
+}
+
+static int resolve_def(const char *norm_name) {
+    char resolved[256];
+    if (!package_resolve(norm_name, def_exists_cb, NULL, resolved, sizeof resolved))
+        return -1;
+    return find_def(resolved);
 }
 
 static int find_inst(const char *name) {
@@ -163,9 +176,9 @@ static int split_member(const char *line, char *inst, size_t icap, char *field, 
 }
 
 int struct_find_def_by_raw(const char *raw_dotted) {
-    char dname[128];
+    char dname[256];
     if (!normalize_dotted(raw_dotted, dname, sizeof dname)) return -1;
-    return find_def(dname);
+    return resolve_def(dname);
 }
 
 int struct_inst_def(const char *inst_name) {
@@ -321,7 +334,7 @@ const char *struct_stmt(const char *line, size_t depth) {
             strcpy(hdr_buf, hdr);
             trim_inplace(hdr_buf);
         }
-        char dname[128];
+        char dname[256], qname[256];
         char templates_buf[256] = {0};
         const char *vasru = strstr(hdr_buf, " vasru ");
         if (vasru) {
@@ -340,9 +353,11 @@ const char *struct_stmt(const char *line, size_t depth) {
             if (!normalize_dotted(hdr_buf, dname, sizeof dname))
                 return "expected dotted struct name after stura (e.g. stura .point)";
         }
-        if (find_def(dname) >= 0) return "struct already defined";
+        if (!package_qualify(dname, qname, sizeof qname))
+            return "qualified struct name too long";
+        if (find_def(qname) >= 0) return "struct already defined";
         StructDef *d = &defs[ndefs++];
-        strcpy(d->name, dname);
+        strcpy(d->name, qname);
         d->nfields = 0;
         d->ntemplates = 0;
         if (templates_buf[0]) {
@@ -364,10 +379,10 @@ const char *struct_stmt(const char *line, size_t depth) {
                     p += strlen(p);
                 }
                 trim_inplace(one);
-                char tnorm[128];
+                char tnorm[256];
                 if (!normalize_dotted(one, tnorm, sizeof tnorm))
                     return "expected dotted template struct name after vasru";
-                int tid = find_def(tnorm);
+                int tid = resolve_def(tnorm);
                 if (tid < 0) return "undefined template struct";
                 if (d->ntemplates < MAX_TEMPLATES)
                     d->templates[d->ntemplates++] = tid;
@@ -395,7 +410,7 @@ const char *struct_stmt(const char *line, size_t depth) {
         const char *inst_start = last_tok;
         while (inst_start > p && !isspace((unsigned char)inst_start[-1])) --inst_start;
         if (inst_start == p) return "expected instance name after struct type";
-        char type_raw[256], tnorm[128], iname[64];
+        char type_raw[256], tnorm[256], iname[64];
         size_t trlen = (size_t)(inst_start - p);
         size_t ilen = (size_t)(last_tok - inst_start);
         if (trlen >= sizeof type_raw || ilen >= sizeof iname) return "struct type or instance name too long";
@@ -405,7 +420,7 @@ const char *struct_stmt(const char *line, size_t depth) {
         if (!normalize_dotted(type_raw, tnorm, sizeof tnorm))
             return "invalid dotted struct type name";
         if (!is_ident(iname)) return "invalid struct instance name";
-        int did = find_def(tnorm);
+        int did = resolve_def(tnorm);
         if (did < 0) return "undefined struct type";
         if (find_inst(iname) >= 0) return "struct instance already declared";
         if (ninsts == MAX_INSTANCES) return "too many struct instances";

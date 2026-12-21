@@ -21,6 +21,7 @@ Each subfolder contains an example `.jbo` program, a `Makefile`, and its support
 | [overloading](overloading/README.md) | Fixed bit-sized types (`i8..u64`, `f32/f64`) and `pamei` operator overloading | All |
 | [struct](struct/README.md) | Named structs with dotted names (`stura .name ... fanmo stura`) and typed fields | All |
 | [methods](methods/README.md) | Type methods (`pe <type>`) and calls (`gasnu .m(...) fi <obj>`) with `sevzi` and `vasru` inheritance | All |
+| [package](package/README.md) | Package namespaces (`girzu`), global reset (`girzu .`), and imports (`pilno`) | All |
 | [blink](blink/README.md) | Bare-metal ESP32 / C3 / C5 / C6 / S3 / RP2040 / XIAO MG24 / UNO R3 & R4 / Zynq-7010 LED blink loop | All MCU targets |
 | [cam](cam/README.md) | Bare-metal ESP32-S3 OV2640 camera capture (configurable pins, LCD_CAM + GDMA + PGM UART0) | `esp32-s3*` |
 | [cam-ov3660](cam-ov3660/README.md) | ESP32-S3-N16R8 OV3660 camera (16-bit SCCB) + external antenna switch | `esp32-s3-n16r8` |

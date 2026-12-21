@@ -1,0 +1,37 @@
+girzu .my .cool .shit.
+
+stura .apple
+    weight: f64.
+fanmo stura.
+
+fancu .double(x) f64 gasnu
+    xruti x * 2.
+fanmo fancu.
+
+girzu .my .cool.
+
+stura .mango
+    sweetness: f64.
+fanmo stura.
+
+# Relative to current package .my .cool
+cnino .shit .apple relApple.
+relApple.weight = 150.
+relApple.weight.
+
+# Reset to global package
+girzu .
+
+# Fully qualified reference works from global
+cnino .my .cool .shit .apple fqApple.
+fqApple.weight = 200.
+fqApple.weight.
+
+# Import with pilno (always fully qualified)
+pilno .my .cool .shit.
+
+cnino .apple importedApple.
+importedApple.weight = 175.
+importedApple.weight.
+
+.double(importedApple.weight).

@@ -283,6 +283,40 @@ myTree.wood.
 
 Both calls print `6` because `sevzi.wood -= n` mutates `myTree.wood` in place. See [examples/methods](../examples/methods/README.md).
 
+## Packages (`girzu` and `pilno`)
+
+`jbocc` supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone:
+
+- **`girzu .my .cool .shit.`** (*package*) — sets the package prefix for all following definitions (`stura`, `fancu`). **Always overrides** any previous `girzu` completely (never nests or appends).
+- **`girzu .`** — resets the active package prefix to **global**.
+- **`pilno .my .cool .shit.`** (*use*) — imports a package by its **fully qualified** path so its structs and functions can be referenced without the prefix.
+
+### Name Resolution Order
+
+When referencing a dotted name `N` (struct type in `cnino`, `vasru`, `pe`, `pamei`, or function call):
+
+1. **Exact match** (fully qualified or global): `N`
+2. **Current package relative**: `<current girzu> N` (so inside `girzu .my .cool`, `.shit .apple` resolves to `.my .cool .shit .apple`)
+3. **Active `pilno` imports** (most recent first): `<pilno path> N` (so after `pilno .my .cool .shit`, `.apple` resolves to `.my .cool .shit .apple`)
+
+```text
+girzu .my .cool .shit.
+stura .apple
+    weight: f64.
+fanmo stura.
+
+girzu .my .cool.
+cnino .shit .apple a.   # relative to .my .cool
+
+girzu .
+cnino .my .cool .shit .apple b.   # fully qualified
+
+pilno .my .cool .shit.
+cnino .apple c.   # resolved via pilno
+```
+
+URL-style package paths such as `girzu .github.com/user/repo.` are also accepted by the normalizer. Method names declared with `pe` are attached directly to their receiver type and are not prefixed by `girzu` (the receiver type itself is resolved using the rules above). See [examples/package](../examples/package/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

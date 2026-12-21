@@ -2,6 +2,7 @@
 #include "array.h"
 #include "types.h"
 #include "struct.h"
+#include "package.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
@@ -16,7 +17,7 @@ static size_t nbindings, statements;
 
 enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128 };
 typedef struct {
-    char name[128], params[MAX_ARGS][64];
+    char name[256], params[MAX_ARGS][64];
     size_t start, lines;
     size_t arity, level, visible;
     int ret_type;
@@ -84,7 +85,7 @@ typedef struct {
     /* Function bodies see their local frame and the definition environment. */
     size_t base, visible, function_limit;
     Token token;
-    char dotted[128];
+    char dotted[256];
     char name[64];
     double literal;
 } Parser;
@@ -253,12 +254,24 @@ static Value apply(Parser *p, enum Op op, double a, double b) {
 
 static Value parse(Parser *, int, int, int, int *);
 
-static Function *find_function(const char *name, size_t limit) {
+static Function *find_function_exact(const char *name, size_t limit) {
     while (limit) {
         Function *f = &functions[--limit];
         if (f->owner_type < 0 && !strcmp(f->name,name)) return f;
     }
     return NULL;
+}
+
+static int fn_exists_cb(const char *cand, void *ctx) {
+    size_t limit = *(const size_t *)ctx;
+    return find_function_exact(cand, limit) != NULL;
+}
+
+static Function *find_function(const char *name, size_t limit) {
+    char resolved[256];
+    if (!package_resolve(name, fn_exists_cb, &limit, resolved, sizeof resolved))
+        return NULL;
+    return find_function_exact(resolved, limit);
 }
 
 static Function *find_method_exact(const char *name, int owner_type, size_t limit) {
@@ -1135,7 +1148,11 @@ static const char *define_function(Parser *p) {
             return "method already defined for this type in this scope";
         next(p);
     } else {
-        Function *prior = find_function(f->name, nfunctions);
+        char qname[256];
+        if (!package_qualify(f->name, qname, sizeof qname))
+            return "qualified function name too long";
+        strcpy(f->name, qname);
+        Function *prior = find_function_exact(f->name, nfunctions);
         if (prior && prior->level == p->level) return "function already defined in this scope";
     }
     if (p->token.op == CLOSE) return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
