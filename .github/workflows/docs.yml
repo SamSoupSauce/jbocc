@@ -30,6 +30,14 @@ jobs:
           repository: SamSoupSauce/jbocc.wiki
           path: _wiki
 
+      - name: Set up Emscripten (build jbocc.wasm)
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: "latest"
+
+      - name: Build jbocc.js and jbocc.wasm for live docs playground
+        run: bash scripts/build_wasm.sh docs/assets
+
       - name: Prepare docs_build with examples/ and jbo syntax highlighting
         run: python3 scripts/prepare_mkdocs.py
 

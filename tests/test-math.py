@@ -671,4 +671,88 @@ check(
     "gasnu .clean fi .lerfu.\n",
     "0\n",
 )
+# Native event handling (JB-OCC-EVENT-001): Lojban & English, scoping, deferred FIFO, nested emit
+check(
+    "fasnu .ping sepi .n du i32.\n"
+    "fasnu .pong.\n"
+    "mrilu .ping be 0.\n"
+    "ca .ping cpacu .n gasnu\n"
+    "cusku .n.\n"
+    "fanmo ca.\n"
+    "ca .ping cpacu .n gasnu\n"
+    'cusku "second".\n'
+    "mrilu .pong.\n"
+    "fanmo ca.\n"
+    "ca .pong gasnu\n"
+    'cusku "pong".\n'
+    "fanmo ca.\n"
+    "tu'e.\n"
+    "ca .ping cpacu .n gasnu\n"
+    'cusku "local".\n'
+    "fanmo ca.\n"
+    "mrilu .ping be 7.\n"
+    "tu'u.\n"
+    "mrilu .ping be 9 denpa.\n"
+    "mrilu .ping be 11 denpa.\n"
+    "mrilu .drain.\n",
+    "7\nsecond\npong\nlocal\n9\nsecond\npong\n11\nsecond\npong\n",
+)
+r_ev_en = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "event .temperature .changed expects .sensor is i32 and .temperature is f64.\n"
+        "when .temperature .changed receives .sensor and .temperature does\n"
+        "print .temperature.\n"
+        "end when.\n"
+        "emit .temperature .changed with one and thirty.\n"
+        "emit .temperature .changed with two and forty deferred.\n"
+        "emit .drain.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r_ev_en.returncode or r_ev_en.stdout != "30\n40\n":
+    sys.exit(f"Expected 30/40 for English events, got rc={r_ev_en.returncode} out={r_ev_en.stdout!r} err={r_ev_en.stderr!r}")
+checks += 1
+# Reject invalid emit arity
+r_ev_bad = subprocess.run(
+    [compiler, "--run", "--eval", "fasnu .ev sepi .a du i32.\nmrilu .ev."],
+    capture_output=True, text=True,
+)
+if r_ev_bad.returncode == 0:
+    sys.exit("Expected invalid event emit arity to be rejected")
+checks += 1
+# UNSAFE native raw threads & bidirectional alternating-bit mailboxes (JB-OCC-THREAD-002)
+check(
+    "kansa .w.\n"
+    "lanli .w.\n"
+    "ciska .w 10.\n"
+    "ciska .w 0.\n"
+    "ciska .w 42.\n"
+    "lanli .w.\n"
+    "tcidu .w.\n"
+    "tcidu .w.\n"
+    "tcidu .w.\n"
+    "lanli .w.\n"
+    "penmi .w.\n"
+    "ganlo .w.\n",
+    "false\ntrue\n10\n0\n42\nfalse\n",
+)
+r_th_en = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "thread .w.\n"
+        "write .w 7.\n"
+        "write .w 0.\n"
+        "poll .w.\n"
+        "read .w.\n"
+        "read .w.\n"
+        "poll .w.\n"
+        "join .w.\n"
+        "close .w.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r_th_en.returncode or r_th_en.stdout != "true\n7\n0\nfalse\n":
+    sys.exit(f"Expected true/7/0/false for English threads, got rc={r_th_en.returncode} out={r_th_en.stdout!r} err={r_th_en.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")
