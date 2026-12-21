@@ -292,7 +292,7 @@ if not result.returncode or result.stdout:
     sys.exit("Expected error for scalar lerfu field in stura")
 checks += 1
 # v0.7.0: -il / --input-language (en built-in and JSON file)
-en_hello = 'function main() void does\nprint "Hello, world!"\nreturn nothing\nend function\n'
+en_hello = 'function .main() returns void does print "Hello, world!". return nothing. end function'
 for flag in (["-il", "en"], ["--input-language", "en"]):
     r = subprocess.run([compiler, *flag, "--run", "--eval", en_hello], capture_output=True, text=True)
     if r.returncode or r.stdout != "Hello, world!\n":

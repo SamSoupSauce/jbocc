@@ -347,9 +347,9 @@ Use `-il LANG` or `--input-language LANG` to write jbocc programs using an alter
 The token mapper rewrites whole words outside `#` comments, quoted strings (`"..."`, `lu ... li'u`), and dotted identifiers (`.name`, `obj.field`) before parsing, so every feature and all 78 targets work identically.
 
 ```text
-function main() void does
-print "Hello, world!"
-return nothing
+function .main() returns void does
+print "Hello, world!".
+return nothing.
 end function
 ```
 
