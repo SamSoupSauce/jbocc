@@ -47,6 +47,7 @@ static const TokenPair builtin_en[] = {
     {"on", "fi"},
     {"to", "fi"},
     {"self", "sevzi"},
+    {"number", "namcu"},
     {"num", "namcu"},
     {"bool", "jetnu"},
     {"false", "jitfa"},
