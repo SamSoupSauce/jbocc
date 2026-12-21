@@ -5,6 +5,7 @@
 - Rewrites GitHub Wiki extensionless links to valid MkDocs relative paths.
 - Upgrades ```text blocks for .jbo sources to ```jbo for syntax highlighting.
 """
+import html
 import json
 import re
 import shutil
@@ -49,21 +50,28 @@ def rewrite_links(text: str, is_example_page: bool, known_pages: set[str], examp
 
 
 def upgrade_jbo_fences(text: str, is_example_page: bool) -> str:
+    def render_jbo_html(body: str) -> str:
+        # Strip a single trailing newline inside fenced code block
+        if body.endswith("\n"):
+            body = body[:-1]
+        return f'\n<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">{html.escape(body)}</code></pre></div>\n'
+
     if is_example_page:
-        # Turn ```text blocks directly following "## Source (`*.jbo`)" into ```jbo
+        # Turn ```text blocks directly following "## Source (`*.jbo`)" into highlighted <pre class="jbo">
         text = re.sub(
-            r"(## Source \(`[^`]+\.jbo`\)\s*\n+)```text\n",
-            r"\1```jbo\n",
+            r"(## Source \(`[^`]+\.jbo`\)\s*\n+)```text\n(.*?)```",
+            lambda m: m.group(1) + render_jbo_html(m.group(2)),
             text,
+            flags=re.S,
         )
-    # Also turn ```text blocks containing recognizable jbocc code into ```jbo
+
     def repl_fence(m):
         body = m.group(1)
         if re.search(
             r"\b(fancu|stura|pamei|girzu|pilno|ganai|cabna|cnino|fanmo|xruti|gasnu|cusku|function|struct|package|returns|end function|end struct)\b",
             body,
         ):
-            return f"```jbo\n{body}```"
+            return render_jbo_html(body)
         return m.group(0)
 
     return re.sub(r"```text\n(.*?)```", repl_fence, text, flags=re.S)
