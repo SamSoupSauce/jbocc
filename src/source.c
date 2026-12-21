@@ -122,6 +122,15 @@ static int scan(const char *s, int delimited) {
                 n = space = 0;
                 continue;
             }
+            if (word(s+j,"ca")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo ca";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+1;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
         }
         if (!n && word(s+i,"gasnu")) {
             size_t j = i + 5;
@@ -136,7 +145,7 @@ static int scan(const char *s, int delimited) {
         }
         if (n && (space || sentence[n-1] == ')') &&
             ((n >= 6 && (!memcmp(sentence,"fancu ",6) || !memcmp(sentence,"cabna ",6) || !memcmp(sentence,"pamei ",6))) ||
-             (n >= 3 && !memcmp(sentence,"ro ",3))) && word(s+i,"gasnu")) {
+             (n >= 3 && (!memcmp(sentence,"ro ",3) || !memcmp(sentence,"ca ",3)))) && word(s+i,"gasnu")) {
             if (n + 6 >= sizeof sentence) goto too_long;
             memcpy(sentence+n," gasnu",6);
             if (submit(sentence,n+6,start)) return 1;

@@ -6,6 +6,7 @@
 
 #include "compiler.h"
 #include "mempool.h"
+#include "events.h"
 #include "array.h"
 #include "struct.h"
 #include "package.h"
@@ -93,6 +94,7 @@ static const char *scope_marker(int op) {
         if (!depth) return "unmatched tu'u";
         math_leave(depth);
         struct_scope_leave(depth);
+        event_scope_leave(depth);
         --depth;
     }
     code[count++] = (Instruction){op, 0, 0, 0};
@@ -330,6 +332,7 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (event_is_stmt(line)) return event_stmt(line, depth);
     if (!strncmp(line, "cusku", 5) && (!line[5] || isspace((unsigned char)line[5]))) {
         const char *q = line + 5;
         while (isspace((unsigned char)*q)) ++q;
@@ -598,6 +601,14 @@ int main(int argc, char **argv) {
     if (in_struct()) {
         fputs("Error: missing fanmo stura\n", stderr);
         return 1;
+    }
+    if (in_event_handler()) {
+        fputs("Error: missing fanmo ca / end when\n", stderr);
+        return 1;
+    }
+    {
+        const char *derr = event_drain(0);
+        if (derr) { fprintf(stderr, "Error: %s\n", derr); return 1; }
     }
     if (depth) {
         fprintf(stderr, "line %zu: missing tu'u for tu'e\n", opening[depth-1]);
