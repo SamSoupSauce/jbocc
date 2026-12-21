@@ -9,8 +9,8 @@ A **bridi** is a predication. Its **sumti** supply arguments. Its **selbri** is 
 
 | Family | Members and meaning | Implementation |
 |---|---|---|
-| SE | se, te, ve, xe exchange x1 with x2, x3, x4, x5 respectively | se swaps arguments. Higher places are unavailable. |
-| NAhE | je'a affirms, na'e means other than, no'e marks a neutral midpoint, to'e marks the opposite | Only je'a executes. Scalar opposition is not Boolean negation. |
+| SE | se, te, ve, xe exchange x1 with x2, x3, x4, x5 respectively | All four execute (`se` swaps x1/x2; `te`/`ve`/`xe` occupy independent conversion planes). |
+| NAhE | je'a affirms, na'e means other than, no'e marks a neutral midpoint, to'e marks the opposite | All four execute as independent scalar slots (distinct from Boolean `na`). |
 | NA | na negates a bridi, ja'a affirms it | Store explicitly negative facts separately. No consistency checking or inference. |
 
 ## Basic syntax

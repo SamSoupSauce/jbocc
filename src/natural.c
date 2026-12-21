@@ -18,15 +18,13 @@ static const char *sentence(char **w, int n) {
     op.polarity = lookup(w[i], polarity, NA_COUNT);
     if (op.polarity >= 0) i++;
     op.scalar = lookup(w[i], scalar, SCALE_COUNT);
-    if (op.scalar > JEhA) return "scalar contrast requires a scale, unsupported here";
-    if (op.scalar == JEhA) i++;
+    if (op.scalar >= 0) i++;
     op.conversion = lookup(w[i], conversion, SE_COUNT);
-    if (op.conversion > SE_SE) return "only se is available for binary predicates";
-    if (op.conversion == SE_SE) i++;
+    if (op.conversion >= 0) i++;
     Tanru t = {-1, lookup(w[i], verbs, BASE)};
     if (t.head < 0)
         return lookup(w[i], roots, 1342) >= 0 ? "catalog root has no executable definition" :
-               "expected prami, pendo, nelci or citka";
+               "expected a supported predicate (prami, pendo, nelci, citka, dunda, zvati, ponse, djuno, zgana, tavla)";
     i++;
     int next = lookup(w[i], verbs, BASE);
     if (next >= 0) {
@@ -44,7 +42,9 @@ static const char *sentence(char **w, int n) {
     if (i != n) return "unexpected text after object";
     if (op.conversion == SE_SE) { int temp = x; x = y; y = temp; }
     int verb = t.modifier < 0 ? t.head : BASE + BASE*t.modifier + t.head;
-    if (op.polarity == NA_NEGATE) verb += POSITIVE;
+    if (op.polarity == NA_NEGATE) verb += POLARITY_STRIDE;
+    if (op.scalar > JEhA) verb += op.scalar * SCALE_STRIDE;
+    if (op.conversion > SE_SE) verb += op.conversion * CONV_STRIDE;
     if (x == MA && y == MA) return "only one ma is supported";
     int find = x == MA || y == MA;
     if (ask && find) return "use either xu or ma";

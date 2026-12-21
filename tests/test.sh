@@ -62,8 +62,12 @@ run_asm examples/natural/natural.jbo "$tmp/expected"
 diff -u "$tmp/expected" "$tmp/result"
 check "mi ja'a je'a prami do .i ma se prami mi" 'ma = do'
 for word in te ve xe "na'e" "no'e" "to'e"; do
-    if echo "mi $word prami do" | "$compiler" - --asm 2>"$tmp/error"; then exit 1; fi
-    grep -Eq 'binary|scalar' "$tmp/error"
+    printf 'mi %s prami do\nxu mi %s prami do\nxu mi prami do\n' "$word" "$word" | "$compiler" --run - > "$tmp/cmavo"
+    printf 'yes\nunknown\n' | diff -u - "$tmp/cmavo"
+done
+for verb in dunda zvati ponse djuno zgana tavla; do
+    printf 'mi %s ti\nxu mi %s ti\nmi %s ma\n' "$verb" "$verb" "$verb" | "$compiler" --run - > "$tmp/verb"
+    printf 'yes\nma = ti\n' | diff -u - "$tmp/verb"
 done
 if echo 'mi klama do' | "$compiler" - 2>"$tmp/error"; then exit 1; fi
 grep -q catalog "$tmp/error"

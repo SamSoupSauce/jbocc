@@ -10,7 +10,9 @@
 #include "package.h"
 #include "lang.h"
 const char *verbs[BASE] = {
-    [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka"
+    [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka",
+    [DUNDA]="dunda", [ZVATI]="zvati", [PONSE]="ponse",
+    [DJUNO]="djuno", [ZGANA]="zgana", [TAVLA]="tavla"
 };
 static const char *ops[] = {"ASSERT", "ASK", "FIND"};
 const char *terms[] = {"mi","do","ti","ta","tu","ma"};
@@ -374,7 +376,9 @@ void execute(int emit, void (*line)(const char *)) {
 
 void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruction)) {
     /* Each binding records the first visible scope that asserted it. */
-    unsigned char facts[RELATIONS * MA * MA] = {0};
+    size_t facts_len = (size_t)RELATIONS * MA * MA;
+    unsigned char *facts = calloc(facts_len, 1);
+    if (!facts) { fputs("Error: out of memory allocating fact table\n", stderr); return; }
     unsigned char level = 1;
     for (size_t i = 0; i < count; i++) {
         Instruction ins = code[i];
@@ -448,7 +452,7 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
             if (emit) puts(ins.op == ENTER ? "ENTER" : "LEAVE");
             if (ins.op == ENTER) ++level;
             else {
-                for (size_t j = 0; j < sizeof facts; ++j)
+                for (size_t j = 0; j < facts_len; ++j)
                     if (facts[j] == level) facts[j] = 0;
                 --level;
             }
@@ -464,8 +468,14 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
             continue;
         }
         if (emit) {
+            static const char *conv_names[] = {"", "te ", "ve ", "xe "};
+            static const char *scale_names[] = {"", "na'e ", "no'e ", "to'e "};
+            int conv_id = v / CONV_STRIDE; v %= CONV_STRIDE;
+            int scale_id = v / SCALE_STRIDE; v %= SCALE_STRIDE;
             printf("%s ", ops[ins.op]);
-            if (v >= POSITIVE) { printf("na "); v -= POSITIVE; }
+            if (v >= POLARITY_STRIDE) { printf("na "); v -= POLARITY_STRIDE; }
+            if (scale_id > 0 && scale_id < 4) fputs(scale_names[scale_id], stdout);
+            if (conv_id > 0 && conv_id < 4) fputs(conv_names[conv_id], stdout);
             if (v >= BASE) { v -= BASE; printf("%s ", verbs[v / BASE]); v %= BASE; }
             printf("%s(%s, %s)\n", verbs[v], terms[x], terms[y]);
         } else if (ins.op == ASSERT) {
@@ -487,6 +497,7 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
             line(result);
         }
     }
+    free(facts);
 }
 
 int main(int argc, char **argv) {

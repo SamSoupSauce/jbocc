@@ -80,6 +80,12 @@
         "pendo": { "type": "string" },
         "nelci": { "type": "string" },
         "citka": { "type": "string" },
+        "dunda": { "type": "string" },
+        "zvati": { "type": "string" },
+        "ponse": { "type": "string" },
+        "djuno": { "type": "string" },
+        "zgana": { "type": "string" },
+        "tavla": { "type": "string" },
         "na": { "type": "string" },
         "je": { "type": "string" },
         "ja": { "type": "string" }
