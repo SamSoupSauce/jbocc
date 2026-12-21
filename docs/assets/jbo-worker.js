@@ -8,7 +8,26 @@
 "use strict";
 
 const DEFAULT_MAX_OUTPUT = 64 * 1024;
-let cachedWasmModule = null;
+let emFactoryLoaded = false;
+
+function readEmFs(FS, root) {
+  const out = {};
+  function walk(dir) {
+    let entries = [];
+    try { entries = FS.readdir(dir); } catch (_) { return; }
+    for (const name of entries) {
+      if (name === "." || name === "..") continue;
+      const full = dir === "/" ? "/" + name : dir + "/" + name;
+      try {
+        const st = FS.stat(full);
+        if (FS.isDir(st.mode)) walk(full);
+        else out[full] = FS.readFile(full, { encoding: "utf8" });
+      } catch (_) {}
+    }
+  }
+  walk(root);
+  return out;
+}
 
 self.onmessage = async function (ev) {
   const msg = ev.data || {};
@@ -34,10 +53,11 @@ self.onmessage = async function (ev) {
   }
 
   try {
-    // Support running pre-compiled WASM modules emitted by `jbocc --wasm`
+    // Run emitted WebAssembly module directly via WebAssembly.instantiate
     if (msg.mode === "run-wasm" && msg.wasmBytes) {
       const memPages = Math.max(1, Math.min(256, Math.ceil(maxMemory / 65536)));
       const mod = await WebAssembly.compile(msg.wasmBytes);
+      let inst = null;
       const imports = {
         env: {
           memory: new WebAssembly.Memory({ initial: 1, maximum: memPages }),
@@ -47,52 +67,80 @@ self.onmessage = async function (ev) {
           },
         },
       };
-      const inst = await WebAssembly.instantiate(mod, imports);
-      if (inst.exports && typeof inst.exports.main === "function") {
-        inst.exports.main();
-      }
+      inst = await WebAssembly.instantiate(mod, imports);
+      if (inst.exports && typeof inst.exports.main === "function") inst.exports.main();
       self.postMessage({ id, stdout, stderr, exitCode: 0, vfsDiff: { writes, deletes }, truncated });
       return;
     }
 
-    // Attempt lazy load of versioned jbocc.wasm compiler asset when configured
-    if (wasmUrl && !cachedWasmModule) {
-      const resp = await fetch(wasmUrl);
-      if (resp.ok) {
-        const bytes = await resp.arrayBuffer();
-        cachedWasmModule = await WebAssembly.compile(bytes);
+    // Load Emscripten-built jbocc.js + jbocc.wasm lazily
+    const jsUrl = (wasmUrl || "").replace(/\.wasm(?:\?.*)?$/, ".js");
+    if (!emFactoryLoaded && jsUrl) {
+      try {
+        importScripts(jsUrl);
+        emFactoryLoaded = typeof self.createJbocc === "function";
+      } catch (_) {
+        emFactoryLoaded = false;
       }
     }
 
-    if (!cachedWasmModule) {
-      const hint = wasmUrl ? `(${wasmUrl} not found)` : "(no wasmUrl configured)";
+    if (!emFactoryLoaded || typeof self.createJbocc !== "function") {
+      const hint = jsUrl ? `(${jsUrl} not found)` : "(no wasmUrl configured)";
       pushOut(
         "err",
         `jbocc WASM compiler asset is unavailable ${hint}.\n` +
-          "Build jbocc.wasm with Emscripten/WASI and publish it alongside the site assets.\n"
+          "Run `bash scripts/build_wasm.sh` (with Emscripten) or let GitHub Actions build wiki/assets/jbocc.wasm.\n"
       );
-      self.postMessage({
-        id,
-        stdout,
-        stderr,
-        exitCode: 127,
-        vfsDiff: { writes, deletes },
-        truncated,
-      });
+      self.postMessage({ id, stdout, stderr, exitCode: 127, vfsDiff: { writes, deletes }, truncated });
       return;
     }
 
-    void source;
-    void args;
-    void vfsSnapshot;
-    self.postMessage({
-      id,
-      stdout,
-      stderr: "jbocc.wasm loaded; Emscripten/WASI entry invocation pending published build.\n",
-      exitCode: 1,
-      vfsDiff: { writes, deletes },
-      truncated,
+    const mod = await self.createJbocc({
+      print: (line) => pushOut("out", line + "\n"),
+      printErr: (line) => pushOut("err", line + "\n"),
+      locateFile: (p) => (p.endsWith(".wasm") && wasmUrl ? wasmUrl : p),
     });
+
+    // Populate Emscripten's disposable in-memory FS from the coordinator snapshot
+    const FS = mod.FS;
+    const workRoot = "/work";
+    try { FS.mkdir(workRoot); } catch (_) {}
+    const before = {};
+    if (vfsSnapshot && vfsSnapshot.files) {
+      for (const [k, v] of Object.entries(vfsSnapshot.files)) {
+        const dst = workRoot + (k.startsWith("/") ? k : "/" + k);
+        const parts = dst.split("/").filter(Boolean);
+        let cur = "";
+        for (let i = 0; i < parts.length - 1; i++) {
+          cur += "/" + parts[i];
+          try { FS.mkdir(cur); } catch (_) {}
+        }
+        FS.writeFile(dst, v);
+        before[dst] = v;
+      }
+    }
+    const runArgs = Array.isArray(args) && args.length ? args.slice() : ["--run", "--eval", String(source || "")];
+    if (!runArgs.includes("--run") && !runArgs.includes("--eval") && !runArgs.includes("--emit") && !runArgs.includes("--wasm")) {
+      runArgs.unshift("--run", "--eval", String(source || ""));
+    }
+    FS.chdir(workRoot);
+    let exitCode = 0;
+    try {
+      exitCode = mod.callMain(runArgs) || 0;
+    } catch (e) {
+      exitCode = typeof e.status === "number" ? e.status : 1;
+    }
+
+    // Compute diff back into coordinator VFS coordinates (strip /work prefix)
+    const after = readEmFs(FS, workRoot);
+    for (const [k, v] of Object.entries(after)) {
+      if (before[k] !== v) writes[k.slice(workRoot.length) || "/"] = v;
+    }
+    for (const k of Object.keys(before)) {
+      if (!(k in after)) deletes.push(k.slice(workRoot.length) || "/");
+    }
+
+    self.postMessage({ id, stdout, stderr, exitCode, vfsDiff: { writes, deletes }, truncated });
   } catch (err) {
     pushOut("err", `${err && err.message ? err.message : String(err)}\n`);
     self.postMessage({ id, stdout, stderr, exitCode: 1, vfsDiff: { writes, deletes }, truncated });
