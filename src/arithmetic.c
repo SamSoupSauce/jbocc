@@ -876,7 +876,7 @@ static Value parse_array_ctor(Parser *p, int active, int depth) {
     return v;
 }
 
-static Value call_function(Parser *p, int active, int depth) {
+static Value call_function(Parser *p, int active, int depth, int verbal) {
     char pkey[64];
     param_key(p->dotted, pkey, sizeof pkey);
     Binding *fb = find_name(p, pkey);
@@ -888,22 +888,42 @@ static Value call_function(Parser *p, int active, int depth) {
     if (!f && !b) return fail(p,"undefined function");
     size_t arity = b ? b->arity : f->arity;
     next(p);
-    if (p->token.op != OPEN) return fail(p,"expected '(' after function name");
-    next(p);
     Value args[MAX_ARGS];
     size_t n = 0;
-    if (p->token.op != CLOSE) {
-        for (;;) {
-            if (n >= arity) return fail(p,"too many function arguments");
-            int nested;
-            args[n++] = parse(p,1,active,depth+1,&nested);
-            if (p->error || p->token.op != COMMA) break;
+    if (verbal) {
+        if (p->token.op == NAME && !strcmp(p->name, "be")) {
             next(p);
+            for (;;) {
+                if (n >= arity) return fail(p,"too many function arguments");
+                int nested;
+                args[n++] = parse(p,1,active,depth+1,&nested);
+                if (p->error || p->token.op != COMMA) break;
+                next(p);
+            }
         }
+        if (p->token.op != NAME || strcmp(p->name, "fanmo"))
+            return fail(p,"expected 'fanmo minde' (end call) after arguments");
+        next(p);
+        if (p->token.op != NAME || strcmp(p->name, "minde"))
+            return fail(p,"expected 'fanmo minde' (end call) after arguments");
+        if (n != arity) return fail(p,"too few function arguments");
+        next(p);
+    } else {
+        if (p->token.op != OPEN) return fail(p,"expected '(' after function name");
+        next(p);
+        if (p->token.op != CLOSE) {
+            for (;;) {
+                if (n >= arity) return fail(p,"too many function arguments");
+                int nested;
+                args[n++] = parse(p,1,active,depth+1,&nested);
+                if (p->error || p->token.op != COMMA) break;
+                next(p);
+            }
+        }
+        if (p->token.op != CLOSE) return fail(p,"expected ')' after arguments");
+        if (n != arity) return fail(p,"too few function arguments");
+        next(p);
     }
-    if (p->token.op != CLOSE) return fail(p,"expected ')' after arguments");
-    if (n != arity) return fail(p,"too few function arguments");
-    next(p);
     if (!active || p->error) return number(0);
     if (b) return device_call(p,b->op,args,n);
     if (++calls > 65536) return fail(p,"function call budget exceeded");
@@ -1657,8 +1677,12 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
                 }
             }
         } else {
-            left = call_function(p,active,depth);
+            left = call_function(p,active,depth,0);
         }
+    } else if (first.op == NAME && !strcmp(p->name, "minde")) {
+        next(p);
+        if (p->token.op != DOTTED) return fail(p,"expected function name after minde/call");
+        left = call_function(p,active,depth,1);
     } else if (first.op == NAME && !strcmp(p->name, "gasnu")) {
         left = call_method(p,active,depth);
     } else if (first.op == NAME) {
@@ -1779,6 +1803,7 @@ int math_line(const char *line) {
     if (!strncmp(line,".i",2) && isspace((unsigned char)line[2]) && !strchr(line,'('))
         return 0;
     if (!strncmp(line,"fancu",5) && isspace((unsigned char)line[5])) return 1;
+    if (!strncmp(line,"minde",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"gasnu",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) return 1;

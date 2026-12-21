@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MAX_LANG_TOKENS = 128 };
+enum { MAX_LANG_TOKENS = 256 };
 
 typedef struct {
     char from[64]; /* input language token or multi-word phrase (lowercased) */
@@ -97,6 +97,7 @@ static const TokenPair builtin_en[] = {
     {"divided by", "dilcu"},
     {"exponent", "tenfa"},
     {"expects", "sepi"},
+    {"call", "minde"},
     {"zero", "0"},
     {"one", "1"},
     {"two", "2"},

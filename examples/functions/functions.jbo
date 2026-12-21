@@ -7,11 +7,11 @@ fancu .area .of .rectangle sepi .width du namcu e .height du namcu jalge namcu g
 fanmo fancu
 
 fancu .sum .of .squares sepi .a du namcu e .b du namcu jalge namcu gasnu
-    .first du .square(.a).
-    .second du .square(.b).
+    .first du minde .square be .a fanmo minde.
+    .second du minde .square be .b fanmo minde.
     xruti .first sumji .second.
 fanmo fancu
 
-.area .of .rectangle(6, 7).
-.sum .of .squares(3, 4).
-.square(.area .of .rectangle(2, 3)).
+minde .area .of .rectangle be 6, 7 fanmo minde.
+minde .sum .of .squares be 3, 4 fanmo minde.
+minde .square be minde .area .of .rectangle be 2, 3 fanmo minde fanmo minde.

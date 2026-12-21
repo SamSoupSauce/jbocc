@@ -467,4 +467,30 @@ r = subprocess.run([compiler, "-il", "en", "--run", "--eval", "six times seven.\
 if r.returncode or r.stdout != "42\n30\n":
     sys.exit(f"Expected 42/30 for English verbal numbers, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
 checks += 1
+# Verbal function calls: minde .func be .a, .b fanmo minde / call .func with .a, .b end call
+check(
+    "fancu .zero() namcu gasnu xruti 0. fanmo fancu "
+    "fancu .add sepi .a du namcu e .b du namcu jalge namcu gasnu xruti .a sumji .b. fanmo fancu "
+    "minde .zero fanmo minde. "
+    "minde .add be 10, 32 fanmo minde. "
+    "minde .add be minde .add be 1, 2 fanmo minde, 3 fanmo minde.",
+    "0\n42\n6\n",
+)
+r = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "function .area expects .w is number and .h is number returns number does\n"
+        "return .w times .h.\n"
+        "end function\n"
+        "function .answer() returns number does\n"
+        "return 42.\n"
+        "end function\n"
+        "call .answer end call.\n"
+        "call .area with 6, 7 end call.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r.returncode or r.stdout != "42\n42\n":
+    sys.exit(f"Expected 42/42 for English verbal calls, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")
