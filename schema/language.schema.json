@@ -100,7 +100,14 @@
         "na'e": { "type": "string" },
         "no'e": { "type": "string" },
         "to'e": { "type": "string" },
-        ".i": { "type": "string" }
+        ".i": { "type": "string" },
+        "sumji": { "type": "string" },
+        "vimcu": { "type": "string" },
+        "pilji": { "type": "string" },
+        "dilcu": { "type": "string" },
+        "tenfa": { "type": "string" },
+        "sepi": { "type": "string" },
+        "e": { "type": "string" }
       }
     }
   }

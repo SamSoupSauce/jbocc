@@ -428,4 +428,34 @@ with tempfile.TemporaryDirectory() as td:
     if r2.returncode:
         sys.exit(f"Generated .jbo wrapper failed --emit: {r2.stderr!r}")
     checks += 1
+# Word operators (plus/times/divided by/minus/exponent) and sepi/expects parameter lists (symbols still work too)
+check("6 sumji 7", "13\n")
+check("10 vimcu 3", "7\n")
+check("6 pilji 7", "42\n")
+check("20 dilcu 4", "5\n")
+check("2 tenfa 3", "8\n")
+check(
+    "fancu .area sepi .w du namcu e .h du namcu jalge namcu gasnu "
+    "xruti .w pilji .h. "
+    "fanmo fancu "
+    ".area(6, 7).",
+    "42\n",
+)
+r = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "function .area expects .w is number and .h is number returns number does\n"
+        "return .w times .h.\n"
+        "end function\n"
+        "6 plus 7.\n"
+        "10 minus 3.\n"
+        "20 divided by 4.\n"
+        "2 exponent 3.\n"
+        ".area(6, 7).\n",
+    ],
+    capture_output=True, text=True,
+)
+if r.returncode or r.stdout != "13\n7\n5\n8\n42\n":
+    sys.exit(f"Expected 13/7/5/8/42 for English word ops + expects, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")

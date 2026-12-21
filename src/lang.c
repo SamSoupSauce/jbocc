@@ -91,6 +91,12 @@ static const TokenPair builtin_en[] = {
     {"other than", "na'e"},
     {"neutrally", "no'e"},
     {"oppositely", "to'e"},
+    {"plus", "sumji"},
+    {"minus", "vimcu"},
+    {"times", "pilji"},
+    {"divided by", "dilcu"},
+    {"exponent", "tenfa"},
+    {"expects", "sepi"},
 };
 
 int lang_is_default(void) { return !active_custom; }
