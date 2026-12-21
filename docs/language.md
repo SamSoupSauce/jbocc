@@ -362,6 +362,24 @@ See [examples/english](../examples/english/README.md).
 
 > **v0.7.1:** Standalone `cusku` / `print` accepts **only** quoted strings (`"..."`, `lu ... li'u`) or `.lerfu` string variables — bare unquoted words are rejected with a compile error rather than printed literally. In addition, bare expressions without an explicit `cusku` / `print` statement print only when the global **`EVAL`** flag is true (`--run`); compiling (`-S`, `-c`, `--wasm`, or linking) leaves `EVAL` false.
 
+### Typed Parameters & Array Return Types
+
+Functions support optional leading dots on parameter names (`.x` aliases `x` inside the body), optional parameter types (`du` / `is`), optional `jalge` (`returns`) before the return type, and arena-backed array return types (`liste pe <type>` / `array of <type>`):
+
+```text
+function .doofus(.x is i32) returns array of string does
+return new array of string size .x
+end function
+```
+
+Lojban equivalent:
+
+```text
+fancu .doofus(.x du i32) jalge liste pe lerfu gasnu
+xruti cnino liste pe lerfu vasru .x.
+fanmo fancu.
+```
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

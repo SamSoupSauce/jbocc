@@ -341,4 +341,27 @@ r = subprocess.run([compiler, "-S", "-o", "-", "--eval", 'cusku "hi"'], capture_
 if r.returncode or '.ascii "hi\\n"' not in r.stdout and '.ascii "hi"' not in r.stdout:
     sys.exit(f"Expected explicit cusku output when compiling, got rc={r.returncode} out={r.stdout!r}")
 checks += 1
+# Typed dotted parameters, optional `returns`/`jalge`, and returning arena-backed arrays
+doofus_en = (
+    "function .doofus(.x is i32) returns array of string does\n"
+    "return new array of string size .x\n"
+    "end function\n"
+    "do .len() on .doofus(5)\n"
+    "a = .doofus(3)\n"
+    "do .len() on a\n"
+    "do .grow(4) on a\n"
+)
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", doofus_en], capture_output=True, text=True)
+if r.returncode or r.stdout != "5\n3\n7\n":
+    sys.exit(f"Expected 5/3/7 for English .doofus snippet, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
+# Also test loading via -il lang/en.json
+# Also test Lojban equivalent directly
+check(
+    "fancu .doofus(.x du i32) jalge liste pe lerfu gasnu "
+    "xruti cnino liste pe lerfu vasru .x. "
+    "fanmo fancu. "
+    "gasnu .len() fi .doofus(4).",
+    "4\n",
+)
 print(f"{checks} math and function checks passed")

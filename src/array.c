@@ -62,6 +62,37 @@ uint64_t array_get_ptr(const char *name) {
     return id < 0 ? 0 : arrays[id].ptr;
 }
 
+int array_create_anon(int elem_kind, size_t len, char *out_name, size_t cap) {
+    static size_t anon_seq;
+    if (narrays >= MAX_ARRAYS || len > MAX_ARRAY_LEN) return 0;
+    char name[64];
+    snprintf(name, sizeof name, "__arr_%zu", ++anon_seq);
+    if (strlen(name) + 1 > cap) return 0;
+    int type = elem_kind == TY_STR ? ARR_STR : (elem_kind == TY_BOOL ? ARR_BOOL : ARR_NUM);
+    Array *a = &arrays[narrays++];
+    memset(a, 0, sizeof *a);
+    strcpy(a->name, name);
+    a->type = type;
+    a->elem_kind = elem_kind;
+    a->len = len;
+    a->cap = len;
+    size_t esz = 8;
+    switch (elem_kind) {
+    case TY_I8: case TY_U8: case TY_BOOL: esz = 1; break;
+    case TY_I16: case TY_U16: esz = 2; break;
+    case TY_I32: case TY_U32: case TY_F32: esz = 4; break;
+    default: esz = 8; break;
+    }
+    a->ptr = arena_alloc(len * esz, (len ? len : 4) * esz);
+    if (!a->ptr) { --narrays; return 0; }
+    if (len && elem_kind < TY_STRUCT_BASE) {
+        if (type == ARR_STR) a->strs = calloc(len, sizeof *a->strs);
+        else a->nums = calloc(len, sizeof *a->nums);
+    }
+    strcpy(out_name, name);
+    return 1;
+}
+
 static size_t elem_byte_size(int elem_kind) {
     switch (elem_kind) {
     case TY_I8: case TY_U8: case TY_BOOL: return 1;

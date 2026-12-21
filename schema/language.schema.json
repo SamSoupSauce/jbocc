@@ -37,6 +37,8 @@
         "gasnu": { "type": "string" },
         "fanmo": { "type": "string" },
         "xruti": { "type": "string" },
+        "du": { "type": "string" },
+        "jalge": { "type": "string" },
         "ganai": { "type": "string" },
         "gi": { "type": "string" },
         "cabna": { "type": "string" },
