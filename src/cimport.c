@@ -188,12 +188,19 @@ static int parse_fallback_header(const char *header_path, FILE *out) {
             continue;
         const char *ret_jbo = map_c_type(rtype);
 
-        fprintf(out, "fancu .%s(", fname);
+        fprintf(out, "fancu .%s sepi ", fname);
         if (params[0] && strcmp(params, "void")) {
             int arg_i = 0;
             char *save = params;
             while (*save) {
-                char *comma = strchr(save, ',');
+                /* Split on top-level comma (respecting nested parens for fn pointers) */
+                int pdepth = 0;
+                char *comma = NULL;
+                for (char *cp = save; *cp; ++cp) {
+                    if (*cp == '(') ++pdepth;
+                    else if (*cp == ')' && pdepth > 0) --pdepth;
+                    else if (*cp == ',' && pdepth == 0) { comma = cp; break; }
+                }
                 char one[256];
                 if (comma) {
                     size_t ol = (size_t)(comma - save);
@@ -206,6 +213,53 @@ static int parse_fallback_header(const char *header_path, FILE *out) {
                 }
                 trim_ws(one);
                 if (!one[0]) continue;
+                if (arg_i > 0) fputs(" e ", out);
+                /* Check for C function pointer parameter: <ret> (*<name>)(<args>) */
+                char *star = strstr(one, "(*");
+                if (star) {
+                    char *name_end = strchr(star + 2, ')');
+                    char *cb_lp = name_end ? strchr(name_end + 1, '(') : NULL;
+                    char *cb_rp = cb_lp ? strrchr(cb_lp + 1, ')') : NULL;
+                    if (name_end && cb_lp && cb_rp && cb_rp > cb_lp) {
+                        *star = 0;
+                        *name_end = 0;
+                        *cb_rp = 0;
+                        char cb_ret[128], cb_name[64], cb_args[192];
+                        snprintf(cb_ret, sizeof cb_ret, "%s", one);
+                        snprintf(cb_name, sizeof cb_name, "%s", star + 2);
+                        snprintf(cb_args, sizeof cb_args, "%s", cb_lp + 1);
+                        trim_ws(cb_ret);
+                        trim_ws(cb_name);
+                        trim_ws(cb_args);
+                        if (!cb_name[0]) snprintf(cb_name, sizeof cb_name, "arg%d", arg_i);
+                        fprintf(out, ".%s du fancu sepi ", cb_name);
+                        if (cb_args[0] && strcmp(cb_args, "void")) {
+                            int ci2 = 0;
+                            char *cs = cb_args;
+                            while (*cs) {
+                                char *cc = strchr(cs, ',');
+                                char ca[128];
+                                if (cc) {
+                                    size_t cl = (size_t)(cc - cs);
+                                    if (cl >= sizeof ca) cl = sizeof ca - 1;
+                                    memcpy(ca, cs, cl); ca[cl] = 0;
+                                    cs = cc + 1;
+                                } else {
+                                    snprintf(ca, sizeof ca, "%s", cs);
+                                    cs += strlen(cs);
+                                }
+                                trim_ws(ca);
+                                if (!ca[0]) continue;
+                                if (ci2 > 0) fputs(" e ", out);
+                                fprintf(out, ".arg%d du %s", ci2, map_c_type(ca));
+                                ++ci2;
+                            }
+                        }
+                        fprintf(out, " jalge %s", map_c_type(cb_ret));
+                        ++arg_i;
+                        continue;
+                    }
+                }
                 size_t olen = strlen(one);
                 size_t astart = olen;
                 while (astart > 0 && (isalnum((unsigned char)one[astart - 1]) || one[astart - 1] == '_'))
@@ -220,12 +274,11 @@ static int parse_fallback_header(const char *header_path, FILE *out) {
                     snprintf(aname, sizeof aname, "arg%d", arg_i);
                     snprintf(atype, sizeof atype, "%s", one);
                 }
-                if (arg_i > 0) fputs(", ", out);
                 fprintf(out, ".%s du %s", aname, map_c_type(atype));
                 ++arg_i;
             }
         }
-        fprintf(out, ") jalge %s gasnu\n", ret_jbo);
+        fprintf(out, " jalge %s gasnu\n", ret_jbo);
         if (!strcmp(ret_jbo, "noda"))
             fputs("    xruti noda.\n", out);
         else if (!strcmp(ret_jbo, ".lerfu"))
