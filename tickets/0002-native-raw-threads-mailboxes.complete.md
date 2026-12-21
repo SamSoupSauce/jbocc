@@ -45,3 +45,23 @@ Implement unsafe native raw threads with bidirectional single-slot alternating-b
    - `ciska` → `write`
    - `penmi` → `join`
    - `ganlo` → `close`
+
+---
+### Completion Summary
+- **Ticket:** 0002-native-raw-threads-mailboxes
+- **Branch:** 0002-native-raw-threads-mailboxes
+- **Summary of Changes:**
+  - Added `kansa` (`thread`), `lanli` (`poll`), `tcidu` (`read`), `ciska` (`write`), `penmi` (`join`), and `ganlo` (`close`) tokens to `src/lang.c`, `lang/en.json`, `lang/jbo.json`, and `docs/assets/jbo-highlight.js`.
+  - Implemented `include/threads.h` and `src/threads.c` with two directional single-slot alternating-bit mailboxes (4 explicit bits total), exact-fit elastic FIFO backing queues respecting `--max-memory`, explicit zeroing of consumed mailbox & queue slots, `NULL` (`0`) payload support, refcounted endpoints, and scope-exit cleanup.
+  - Wired `threads.c` into `CMakeLists.txt` and `src/main.c`.
+  - Added `examples/threads/threads.jbo` and `jbocc-wiki/examples/threads/Example-threads.md`.
+  - Added Lojban and English (`-il en`) regression tests in `tests/test-math.py`.
+- **Files Modified / Added:**
+  - `include/threads.h`, `src/threads.c`, `CMakeLists.txt`, `src/main.c`
+  - `src/lang.c`, `lang/en.json`, `lang/jbo.json`, `docs/assets/jbo-highlight.js`
+  - `examples/threads/threads.jbo`, `tests/test-math.py`
+  - `tickets/0002-native-raw-threads-mailboxes.complete.md`
+- **Verification Results:**
+  - `cmake --build build --config Release --parallel`: succeeded.
+  - `ctest --test-dir build -C Release --output-on-failure`: **3/3 passed** (`compiler_regression`, `portable_wasm`, `math`).
+  - `examples/threads/threads.jbo` runs cleanly (`false`, `true`, `10`, `0`, `42`, `false`).

@@ -721,4 +721,38 @@ r_ev_bad = subprocess.run(
 if r_ev_bad.returncode == 0:
     sys.exit("Expected invalid event emit arity to be rejected")
 checks += 1
+# UNSAFE native raw threads & bidirectional alternating-bit mailboxes (JB-OCC-THREAD-002)
+check(
+    "kansa .w.\n"
+    "lanli .w.\n"
+    "ciska .w 10.\n"
+    "ciska .w 0.\n"
+    "ciska .w 42.\n"
+    "lanli .w.\n"
+    "tcidu .w.\n"
+    "tcidu .w.\n"
+    "tcidu .w.\n"
+    "lanli .w.\n"
+    "penmi .w.\n"
+    "ganlo .w.\n",
+    "false\ntrue\n10\n0\n42\nfalse\n",
+)
+r_th_en = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "thread .w.\n"
+        "write .w 7.\n"
+        "write .w 0.\n"
+        "poll .w.\n"
+        "read .w.\n"
+        "read .w.\n"
+        "poll .w.\n"
+        "join .w.\n"
+        "close .w.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r_th_en.returncode or r_th_en.stdout != "true\n7\n0\nfalse\n":
+    sys.exit(f"Expected true/7/0/false for English threads, got rc={r_th_en.returncode} out={r_th_en.stdout!r} err={r_th_en.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")

@@ -86,6 +86,12 @@
     "mrilu": "emit",
     "cpacu": "receives",
     "denpa": "deferred",
+    "kansa": "thread",
+    "lanli": "poll",
+    "tcidu": "read",
+    "ciska": "write",
+    "penmi": "join",
+    "ganlo": "close",
     "e": "and"
   },
   "numbers": {

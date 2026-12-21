@@ -7,6 +7,7 @@
 #include "compiler.h"
 #include "mempool.h"
 #include "events.h"
+#include "threads.h"
 #include "array.h"
 #include "struct.h"
 #include "package.h"
@@ -95,6 +96,7 @@ static const char *scope_marker(int op) {
         math_leave(depth);
         struct_scope_leave(depth);
         event_scope_leave(depth);
+        threads_scope_leave(depth);
         --depth;
     }
     code[count++] = (Instruction){op, 0, 0, 0};
@@ -333,6 +335,7 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
     if (event_is_stmt(line)) return event_stmt(line, depth);
+    if (threads_is_stmt(line)) return threads_stmt(line, depth);
     if (!strncmp(line, "cusku", 5) && (!line[5] || isspace((unsigned char)line[5]))) {
         const char *q = line + 5;
         while (isspace((unsigned char)*q)) ++q;
