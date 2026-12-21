@@ -79,5 +79,18 @@
     "tenfa": "tenfa",
     "sepi": "sepi",
     "e": "e"
+  },
+  "numbers": {
+    "digits": ["no", "pa", "re", "ci", "vo", "mu", "xa", "ze", "bi", "so"],
+    "decimal": "pi",
+    "negative": "ni'u",
+    "words": {
+      "no": "0", "pa": "1", "re": "2", "ci": "3", "vo": "4",
+      "mu": "5", "xa": "6", "ze": "7", "bi": "8", "so": "9",
+      "pano": "10", "papa": "11", "pare": "12", "paci": "13", "pavo": "14",
+      "pamu": "15", "paxa": "16", "paze": "17", "pabi": "18", "paso": "19",
+      "reno": "20", "cino": "30", "vono": "40", "muno": "50",
+      "xano": "60", "zeno": "70", "bino": "80", "sono": "90"
+    }
   }
 }

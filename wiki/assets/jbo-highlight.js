@@ -69,6 +69,38 @@
       .catch(() => null);
   }
 
+  function numToWords(numStr, langData) {
+    const nums = langData && langData.numbers;
+    if (!nums || !Array.isArray(nums.digits) || nums.digits.length !== 10) return numStr;
+    const d = nums.digits;
+    const dec = nums.decimal || ".";
+    if (numStr.includes(".")) {
+      const [ip, fp] = numStr.split(".");
+      const iw = numToWords(ip, langData);
+      const fw = fp.split("").map((c) => d[Number(c)]).join(" ");
+      return `${iw} ${dec} ${fw}`;
+    }
+    const n = Number(numStr);
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0) return numStr;
+    if (n < 10) return d[n];
+    if (nums.words) {
+      // Reverse lookup exact number word if available (e.g. "20" -> "twenty")
+      for (const [word, val] of Object.entries(nums.words)) {
+        if (val === String(n)) return word;
+      }
+      if (n > 20 && n < 100) {
+        const tens = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        let tw = null;
+        for (const [word, val] of Object.entries(nums.words)) {
+          if (val === String(tens)) { tw = word; break; }
+        }
+        if (tw) return `${tw}-${d[ones]}`;
+      }
+    }
+    return numStr.split("").map((c) => d[Number(c)]).join(" ");
+  }
+
   function remapSource(source, langData) {
     if (!langData || !langData.tokens || langData.code === "jbo") return source;
     const entries = Object.entries(langData.tokens)
@@ -116,6 +148,18 @@
             continue;
           }
         }
+        if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(line[i - 1])) && !(ch === "0" && (line[i + 1] === "x" || line[i + 1] === "X"))) {
+          let j = i;
+          while (j < line.length && /[0-9]/.test(line[j])) j++;
+          if (j + 1 < line.length && line[j] === "." && /[0-9]/.test(line[j + 1])) {
+            j++;
+            while (j < line.length && /[0-9]/.test(line[j])) j++;
+          }
+          const numStr = line.slice(i, j);
+          out += langData.numbers ? numToWords(numStr, langData) : numStr;
+          i = j;
+          continue;
+        }
         if (/[A-Za-z_]/.test(ch)) {
           const precededByDot = i > 0 && line[i - 1] === ".";
           const hit = precededByDot ? null : matchPhrase(line, i);
@@ -153,6 +197,7 @@
   function buildTokenSets(langData) {
     const keywords = new Set(BASE_KEYWORDS);
     const types = new Set(BASE_TYPES);
+    const numWords = new Set();
     if (langData && langData.tokens) {
       for (const [jbo, target] of Object.entries(langData.tokens)) {
         const parts = String(target).toLowerCase().split(/\s+/).filter(Boolean);
@@ -162,10 +207,20 @@
         }
       }
     }
-    return { keywords, types };
+    if (langData && langData.numbers) {
+      if (Array.isArray(langData.numbers.digits)) {
+        langData.numbers.digits.forEach((dw) => numWords.add(String(dw).toLowerCase()));
+      }
+      if (langData.numbers.decimal) numWords.add(String(langData.numbers.decimal).toLowerCase());
+      if (langData.numbers.negative) numWords.add(String(langData.numbers.negative).toLowerCase());
+      if (langData.numbers.words) {
+        Object.keys(langData.numbers.words).forEach((w) => numWords.add(w.toLowerCase()));
+      }
+    }
+    return { keywords, types, numWords };
   }
 
-  function highlightLine(line, keywords, types) {
+  function highlightLine(line, keywords, types, numWords = new Set()) {
     let out = "";
     let i = 0;
     while (i < line.length) {
@@ -220,6 +275,8 @@
         const low = word.toLowerCase();
         if (BOOLS.has(low)) {
           out += `<span class="jbo-bool">${esc(word)}</span>`;
+        } else if (numWords.has(low)) {
+          out += `<span class="jbo-number">${esc(word)}</span>`;
         } else if (types.has(low)) {
           out += `<span class="jbo-type">${esc(word)}</span>`;
         } else if (keywords.has(low)) {
@@ -258,8 +315,8 @@
   function renderCodeEl(el, langData) {
     if (el.dataset.jboSource === undefined) el.dataset.jboSource = el.textContent;
     const text = remapSource(el.dataset.jboSource, langData);
-    const { keywords, types } = buildTokenSets(langData);
-    el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types)).join("\n");
+    const { keywords, types, numWords } = buildTokenSets(langData);
+    el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types, numWords)).join("\n");
   }
 
   function renderInlineCodes(langData) {
