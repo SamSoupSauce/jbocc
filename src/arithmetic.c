@@ -1085,6 +1085,23 @@ static Value call_method(Parser *p, int active, int depth) {
     if (p->token.op != NAME || strcmp(p->name, "fi"))
         return fail(p, "expected fi followed by receiver after method call");
     next(p);
+    /* Static clean method per struct type: gasnu .clean fi .StructType */
+    if (!strcmp(mname, ".clean") && p->token.op == DOTTED) {
+        int did = struct_find_def_by_raw(p->dotted);
+        if (did < 0) return fail(p, "undefined struct type for .clean");
+        next(p);
+        if (!active || p->error) return number(0);
+        size_t swept = struct_clean_def(did);
+        return typed_val((double)swept, TY_U64);
+    }
+    /* Refcount inspection method: gasnu .refcount fi inst */
+    if (!strcmp(mname, ".refcount") && p->token.op == NAME) {
+        char rname[64];
+        strcpy(rname, p->name);
+        next(p);
+        if (!active || p->error) return number(0);
+        return typed_val((double)struct_get_refcount(rname), TY_U64);
+    }
     /* Built-in sized arena methods on cnino liste arrays: gasnu .grow(4) fi arr */
     if (p->token.op == NAME && array_exists(p->name) && struct_inst_def(p->name) < 0) {
         char aname[64];

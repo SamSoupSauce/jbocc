@@ -99,6 +99,7 @@ static const TokenPair builtin_en[] = {
     {"expects", "sepi"},
     {"call", "minde"},
     {"element", "cmima"},
+    {"address of", "judri"},
     {"zero", "0"},
     {"one", "1"},
     {"two", "2"},

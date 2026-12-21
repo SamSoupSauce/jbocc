@@ -34,6 +34,10 @@ typedef struct {
 typedef struct {
     char name[64];
     int def_id;
+    int ref_count;    /* live handle references to this owning instance */
+    int alive;        /* 1 while allocated, 0 after release/sweep */
+    int scope_level;  /* owning tu'e/tu'u scope depth */
+    int target_id;    /* -1 if owning storage, else target StructInst index */
     double nums[MAX_FIELDS];
     char strs[MAX_FIELDS][MAX_FIELD_STR];
 } StructInst;
@@ -130,12 +134,24 @@ static int resolve_def(const char *norm_name) {
     return find_def(resolved);
 }
 
-static int find_inst(const char *name) {
+static int resolve_inst(int iid) {
+    int guard = 0;
+    while (iid >= 0 && iid < (int)ninsts && insts[iid].target_id >= 0 && guard++ < MAX_INSTANCES)
+        iid = insts[iid].target_id;
+    return iid;
+}
+
+static int find_inst_raw(const char *name) {
     for (size_t i = naliases; i > 0; --i)
         if (!strcmp(aliases[i - 1].alias, name)) return aliases[i - 1].target_id;
     for (size_t i = ninsts; i > 0; --i)
-        if (!strcmp(insts[i - 1].name, name)) return (int)(i - 1);
+        if (insts[i - 1].alive && !strcmp(insts[i - 1].name, name)) return (int)(i - 1);
     return -1;
+}
+
+static int find_inst(const char *name) {
+    int raw = find_inst_raw(name);
+    return raw < 0 ? -1 : resolve_inst(raw);
 }
 
 static int find_field(const StructDef *d, const char *field) {
@@ -368,6 +384,104 @@ void struct_drop_inst(const char *name) {
     }
 }
 
+const char *struct_rebind(const char *lhs_name, const char *rhs_name, size_t depth) {
+    struct_init();
+    if (*lhs_name == '.') ++lhs_name;
+    if (*rhs_name == '.') ++rhs_name;
+    if (!is_ident(lhs_name) || !is_ident(rhs_name))
+        return "invalid instance name in address-of rebind";
+    int rhs_raw = find_inst_raw(rhs_name);
+    if (rhs_raw < 0) return "undefined target instance in address-of rebind";
+    int rhs_tid = resolve_inst(rhs_raw);
+    if (rhs_tid < 0 || !insts[rhs_tid].alive) return "target instance is not alive";
+
+    int lhs_raw = find_inst_raw(lhs_name);
+    if (lhs_raw < 0) {
+        if (ninsts == MAX_INSTANCES) return "too many struct instances";
+        StructInst *h = &insts[ninsts++];
+        memset(h, 0, sizeof *h);
+        strncpy(h->name, lhs_name, sizeof h->name - 1);
+        h->def_id = insts[rhs_tid].def_id;
+        h->ref_count = 0;
+        h->alive = 1;
+        h->scope_level = (int)depth;
+        h->target_id = rhs_tid;
+        insts[rhs_tid].ref_count++;
+        return NULL;
+    }
+    int lhs_tid = resolve_inst(lhs_raw);
+    if (insts[lhs_tid].def_id != insts[rhs_tid].def_id)
+        return "struct type mismatch in address-of rebind";
+    if (lhs_tid == rhs_tid) return NULL;
+    if (insts[lhs_tid].ref_count > 0) insts[lhs_tid].ref_count--;
+    if (insts[lhs_raw].target_id < 0) {
+        /* Detach old owning storage so .clean / scope exit can sweep it when ref_count == 0 */
+        if (ninsts == MAX_INSTANCES) return "too many struct instances";
+        int lhs_scope = insts[lhs_raw].scope_level;
+        insts[lhs_raw].name[0] = 0;
+        StructInst *h = &insts[ninsts++];
+        memset(h, 0, sizeof *h);
+        strncpy(h->name, lhs_name, sizeof h->name - 1);
+        h->def_id = insts[rhs_tid].def_id;
+        h->ref_count = 0;
+        h->alive = 1;
+        h->scope_level = lhs_scope;
+        h->target_id = rhs_tid;
+    } else {
+        insts[lhs_raw].target_id = rhs_tid;
+    }
+    insts[rhs_tid].ref_count++;
+    return NULL;
+}
+
+int struct_get_refcount(const char *inst_name) {
+    if (*inst_name == '.') ++inst_name;
+    int tid = find_inst(inst_name);
+    if (tid < 0 || !insts[tid].alive) return 0;
+    return insts[tid].ref_count;
+}
+
+size_t struct_clean_def(int def_id) {
+    struct_init();
+    size_t swept = 0;
+    for (size_t i = 0; i < ninsts; ++i) {
+        StructInst *si = &insts[i];
+        if (!si->alive || si->target_id >= 0) continue;
+        if (def_id >= 0 && si->def_id != def_id) continue;
+        if (si->ref_count <= 0) {
+            if (si->def_id == lerfu_def_id) {
+                uint64_t ptr = (uint64_t)si->nums[0];
+                if (ptr) arena_free(ptr);
+                si->nums[0] = 0;
+                si->nums[1] = 0;
+                si->nums[2] = 0;
+            }
+            si->alive = 0;
+            si->name[0] = 0;
+            ++swept;
+        }
+    }
+    return swept;
+}
+
+void struct_scope_leave(size_t level) {
+    for (size_t i = ninsts; i > 0; --i) {
+        StructInst *si = &insts[i - 1];
+        if (!si->alive || si->scope_level < (int)level) continue;
+        if (si->target_id >= 0) {
+            int tid = resolve_inst(si->target_id);
+            if (tid >= 0 && insts[tid].alive && insts[tid].ref_count > 0)
+                insts[tid].ref_count--;
+            si->alive = 0;
+            si->name[0] = 0;
+            si->target_id = -1;
+        } else {
+            if (si->ref_count > 0) si->ref_count--;
+        }
+    }
+    struct_clean_def(-1);
+}
+
 const char *struct_copy_inst(const char *dst_name, const char *src_name) {
     int did = find_inst(dst_name);
     int sid = find_inst(src_name);
@@ -397,6 +511,7 @@ int struct_is_stmt(const char *line) {
     if (pending_struct) return 1;
     if (!strcmp(line, "fanmo stura")) return 1;
     if (!strncmp(line, "stura", 5) && (!line[5] || isspace((unsigned char)line[5]))) return 1;
+    if (!strncmp(line, "judri", 5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line, "cnino ", 6)) {
         const char *p = line + 6;
         while (isspace((unsigned char)*p)) ++p;
@@ -429,7 +544,37 @@ int struct_is_stmt(const char *line) {
 }
 
 const char *struct_stmt(const char *line, size_t depth) {
-    if (!strcmp(line, "fanmo stura")) {
+    if (!strncmp(line, "judri", 5) && isspace((unsigned char)line[5])) {
+        /* Address-of rebinding: judri .foo du judri .bar  (or judri .foo = judri .bar) */
+        const char *p = line + 5;
+        while (isspace((unsigned char)*p)) ++p;
+        if (*p == '.') ++p;
+        const char *le = p;
+        while (*le && (isalnum((unsigned char)*le) || *le == '_')) ++le;
+        size_t ll = (size_t)(le - p);
+        char lhs[64];
+        if (!ll || ll >= sizeof lhs) return "invalid left-hand name after judri/address of";
+        memcpy(lhs, p, ll); lhs[ll] = 0;
+        p = le;
+        while (isspace((unsigned char)*p)) ++p;
+        if (!strncmp(p, "du", 2) && isspace((unsigned char)p[2])) p += 2;
+        else if (*p == '=' && p[1] != '=') ++p;
+        else return "expected 'du'/'is' or '=' after address of <lhs>";
+        while (isspace((unsigned char)*p)) ++p;
+        if (strncmp(p, "judri", 5) || !isspace((unsigned char)p[5]))
+            return "expected 'judri'/'address of' before target instance";
+        p += 5;
+        while (isspace((unsigned char)*p)) ++p;
+        if (*p == '.') ++p;
+        const char *re = p;
+        while (*re && (isalnum((unsigned char)*re) || *re == '_')) ++re;
+        size_t rl = (size_t)(re - p);
+        char rhs[64];
+        if (!rl || rl >= sizeof rhs) return "invalid target name after judri/address of";
+        memcpy(rhs, p, rl); rhs[rl] = 0;
+        return struct_rebind(lhs, rhs, depth);
+    }
+    if (!strncmp(line, "fanmo stura", 11) && !line[11]) {
         if (!pending_struct) return "unmatched fanmo stura";
         pending_struct = NULL;
         return NULL;
@@ -585,6 +730,10 @@ const char *struct_stmt(const char *line, size_t depth) {
         memset(si, 0, sizeof *si);
         strcpy(si->name, iname);
         si->def_id = did;
+        si->ref_count = 1;
+        si->alive = 1;
+        si->scope_level = (int)depth;
+        si->target_id = -1;
         if (did == lerfu_def_id) {
             uint64_t ptr = arena_alloc(0, 16);
             if (!ptr) return "out of memory allocating .lerfu buffer";

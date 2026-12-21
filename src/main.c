@@ -91,6 +91,7 @@ static const char *scope_marker(int op) {
     } else {
         if (!depth) return "unmatched tu'u";
         math_leave(depth);
+        struct_scope_leave(depth);
         --depth;
     }
     code[count++] = (Instruction){op, 0, 0, 0};

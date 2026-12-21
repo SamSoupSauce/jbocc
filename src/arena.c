@@ -106,6 +106,24 @@ int arena_grow(uint64_t ptr, int64_t delta, size_t elem_size) {
     return arena_realloc(ptr, (size_t)next * elem_size, (size_t)next * elem_size) != 0;
 }
 
+int arena_free(uint64_t ptr) {
+    ArenaBlock *b = find_block(ptr);
+    if (!b) return 0;
+    free(b->data);
+    b->data = NULL;
+    b->len = 0;
+    b->cap = 0;
+    b->in_use = 0;
+    return 1;
+}
+
+size_t arena_live_count(void) {
+    size_t live = 0;
+    for (size_t i = 0; i < nblocks; ++i)
+        if (blocks[i].in_use) ++live;
+    return live;
+}
+
 uint8_t *arena_raw(uint64_t ptr, size_t *out_cap) {
     ArenaBlock *b = find_block(ptr);
     if (!b) return NULL;

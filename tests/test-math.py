@@ -520,4 +520,60 @@ r = subprocess.run(
 if r.returncode or r.stdout != "42\n42\n":
     sys.exit(f"Expected 42/42 for English verbal calls, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
 checks += 1
+# Reference counting, address-of rebinding, scope exit sweep, and static .clean method
+check(
+    "stura .box\n"
+    "v: f64.\n"
+    "fanmo stura.\n"
+    "cnino .box foo.\n"
+    "foo.v = 1.\n"
+    "cnino .box bar.\n"
+    "bar.v = 2.\n"
+    "gasnu .refcount fi bar.\n"
+    "judri .foo du judri .bar.\n"
+    "gasnu .refcount fi bar.\n"
+    "foo.v = 99.\n"
+    "bar.v.\n"
+    "gasnu .clean fi .box.\n"
+    "gasnu .clean fi .box.\n",
+    "1\n2\n99\n1\n0\n",
+)
+# Scope exit keeps inner instance alive while outer handle references it
+check(
+    "stura .box\n"
+    "v: f64.\n"
+    "fanmo stura.\n"
+    "cnino .box hold.\n"
+    "hold.v = 5.\n"
+    "tu'e.\n"
+    "cnino .box tmp.\n"
+    "tmp.v = 77.\n"
+    "judri .hold du judri .tmp.\n"
+    "tu'u.\n"
+    "hold.v.\n"
+    "gasnu .refcount fi hold.\n"
+    "gasnu .clean fi .box.\n",
+    "77\n1\n0\n",
+)
+# English -il en address of rebinding
+r_addr = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "struct .box\n"
+        "v: f64.\n"
+        "end struct.\n"
+        "new .box foo.\n"
+        "foo.v = 10.\n"
+        "new .box bar.\n"
+        "bar.v = 20.\n"
+        "address of .foo is address of .bar.\n"
+        "foo.v = 42.\n"
+        "bar.v.\n"
+        "does .clean on .box.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r_addr.returncode or r_addr.stdout != "42\n1\n":
+    sys.exit(f"Expected 42/1 for English address of, got rc={r_addr.returncode} out={r_addr.stdout!r} err={r_addr.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")
