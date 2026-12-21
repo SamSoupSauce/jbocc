@@ -1,19 +1,17 @@
-name: Deploy MkDocs to GitHub Pages
+name: Build MkDocs into wiki/
 
 on:
   push:
     branches: ["main"]
-  pull_request:
-    branches: ["main"]
+    paths-ignore:
+      - "wiki/**"
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: mkdocs-wiki
   cancel-in-progress: false
 
 jobs:
@@ -22,14 +20,16 @@ jobs:
     steps:
       - name: Checkout jbocc
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Checkout jbocc wiki
+      - name: Checkout jbocc wiki source
         uses: actions/checkout@v4
         with:
           repository: SamSoupSauce/jbocc.wiki
           path: _wiki
 
-      - name: Populate docs directory from wiki
+      - name: Populate docs directory from wiki source
         shell: bash
         run: |
           set -euo pipefail
@@ -48,32 +48,31 @@ jobs:
       - name: Install MkDocs Material
         run: pip install --upgrade pip mkdocs-material
 
-      - name: Build MkDocs site
+      - name: Build static MkDocs site into wiki/
         run: |
+          set -euo pipefail
+          rm -rf wiki
           python3 -c '
-          import re
           p = "mkdocs.yml"
           txt = open(p, encoding="utf-8").read()
           if "docs_dir:" not in txt:
               txt = "docs_dir: docs_build\n" + txt
           open(p, "w", encoding="utf-8").write(txt)
           '
-          mkdocs build --strict
+          mkdocs build -d wiki
+          git checkout -- mkdocs.yml
+          rm -rf _wiki docs_build
 
-      - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit and push wiki/ if changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add wiki
+          if git diff --cached --quiet; then
+            echo "No changes in wiki/"
+            exit 0
+          fi
+          git commit -m "Update static MkDocs site in wiki/ [skip ci]"
+          git push origin main
