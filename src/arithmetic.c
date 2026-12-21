@@ -1343,6 +1343,94 @@ static const char *define_overload(const char *cursor) {
     return NULL;
 }
 
+static const char *parse_param_type(Parser *p, Function *f) {
+    if (p->token.op == NAME && !strcmp(p->name, "fancu")) {
+        next(p);
+        int cb_arity = 0;
+        if (p->token.op == OPEN) {
+            next(p);
+            if (p->token.op != CLOSE) {
+                for (;;) {
+                    if (p->token.op != DOTTED && p->token.op != NAME)
+                        return "expected parameter name in function type";
+                    next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "du")) {
+                        next(p);
+                        if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+                            next(p);
+                            if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+                        }
+                        if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
+                    }
+                    ++cb_arity;
+                    if (p->token.op != COMMA) break;
+                    next(p);
+                }
+            }
+            if (p->token.op != CLOSE) return "expected ')' in function type";
+            next(p);
+        } else if (p->token.op == NAME && !strcmp(p->name, "sepi")) {
+            next(p);
+            if (!(p->token.op == NAME && (!strcmp(p->name, "jalge") || !strcmp(p->name, "pe") || !strcmp(p->name, "noda") || !strcmp(p->name, "gasnu")))) {
+                for (;;) {
+                    if (p->token.op != DOTTED && p->token.op != NAME)
+                        return "expected parameter name in function type";
+                    next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "du")) {
+                        next(p);
+                        if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+                            next(p);
+                            if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+                        }
+                        if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
+                    }
+                    ++cb_arity;
+                    if (p->token.op == NAME && (!strcmp(p->name, "e") || !strcmp(p->name, "je"))) {
+                        next(p);
+                        continue;
+                    }
+                    if (p->token.op == BOTH) {
+                        next(p);
+                        continue;
+                    }
+                    break;
+                }
+            }
+        } else {
+            return "expected '(' or sepi/expects after fancu in parameter type";
+        }
+        if (p->token.op == NAME && !strcmp(p->name, "jalge")) next(p);
+        if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+            next(p);
+            if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+        }
+        if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
+        f->param_types[f->arity] = TY_FUNC_BASE;
+        f->param_arity[f->arity] = cb_arity;
+        return NULL;
+    }
+    if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+        next(p);
+        if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+        int ek = -1;
+        if (p->token.op == DOTTED) ek = parse_any_type(p->dotted);
+        else if (p->token.op == NAME) ek = type_parse(p->name);
+        else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) ek = TY_BOOL;
+        if (ek < 0 || ek == TY_VOID) return "invalid array parameter element type";
+        f->param_types[f->arity] = TY_ARRAY_BASE + ek;
+        next(p);
+        return NULL;
+    }
+    int pt = -1;
+    if (p->token.op == DOTTED) pt = parse_any_type(p->dotted);
+    else if (p->token.op == NAME) pt = type_parse(p->name);
+    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) pt = TY_BOOL;
+    if (pt < 0 || pt == TY_VOID) return "invalid parameter type after du/is";
+    f->param_types[f->arity] = pt;
+    next(p);
+    return NULL;
+}
+
 static const char *define_function(Parser *p) {
     char raw_name[256];
     if (p->token.op == DOTTED) {
@@ -1378,58 +1466,8 @@ static const char *define_function(Parser *p) {
                 next(p);
                 if (p->token.op == NAME && !strcmp(p->name, "du")) {
                     next(p);
-                    if (p->token.op == NAME && !strcmp(p->name, "fancu")) {
-                        next(p);
-                        if (p->token.op != OPEN) return "expected '(' after fancu in parameter type";
-                        next(p);
-                        int cb_arity = 0;
-                        if (p->token.op != CLOSE) {
-                            for (;;) {
-                                if (p->token.op != DOTTED && p->token.op != NAME)
-                                    return "expected parameter name in function type";
-                                next(p);
-                                if (p->token.op == NAME && !strcmp(p->name, "du")) {
-                                    next(p);
-                                    if (p->token.op == NAME && !strcmp(p->name, "liste")) {
-                                        next(p);
-                                        if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
-                                    }
-                                    if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
-                                }
-                                ++cb_arity;
-                                if (p->token.op != COMMA) break;
-                                next(p);
-                            }
-                        }
-                        if (p->token.op != CLOSE) return "expected ')' in function type";
-                        next(p);
-                        if (p->token.op == NAME && !strcmp(p->name, "jalge")) next(p);
-                        if (p->token.op == NAME && !strcmp(p->name, "liste")) {
-                            next(p);
-                            if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
-                        }
-                        if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
-                        f->param_types[f->arity] = TY_FUNC_BASE;
-                        f->param_arity[f->arity] = cb_arity;
-                    } else if (p->token.op == NAME && !strcmp(p->name, "liste")) {
-                        next(p);
-                        if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
-                        int ek = -1;
-                        if (p->token.op == DOTTED) ek = parse_any_type(p->dotted);
-                        else if (p->token.op == NAME) ek = type_parse(p->name);
-                        else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) ek = TY_BOOL;
-                        if (ek < 0 || ek == TY_VOID) return "invalid array parameter element type";
-                        f->param_types[f->arity] = TY_ARRAY_BASE + ek;
-                        next(p);
-                    } else {
-                        int pt = -1;
-                        if (p->token.op == DOTTED) pt = parse_any_type(p->dotted);
-                        else if (p->token.op == NAME) pt = type_parse(p->name);
-                        else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) pt = TY_BOOL;
-                        if (pt < 0 || pt == TY_VOID) return "invalid parameter type after du/is";
-                        f->param_types[f->arity] = pt;
-                        next(p);
-                    }
+                    const char *terr = parse_param_type(p, f);
+                    if (terr) return terr;
                 }
                 ++f->arity;
                 if (p->token.op != COMMA) break;
@@ -1456,13 +1494,8 @@ static const char *define_function(Parser *p) {
                 next(p);
                 if (p->token.op == NAME && !strcmp(p->name, "du")) {
                     next(p);
-                    int pt = -1;
-                    if (p->token.op == DOTTED) pt = parse_any_type(p->dotted);
-                    else if (p->token.op == NAME) pt = type_parse(p->name);
-                    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) pt = TY_BOOL;
-                    if (pt < 0 || pt == TY_VOID) return "invalid parameter type after du/is";
-                    f->param_types[f->arity] = pt;
-                    next(p);
+                    const char *terr = parse_param_type(p, f);
+                    if (terr) return terr;
                 }
                 ++f->arity;
                 if (p->token.op == NAME && (!strcmp(p->name, "e") || !strcmp(p->name, "je"))) {
@@ -1565,7 +1598,12 @@ const char *function_line(const char *line) {
         ++pending_op->lines;
         return NULL;
     }
-    if (pending && (pending->owner_type >= 0 || pending->ret_type >= TY_ARRAY_BASE || !strncmp(line, "ro ", 3) || !strcmp(line, "fanmo ro") || strstr(line, " du ") || !strncmp(line, "gasnu ", 6))) {
+    int has_cb_param = 0;
+    if (pending) {
+        for (size_t i = 0; i < pending->arity; ++i)
+            if (pending->param_types[i] == TY_FUNC_BASE) { has_cb_param = 1; break; }
+    }
+    if (pending && (has_cb_param || pending->owner_type >= 0 || pending->ret_type >= TY_ARRAY_BASE || !strncmp(line, "ro ", 3) || !strcmp(line, "fanmo ro") || strstr(line, " du ") || !strncmp(line, "gasnu ", 6))) {
         if (is_ret) {
             const char *expr = line + 5;
             while (isspace((unsigned char)*expr)) ++expr;

@@ -421,12 +421,39 @@ with tempfile.TemporaryDirectory() as td:
     if not os.path.exists(jbo_out) or not os.path.exists(a_out):
         sys.exit("--bind-c did not produce both .jbo and .a")
     jbo_txt = open(jbo_out).read()
-    for needle in ("girzu .c .mylib.", "fancu .add_nums(", ".a du i32", "jalge i32", "fancu .scale(", "fancu .reset()"):
+    for needle in ("girzu .c .mylib.", "fancu .add_nums sepi ", ".a du i32", "jalge i32", "fancu .scale sepi ", "fancu .reset sepi "):
         if needle not in jbo_txt:
             sys.exit(f"Missing {needle!r} in generated wrapper:\n{jbo_txt}")
     r2 = subprocess.run([compiler, "--emit", jbo_out], capture_output=True, text=True)
     if r2.returncode:
         sys.exit(f"Generated .jbo wrapper failed --emit: {r2.stderr!r}")
+    checks += 1
+# C function-handle / callback parameters via --bind-c and verbal sepi fancu
+with tempfile.TemporaryDirectory() as ctd:
+    cb_hdr = os.path.join(ctd, "cb.h")
+    with open(cb_hdr, "w") as f:
+        f.write("int apply_cb(int x, int (*fn)(int));\n")
+    cb_prefix = os.path.join(ctd, "cb_out")
+    rc = subprocess.run([compiler, "--bind-c", cb_hdr, "-o", cb_prefix], capture_output=True, text=True)
+    if rc.returncode:
+        sys.exit(f"--bind-c callback failed: {rc.stderr!r}")
+    cb_jbo = open(cb_prefix + ".jbo").read()
+    for needle in ("fancu .apply_cb sepi ", ".fn du fancu sepi .arg0 du i32 jalge i32"):
+        if needle not in cb_jbo:
+            sys.exit(f"Missing callback signature {needle!r} in:\n{cb_jbo}")
+    # Pass a jbo function handle into a verbal callback parameter and invoke it with minde
+    r_cb = subprocess.run(
+        [
+            compiler, "--run", "--eval",
+            "fancu .double_it sepi .n du i32 jalge i32 gasnu xruti .n pilji 2. fanmo fancu "
+            "fancu .apply sepi .x du i32 e .fn du fancu sepi .a du i32 jalge i32 jalge i32 gasnu "
+            "xruti minde .fn be .x fanmo minde. fanmo fancu "
+            "minde .apply be 21, .double_it fanmo minde.",
+        ],
+        capture_output=True, text=True,
+    )
+    if r_cb.returncode or r_cb.stdout != "42\n":
+        sys.exit(f"Expected 42 from jbo callback handle, got rc={r_cb.returncode} out={r_cb.stdout!r} err={r_cb.stderr!r}")
     checks += 1
 # Word operators (plus/times/divided by/minus/exponent) and sepi/expects parameter lists (symbols still work too)
 check("6 sumji 7", "13\n")

@@ -47,6 +47,29 @@ static void derive_pkg_name(const char *header_path, char *out, size_t cap) {
 }
 
 #ifdef JBOCC_HAS_LIBCLANG
+static int emit_c_fn_ptr_type(CXType atype, FILE *out) {
+    CXType canon = clang_getCanonicalType(atype);
+    if (canon.kind != CXType_Pointer) return 0;
+    CXType pointee = clang_getPointeeType(canon);
+    if (pointee.kind != CXType_FunctionProto && pointee.kind != CXType_FunctionNoProto)
+        return 0;
+    CXType rt = clang_getResultType(pointee);
+    CXString rs = clang_getTypeSpelling(rt);
+    const char *rj = map_c_type(clang_getCString(rs));
+    fputs("fancu sepi ", out);
+    int ncb = clang_getNumArgTypes(pointee);
+    for (int j = 0; j < ncb; ++j) {
+        CXType pt = clang_getArgType(pointee, j);
+        CXString ps = clang_getTypeSpelling(pt);
+        if (j > 0) fputs(" e ", out);
+        fprintf(out, ".arg%d du %s", j, map_c_type(clang_getCString(ps)));
+        clang_disposeString(ps);
+    }
+    fprintf(out, " jalge %s", rj);
+    clang_disposeString(rs);
+    return 1;
+}
+
 static enum CXChildVisitResult visit_decl(CXCursor cursor, CXCursor parent, CXClientData client_data) {
     (void)parent;
     FILE *out = (FILE *)client_data;
@@ -60,7 +83,7 @@ static enum CXChildVisitResult visit_decl(CXCursor cursor, CXCursor parent, CXCl
         const char *ret_jbo = map_c_type(clang_getCString(rstr));
         int nargs = clang_Cursor_getNumArguments(cursor);
 
-        fprintf(out, "fancu .%s(", fname);
+        fprintf(out, "fancu .%s sepi ", fname);
         for (int i = 0; i < nargs; ++i) {
             CXCursor arg = clang_Cursor_getArgument(cursor, i);
             CXString aname = clang_getCursorSpelling(arg);
@@ -69,12 +92,14 @@ static enum CXChildVisitResult visit_decl(CXCursor cursor, CXCursor parent, CXCl
             const char *an = clang_getCString(aname);
             char fallback[16];
             if (!an || !*an) { snprintf(fallback, sizeof fallback, "arg%d", i); an = fallback; }
-            if (i > 0) fputs(", ", out);
-            fprintf(out, ".%s du %s", an, map_c_type(clang_getCString(astr)));
+            if (i > 0) fputs(" e ", out);
+            fprintf(out, ".%s du ", an);
+            if (!emit_c_fn_ptr_type(atype, out))
+                fputs(map_c_type(clang_getCString(astr)), out);
             clang_disposeString(astr);
             clang_disposeString(aname);
         }
-        fprintf(out, ") jalge %s gasnu\n", ret_jbo);
+        fprintf(out, " jalge %s gasnu\n", ret_jbo);
         if (!strcmp(ret_jbo, "noda"))
             fputs("    xruti noda.\n", out);
         else if (!strcmp(ret_jbo, ".lerfu"))
