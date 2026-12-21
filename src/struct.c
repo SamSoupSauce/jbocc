@@ -220,6 +220,20 @@ int struct_is_lerfu(const char *inst_name) {
     return iid >= 0 && insts[iid].def_id == lerfu_def_id;
 }
 
+int struct_get_lerfu_str(const char *inst_name, char *out, size_t cap) {
+    if (!cap) return 0;
+    struct_init();
+    int iid = find_inst(inst_name);
+    if (iid < 0 || insts[iid].def_id != lerfu_def_id) return 0;
+    uint64_t ptr = (uint64_t)insts[iid].nums[0];
+    size_t slen = arena_len(ptr);
+    uint8_t *raw = arena_raw(ptr, NULL);
+    if (slen >= cap) slen = cap - 1;
+    if (raw && slen) memcpy(out, raw, slen);
+    out[slen] = 0;
+    return 1;
+}
+
 static void sync_lerfu_fields(StructInst *si, uint64_t ptr) {
     si->nums[0] = (double)ptr;
     si->nums[1] = (double)arena_len(ptr);

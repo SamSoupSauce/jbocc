@@ -360,6 +360,8 @@ jbocc --run -il en examples/english/english.jbo
 
 See [examples/english](../examples/english/README.md).
 
+> **v0.7.1:** Standalone `cusku` / `print` accepts **only** quoted strings (`"..."`, `lu ... li'u`) or `.lerfu` string variables — bare unquoted words are rejected with a compile error rather than printed literally.
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

@@ -324,8 +324,8 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
-    if (!strncmp(line, "cusku ", 6)) {
-        const char *q = line + 6;
+    if (!strncmp(line, "cusku", 5) && (!line[5] || isspace((unsigned char)line[5]))) {
+        const char *q = line + 5;
         while (isspace((unsigned char)*q)) ++q;
         size_t ql = strlen(q);
         if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
@@ -336,6 +336,23 @@ const char *compile_sentence(char *line, size_t start) {
             code[count++] = (Instruction){PRINT, 0, 0, 0};
             return NULL;
         }
+        if (ql >= 7 && !strncmp(q, "lu ", 3) && !strcmp(q + ql - 5, " li'u")) {
+            size_t tlen = ql - 8;
+            if (tlen >= sizeof messages[0]) return "quoted text exceeds 127 characters";
+            if (!reserve_instruction()) return "instruction storage exhausted";
+            memcpy(messages[count], q + 3, tlen);
+            messages[count][tlen] = 0;
+            code[count++] = (Instruction){PRINT, 0, 0, 0};
+            return NULL;
+        }
+        if (struct_is_lerfu(q)) {
+            if (!reserve_instruction()) return "instruction storage exhausted";
+            if (!struct_get_lerfu_str(q, messages[count], sizeof messages[0]))
+                return "failed to read .lerfu string";
+            code[count++] = (Instruction){PRINT, 0, 0, 0};
+            return NULL;
+        }
+        return "cusku/print requires a quoted string (\"...\") or a .lerfu string variable";
     }
     if (package_is_stmt(line)) return package_stmt(line);
     if (struct_is_stmt(line)) return struct_stmt(line, depth);

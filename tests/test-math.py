@@ -317,4 +317,19 @@ r = subprocess.run([compiler, "-il", "en", "--run", "--eval", en_prog], capture_
 if r.returncode or r.stdout != "15\n":
     sys.exit(f"Expected 15 with -il en struct/method/package, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
 checks += 1
+# v0.7.1: cusku/print accepts only quoted strings or .lerfu variables (not bare words)
+check('cnino .lerfu msg. msg = "coi ro do". cusku msg.', "coi ro do\n")
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", 'new .lerfu msg. msg = "Hi there!". print msg.'], capture_output=True, text=True)
+if r.returncode or r.stdout != "Hi there!\n":
+    sys.exit(f"Expected Hi there! with print msg, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
+for bad in [
+    "cusku foo",
+    "cusku mi citka ti",
+    "cusku",
+]:
+    r = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
+    if not r.returncode or r.stdout:
+        sys.exit(f"Expected cusku error for bare word {bad!r}")
+    checks += 1
 print(f"{checks} math and function checks passed")

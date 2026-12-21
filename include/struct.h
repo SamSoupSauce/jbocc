@@ -16,6 +16,7 @@ int struct_find_def_by_raw(const char *raw_dotted);
 int struct_inst_def(const char *inst_name);
 int struct_is_lerfu(const char *inst_name);
 int struct_lerfu_def_id(void);
+int struct_get_lerfu_str(const char *inst_name, char *out, size_t cap);
 const char *struct_lerfu_method(const char *inst_name, const char *method,
                                 const double *args, size_t nargs,
                                 double *out_num, int *out_kind);

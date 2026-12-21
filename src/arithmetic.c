@@ -1258,8 +1258,8 @@ const char *function_line(const char *line) {
         ++pending->lines;
         return NULL;
     }
-    if (!is_ret && !strncmp(line, "cusku ", 6)) {
-        const char *q = line + 6;
+    if (!is_ret && !strncmp(line, "cusku", 5) && (!line[5] || isspace((unsigned char)line[5]))) {
+        const char *q = line + 5;
         while (isspace((unsigned char)*q)) ++q;
         size_t ql = strlen(q);
         if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
@@ -1272,6 +1272,16 @@ const char *function_line(const char *line) {
             ++pending->lines;
             return NULL;
         }
+        if (struct_is_lerfu(q)) {
+            if (!reserve_instruction()) return "instruction storage exhausted";
+            if (!struct_get_lerfu_str(q, messages[count], sizeof messages[0]))
+                return "failed to read .lerfu string";
+            code[count++] = (Instruction){PRINT, 0, 0, 0};
+            strcpy(body_lines[nlines++], line);
+            ++pending->lines;
+            return NULL;
+        }
+        return "cusku/print requires a quoted string (\"...\") or a .lerfu string variable";
     }
     Parser p = {.cursor=line,.function_limit=nfunctions};
     next(&p);
