@@ -88,7 +88,19 @@
         "tavla": { "type": "string" },
         "na": { "type": "string" },
         "je": { "type": "string" },
-        "ja": { "type": "string" }
+        "ja": { "type": "string" },
+        "se": { "type": "string" },
+        "te": { "type": "string" },
+        "ve": { "type": "string" },
+        "xe": { "type": "string" },
+        "be": { "type": "string" },
+        "be'o": { "type": "string" },
+        "ja'a": { "type": "string" },
+        "je'a": { "type": "string" },
+        "na'e": { "type": "string" },
+        "no'e": { "type": "string" },
+        "to'e": { "type": "string" },
+        ".i": { "type": "string" }
       }
     }
   }

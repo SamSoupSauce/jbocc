@@ -79,6 +79,17 @@ static const TokenPair builtin_en[] = {
     {"not", "na"},
     {"and", "je"},
     {"or", "ja"},
+    {"swapped", "se"},
+    {"place3", "te"},
+    {"place4", "ve"},
+    {"place5", "xe"},
+    {"with", "be"},
+    {"endwith", "be'o"},
+    {"indeed", "ja'a"},
+    {"affirmed", "je'a"},
+    {"other than", "na'e"},
+    {"neutrally", "no'e"},
+    {"oppositely", "to'e"},
 };
 
 int lang_is_default(void) { return !active_custom; }

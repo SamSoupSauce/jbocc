@@ -59,6 +59,18 @@
     "tavla": "speaks",
     "na": "not",
     "je": "and",
-    "ja": "or"
+    "ja": "or",
+    "se": "swapped",
+    "te": "place3",
+    "ve": "place4",
+    "xe": "place5",
+    "be": "with",
+    "be'o": "endwith",
+    "ja'a": "indeed",
+    "je'a": "affirmed",
+    "na'e": "other than",
+    "no'e": "neutrally",
+    "to'e": "oppositely",
+    ".i": ";"
   }
 }
