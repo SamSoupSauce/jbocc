@@ -27,6 +27,7 @@ const char *struct_alias_inst(const char *alias_name, const char *src_inst);
 void struct_drop_inst(const char *name);
 const char *struct_copy_inst(const char *dst_name, const char *src_name);
 const char *struct_rebind(const char *lhs_name, const char *rhs_name, size_t depth);
+const char *struct_bind_lerfu_ptr(const char *lhs_name, unsigned long long ptr, size_t depth);
 int struct_get_refcount(const char *inst_name);
 void struct_scope_leave(size_t level);
 size_t struct_clean_def(int def_id);

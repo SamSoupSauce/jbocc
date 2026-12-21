@@ -424,6 +424,41 @@ const char *struct_rebind(const char *lhs_name, const char *rhs_name, size_t dep
     return NULL;
 }
 
+const char *struct_bind_lerfu_ptr(const char *lhs_name, unsigned long long ptr, size_t depth) {
+    struct_init();
+    if (*lhs_name == '.') ++lhs_name;
+    if (!is_ident(lhs_name))
+        return "invalid left-hand name in pointer bind";
+    int raw = find_inst_raw(lhs_name);
+    StructInst *si = NULL;
+    if (raw >= 0) {
+        int tid = resolve_inst(raw);
+        if (insts[tid].def_id != lerfu_def_id)
+            return "cannot bind C char* pointer to non-.lerfu struct instance";
+        if (insts[raw].target_id < 0 && (uint64_t)insts[raw].nums[0] != (uint64_t)ptr) {
+            /* Release old owning refcount before rebinding to shared C pointer */
+            if (insts[raw].ref_count > 0) insts[raw].ref_count--;
+        }
+        si = &insts[raw];
+        si->target_id = -1;
+        si->ref_count = 1;
+        si->alive = 1;
+    } else {
+        if (ninsts == MAX_INSTANCES) return "too many struct instances";
+        si = &insts[ninsts++];
+        memset(si, 0, sizeof *si);
+        strncpy(si->name, lhs_name, sizeof si->name - 1);
+        si->def_id = lerfu_def_id;
+        si->ref_count = 1;
+        si->alive = 1;
+        si->scope_level = (int)depth;
+        si->target_id = -1;
+    }
+    sync_lerfu_fields(si, (uint64_t)ptr);
+    si->nums[0] = (double)(uint64_t)ptr;
+    return NULL;
+}
+
 int struct_get_refcount(const char *inst_name) {
     if (*inst_name == '.') ++inst_name;
     int tid = find_inst(inst_name);
@@ -535,34 +570,65 @@ int struct_is_stmt(const char *line) {
 
 const char *struct_stmt(const char *line, size_t depth) {
     if (!strncmp(line, "judri", 5) && isspace((unsigned char)line[5])) {
-        /* Address-of rebinding: judri .foo du judri .bar  (or judri .foo = judri .bar) */
+        /* Address-of rebinding:
+         *   judri .foo du judri .bar        (rebind handle to another instance)
+         *   judri .my .str du .c_func()     (bind .lerfu char[]/u8 to shared C char* ptr)
+         */
         const char *p = line + 5;
         while (isspace((unsigned char)*p)) ++p;
-        if (*p == '.') ++p;
-        const char *le = p;
-        while (*le && (isalnum((unsigned char)*le) || *le == '_')) ++le;
-        size_t ll = (size_t)(le - p);
         char lhs[64];
-        if (!ll || ll >= sizeof lhs) return "invalid left-hand name after judri/address of";
-        memcpy(lhs, p, ll); lhs[ll] = 0;
-        p = le;
+        size_t ll = 0;
+        if (*p == '.') {
+            for (;;) {
+                if (*p != '.') break;
+                ++p;
+                const char *seg = p;
+                while (*p && (isalnum((unsigned char)*p) || *p == '_')) ++p;
+                size_t sl = (size_t)(p - seg);
+                if (!sl) return "invalid left-hand name after judri/address of";
+                if (ll > 0 && ll + 1 < sizeof lhs) lhs[ll++] = '_';
+                if (ll + sl >= sizeof lhs) return "left-hand name too long after judri/address of";
+                memcpy(lhs + ll, seg, sl);
+                ll += sl;
+                const char *sp = p;
+                while (isspace((unsigned char)*sp)) ++sp;
+                if (*sp == '.') { p = sp; continue; }
+                break;
+            }
+        } else {
+            const char *le = p;
+            while (*le && (isalnum((unsigned char)*le) || *le == '_')) ++le;
+            ll = (size_t)(le - p);
+            if (!ll || ll >= sizeof lhs) return "invalid left-hand name after judri/address of";
+            memcpy(lhs, p, ll);
+            p = le;
+        }
+        lhs[ll] = 0;
         while (isspace((unsigned char)*p)) ++p;
         if (!strncmp(p, "du", 2) && isspace((unsigned char)p[2])) p += 2;
         else if (*p == '=' && p[1] != '=') ++p;
         else return "expected 'du'/'is' or '=' after address of <lhs>";
         while (isspace((unsigned char)*p)) ++p;
-        if (strncmp(p, "judri", 5) || !isspace((unsigned char)p[5]))
-            return "expected 'judri'/'address of' before target instance";
-        p += 5;
-        while (isspace((unsigned char)*p)) ++p;
-        if (*p == '.') ++p;
-        const char *re = p;
-        while (*re && (isalnum((unsigned char)*re) || *re == '_')) ++re;
-        size_t rl = (size_t)(re - p);
-        char rhs[64];
-        if (!rl || rl >= sizeof rhs) return "invalid target name after judri/address of";
-        memcpy(rhs, p, rl); rhs[rl] = 0;
-        return struct_rebind(lhs, rhs, depth);
+        if (!strncmp(p, "judri", 5) && isspace((unsigned char)p[5])) {
+            p += 5;
+            while (isspace((unsigned char)*p)) ++p;
+            if (*p == '.') ++p;
+            const char *re = p;
+            while (*re && (isalnum((unsigned char)*re) || *re == '_')) ++re;
+            size_t rl = (size_t)(re - p);
+            char rhs[64];
+            if (!rl || rl >= sizeof rhs) return "invalid target name after judri/address of";
+            memcpy(rhs, p, rl); rhs[rl] = 0;
+            return struct_rebind(lhs, rhs, depth);
+        }
+        /* Pointer-returning expression (e.g. .some .c .func() / minde ... fanmo minde) */
+        double addr_val = 0;
+        int is_bool = 0;
+        const char *err = eval_expr(p, depth, &addr_val, &is_bool);
+        if (err) return err;
+        if (is_bool || !isfinite(addr_val) || addr_val < 0)
+            return "expected a non-negative pointer address after du/is";
+        return struct_bind_lerfu_ptr(lhs, (unsigned long long)addr_val, depth);
     }
     if (!strncmp(line, "fanmo stura", 11) && !line[11]) {
         if (!pending_struct) return "unmatched fanmo stura";

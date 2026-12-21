@@ -591,4 +591,17 @@ for bad_str in (
     checks += 1
 # Legacy mi cusku lu ... li'u continues to work
 check("mi cusku lu mi citka ti li'u", "mi citka ti\n")
+# Binding a .lerfu (u8/char[]) to a shared C char* pointer address returned by a function
+check(
+    "cnino .lerfu src.\n"
+    'src = "Az".\n'
+    "fancu .get .ptr sepi jalge u64 gasnu\n"
+    "xruti gasnu .ptr fi src.\n"
+    "fanmo fancu.\n"
+    "judri .alias du .get .ptr().\n"
+    "alias.ptr == src.ptr.\n"
+    "gasnu .at be 0 fi alias.\n"
+    "gasnu .at be 1 fi alias.\n",
+    "true\n65\n122\n",
+)
 print(f"{checks} math and function checks passed")
