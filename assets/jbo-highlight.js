@@ -21,10 +21,9 @@
   ]);
 
   const BOOLS = new Set(["true", "false", "yes", "no", "go'i", "jitfa"]);
-
   const TYPE_JBO_KEYS = new Set(["namcu", "jetnu", "lerfu", "noda"]);
+  const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
 
-  // Determine site root URL relative to this script (<root>/assets/jbo-highlight.js)
   const scriptEl = document.currentScript ||
     Array.from(document.scripts).find((s) => (s.src || "").includes("jbo-highlight.js"));
   const SITE_ROOT = scriptEl && scriptEl.src
@@ -77,19 +76,16 @@
       if (jbo && target) map[jbo.toLowerCase()] = target;
     }
 
-    const lines = source.split("\n");
-    return lines.map((line) => {
+    return source.split("\n").map((line) => {
       let out = "";
       let i = 0;
       let inLu = false;
       while (i < line.length) {
         const ch = line[i];
-        // Comment to end of line
         if (ch === "#") {
           out += line.slice(i);
           break;
         }
-        // Double-quoted string
         if (ch === '"') {
           let j = i + 1;
           while (j < line.length && line[j] !== '"') {
@@ -101,7 +97,6 @@
           i = j;
           continue;
         }
-        // Word token (skip tokens preceded by '.')
         if (/[A-Za-z_]/.test(ch)) {
           const precededByDot = i > 0 && line[i - 1] === ".";
           let j = i + 1;
@@ -235,14 +230,28 @@
   }
 
   function renderCodeEl(el, langData) {
-    const raw = el.dataset.jboSource !== undefined ? el.dataset.jboSource : el.textContent;
-    if (el.dataset.jboSource === undefined) el.dataset.jboSource = raw;
-    const text = remapSource(raw, langData);
+    if (el.dataset.jboSource === undefined) el.dataset.jboSource = el.textContent;
+    const text = remapSource(el.dataset.jboSource, langData);
     const { keywords, types } = buildTokenSets(langData);
     el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types)).join("\n");
   }
 
-const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
+  function renderInlineCodes(langData) {
+    const content = document.querySelector(".md-content");
+    if (!content) return;
+    content.querySelectorAll("code").forEach((el) => {
+      if (el.closest("pre")) return;
+      if (el.dataset.jboInlineSource === undefined) {
+        el.dataset.jboInlineSource = el.textContent;
+      }
+      const raw = el.dataset.jboInlineSource;
+      if (!langData || langData.code === "jbo") {
+        el.textContent = raw;
+      } else {
+        el.textContent = remapSource(raw, langData);
+      }
+    });
+  }
 
   function applyLanguage(code) {
     try { localStorage.setItem(STORAGE_KEY, code); } catch (_) {}
@@ -254,26 +263,37 @@ const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
       document.querySelectorAll(JBO_CODE_SELECTOR).forEach((el) => {
         renderCodeEl(el, langData);
       });
+      renderInlineCodes(langData);
     });
   }
 
-  function attachDropdown(codeEl, selectedCode) {
-    if (codeEl.dataset.jboIlAttached) return;
-    codeEl.dataset.jboIlAttached = "1";
-    const pre = codeEl.closest("pre");
-    if (!pre) return;
-    const anchor = pre.parentElement && pre.parentElement.classList.contains("highlight")
-      ? pre.parentElement
-      : pre;
+  function ensureGlobalDropdown(selectedCode) {
+    const header = document.querySelector(".md-header__inner");
+    if (!header) return;
+    let wrap = header.querySelector(".jbo-global-il");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "jbo-global-il";
 
-    const bar = document.createElement("div");
-    bar.className = "jbo-il-bar";
+      const label = document.createElement("label");
+      label.textContent = "IL:";
+      label.setAttribute("for", "jbo-global-il-select");
 
-    const label = document.createElement("label");
-    label.textContent = "Input Language (IL):";
+      const sel = document.createElement("select");
+      sel.id = "jbo-global-il-select";
+      sel.className = "jbo-il-select";
+      sel.addEventListener("change", () => applyLanguage(sel.value));
 
-    const sel = document.createElement("select");
-    sel.className = "jbo-il-select";
+      wrap.appendChild(label);
+      wrap.appendChild(sel);
+
+      const search = header.querySelector(".md-search");
+      if (search) header.insertBefore(wrap, search);
+      else header.appendChild(wrap);
+    }
+
+    const sel = wrap.querySelector("select");
+    sel.innerHTML = "";
     for (const lang of langList) {
       const opt = document.createElement("option");
       opt.value = lang.code;
@@ -281,27 +301,19 @@ const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
       sel.appendChild(opt);
     }
     sel.value = langList.some((l) => l.code === selectedCode) ? selectedCode : "jbo";
-    sel.addEventListener("change", () => applyLanguage(sel.value));
-
-    bar.appendChild(label);
-    bar.appendChild(sel);
-    anchor.parentNode.insertBefore(bar, anchor);
   }
 
   function run() {
-    const els = document.querySelectorAll(JBO_CODE_SELECTOR);
-    if (!els.length) return;
     let saved = "jbo";
     try { saved = localStorage.getItem(STORAGE_KEY) || "jbo"; } catch (_) {}
 
-    // Immediate highlight pass before async fetch finishes
-    els.forEach((el) => {
-      if (el.dataset.jboSource === undefined) el.dataset.jboSource = el.textContent;
+    // Immediate highlight pass in canonical Lojban (default)
+    document.querySelectorAll(JBO_CODE_SELECTOR).forEach((el) => {
       renderCodeEl(el, null);
     });
 
     loadLangList().then(() => {
-      els.forEach((el) => attachDropdown(el, saved));
+      ensureGlobalDropdown(saved);
       if (saved !== "jbo") applyLanguage(saved);
     });
   }
