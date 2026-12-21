@@ -1,5 +1,5 @@
 (function () {
-  const KEYWORDS = new Set([
+  const BASE_KEYWORDS = new Set([
     // Lojban
     "fancu", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
     "rapli", "stura", "pamei", "cnino", "vasru", "liste", "porsi", "mapti",
@@ -14,7 +14,7 @@
     "on", "to", "is", "self", "print", "say", "nothing", "void"
   ]);
 
-  const TYPES = new Set([
+  const BASE_TYPES = new Set([
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64",
     "f32", "f64", "namcu", "jetnu", "lerfu", "noda",
     "bool", "num", "str", "string", "int", "uint", "float", "double"
@@ -22,23 +22,139 @@
 
   const BOOLS = new Set(["true", "false", "yes", "no", "go'i", "jitfa"]);
 
+  const TYPE_JBO_KEYS = new Set(["namcu", "jetnu", "lerfu", "noda"]);
+
+  // Determine site root URL relative to this script (<root>/assets/jbo-highlight.js)
+  const scriptEl = document.currentScript ||
+    Array.from(document.scripts).find((s) => (s.src || "").includes("jbo-highlight.js"));
+  const SITE_ROOT = scriptEl && scriptEl.src
+    ? scriptEl.src.replace(/assets\/jbo-highlight\.js(?:\?.*)?$/, "")
+    : "/";
+
+  const STORAGE_KEY = "jbocc_il_code";
+  const langCache = new Map();
+  let langListPromise = null;
+  let langList = [
+    { code: "jbo", name: "Lojban", file: "jbo.json" },
+    { code: "en", name: "English", file: "en.json" }
+  ];
+
   function esc(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function highlightLine(line) {
+  function loadLangList() {
+    if (langListPromise) return langListPromise;
+    langListPromise = fetch(`${SITE_ROOT}lang/index.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) langList = data;
+        return langList;
+      })
+      .catch(() => langList);
+    return langListPromise;
+  }
+
+  function loadLangJson(code) {
+    if (langCache.has(code)) return Promise.resolve(langCache.get(code));
+    const entry = langList.find((l) => l.code === code) || { code, file: `${code}.json` };
+    return fetch(`${SITE_ROOT}lang/${entry.file}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.tokens) {
+          langCache.set(code, data);
+          return data;
+        }
+        return null;
+      })
+      .catch(() => null);
+  }
+
+  function remapSource(source, langData) {
+    if (!langData || !langData.tokens || langData.code === "jbo") return source;
+    const map = {};
+    for (const [jbo, target] of Object.entries(langData.tokens)) {
+      if (jbo && target) map[jbo.toLowerCase()] = target;
+    }
+
+    const lines = source.split("\n");
+    return lines.map((line) => {
+      let out = "";
+      let i = 0;
+      let inLu = false;
+      while (i < line.length) {
+        const ch = line[i];
+        // Comment to end of line
+        if (ch === "#") {
+          out += line.slice(i);
+          break;
+        }
+        // Double-quoted string
+        if (ch === '"') {
+          let j = i + 1;
+          while (j < line.length && line[j] !== '"') {
+            if (line[j] === "\\" && j + 1 < line.length) j++;
+            j++;
+          }
+          if (j < line.length) j++;
+          out += line.slice(i, j);
+          i = j;
+          continue;
+        }
+        // Word token (skip tokens preceded by '.')
+        if (/[A-Za-z_]/.test(ch)) {
+          const precededByDot = i > 0 && line[i - 1] === ".";
+          let j = i + 1;
+          while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
+          const word = line.slice(i, j);
+          const low = word.toLowerCase();
+          if (inLu) {
+            if (low === "li'u" && map[low]) {
+              out += map[low];
+              inLu = false;
+            } else {
+              out += word;
+            }
+          } else if (!precededByDot && map[low]) {
+            out += map[low];
+            if (low === "lu") inLu = true;
+          } else {
+            out += word;
+          }
+          i = j;
+          continue;
+        }
+        out += ch;
+        i++;
+      }
+      return out;
+    }).join("\n");
+  }
+
+  function buildTokenSets(langData) {
+    const keywords = new Set(BASE_KEYWORDS);
+    const types = new Set(BASE_TYPES);
+    if (langData && langData.tokens) {
+      for (const [jbo, target] of Object.entries(langData.tokens)) {
+        const t = String(target).toLowerCase();
+        if (TYPE_JBO_KEYS.has(jbo.toLowerCase())) types.add(t);
+        else keywords.add(t);
+      }
+    }
+    return { keywords, types };
+  }
+
+  function highlightLine(line, keywords, types) {
     let out = "";
     let i = 0;
     while (i < line.length) {
       const ch = line[i];
 
-      // Comment to end of line
       if (ch === "#") {
         out += `<span class="jbo-comment">${esc(line.slice(i))}</span>`;
         break;
       }
 
-      // Double-quoted string
       if (ch === '"') {
         let j = i + 1;
         while (j < line.length && line[j] !== '"') {
@@ -51,7 +167,6 @@
         continue;
       }
 
-      // Dotted identifier (.foo, .area, .lerfu)
       if (ch === "." && i + 1 < line.length && /[A-Za-z_]/.test(line[i + 1])) {
         let j = i + 2;
         while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
@@ -60,7 +175,6 @@
         continue;
       }
 
-      // Numbers (hex or decimal/float)
       if (/[0-9]/.test(ch) && (i === 0 || !/[A-Za-z0-9_]/.test(line[i - 1]))) {
         let j = i;
         if (ch === "0" && (line[i + 1] === "x" || line[i + 1] === "X")) {
@@ -78,7 +192,6 @@
         continue;
       }
 
-      // Words / keywords (supporting Lojban apostrophe inside words like tu'e, li'u, go'i)
       if (/[A-Za-z_]/.test(ch)) {
         let j = i + 1;
         while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
@@ -86,9 +199,9 @@
         const low = word.toLowerCase();
         if (BOOLS.has(low)) {
           out += `<span class="jbo-bool">${esc(word)}</span>`;
-        } else if (TYPES.has(low)) {
+        } else if (types.has(low)) {
           out += `<span class="jbo-type">${esc(word)}</span>`;
-        } else if (KEYWORDS.has(low)) {
+        } else if (keywords.has(low)) {
           out += `<span class="jbo-keyword">${esc(word)}</span>`;
         } else {
           out += esc(word);
@@ -97,7 +210,6 @@
         continue;
       }
 
-      // Operators
       const two = line.slice(i, i + 2);
       const three = line.slice(i, i + 3);
       if (["<=>", "&&=", "||=", "^^=", "**=", "//=", "<<=", ">>="].includes(three)) {
@@ -122,12 +234,73 @@
     return out;
   }
 
+  function renderCodeEl(el, langData) {
+    const raw = el.dataset.jboSource !== undefined ? el.dataset.jboSource : el.textContent;
+    if (el.dataset.jboSource === undefined) el.dataset.jboSource = raw;
+    const text = remapSource(raw, langData);
+    const { keywords, types } = buildTokenSets(langData);
+    el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types)).join("\n");
+  }
+
+  function applyLanguage(code) {
+    try { localStorage.setItem(STORAGE_KEY, code); } catch (_) {}
+    document.querySelectorAll(".jbo-il-select").forEach((sel) => {
+      if (sel.value !== code) sel.value = code;
+    });
+    const prom = code === "jbo" ? Promise.resolve(null) : loadLangJson(code);
+    prom.then((langData) => {
+      document.querySelectorAll("code.language-jbo, pre.jbo code").forEach((el) => {
+        renderCodeEl(el, langData);
+      });
+    });
+  }
+
+  function attachDropdown(codeEl, selectedCode) {
+    if (codeEl.dataset.jboIlAttached) return;
+    codeEl.dataset.jboIlAttached = "1";
+    const pre = codeEl.closest("pre");
+    if (!pre) return;
+    const anchor = pre.parentElement && pre.parentElement.classList.contains("highlight")
+      ? pre.parentElement
+      : pre;
+
+    const bar = document.createElement("div");
+    bar.className = "jbo-il-bar";
+
+    const label = document.createElement("label");
+    label.textContent = "Input Language (IL):";
+
+    const sel = document.createElement("select");
+    sel.className = "jbo-il-select";
+    for (const lang of langList) {
+      const opt = document.createElement("option");
+      opt.value = lang.code;
+      opt.textContent = `${lang.name} (${lang.code})`;
+      sel.appendChild(opt);
+    }
+    sel.value = langList.some((l) => l.code === selectedCode) ? selectedCode : "jbo";
+    sel.addEventListener("change", () => applyLanguage(sel.value));
+
+    bar.appendChild(label);
+    bar.appendChild(sel);
+    anchor.parentNode.insertBefore(bar, anchor);
+  }
+
   function run() {
-    document.querySelectorAll("code.language-jbo, pre.jbo code").forEach((el) => {
-      if (el.dataset.jboHighlighted) return;
-      el.dataset.jboHighlighted = "1";
-      const lines = el.textContent.split("\n");
-      el.innerHTML = lines.map(highlightLine).join("\n");
+    const els = document.querySelectorAll("code.language-jbo, pre.jbo code");
+    if (!els.length) return;
+    let saved = "jbo";
+    try { saved = localStorage.getItem(STORAGE_KEY) || "jbo"; } catch (_) {}
+
+    // Immediate highlight pass before async fetch finishes
+    els.forEach((el) => {
+      if (el.dataset.jboSource === undefined) el.dataset.jboSource = el.textContent;
+      renderCodeEl(el, null);
+    });
+
+    loadLangList().then(() => {
+      els.forEach((el) => attachDropdown(el, saved));
+      if (saved !== "jbo") applyLanguage(saved);
     });
   }
 

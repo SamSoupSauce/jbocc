@@ -1,0 +1,12 @@
+[
+  {
+    "code": "jbo",
+    "name": "Lojban",
+    "file": "jbo.json"
+  },
+  {
+    "code": "en",
+    "name": "English",
+    "file": "en.json"
+  }
+]
