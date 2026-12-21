@@ -223,7 +223,7 @@ stura .pos
 fanmo stura.
 
 stura .named
-    label: lerfu.
+    label: .lerfu.
 fanmo stura.
 
 stura .point vasru .pos
@@ -408,7 +408,7 @@ Parameters and local assignments belong to each call. Free variables resolve thr
 
 ### Expressions
 
-Write one expression per sentence. Top-level assignments store a value silently. Other expressions print their result, including calls and increment or decrement expressions. The optional prefix `math` explicitly selects the expression parser. Use parentheses to group operands. The following list runs from highest to lowest precedence.
+Write one expression per sentence. Top-level assignments store a value silently. Other expressions print their result (including calls and increment or decrement expressions) only when the global `EVAL` flag is true (`--run`); when compiling (`-S`, `-c`, `--wasm`, or linking), `EVAL` is false and output requires an explicit `cusku` / `print` statement. The optional prefix `math` explicitly selects the expression parser. Use parentheses to group operands. The following list runs from highest to lowest precedence.
 
 | Operators | Meaning |
 |---|---|
