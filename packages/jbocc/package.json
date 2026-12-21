@@ -1,0 +1,26 @@
+{
+  "name": "jbocc",
+  "version": "0.9.0",
+  "description": "Browser runtime integration and embeddable VM for jbocc (RFC-009).",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./errors": "./src/errors.js",
+    "./foreign": "./src/foreign.js",
+    "./convert": "./src/convert.js",
+    "./vm": "./src/vm.js",
+    "./wasm/*": "../../docs/assets/*"
+  },
+  "files": [
+    "src/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/rfc009.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MPL-2.0"
+}
