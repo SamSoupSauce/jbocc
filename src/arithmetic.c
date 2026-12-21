@@ -21,6 +21,7 @@ typedef struct {
     size_t arity, level, visible;
     int ret_type;
     int has_return;
+    int owner_type; /* -1 for regular function, TypeKind or TY_STRUCT_BASE+def_id for method */
 } Function;
 typedef struct {
     char op[8];
@@ -255,7 +256,32 @@ static Value parse(Parser *, int, int, int, int *);
 static Function *find_function(const char *name, size_t limit) {
     while (limit) {
         Function *f = &functions[--limit];
-        if (!strcmp(f->name,name)) return f;
+        if (f->owner_type < 0 && !strcmp(f->name,name)) return f;
+    }
+    return NULL;
+}
+
+static Function *find_method_exact(const char *name, int owner_type, size_t limit) {
+    while (limit) {
+        Function *f = &functions[--limit];
+        if (f->owner_type == owner_type && !strcmp(f->name, name)) return f;
+    }
+    return NULL;
+}
+
+static Function *find_method(const char *name, int owner_type, size_t limit, int rec_depth) {
+    if (rec_depth > 16) return NULL;
+    Function *f = find_method_exact(name, owner_type, limit);
+    if (f) return f;
+    if (owner_type >= TY_STRUCT_BASE) {
+        const int *tmpls = NULL;
+        size_t ntmpls = 0;
+        if (struct_get_templates(owner_type - TY_STRUCT_BASE, &tmpls, &ntmpls)) {
+            for (size_t i = 0; i < ntmpls; ++i) {
+                f = find_method(name, TY_STRUCT_BASE + tmpls[i], limit, rec_depth + 1);
+                if (f) return f;
+            }
+        }
     }
     return NULL;
 }
@@ -817,7 +843,113 @@ static Value call_function(Parser *p, int active, int depth) {
     if (body.error) return fail(p,body.error);
     if (f->ret_type != TY_VOID && !returned)
         return fail(p,"function exited without xruti return statement");
-    return value;
+    return f->ret_type == TY_VOID ? typed_val(0, TY_VOID) : value;
+}
+
+static Value call_method(Parser *p, int active, int depth) {
+    next(p);
+    if (p->token.op != DOTTED) return fail(p, "expected a dotted method name after gasnu");
+    char mname[128];
+    strcpy(mname, p->dotted);
+    next(p);
+    if (p->token.op != OPEN) return fail(p, "expected '(' after method name");
+    next(p);
+    Value args[MAX_ARGS];
+    size_t n = 0;
+    if (p->token.op != CLOSE) {
+        for (;;) {
+            if (n >= MAX_ARGS) return fail(p, "too many method arguments");
+            int nested;
+            args[n++] = parse(p, 1, active, depth + 1, &nested);
+            if (p->error || p->token.op != COMMA) break;
+            next(p);
+        }
+    }
+    if (p->token.op != CLOSE) return fail(p, "expected ')' after method arguments");
+    next(p);
+    if (p->token.op != NAME || strcmp(p->name, "fi"))
+        return fail(p, "expected fi followed by receiver after method call");
+    next(p);
+    int nested;
+    Value recv = parse(p, 1, active, depth + 1, &nested);
+    if (!active || p->error) return number(0);
+    Function *f = find_method(mname, recv.kind, nfunctions, 0);
+    if (!f) return fail(p, "undefined method for receiver type");
+    if (n != f->arity) return fail(p, "method argument count mismatch");
+    if (++calls > 65536) return fail(p, "function call budget exceeded");
+
+    int aliased_sevzi = 0;
+    if (recv.kind >= TY_STRUCT_BASE) {
+        const char *e = struct_bind_alias("sevzi", recv.inst);
+        if (e) return fail(p, e);
+        aliased_sevzi = 1;
+    }
+
+    Parser body = {.level=f->level+1, .base=nbindings,
+                   .visible=f->visible, .function_limit=nfunctions};
+    if (!aliased_sevzi) store(&body, "sevzi", recv);
+    for (size_t i = 0; i < n; ++i) store(&body, f->params[i], args[i]);
+
+    char local_insts[16][64];
+    size_t nlocal = 0;
+    Value value = number(0);
+    int returned = 0;
+    for (size_t i = 0; i < f->lines && !body.error; ++i) {
+        const char *line = body_lines[f->start + i];
+        int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+        if (is_ret) {
+            if (f->ret_type == TY_VOID) {
+                returned = 1;
+                break;
+            }
+            body.cursor = line + 5;
+            next(&body);
+            int assignment;
+            value = parse(&body, 1, 1, depth + 1, &assignment);
+            if (!body.error) {
+                if (f->ret_type >= TY_STRUCT_BASE) {
+                    if (value.kind != f->ret_type)
+                        body.error = "method return struct type mismatch";
+                } else {
+                    double cast = 0;
+                    const char *err = type_check_and_cast(f->ret_type, value.n, value.boolean, &cast);
+                    if (err) body.error = err;
+                    else value = typed_val(cast, f->ret_type);
+                }
+            }
+            returned = 1;
+            break;
+        }
+        if (struct_is_stmt(line)) {
+            if (!strncmp(line, "cnino ", 6) && nlocal < 16) {
+                const char *sp = line + strlen(line);
+                while (sp > line && isspace((unsigned char)sp[-1])) --sp;
+                const char *st = sp;
+                while (st > line && !isspace((unsigned char)st[-1])) --st;
+                size_t len = (size_t)(sp - st);
+                if (len && len < 64) {
+                    memcpy(local_insts[nlocal], st, len);
+                    local_insts[nlocal][len] = 0;
+                    ++nlocal;
+                }
+            }
+            const char *err = struct_stmt(line, body.level);
+            if (err) body.error = err;
+            continue;
+        }
+        body.cursor = line;
+        next(&body);
+        int assignment;
+        parse(&body, 1, 1, depth + 1, &assignment);
+    }
+
+    for (size_t k = 0; k < nlocal; ++k) struct_drop_inst(local_insts[k]);
+    if (aliased_sevzi) struct_unbind_alias("sevzi");
+    nbindings = body.base;
+    if (body.error) return fail(p, body.error);
+    if (f->ret_type != TY_VOID && !returned)
+        return fail(p, "method exited without xruti return statement");
+    return f->ret_type == TY_VOID ? typed_val(0, TY_VOID) : value;
 }
 
 static int parse_ret_type(const char *w) {
@@ -959,13 +1091,12 @@ static const char *define_overload(const char *cursor) {
 static const char *define_function(Parser *p) {
     if (p->token.op != DOTTED) return "expected a dotted function name after fancu";
     if (find_builtin(p->dotted)) return "reserved hardware built-in";
-    Function *prior = find_function(p->dotted,nfunctions);
-    if (prior && prior->level == p->level) return "function already defined in this scope";
     if (nfunctions == MAX_FUNCTIONS) return "too many function definitions";
     Function *f = &functions[nfunctions];
     f->arity = 0;
     f->visible = nbindings;
     f->level = p->level;
+    f->owner_type = -1;
     strcpy(f->name,p->dotted);
     next(p);
     if (p->token.op != OPEN) return "expected '(' before parameters";
@@ -984,9 +1115,33 @@ static const char *define_function(Parser *p) {
     }
     if (p->token.op != CLOSE) return "expected ')' after parameters";
     next(p);
+    if (p->token.op == NAME && !strcmp(p->name, "pe")) {
+        next(p);
+        int otype = -1;
+        if (p->token.op == DOTTED) {
+            int did = struct_find_def_by_raw(p->dotted);
+            if (did < 0) return "undefined struct type after pe";
+            otype = TY_STRUCT_BASE + did;
+        } else if (p->token.op == NAME) {
+            otype = type_parse(p->name);
+        } else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) {
+            otype = TY_BOOL;
+        }
+        if (otype < 0 || otype == TY_VOID)
+            return "expected valid receiver type after pe";
+        f->owner_type = otype;
+        Function *prior_m = find_method_exact(f->name, otype, nfunctions);
+        if (prior_m && prior_m->level == p->level)
+            return "method already defined for this type in this scope";
+        next(p);
+    } else {
+        Function *prior = find_function(f->name, nfunctions);
+        if (prior && prior->level == p->level) return "function already defined in this scope";
+    }
     if (p->token.op == CLOSE) return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
     int rtype = -1;
-    if (p->token.op == NAME) rtype = parse_ret_type(p->name);
+    if (p->token.op == DOTTED && f->owner_type >= 0) rtype = parse_any_type(p->dotted);
+    else if (p->token.op == NAME) rtype = parse_ret_type(p->name);
     else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) rtype = TY_BOOL;
     if (rtype < 0)
         return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
@@ -1020,15 +1175,21 @@ const char *function_line(const char *line) {
     }
     if (nlines == MAX_CODE) return "too many function/overload body lines";
     int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
-    if (pending_op) {
+    if (pending_op || (pending && pending->owner_type >= 0)) {
         if (is_ret) {
             const char *expr = line + 5;
             while (isspace((unsigned char)*expr)) ++expr;
-            if (!*expr) return "expected return expression after xruti";
-            pending_op->has_return = 1;
+            if (pending && pending->ret_type == TY_VOID) {
+                if (*expr) return "noda method cannot return a value";
+            } else {
+                if (!*expr) return "expected return expression after xruti";
+                if (pending_op) pending_op->has_return = 1;
+                else pending->has_return = 1;
+            }
         }
         strcpy(body_lines[nlines++], line);
-        ++pending_op->lines;
+        if (pending_op) ++pending_op->lines;
+        else ++pending->lines;
         return NULL;
     }
     if (is_ret) {
@@ -1070,6 +1231,8 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
     *assignment = 0;
     if (first.op == DOTTED) {
         left = call_function(p,active,depth);
+    } else if (first.op == NAME && !strcmp(p->name, "gasnu")) {
+        left = call_method(p,active,depth);
     } else if (first.op == NAME) {
         strcpy(name,p->name);
         if (p->cursor[0] == '.' && (isalpha((unsigned char)p->cursor[1]) || p->cursor[1] == '_')) {
@@ -1189,6 +1352,7 @@ int math_line(const char *line) {
         return 0;
     if (!strncmp(line,"fancu",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5])) return 1;
+    if (!strncmp(line,"gasnu",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) return 1;
     if (strpbrk(line,"+-*/^%=!<>&|~()") || isdigit((unsigned char)*line) || *line == '.') return 1;
     const char *s = line;
@@ -1289,7 +1453,7 @@ const char *compile_math(const char *line, size_t depth) {
     Value result = parse(&p,1,1,1,&assignment);
     if (p.error) return p.error;
     if (p.token.op != END) return "unexpected token after expression";
-    if (assignment || count != before) return NULL;
+    if (assignment || result.kind == TY_VOID || count != before) return NULL;
     char *text = messages[count];
     if (result.boolean) strcpy(text, result.n ? "true" : "false");
     else if (trunc(result.n) == result.n && fabs(result.n) <= 9007199254740991.0)

@@ -255,6 +255,34 @@ fanmo pamei.
 
 Up to 64 struct definitions, 32 fields per struct, and 128 instances are supported. See [examples/struct](../examples/struct/README.md).
 
+## Methods (`pe` and `gasnu ... fi`)
+
+`jbocc` v0.5.1 supports natural-language method definitions attached to any struct or formal primitive type (`i8..i64`, `u8..u64`, `f32`, `f64`/`namcu`, `jetnu`, `lerfu`):
+
+- **Define**: `fancu .dotted .name(params) pe <type> <ret_type> gasnu ... fanmo fancu.`
+- **Call**: `gasnu .dotted .name(args) fi <receiver>.`
+- **Receiver binding**: `sevzi` (*self*) inside the method body aliases the receiver directly — modifying `sevzi.<field>` mutates the caller's struct instance in place (including with `=`, `+=`, `-=`, `*=`, `/=`).
+- **Template inheritance**: Methods defined on `vasru` template structs are automatically inherited by composing structs. An exact method on the child struct overrides the template's method.
+- **Usage**: `gasnu .method(...) fi <receiver>` works both as a standalone statement (prints non-`noda` return values; silent for `noda`) and inside expressions, assignments, conditions, and `xruti`.
+
+```text
+stura .tree
+    wood: f64.
+fanmo stura.
+
+fancu .chop .wood(n) pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+cnino .tree myTree.
+myTree.wood = 10.
+gasnu .chop .wood(4) fi myTree.
+myTree.wood.
+```
+
+Both calls print `6` because `sevzi.wood -= n` mutates `myTree.wood` in place. See [examples/methods](../examples/methods/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

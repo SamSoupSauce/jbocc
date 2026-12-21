@@ -123,11 +123,15 @@ static int scan(const char *s, int delimited) {
             }
         }
         if (!n && word(s+i,"gasnu")) {
-            char kw[] = "gasnu";
-            if (submit(kw,sizeof kw-1,start)) return 1;
-            i += 4;
-            n = space = 0;
-            continue;
+            size_t j = i + 5;
+            while (s[j] == ' ' || s[j] == '\t' || s[j] == '\r' || s[j] == '\n') ++j;
+            if (s[j] != '.') {
+                char kw[] = "gasnu";
+                if (submit(kw,sizeof kw-1,start)) return 1;
+                i += 4;
+                n = space = 0;
+                continue;
+            }
         }
         if (n && (space || sentence[n-1] == ')') &&
             ((n >= 6 && (!memcmp(sentence,"fancu ",6) || !memcmp(sentence,"cabna ",6) || !memcmp(sentence,"pamei ",6))) ||

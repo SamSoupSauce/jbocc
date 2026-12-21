@@ -10,7 +10,9 @@
 enum {
     MAX_STRUCTS = 64,
     MAX_FIELDS = 32,
+    MAX_TEMPLATES = 16,
     MAX_INSTANCES = 128,
+    MAX_ALIASES = 64,
     MAX_FIELD_STR = 128
 };
 
@@ -23,6 +25,8 @@ typedef struct {
     char name[128];
     StructField fields[MAX_FIELDS];
     size_t nfields;
+    int templates[MAX_TEMPLATES];
+    size_t ntemplates;
 } StructDef;
 
 typedef struct {
@@ -32,12 +36,20 @@ typedef struct {
     char strs[MAX_FIELDS][MAX_FIELD_STR];
 } StructInst;
 
+typedef struct {
+    char alias[64];
+    int target_id;
+} StructAlias;
+
 static StructDef defs[MAX_STRUCTS];
 static size_t ndefs;
 static StructDef *pending_struct;
 
 static StructInst insts[MAX_INSTANCES];
 static size_t ninsts;
+
+static StructAlias aliases[MAX_ALIASES];
+static size_t naliases;
 
 int in_struct(void) { return pending_struct != NULL; }
 
@@ -78,6 +90,8 @@ static int find_def(const char *name) {
 }
 
 static int find_inst(const char *name) {
+    for (size_t i = naliases; i > 0; --i)
+        if (!strcmp(aliases[i - 1].alias, name)) return aliases[i - 1].target_id;
     for (size_t i = ninsts; i > 0; --i)
         if (!strcmp(insts[i - 1].name, name)) return (int)(i - 1);
     return -1;
@@ -159,6 +173,35 @@ int struct_inst_def(const char *inst_name) {
     return iid < 0 ? -1 : insts[iid].def_id;
 }
 
+int struct_get_templates(int def_id, const int **out, size_t *count) {
+    if (def_id < 0 || (size_t)def_id >= ndefs) return 0;
+    *out = defs[def_id].templates;
+    *count = defs[def_id].ntemplates;
+    return 1;
+}
+
+const char *struct_bind_alias(const char *alias_name, const char *target_inst) {
+    int tid = find_inst(target_inst);
+    if (tid < 0) return "undefined struct instance";
+    if (naliases == MAX_ALIASES) return "method receiver nesting too deep";
+    StructAlias *a = &aliases[naliases++];
+    strncpy(a->alias, alias_name, sizeof a->alias - 1);
+    a->alias[sizeof a->alias - 1] = 0;
+    a->target_id = tid;
+    return NULL;
+}
+
+void struct_unbind_alias(const char *alias_name) {
+    for (size_t i = naliases; i > 0; --i) {
+        if (!strcmp(aliases[i - 1].alias, alias_name)) {
+            if (i < naliases)
+                memmove(&aliases[i - 1], &aliases[i], (naliases - i) * sizeof aliases[0]);
+            --naliases;
+            return;
+        }
+    }
+}
+
 const char *struct_alias_inst(const char *alias_name, const char *src_inst) {
     int sid = find_inst(src_inst);
     if (sid < 0) return "undefined struct instance";
@@ -219,6 +262,7 @@ int struct_is_stmt(const char *line) {
     if (split_member(line, inst, sizeof inst, field, sizeof field, &rest)) {
         while (isspace((unsigned char)*rest)) ++rest;
         if (!*rest || (*rest == '=' && rest[1] != '=')) return 1;
+        if ((rest[0] == '+' || rest[0] == '-' || rest[0] == '*' || rest[0] == '/') && rest[1] == '=') return 1;
     }
     return 0;
 }
@@ -300,6 +344,7 @@ const char *struct_stmt(const char *line, size_t depth) {
         StructDef *d = &defs[ndefs++];
         strcpy(d->name, dname);
         d->nfields = 0;
+        d->ntemplates = 0;
         if (templates_buf[0]) {
             char *p = templates_buf;
             while (*p) {
@@ -324,6 +369,8 @@ const char *struct_stmt(const char *line, size_t depth) {
                     return "expected dotted template struct name after vasru";
                 int tid = find_def(tnorm);
                 if (tid < 0) return "undefined template struct";
+                if (d->ntemplates < MAX_TEMPLATES)
+                    d->templates[d->ntemplates++] = tid;
                 const StructDef *td = &defs[tid];
                 for (size_t k = 0; k < td->nfields; ++k) {
                     if (find_field(d, td->fields[k].name) >= 0)
@@ -400,6 +447,35 @@ const char *struct_stmt(const char *line, size_t depth) {
         if (err) return err;
         double cast = 0;
         err = type_check_and_cast(kind, num, is_bool, &cast);
+        if (err) return err;
+        si->nums[fid] = cast;
+        return NULL;
+    }
+
+    if ((rest[0] == '+' || rest[0] == '-' || rest[0] == '*' || rest[0] == '/') && rest[1] == '=') {
+        char op = rest[0];
+        if (kind == TY_STR || kind == TY_BOOL)
+            return "type mismatch: compound arithmetic requires a numeric field";
+        char vbuf[1025];
+        if (strlen(rest + 2) >= sizeof vbuf) return "struct field value too long";
+        strcpy(vbuf, rest + 2);
+        trim_inplace(vbuf);
+        double rhs = 0;
+        int is_bool = 0;
+        const char *err = eval_expr(vbuf, depth, &rhs, &is_bool);
+        if (err) return err;
+        if (is_bool) return "type mismatch: cannot apply boolean to numeric field";
+        double cur = si->nums[fid];
+        double res = 0;
+        if (op == '+') res = cur + rhs;
+        else if (op == '-') res = cur - rhs;
+        else if (op == '*') res = cur * rhs;
+        else {
+            if (rhs == 0) return "division by zero";
+            res = cur / rhs;
+        }
+        double cast = 0;
+        err = type_check_and_cast(kind, res, 0, &cast);
         if (err) return err;
         si->nums[fid] = cast;
         return NULL;

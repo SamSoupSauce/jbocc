@@ -162,4 +162,48 @@ for bad in [
 check("i32 a = 3. i32 b = 4. pamei (x: i32) + (y: i32) i32 gasnu xruti x * 10 + y. fanmo pamei. a + b.", "34\n")
 check("i32 a = 3. pamei -(v: i32) i32 gasnu xruti 0 - v * 2. fanmo pamei. -a.", "-6\n")
 check("u8 a = 10. u8 b = 20. pamei (x: u8) * (y: u8) u8 gasnu xruti x + y. fanmo pamei. a * b.", "30\n")
+# v0.5.1: Type methods (pe <type>, gasnu .m(...) fi <receiver>, sevzi, vasru inheritance)
+check(
+    "stura .tree wood: f64. fanmo stura. "
+    "stura .oak .tree vasru .tree hardness: f64. fanmo stura. "
+    "fancu .chop .wood(n) pe .tree f64 gasnu sevzi.wood -= n. xruti sevzi.wood. fanmo fancu. "
+    "fancu .is .standing() pe .tree jetnu gasnu xruti sevzi.wood > 0. fanmo fancu. "
+    "cnino .oak .tree myOak. myOak.wood = 10. "
+    "rem = gasnu .chop .wood(4) fi myOak. rem. myOak.wood. gasnu .is .standing() fi myOak. "
+    "gasnu .chop .wood(6) fi myOak. gasnu .is .standing() fi myOak.",
+    "6\n6\ntrue\n0\nfalse\n",
+)
+# Override inherited template method
+check(
+    "stura .base v: f64. fanmo stura. "
+    "stura .child vasru .base. fanmo stura. "
+    "fancu .val() pe .base f64 gasnu xruti sevzi.v. fanmo fancu. "
+    "fancu .val() pe .child f64 gasnu xruti sevzi.v * 10. fanmo fancu. "
+    "cnino .child c. c.v = 3. gasnu .val() fi c.",
+    "30\n",
+)
+# Primitive receiver method + nested method call + void method
+check(
+    "fancu .double() pe f64 f64 gasnu xruti sevzi * 2. fanmo fancu. "
+    "fancu .quad() pe f64 f64 gasnu xruti gasnu .double() fi sevzi * 2. fanmo fancu. "
+    "gasnu .double() fi 21. gasnu .quad() fi 5.",
+    "42\n20\n",
+)
+check(
+    "stura .ctr n: f64. fanmo stura. "
+    "fancu .inc() pe .ctr noda gasnu sevzi.n += 1. fanmo fancu. "
+    "cnino .ctr c. gasnu .inc() fi c. gasnu .inc() fi c. c.n.",
+    "2\n",
+)
+# Error cases for methods
+for bad in [
+    "fancu .foo() pe .missing f64 gasnu xruti 1. fanmo fancu.",
+    "stura .a x: f64. fanmo stura. cnino .a obj. gasnu .nope() fi obj.",
+    "stura .a x: f64. fanmo stura. fancu .f(x) pe .a f64 gasnu xruti x. fanmo fancu. cnino .a obj. gasnu .f() fi obj.",
+    "stura .a x: f64. fanmo stura. fancu .f() pe .a f64 gasnu xruti 1. fanmo fancu. cnino .a obj. gasnu .f() obj.",
+]:
+    result = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
+    if not result.returncode or result.stdout:
+        sys.exit(f"Expected method error for {bad!r} (rc={result.returncode}, out={result.stdout!r}, err={result.stderr!r})")
+    checks += 1
 print(f"{checks} math and function checks passed")
