@@ -5,6 +5,7 @@
 - Rewrites GitHub Wiki extensionless links to valid MkDocs relative paths.
 - Upgrades ```text blocks for .jbo sources to ```jbo for syntax highlighting.
 """
+import json
 import re
 import shutil
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 WIKI_SRC = Path("_wiki")
 DOCS_OUT = Path("docs_build")
 ASSETS_SRC = Path("docs/assets")
+LANG_SRC = Path("lang")
 
 
 def rewrite_links(text: str, is_example_page: bool, known_pages: set[str], example_names: set[str]) -> str:
@@ -75,6 +77,28 @@ def main():
 
     if ASSETS_SRC.exists():
         shutil.copytree(ASSETS_SRC, DOCS_OUT / "assets")
+
+    # Copy all Input Language (IL) JSON files and emit lang/index.json for the dropdown
+    if LANG_SRC.exists():
+        lang_out = DOCS_OUT / "lang"
+        lang_out.mkdir(parents=True, exist_ok=True)
+        index_entries = []
+        for jf in sorted(LANG_SRC.glob("*.json")):
+            if jf.name == "index.json":
+                continue
+            shutil.copy2(jf, lang_out / jf.name)
+            try:
+                meta = json.loads(jf.read_text(encoding="utf-8"))
+                index_entries.append({
+                    "code": meta.get("code", jf.stem),
+                    "name": meta.get("name", jf.stem),
+                    "file": jf.name,
+                })
+            except Exception:
+                continue
+        # Ensure Lojban (jbo) appears first in the dropdown
+        index_entries.sort(key=lambda e: (0 if e["code"] == "jbo" else 1, e["code"]))
+        (lang_out / "index.json").write_text(json.dumps(index_entries, indent=2) + "\n", encoding="utf-8")
 
     wiki_mds = sorted(WIKI_SRC.glob("*.md"))
     known_pages = set()

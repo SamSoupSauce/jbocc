@@ -11,6 +11,7 @@ on:
       - "assets/**"
       - "search/**"
       - "examples/*/index.html"
+      - "lang/index.json"
   workflow_dispatch:
 
 permissions:
