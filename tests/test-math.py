@@ -262,7 +262,7 @@ for bad in [
     checks += 1
 # v0.6.0: Predefined .lerfu struct, arena pointers, resizing methods, first-class structs
 check(
-    "cnino .lerfu s. s = lu coi li'u. s. "
+    'cnino .lerfu s. s = "coi". s. '
     "gasnu .len() fi s. gasnu .at(0) fi s. "
     "gasnu .reserve(64) fi s. gasnu .cap() fi s. "
     "gasnu .grow(2) fi s. gasnu .len() fi s. "
@@ -576,4 +576,19 @@ r_addr = subprocess.run(
 if r_addr.returncode or r_addr.stdout != "42\n1\n":
     sys.exit(f"Expected 42/1 for English address of, got rc={r_addr.returncode} out={r_addr.stdout!r} err={r_addr.stderr!r}")
 checks += 1
+# Strings require double quotation marks with no escaping of '"'
+check('cusku "hello world"', "hello world\n")
+for bad_str in (
+    "cusku lu unquoted li'u",
+    'cusku "bad \\" quote"',
+    'cnino .lerfu s.\ns = lu unquoted li\'u.',
+    'cnino .lerfu s.\ns = "bad \\" quote".',
+    'cnino liste arr vasru 2 lerfu.\ncmima 0 pe arr = lu unquoted li\'u.',
+):
+    rb = subprocess.run([compiler, "--run", "--eval", bad_str], capture_output=True, text=True)
+    if rb.returncode == 0:
+        sys.exit(f"Expected rejection for unquoted/escaped string: {bad_str!r}")
+    checks += 1
+# Legacy mi cusku lu ... li'u continues to work
+check("mi cusku lu mi citka ti li'u", "mi citka ti\n")
 print(f"{checks} math and function checks passed")

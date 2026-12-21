@@ -6,14 +6,14 @@ cmima "name" pe foo = "jbocc".
 cmima 42 pe foo = "answer".
 cmima true pe foo = 100.
 cmima 1 pe foo = go'i.
-cmima lu greeting li'u pe foo = lu coi ro do li'u.
+cmima "greeting" pe foo = "coi ro do".
 
 klani foo.
 cmima "name" pe foo.
 cmima 42 pe foo.
 cmima true pe foo.
 cmima 1 pe foo.
-cmima lu greeting li'u pe foo.
+cmima "greeting" pe foo.
 
 # Numeric map values work directly in expressions.
 cmima true pe foo sumji 23.

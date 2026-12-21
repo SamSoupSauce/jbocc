@@ -436,20 +436,10 @@ static int parse_quoted_string(const char *val, char *out, size_t cap) {
     size_t len = strlen(val);
     if (len >= 2 && val[0] == '"' && val[len - 1] == '"') {
         size_t n = len - 2;
+        if (memchr(val + 1, '"', n)) return -1; /* no escaping quotes */
         if (n >= cap) return -1;
         memcpy(out, val + 1, n);
         out[n] = 0;
-        return 1;
-    }
-    if (!strncmp(val, "lu ", 3) && len >= 7 && !strcmp(val + len - 5, " li'u")) {
-        size_t n = len - 8;
-        if (n >= cap) return -1;
-        memcpy(out, val + 3, n);
-        out[n] = 0;
-        return 1;
-    }
-    if (!strcmp(val, "lu li'u")) {
-        out[0] = 0;
         return 1;
     }
     return 0;

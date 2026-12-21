@@ -3,7 +3,7 @@
 
 # Predefined string struct .lerfu (ptr, len, cap backed by compile-time arena)
 cnino .lerfu msg.
-msg = lu coi ro do li'u.
+msg = "coi ro do".
 msg.
 gasnu .len fi msg.
 gasnu .at be 0 fi msg.
