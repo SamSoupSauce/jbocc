@@ -210,7 +210,9 @@ const char *array_sized_method(const char *name, const char *method,
         if (!isfinite(args[0]) || args[0] < 0 || args[0] > MAX_ARRAY_LEN)
             return "array reserve capacity out of range (0..4096)";
         size_t req = (size_t)args[0];
-        if (!arena_reserve(a->ptr, req * esz)) return "out of memory reserving array";
+        uint64_t np = arena_reserve(a->ptr, req * esz);
+        if (!np) return "out of memory reserving array";
+        a->ptr = np;
         if (req > a->cap && !ensure_backing(a, req)) return "out of memory reserving array";
         *out_num = (double)(arena_cap(a->ptr) / esz);
         *out_kind = TY_U64;
@@ -221,7 +223,9 @@ const char *array_sized_method(const char *name, const char *method,
         if (!isfinite(args[0]) || args[0] < 0 || args[0] > MAX_ARRAY_LEN || trunc(args[0]) != args[0])
             return "array resize length must be integer 0..4096";
         size_t nlen = (size_t)args[0];
-        if (!arena_realloc(a->ptr, nlen * esz, nlen * esz)) return "out of memory resizing array";
+        uint64_t np = arena_realloc(a->ptr, nlen * esz, nlen * esz);
+        if (!np) return "out of memory resizing array";
+        a->ptr = np;
         if (nlen > a->cap && !ensure_backing(a, nlen)) return "out of memory resizing array";
         a->len = nlen;
         *out_num = (double)a->len;
@@ -236,7 +240,9 @@ const char *array_sized_method(const char *name, const char *method,
         if (next < 0) next = 0;
         if (next > MAX_ARRAY_LEN) return "array length exceeds 4096";
         size_t nlen = (size_t)next;
-        if (!arena_realloc(a->ptr, nlen * esz, nlen * esz)) return "out of memory growing array";
+        uint64_t np = arena_realloc(a->ptr, nlen * esz, nlen * esz);
+        if (!np) return "out of memory growing array";
+        a->ptr = np;
         if (nlen > a->cap && !ensure_backing(a, nlen)) return "out of memory growing array";
         a->len = nlen;
         *out_num = (double)a->len;
@@ -405,6 +411,7 @@ const char *array_decl(const char *line, size_t depth) {
     a->len = count_elems;
     a->cap = count_elems;
     a->ptr = arena_alloc(count_elems * elem_byte_size(elem_kind), (count_elems ? count_elems : 4) * elem_byte_size(elem_kind));
+    if (!a->ptr) { --narrays; return "out of memory allocating array (exceeded --max-memory limit)"; }
     a->nums = NULL;
     a->strs = NULL;
     a->items = NULL;

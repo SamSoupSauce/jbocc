@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "compiler.h"
+#include "mempool.h"
 #include "array.h"
 #include "struct.h"
 #include "package.h"
@@ -497,6 +498,7 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
 
 int main(int argc, char **argv) {
     int run = 0, object = 0, asm_mode = 0, list_targets = 0, bind_c = 0;
+    int max_mem = 0;
     const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL, *output = NULL, *input_lang = NULL;
     const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
@@ -505,6 +507,7 @@ int main(int argc, char **argv) {
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "bind-c", &bind_c, "parse C header (+ optional .c sources) into <out>.jbo and <out>.a", NULL, 0, OPT_NONEG),
         OPT_STRING(0, "input-language", &input_lang, "input token language: jbo (default), en, or .json path (-il)", NULL, 0, 0),
+        OPT_INTEGER('M', "max-memory", &max_mem, "limit dynamic memory pool to N bytes (0 = unlimited)", NULL, 0, 0),
         OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN('S', "asm", &asm_mode, "stop after emitting assembly (.S)", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN('c', "compile", &object, "assemble without linking (.o)", NULL, 0, OPT_NONEG),
@@ -539,6 +542,11 @@ int main(int argc, char **argv) {
     const char *path = files == 1 ? args[0] : NULL;
     free(args);
     if (list_targets) { print_targets(); return 0; }
+    if (max_mem < 0) {
+        fputs("Error: --max-memory must be >= 0\n", stderr);
+        return 2;
+    }
+    if (max_mem > 0) jbo_pool_set_limit((size_t)max_mem);
     if (input_lang) {
         const char *lerr = lang_select(input_lang);
         if (lerr) {

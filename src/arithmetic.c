@@ -1,4 +1,5 @@
 #include "compiler.h"
+#include "mempool.h"
 #include "array.h"
 #include "types.h"
 #include "struct.h"
@@ -1085,14 +1086,41 @@ static Value call_method(Parser *p, int active, int depth) {
     if (p->token.op != NAME || strcmp(p->name, "fi"))
         return fail(p, "expected fi followed by receiver after method call");
     next(p);
-    /* Static clean method per struct type: gasnu .clean fi .StructType */
-    if (!strcmp(mname, ".clean") && p->token.op == DOTTED) {
+    /* Static clean/gc method per struct type: gasnu .clean fi .StructType */
+    if ((!strcmp(mname, ".clean") || !strcmp(mname, ".gc")) && p->token.op == DOTTED) {
         int did = struct_find_def_by_raw(p->dotted);
-        if (did < 0) return fail(p, "undefined struct type for .clean");
+        if (did < 0) return fail(p, "undefined struct type for .clean/.gc");
         next(p);
         if (!active || p->error) return number(0);
-        size_t swept = struct_clean_def(did);
+        size_t swept = struct_clean_def(did) + jbo_gc_collect(TY_STRUCT_BASE + did);
         return typed_val((double)swept, TY_U64);
+    }
+    /* Built-in malloc equivalent connected to per-type memory table in global pool */
+    if (!strcmp(mname, ".malloc") && p->token.op == DOTTED) {
+        int did = struct_find_def_by_raw(p->dotted);
+        if (did < 0) return fail(p, "undefined struct type for .malloc");
+        next(p);
+        if (!active || p->error) return number(0);
+        size_t bytes = n >= 1 ? (size_t)args[0].n : 1;
+        MemEntry *e = jbo_malloc(TY_STRUCT_BASE + did, bytes);
+        if (!e) return fail(p, "out of memory in global memory pool");
+        return typed_val((double)(uintptr_t)e->ptr, TY_U64);
+    }
+    /* Built-in recursive free equivalent: gasnu .free fi inst */
+    if (!strcmp(mname, ".free") && p->token.op == NAME) {
+        char fname[64];
+        strcpy(fname, p->name);
+        next(p);
+        if (!active || p->error) return number(0);
+        return typed_val((double)struct_free_inst(fname), TY_U64);
+    }
+    /* Per-type memory table live count: gasnu .pool_live fi .StructType */
+    if (!strcmp(mname, ".pool_live") && p->token.op == DOTTED) {
+        int did = struct_find_def_by_raw(p->dotted);
+        if (did < 0) return fail(p, "undefined struct type for .pool_live");
+        next(p);
+        if (!active || p->error) return number(0);
+        return typed_val((double)struct_type_live(did), TY_U64);
     }
     /* Refcount inspection method: gasnu .refcount fi inst */
     if (!strcmp(mname, ".refcount") && p->token.op == NAME) {
@@ -1101,6 +1129,14 @@ static Value call_method(Parser *p, int active, int depth) {
         next(p);
         if (!active || p->error) return number(0);
         return typed_val((double)struct_get_refcount(rname), TY_U64);
+    }
+    /* Real C pointer address inspection: gasnu .addr fi inst */
+    if (!strcmp(mname, ".addr") && p->token.op == NAME) {
+        char rname[64];
+        strcpy(rname, p->name);
+        next(p);
+        if (!active || p->error) return number(0);
+        return typed_val((double)struct_get_ptr(rname), TY_U64);
     }
     /* Built-in sized arena methods on cnino liste arrays: gasnu .grow(4) fi arr */
     if (p->token.op == NAME && array_exists(p->name) && struct_inst_def(p->name) < 0) {

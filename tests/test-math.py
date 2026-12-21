@@ -604,4 +604,43 @@ check(
     "gasnu .at be 1 fi alias.\n",
     "true\n65\n122\n",
 )
+# Global memory pool, per-type memory table, real C pointers, malloc/free, recursive GC
+check(
+    "stura .node\n"
+    "v: f64.\n"
+    "fanmo stura.\n"
+    "gasnu .pool_live fi .node.\n"
+    "cnino .node n1.\n"
+    "cnino .node n2.\n"
+    "gasnu .pool_live fi .node.\n"
+    "gasnu .addr fi n1 > 0.\n"
+    "gasnu .addr fi n1 != gasnu .addr fi n2.\n"
+    "gasnu .free fi n1 > 0.\n"
+    "gasnu .pool_live fi .node.\n"
+    "gasnu .malloc be 64 fi .node > 0.\n"
+    "gasnu .pool_live fi .node.\n",
+    "0\n2\ntrue\ntrue\ntrue\n1\ntrue\n2\n",
+)
+# Recursive GC: freeing a .lerfu recursively frees its child byte buffer in the global pool
+check(
+    "cnino .lerfu s.\n"
+    's = "heap".\n'
+    "gasnu .free fi s >= 2.\n",
+    "true\n",
+)
+# --max-memory strictly caps dynamic pool allocations; 0/omitted is unlimited
+r_oom = subprocess.run(
+    [compiler, "--max-memory", "32", "--run", "--eval", "cnino liste big vasru 16 f64."],
+    capture_output=True, text=True,
+)
+if r_oom.returncode == 0:
+    sys.exit("Expected --max-memory 32 to reject allocating 16 f64s (128 bytes)")
+checks += 1
+r_ok = subprocess.run(
+    [compiler, "--max-memory", "256", "--run", "--eval", "cnino liste big vasru 16 f64. gasnu .len fi big."],
+    capture_output=True, text=True,
+)
+if r_ok.returncode or r_ok.stdout != "16\n":
+    sys.exit(f"Expected --max-memory 256 to succeed, got rc={r_ok.returncode} out={r_ok.stdout!r} err={r_ok.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")

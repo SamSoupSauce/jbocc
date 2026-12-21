@@ -1,5 +1,6 @@
 #include "struct.h"
 #include "arena.h"
+#include "mempool.h"
 #include "package.h"
 #include "compiler.h"
 #include "types.h"
@@ -38,6 +39,7 @@ typedef struct {
     int alive;        /* 1 while allocated, 0 after release/sweep */
     int scope_level;  /* owning tu'e/tu'u scope depth */
     int target_id;    /* -1 if owning storage, else target StructInst index */
+    MemEntry *mem;    /* real heap MemEntry in def's TypeMemTable */
     double nums[MAX_FIELDS];
     char strs[MAX_FIELDS][MAX_FIELD_STR];
 } StructInst;
@@ -282,7 +284,9 @@ const char *struct_lerfu_method(const char *inst_name, const char *method,
         if (nargs != 1) return ".reserve(cap) expects 1 argument";
         if (!isfinite(args[0]) || args[0] < 0 || args[0] > 65536)
             return ".lerfu reserve capacity out of range (0..65536)";
-        if (!arena_reserve(ptr, (size_t)args[0])) return "out of memory reserving .lerfu buffer";
+        uint64_t np = arena_reserve(ptr, (size_t)args[0]);
+        if (!np) return "out of memory reserving .lerfu buffer";
+        ptr = np;
         sync_lerfu_fields(si, ptr);
         *out_num = (double)arena_cap(ptr);
         *out_kind = TY_U64;
@@ -293,7 +297,9 @@ const char *struct_lerfu_method(const char *inst_name, const char *method,
         if (!isfinite(args[0]) || args[0] < 0 || args[0] > 65536 || trunc(args[0]) != args[0])
             return ".lerfu resize length must be integer 0..65536";
         size_t nlen = (size_t)args[0];
-        if (!arena_realloc(ptr, nlen, nlen)) return "out of memory resizing .lerfu buffer";
+        uint64_t np = arena_realloc(ptr, nlen, nlen);
+        if (!np) return "out of memory resizing .lerfu buffer";
+        ptr = np;
         sync_lerfu_fields(si, ptr);
         *out_num = (double)arena_len(ptr);
         *out_kind = TY_U64;
@@ -303,7 +309,12 @@ const char *struct_lerfu_method(const char *inst_name, const char *method,
         if (nargs != 1) return ".grow(delta) expects 1 argument";
         if (!isfinite(args[0]) || trunc(args[0]) != args[0])
             return ".lerfu grow delta must be an integer";
-        if (!arena_grow(ptr, (int64_t)args[0], 1)) return "out of memory growing .lerfu buffer";
+        long long next_len = (long long)arena_len(ptr) + (long long)args[0];
+        if (next_len < 0) next_len = 0;
+        if (next_len > 65536) return ".lerfu length exceeds 65536";
+        uint64_t np = arena_realloc(ptr, (size_t)next_len, (size_t)next_len);
+        if (!np) return "out of memory growing .lerfu buffer";
+        ptr = np;
         sync_lerfu_fields(si, ptr);
         *out_num = (double)arena_len(ptr);
         *out_kind = TY_U64;
@@ -481,12 +492,51 @@ size_t struct_clean_def(int def_id) {
                 si->nums[1] = 0;
                 si->nums[2] = 0;
             }
+            if (si->mem) {
+                jbo_free(si->mem);
+                si->mem = NULL;
+            }
             si->alive = 0;
             si->name[0] = 0;
             ++swept;
         }
     }
     return swept;
+}
+
+size_t struct_free_inst(const char *inst_name) {
+    if (*inst_name == '.') ++inst_name;
+    int tid = find_inst(inst_name);
+    if (tid < 0 || !insts[tid].alive) return 0;
+    StructInst *si = &insts[tid];
+    size_t freed = 0;
+    if (si->def_id == lerfu_def_id) {
+        uint64_t ptr = (uint64_t)si->nums[0];
+        if (ptr) freed += arena_free(ptr);
+        si->nums[0] = si->nums[1] = si->nums[2] = 0;
+    }
+    if (si->mem) {
+        freed += jbo_free(si->mem);
+        si->mem = NULL;
+    }
+    si->ref_count = 0;
+    si->alive = 0;
+    si->name[0] = 0;
+    return freed ? freed : 1;
+}
+
+unsigned long long struct_get_ptr(const char *inst_name) {
+    if (*inst_name == '.') ++inst_name;
+    int tid = find_inst(inst_name);
+    if (tid < 0 || !insts[tid].alive) return 0;
+    StructInst *si = &insts[tid];
+    if (si->def_id == lerfu_def_id && si->nums[0] != 0)
+        return (unsigned long long)(uint64_t)si->nums[0];
+    return si->mem ? (unsigned long long)(uintptr_t)si->mem->ptr : 0;
+}
+
+size_t struct_type_live(int def_id) {
+    return jbo_type_live_count(TY_STRUCT_BASE + def_id);
 }
 
 void struct_scope_leave(size_t level) {
@@ -790,10 +840,14 @@ const char *struct_stmt(const char *line, size_t depth) {
         si->alive = 1;
         si->scope_level = (int)depth;
         si->target_id = -1;
+        si->mem = jbo_calloc(TY_STRUCT_BASE + did, 1, sizeof si->nums);
+        if (!si->mem) return "out of memory allocating struct in global memory pool";
         if (did == lerfu_def_id) {
             uint64_t ptr = arena_alloc(0, 16);
             if (!ptr) return "out of memory allocating .lerfu buffer";
             sync_lerfu_fields(si, ptr);
+            MemEntry *buf = jbo_find_by_ptr((uintptr_t)ptr);
+            if (buf) jbo_add_child(si->mem, buf);
         }
         return NULL;
     }

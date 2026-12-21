@@ -31,5 +31,8 @@ const char *struct_bind_lerfu_ptr(const char *lhs_name, unsigned long long ptr, 
 int struct_get_refcount(const char *inst_name);
 void struct_scope_leave(size_t level);
 size_t struct_clean_def(int def_id);
+size_t struct_free_inst(const char *inst_name);
+unsigned long long struct_get_ptr(const char *inst_name);
+size_t struct_type_live(int def_id);
 
 #endif
