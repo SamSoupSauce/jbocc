@@ -57,24 +57,24 @@ def upgrade_jbo_fences(text: str, is_example_page: bool) -> str:
         return f'\n<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">{html.escape(body)}</code></pre></div>\n'
 
     if is_example_page:
-        # Turn ```text blocks directly following "## Source (`*.jbo`)" into highlighted <pre class="jbo">
+        # Turn ```jbo or ```text blocks directly following "## Source (`*.jbo`)" into highlighted <pre class="jbo">
         text = re.sub(
-            r"(## Source \(`[^`]+\.jbo`\)\s*\n+)```text\n(.*?)```",
+            r"(## Source \(`[^`]+\.jbo`\)\s*\n+)```(?:jbo|text)\n(.*?)```",
             lambda m: m.group(1) + render_jbo_html(m.group(2)),
             text,
             flags=re.S,
         )
 
     def repl_fence(m):
-        body = m.group(1)
-        if re.search(
+        lang, body = m.group(1), m.group(2)
+        if lang == "jbo" or re.search(
             r"\b(fancu|stura|pamei|girzu|pilno|ganai|cabna|cnino|fanmo|xruti|gasnu|cusku|function|struct|package|returns|end function|end struct)\b",
             body,
         ):
             return render_jbo_html(body)
         return m.group(0)
 
-    return re.sub(r"```text\n(.*?)```", repl_fence, text, flags=re.S)
+    return re.sub(r"```(jbo|text)\n(.*?)```", repl_fence, text, flags=re.S)
 
 
 def main():
