@@ -1,10 +1,10 @@
 # ELECFREAKS micro:bit Wukong Expansion Board demo.
 # Drives servo S0 to 90 deg, S1 to 45 deg, motor M1 forward at 60%, M2 reverse at -40%.
 
-.servo .set(0, 90).
-.servo .set(1, 45).
-.motor .set(1, 60).
-.motor .set(2, -40).
-.delay(1000).
-.motor .set(1, 0).
-.motor .set(2, 0).
+minde .servo .set be 0, 90 fanmo minde.
+minde .servo .set be 1, 45 fanmo minde.
+minde .motor .set be 1, 60 fanmo minde.
+minde .motor .set be 2, -40 fanmo minde.
+minde .delay be 1000 fanmo minde.
+minde .motor .set be 1, 0 fanmo minde.
+minde .motor .set be 2, 0 fanmo minde.

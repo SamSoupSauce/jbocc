@@ -1,4 +1,4 @@
 # 7010 AD9363 SDR Board — XC7Z010 + AD9363ABCZ RF init @ 2400 MHz + SPI reg write
-.rf .init(2400).
-.rf .reg(16, 1).
-.rf .reg(20, 8).
+minde .rf .init be 2400 fanmo minde.
+minde .rf .reg be 16, 1 fanmo minde.
+minde .rf .reg be 20, 8 fanmo minde.

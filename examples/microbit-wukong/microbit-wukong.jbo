@@ -1,6 +1,6 @@
 # micro:bit Wukong — Wukong servo S0 sweep + motor M1 drive
-.servo .set(0, 90).
-.motor .set(1, 50).
-.delay(500).
-.servo .set(0, 0).
-.motor .set(1, 0).
+minde .servo .set be 0, 90 fanmo minde.
+minde .motor .set be 1, 50 fanmo minde.
+minde .delay be 500 fanmo minde.
+minde .servo .set be 0, 0 fanmo minde.
+minde .motor .set be 1, 0 fanmo minde.

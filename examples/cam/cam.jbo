@@ -18,8 +18,8 @@ d5 = 18.
 d6 = 17.
 d7 = 16.
 
-.cam .sccb(siod, sioc).
-.cam .sync(xclk, pclk, vsync, href).
-.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
-.cam .init(10).
-.cam .capture().
+minde .cam .sccb be siod, sioc fanmo minde.
+minde .cam .sync be xclk, pclk, vsync, href fanmo minde.
+minde .cam .data be d0, d1, d2, d3, d4, d5, d6, d7 fanmo minde.
+minde .cam .init be 10 fanmo minde.
+minde .cam .capture fanmo minde.

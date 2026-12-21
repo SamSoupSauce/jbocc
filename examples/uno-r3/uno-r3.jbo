@@ -1,9 +1,9 @@
 # Arduino UNO R3 — ATmega328P onboard D13 LED blink
 d13 = 13.
-.gpio .output(d13).
+minde .gpio .output be d13 fanmo minde.
 rapli.
-.gpio .high(d13).
-.delay(500).
-.gpio .low(d13).
-.delay(500).
+minde .gpio .high be d13 fanmo minde.
+minde .delay be 500 fanmo minde.
+minde .gpio .low be d13 fanmo minde.
+minde .delay be 500 fanmo minde.
 fanmo rapli.

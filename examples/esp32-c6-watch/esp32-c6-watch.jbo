@@ -1,5 +1,5 @@
 # ESP32-C6 2.06" AMOLED Watch — C6 410x502 AMOLED watch ST7789/display test rect
-.display .spi(18, 19, 20, 21, 22).
-.display .init(1).
-.display .clear(0).
-.display .pixel(20, 20, 65535).
+minde .display .spi be 18, 19, 20, 21, 22 fanmo minde.
+minde .display .init be 1 fanmo minde.
+minde .display .clear be 0 fanmo minde.
+minde .display .pixel be 20, 20, 65535 fanmo minde.

@@ -1,13 +1,13 @@
 # ESP32-DevKitC-32 — DevKitC-32 30-pin terminal shield GPIO 16/17 alternating
 a = 16.
 b = 17.
-.gpio .output(a).
-.gpio .output(b).
+minde .gpio .output be a fanmo minde.
+minde .gpio .output be b fanmo minde.
 rapli.
-.gpio .high(a).
-.gpio .low(b).
-.delay(250).
-.gpio .low(a).
-.gpio .high(b).
-.delay(250).
+minde .gpio .high be a fanmo minde.
+minde .gpio .low be b fanmo minde.
+minde .delay be 250 fanmo minde.
+minde .gpio .low be a fanmo minde.
+minde .gpio .high be b fanmo minde.
+minde .delay be 250 fanmo minde.
 fanmo rapli.

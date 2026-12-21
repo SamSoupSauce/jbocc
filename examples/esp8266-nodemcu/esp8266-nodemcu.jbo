@@ -1,9 +1,9 @@
 # Hosyond ESP8266 NodeMCU ESP-12E — NodeMCU CP2102 ESP-12E D4 (GPIO 2) heartbeat
 d4 = 2.
-.gpio .output(d4).
+minde .gpio .output be d4 fanmo minde.
 rapli.
-.gpio .high(d4).
-.delay(150).
-.gpio .low(d4).
-.delay(850).
+minde .gpio .high be d4 fanmo minde.
+minde .delay be 150 fanmo minde.
+minde .gpio .low be d4 fanmo minde.
+minde .delay be 850 fanmo minde.
 fanmo rapli.

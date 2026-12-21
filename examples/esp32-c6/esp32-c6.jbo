@@ -1,5 +1,5 @@
 # ESP32-C6 — ESP32-C6 ST7789 240x240 display demo
-.display .spi(18, 19, 20, 21, 22).
-.display .init(1).
-.display .clear(0).
-.display .rect(40, 40, 160, 160, 63488).
+minde .display .spi be 18, 19, 20, 21, 22 fanmo minde.
+minde .display .init be 1 fanmo minde.
+minde .display .clear be 0 fanmo minde.
+minde .display .rect be 40, 40, 160, 160, 63488 fanmo minde.

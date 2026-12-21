@@ -34,4 +34,4 @@ cnino .apple importedApple.
 importedApple.weight = 175.
 importedApple.weight.
 
-.double(importedApple.weight).
+minde .double be importedApple.weight fanmo minde.

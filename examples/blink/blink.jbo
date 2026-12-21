@@ -1,13 +1,13 @@
 # Active-high external LED on GPIO3. Delay values are milliseconds.
 fancu .blink .led(pin, ms) noda gasnu
-    .gpio .high(pin).
-    .delay(ms).
-    .gpio .low(pin).
-    .delay(ms).
+    minde .gpio .high be pin fanmo minde.
+    minde .delay be ms fanmo minde.
+    minde .gpio .low be pin fanmo minde.
+    minde .delay be ms fanmo minde.
 fanmo fancu.
 
 led = 3.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-    .blink .led(led, 500).
+    minde .blink .led be led, 500 fanmo minde.
 fanmo rapli.

@@ -1,9 +1,9 @@
 # Arduino Nano ESP32 — Nano ESP32 [ABX00083] onboard LED GPIO 48 blink
 led = 48.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-.gpio .high(led).
-.delay(250).
-.gpio .low(led).
-.delay(250).
+minde .gpio .high be led fanmo minde.
+minde .delay be 250 fanmo minde.
+minde .gpio .low be led fanmo minde.
+minde .delay be 250 fanmo minde.
 fanmo rapli.

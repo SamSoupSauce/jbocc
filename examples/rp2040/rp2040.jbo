@@ -1,9 +1,9 @@
 # RP2040 / Raspberry Pi Pico — Pico onboard LED (GPIO 25) blink
 led = 25.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-.gpio .high(led).
-.delay(500).
-.gpio .low(led).
-.delay(500).
+minde .gpio .high be led fanmo minde.
+minde .delay be 500 fanmo minde.
+minde .gpio .low be led fanmo minde.
+minde .delay be 500 fanmo minde.
 fanmo rapli.
