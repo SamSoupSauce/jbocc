@@ -1,0 +1,2006 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Language specification, CLI reference, and examples for jbocc.">
+      
+      
+      
+        <link rel="canonical" href="https://samsoupsauce.github.io/jbocc/language/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>jbocc language reference - jbocc — The Lojban Compiler</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#jbocc-language-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="jbocc — The Lojban Compiler" class="md-header__button md-logo" aria-label="jbocc — The Lojban Compiler" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            jbocc — The Lojban Compiler
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              jbocc language reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SamSoupSauce/jbocc" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SamSoupSauce/jbocc
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="jbocc — The Lojban Compiler" class="md-nav__button md-logo" aria-label="jbocc — The Lojban Compiler" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    jbocc — The Lojban Compiler
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SamSoupSauce/jbocc" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SamSoupSauce/jbocc
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Language-Specification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & Limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Basic-Syntax-and-Natural-Fragment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basic Syntax & Natural
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Boolean-Logic-and-Testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boolean Logic & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Lexical-Scopes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lexical Scopes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Math-and-Expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Math & Expressions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Functions-and-Operator-Overloading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions & Overloading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Control-Flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Types-and-Structs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types & Structs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Hardware-and-Embedded-Built-ins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware Built-ins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Input-Languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input Languages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Targets-and-CLI-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Targets & CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#basic-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic syntax
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Basic syntax">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#natural-fragment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Natural fragment
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quoted-printing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quoted printing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#boolean-expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boolean expressions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conditionals-if" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conditionals (if)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#while-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        While loops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#for-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        For loops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#do-while-loops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Do-while loops
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arrays
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fixed-width-types-and-operator-overloading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed-width types and operator overloading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#methods-pe-and-gasnu-fi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Methods (pe and gasnu ... fi)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#packages-girzu-and-pilno" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages (girzu and pilno)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Packages (girzu and pilno)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#name-resolution-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Name Resolution Order
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#arena-backed-types-resizing-v060" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arena-Backed Types &amp; Resizing (v0.6.0)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#input-token-languages-il-input-language-v070" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Input Token Languages (-il / --input-language) (v0.7.0)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Input Token Languages (-il / --input-language) (v0.7.0)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#typed-parameters-array-return-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Typed Parameters &amp; Array Return Types
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#higher-order-functions-for-in-loops-and-extend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Higher-Order Functions, for ... in Loops, and .extend()
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lexical-fact-scopes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lexical fact scopes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#math-and-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Math and functions
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Math and functions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#expressions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Expressions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-gpio-delay-display-and-camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 GPIO, delay, display and camera
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#additional-embedded-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Additional embedded targets
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="jbocc-language-reference">jbocc language reference<a class="headerlink" href="#jbocc-language-reference" title="Permanent link">&para;</a></h1>
+<p>A <strong>bridi</strong> is a predication. Its <strong>sumti</strong> supply arguments. Its <strong>selbri</strong> is a predicate expression. A <strong>brivla</strong> is a predicate word, which can be a <strong>gismu</strong> (root), <strong>lujvo</strong> (compound word), or <strong>fu'ivla</strong> (borrowing). A <strong>tanru</strong> combines predicate units into a phrase. See <a href="https://www.lojban.org/publications/level0/brochure-utf/comp.html">The Basic Components</a>.</p>
+<ul>
+<li><code>include/brivla.h</code> enumerates the four implemented roots and the three word classes. The language has an open vocabulary. The compiler models just two places per implemented predicate.</li>
+<li><code>include/gismu.h</code> lists all 1,342 distinct five-letter headwords from the <a href="https://www.lojban.org/publications/wordlists/gismu.txt">1994-09-26 official list</a>, excluding 94 shorter entries. Catalog membership enables diagnostics only.</li>
+<li><code>include/cmavo.h</code> separates the three grammatical families below. The parser keeps operators separate from the modifier and head of a tanru before generating relation indices.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Members and meaning</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SE</td>
+<td>se, te, ve, xe exchange x1 with x2, x3, x4, x5 respectively</td>
+<td>se swaps arguments. Higher places are unavailable.</td>
+</tr>
+<tr>
+<td>NAhE</td>
+<td>je'a affirms, na'e means other than, no'e marks a neutral midpoint, to'e marks the opposite</td>
+<td>Only je'a executes. Scalar opposition is not Boolean negation.</td>
+</tr>
+<tr>
+<td>NA</td>
+<td>na negates a bridi, ja'a affirms it</td>
+<td>Store explicitly negative facts separately. No consistency checking or inference.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="basic-syntax">Basic syntax<a class="headerlink" href="#basic-syntax" title="Permanent link">&para;</a></h2>
+<p>Basic form, before the extensions below, case insensitive. Blank lines and text from # onward are ignored.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>line      = [xu] argument predicate argument
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>argument  = mi | do | ti | ta | tu | ma
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>predicate = prami | pendo | nelci | citka
+</code></pre></div>
+<p>The predicates mean loves, is a friend of, likes and eats. The evaluator treats mi (me), do (you), ti, ta and tu (pointed-out things) as fixed symbols. Use xu for a yes/no question or replace either argument with ma for a lookup. Only one ma is allowed and it cannot accompany xu.</p>
+<p>Compilation validates the entire file before execution. Questions see only earlier facts in the same run. Missing matches yield unknown. Duplicate facts collapse and answers follow the argument order above. No inference, automatic symmetry, general negation, punctuation, omitted places or general Lojban parsing. There is no fixed physical line length. Each sentence can contain up to 1,024 bytes after whitespace normalization. Instruction storage grows to 1,048,576 instructions. Instructions live in memory and the printed listing is for inspection.</p>
+<h3 id="natural-fragment">Natural fragment<a class="headerlink" href="#natural-fragment" title="Permanent link">&para;</a></h3>
+<p>Use a period to separate sentences. The final period is optional. In a period-delimited source, newlines are whitespace everywhere except inside a token or after a <code>#</code> comment, which ends at the physical newline. End each independent statement with a period, including scope markers. For example, <code>mi citka ti. xu mi citka ti.</code> produces <code>yes</code>. Decimal points, leading dots in names and the Lojban separator <code>.i</code> are preserved. Separate a number from the next numeric statement with a space after the period, as in <code>1. 2.</code>. Use a separate full stop before a dotted call, as in <code>x = 2. .square(x).</code></p>
+<p>For compatibility, sources without any full-stop separators use the original newline-separated syntax. Natural sentences can still use whitespace-delimited <code>.i</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sentence = [xu] argument [na | ja'a] selbri [be] argument
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>selbri   = [je'a] [se] predicate | predicate predicate
+</code></pre></div>
+<p>A linked second argument introduced with be optionally ends in be'o. No internal links on a modifier, bei chains or nested tanru. Each ordered pair of predicates forms a distinct opaque binary relation. For example, asserting mi nelci pendo do does not assert mi pendo do. Only explicit matching evidence produces yes, even for a negative question. Both polarities may coexist. The two execution paths use the same 40 relation identifiers (4 simple and 16 compound, each with two polarities).</p>
+<h2 id="quoted-printing">Quoted printing<a class="headerlink" href="#quoted-printing" title="Permanent link">&para;</a></h2>
+<p>The compiler treats <code>mi cusku lu mi citka ti li'u</code> as a print instruction by convention. The quote is data and asserts no facts. Default output is <code>mi citka ti</code>. With <code>--english</code> or <code>-e</code>, both the interpreter and the compiled print-demo output only <code>I eat this.</code> followed by a newline. Run <code>jbocc --help</code> for all options. Translation happens during compilation.</p>
+<p>Default printing normalizes case and spacing and accepts 1–11 words of letters and apostrophes, up to 127 characters, without nested quotes or sentence separators. English mode accepts only three words inside the quotation. Use mi or do as subject, prami, pendo, nelci or citka as predicate and mi, do or ti as object. Other translations give a line-numbered error. --english affects only print instructions.</p>
+<h2 id="boolean-expressions">Boolean expressions<a class="headerlink" href="#boolean-expressions" title="Permanent link">&para;</a></h2>
+<p><code>examples/logic/logic.jbo</code> uses a <strong>custom prefix language</strong>, not standard Lojban grammar.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>mi prami do
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>test je (mi prami do) (na (do prami mi))
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>test ja false (mi prami do)
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>test na true
+</code></pre></div>
+<p>Output is true, true, false on separate lines. The first assertion stores a fact. The first test checks that the fact is present and its reverse is absent. The compiler folds these tests during assembly generation.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>statement = "test" expr
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>expr = "true" | "false" | "na" expr | "je" expr expr | "ja" expr expr
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>     | "(" expr ")" | concrete predicate concrete
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>concrete = mi | do | ti | ta | tu
+</code></pre></div>
+<p>Use na for NOT, je for AND and ja for inclusive OR. Parentheses group one expression. A test prints a Boolean value, so false is a successful result too. Tests check membership in the facts asserted so far. An absent fact yields false here, while a standalone xu query reports unknown. Absence gives no evidence that the relation is false in the real world.</p>
+<p>Assembly, WebAssembly and <code>--run</code> accept test directives. The <code>--emit</code> listing does not. There is no variable binding inside prefix test expressions, rule inference or persistent storage. Limits are 64 expression levels including parentheses and 65536 expression nodes across the file.</p>
+<h2 id="conditionals-if">Conditionals (if)<a class="headerlink" href="#conditionals-if" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time conditional blocks using Lojban keywords matching the <code>fancu ... gasnu ... fanmo fancu</code> and <code>rapli ... fanmo rapli</code> conventions:</p>
+<ul>
+<li><code>ganai &lt;condition&gt; gi</code> — start conditional (<strong>if</strong> <code>&lt;condition&gt;</code> <strong>then</strong>)</li>
+<li><code>fanmo ganai</code> — close conditional (<strong>end if</strong>)</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>x = 10.
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ganai x &gt; 5 gi
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    mi cusku lu x is greater than five li'u.
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>fanmo ganai.
+</code></pre></div>
+<p>Conditions are evaluated with the compile-time math and Boolean expression parser (nonzero is true, zero is false; assignments are disallowed inside the condition). Statements inside a false branch are skipped at compile time, so conditionals work uniformly across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 native/embedded targets. Up to 64 nested <code>ganai</code> blocks are supported. See <a href="../examples/if/README.md">examples/if</a>.</p>
+<h2 id="while-loops">While loops<a class="headerlink" href="#while-loops" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time <code>while</code> loops using Lojban keywords:</p>
+<ul>
+<li><code>cabna &lt;condition&gt; gasnu</code> — start loop (<strong>while</strong> <code>&lt;condition&gt;</code> <strong>do</strong>)</li>
+<li><code>fanmo cabna</code> — close loop (<strong>end while</strong>)</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>i = 1.
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sum = 0.
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>cabna i &lt;= 5 gasnu
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    sum += i.
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    i += 1.
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>fanmo cabna.
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>sum.
+</code></pre></div>
+<p>Conditions are re-evaluated before each iteration with <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Supports up to 16 nested <code>cabna</code> loops, up to 256 statements per loop body, and a safety cap of 100,000 total iterations per compilation. Works uniformly across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 native/embedded targets. See <a href="../examples/while/README.md">examples/while</a>.</p>
+<h2 id="for-loops">For loops<a class="headerlink" href="#for-loops" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time <code>for</code> loops using Lojban keywords:</p>
+<ul>
+<li><code>ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu</code> — start loop (<strong>for</strong> <code>&lt;init&gt;; &lt;condition&gt;; &lt;step&gt;</code> <strong>do</strong>)</li>
+<li><code>fanmo ro</code> — close loop (<strong>end for</strong>)</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sum = 0.
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ro i = 1; i &lt;= 5; i += 1 gasnu
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    sum += i.
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>fanmo ro.
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sum.
+</code></pre></div>
+<p><code>&lt;init&gt;</code> may be an assignment (<code>i = 1</code>) or a bare iterator name (<code>i</code>, initialized to <code>0</code> if undefined or keeping its existing value). Conditions use <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Shares the same nesting (up to 16 levels), body size (256 statements), and iteration safety cap (100,000) as <code>cabna</code> loops, and works across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 targets. See <a href="../examples/for/README.md">examples/for</a>.</p>
+<h2 id="do-while-loops">Do-while loops<a class="headerlink" href="#do-while-loops" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time <code>do ... while</code> loops using Lojban keywords:</p>
+<ul>
+<li><code>gasnu</code> — start loop (<strong>do</strong>)</li>
+<li><code>cabna &lt;condition&gt;</code> — loop condition (<strong>while</strong> <code>&lt;condition&gt;</code>)</li>
+<li><code>fanmo gasnu</code> — close loop (<strong>end do</strong>)</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>i = 1.
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gasnu
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    i.
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    i += 1.
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>cabna i &lt;= 3.
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>fanmo gasnu.
+</code></pre></div>
+<p>The body always executes at least once before <code>&lt;condition&gt;</code> is evaluated via <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Shares the same nesting (16 levels), body size (256 statements), and iteration safety cap (100,000) as <code>cabna</code> and <code>ro</code> loops. See <a href="../examples/do-while/README.md">examples/do-while</a>.</p>
+<h2 id="arrays">Arrays<a class="headerlink" href="#arrays" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time <strong>homogeneous</strong> (single-type) arrays using Lojban keywords:</p>
+<ul>
+<li><code>cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt;.</code> — declare a new array (<strong>new array</strong> <code>&lt;name&gt;</code> [<strong>contains</strong> <code>&lt;n&gt;</code>] <code>&lt;type&gt;</code>)</li>
+<li><code>klani &lt;name&gt;.</code> — print the array length</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign element <code>i</code> (type- and bounds-checked at compile time)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element <code>i</code> (<code>namcu</code>/<code>jetnu</code> elements may also be used inside math/Boolean expressions)</li>
+</ul>
+<p>Each array holds exactly one element type:</p>
+<ul>
+<li><code>lerfu</code> (<code>string</code>, <code>strings</code>, <code>text</code>) — initialized to empty string <code>""</code></li>
+<li><code>namcu</code> (<code>number</code>, <code>numbers</code>, <code>int</code>, <code>ints</code>, <code>float</code>, <code>floats</code>) — initialized to <code>0</code></li>
+<li><code>jetnu</code> (<code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code>) — initialized to <code>false</code></li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>cnino liste foo vasru 12 lerfu.
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>foo[0] = lu hello world li'u.
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>klani foo.
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>foo[0].
+</code></pre></div>
+<p>Size <code>&lt;n&gt;</code> accepts any integer expression in <code>0..4096</code>. Up to 128 arrays may be declared per program. Assigning the wrong type or indexing out of bounds is a compile error. See <a href="../examples/array/README.md">examples/array</a>.</p>
+<h2 id="lists">Lists<a class="headerlink" href="#lists" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> also supports compile-time <strong>heterogeneous</strong> (any-type) dynamic lists using Lojban keywords:</p>
+<ul>
+<li><code>cnino porsi &lt;name&gt;.</code> — declare a new list (<strong>new list</strong> <code>&lt;name&gt;</code>, optionally <code>vasru &lt;n&gt;</code>)</li>
+<li><code>jmina &lt;name&gt; &lt;value&gt;.</code> — append a value of any type</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign any type at numeric index <code>i</code> (auto-grows up to 4096 slots)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element <code>i</code> (numeric/Boolean elements may also be used in expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print list length</li>
+</ul>
+<p>Unlike <code>cnino liste</code> arrays (which enforce a single element type), <code>cnino porsi</code> lists allow mixing strings, numbers, and Booleans freely across numeric indices. See <a href="../examples/list/README.md">examples/list</a>.</p>
+<h2 id="maps">Maps<a class="headerlink" href="#maps" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports compile-time <strong>heterogeneous</strong> key-value maps using Lojban keywords where <strong>both keys and values can be any type</strong> (string, number, or Boolean):</p>
+<ul>
+<li><code>cnino mapti &lt;name&gt;.</code> — declare a new empty map (<strong>new map</strong> <code>&lt;name&gt;</code>)</li>
+<li><code>&lt;name&gt;[&lt;key&gt;] = &lt;value&gt;.</code> — insert or update an entry (up to 4096 entries)</li>
+<li><code>&lt;name&gt;[&lt;key&gt;].</code> — look up and print value (numeric/Boolean values may also be used in expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print entry count</li>
+</ul>
+<p>Keys are matched by both type and value, so <code>1</code>, <code>true</code>, and <code>"1"</code> are distinct keys. See <a href="../examples/map/README.md">examples/map</a>.</p>
+<h2 id="fixed-width-types-and-operator-overloading">Fixed-width types and operator overloading<a class="headerlink" href="#fixed-width-types-and-operator-overloading" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> enforces a formal static type system with fixed bit-sized numeric types:</p>
+<ul>
+<li><strong>Signed integers:</strong> <code>i8</code> (<code>-128..127</code>), <code>i16</code> (<code>-32768..32767</code>), <code>i32</code>, <code>i64</code> (alias <code>int</code>)</li>
+<li><strong>Unsigned integers:</strong> <code>u8</code> (<code>0..255</code>), <code>u16</code> (<code>0..65535</code>), <code>u32</code>, <code>u64</code> (alias <code>uint</code>)</li>
+<li><strong>Floating-point:</strong> <code>f32</code> (single precision, alias <code>float</code>), <code>f64</code> (double precision, aliases <code>double</code>, <code>namcu</code>)</li>
+<li><strong>Other:</strong> <code>jetnu</code> (<code>bool</code>), <code>lerfu</code> (<code>string</code>), <code>noda</code> (<code>void</code>)</li>
+</ul>
+<p>Fixed-width types work in typed variable declarations (<code>u8 b = 200.</code>), function return types, typed <code>cnino liste</code> arrays, and operator overloads. Out-of-range values and incompatible assignments are static compile errors.</p>
+<p>Any binary or unary operator can be overloaded for any type pair/operand using <code>pamei ... gasnu ... fanmo pamei</code> (requiring an explicit return type and <code>xruti</code> return statement):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pamei (x: i32) + (y: i32) i32 gasnu
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    xruti x * 10 + y.
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>fanmo pamei.
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>pamei -(v: i32) i32 gasnu
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    xruti 0 - v * 2.
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>fanmo pamei.
+</code></pre></div>
+<p>See <a href="../examples/overloading/README.md">examples/overloading</a>.</p>
+<h2 id="structs">Structs<a class="headerlink" href="#structs" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports named structs using Lojban <strong><code>stura</code></strong> (<em>struct</em>) followed by the same multi-word dotted naming convention as <code>fancu</code> (with no parameter list or function body), closed by <strong><code>fanmo stura</code></strong> (<em>end struct</em>). Structs may use <strong>zero, one, or multiple</strong> template structs via <code>vasru</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>stura .pos
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    x: f64.
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    y: f64.
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>fanmo stura.
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>stura .named
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    label: .lerfu.
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>fanmo stura.
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>stura .point vasru .pos
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    z: f64.
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>fanmo stura.
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>stura .vec vasru .pos, .named
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    z: f64.
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>fanmo stura.
+</code></pre></div>
+<p>Fields accept any formal type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>, <code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>). Instances are created with <code>cnino .dotted .name &lt;instance&gt;.</code> (defaulting to <code>0</code>, <code>false</code>, or <code>""</code>), and field assignments are statically type- and range-checked.</p>
+<p>Structs <strong>fully support <code>pamei</code> operator overloading</strong> (binary and unary, taking and returning structs or primitive types):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pamei (a: .vec) + (b: .vec) .vec gasnu
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    cnino .vec res.
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    res.x = a.x + b.x.
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    res.y = a.y + b.y.
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    res.z = a.z + b.z.
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    xruti res.
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>fanmo pamei.
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>pamei (a: .vec) == (b: .vec) jetnu gasnu
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>fanmo pamei.
+</code></pre></div>
+<p>Up to 64 struct definitions, 32 fields per struct, and 128 instances are supported. See <a href="../examples/struct/README.md">examples/struct</a>.</p>
+<h2 id="methods-pe-and-gasnu-fi">Methods (<code>pe</code> and <code>gasnu ... fi</code>)<a class="headerlink" href="#methods-pe-and-gasnu-fi" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> v0.5.1 supports natural-language method definitions attached to any struct or formal primitive type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>):</p>
+<ul>
+<li><strong>Define</strong>: <code>fancu .dotted .name(params) pe &lt;type&gt; &lt;ret_type&gt; gasnu ... fanmo fancu.</code></li>
+<li><strong>Call</strong>: <code>gasnu .dotted .name(args) fi &lt;receiver&gt;.</code></li>
+<li><strong>Receiver binding</strong>: <code>sevzi</code> (<em>self</em>) inside the method body aliases the receiver directly — modifying <code>sevzi.&lt;field&gt;</code> mutates the caller's struct instance in place (including with <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>).</li>
+<li><strong>Template inheritance</strong>: Methods defined on <code>vasru</code> template structs are automatically inherited by composing structs. An exact method on the child struct overrides the template's method.</li>
+<li><strong>Usage</strong>: <code>gasnu .method(...) fi &lt;receiver&gt;</code> works both as a standalone statement (prints non-<code>noda</code> return values; silent for <code>noda</code>) and inside expressions, assignments, conditions, and <code>xruti</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>stura .tree
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    wood: f64.
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>fanmo stura.
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>fancu .chop .wood(n) pe .tree f64 gasnu
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    sevzi.wood -= n.
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    xruti sevzi.wood.
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>fanmo fancu.
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>cnino .tree myTree.
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>myTree.wood = 10.
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>gasnu .chop .wood(4) fi myTree.
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>myTree.wood.
+</code></pre></div>
+<p>Both calls print <code>6</code> because <code>sevzi.wood -= n</code> mutates <code>myTree.wood</code> in place. See <a href="../examples/methods/README.md">examples/methods</a>.</p>
+<h2 id="packages-girzu-and-pilno">Packages (<code>girzu</code> and <code>pilno</code>)<a class="headerlink" href="#packages-girzu-and-pilno" title="Permanent link">&para;</a></h2>
+<p><code>jbocc</code> supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone:</p>
+<ul>
+<li><strong><code>girzu .my .cool .shit.</code></strong> (<em>package</em>) — sets the package prefix for all following definitions (<code>stura</code>, <code>fancu</code>). <strong>Always overrides</strong> any previous <code>girzu</code> completely (never nests or appends).</li>
+<li><strong><code>girzu .</code></strong> — resets the active package prefix to <strong>global</strong>.</li>
+<li><strong><code>pilno .my .cool .shit.</code></strong> (<em>use</em>) — imports a package by its <strong>fully qualified</strong> path so its structs and functions can be referenced without the prefix.</li>
+</ul>
+<h3 id="name-resolution-order">Name Resolution Order<a class="headerlink" href="#name-resolution-order" title="Permanent link">&para;</a></h3>
+<p>When referencing a dotted name <code>N</code> (struct type in <code>cnino</code>, <code>vasru</code>, <code>pe</code>, <code>pamei</code>, or function call):</p>
+<ol>
+<li><strong>Exact match</strong> (fully qualified or global): <code>N</code></li>
+<li><strong>Current package relative</strong>: <code>&lt;current girzu&gt; N</code> (so inside <code>girzu .my .cool</code>, <code>.shit .apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
+<li><strong>Active <code>pilno</code> imports</strong> (most recent first): <code>&lt;pilno path&gt; N</code> (so after <code>pilno .my .cool .shit</code>, <code>.apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>girzu .my .cool .shit.
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>stura .apple
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    weight: f64.
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>fanmo stura.
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>girzu .my .cool.
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>cnino .shit .apple a.   # relative to .my .cool
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>girzu .
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>cnino .my .cool .shit .apple b.   # fully qualified
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>pilno .my .cool .shit.
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>cnino .apple c.   # resolved via pilno
+</code></pre></div>
+<p>URL-style package paths such as <code>girzu .github.com/user/repo.</code> are also accepted by the normalizer. Method names declared with <code>pe</code> are attached directly to their receiver type and are not prefixed by <code>girzu</code> (the receiver type itself is resolved using the rules above). See <a href="../examples/package/README.md">examples/package</a>.</p>
+<h2 id="arena-backed-types-resizing-v060">Arena-Backed Types &amp; Resizing <em>(v0.6.0)</em><a class="headerlink" href="#arena-backed-types-resizing-v060" title="Permanent link">&para;</a></h2>
+<p>In <strong>v0.6.0</strong>, the type system was redesigned so that <strong>only numbers</strong> (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives:</p>
+<ul>
+<li><strong>Breaking change:</strong> bare scalar <code>lerfu</code> is no longer allowed as a <code>stura</code> field type. Strings are represented by the <strong>predefined struct <code>.lerfu</code></strong> (fields <code>ptr: u64</code>, <code>len: u64</code>, <code>cap: u64</code>) backed by a compile-time managed memory arena (<code>src/arena.c</code>).</li>
+<li>Every sized type (<code>.lerfu</code> strings and <code>cnino liste</code> arrays) carries a real byte-addressed arena pointer (starting at <code>0x10000</code>) and exposes bolted-on resizing methods callable via <code>gasnu ... fi &lt;obj&gt;</code>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Kind</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.grow(delta)</code> / <code>.jmina(delta)</code></td>
+<td>Incremental</td>
+<td>Add/subtract <code>delta</code> elements/bytes from <code>len</code> (clamped at <code>0</code>).</td>
+</tr>
+<tr>
+<td><code>.resize(new_len)</code> / <code>.zmadu(new_len)</code></td>
+<td>Bulk length</td>
+<td>Set <code>len</code> directly to <code>new_len</code>, reallocating arena capacity as needed.</td>
+</tr>
+<tr>
+<td><code>.reserve(new_cap)</code></td>
+<td>Bulk capacity</td>
+<td>Pre-allocate arena capacity without changing <code>len</code>.</td>
+</tr>
+<tr>
+<td><code>.len()</code></td>
+<td>Getter</td>
+<td>Returns current <code>len</code> (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.cap()</code></td>
+<td>Getter</td>
+<td>Returns current allocated <code>cap</code> (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.ptr()</code></td>
+<td>Getter</td>
+<td>Returns real arena byte address (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.at(idx)</code></td>
+<td>Getter (<code>.lerfu</code>)</td>
+<td>Returns the <code>u8</code> byte at index <code>idx</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Structs are now first-class types in nested struct fields (<code>pos: .pos</code>, <code>name: .lerfu</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types. See <a href="../examples/types/README.md">examples/types</a>.</p>
+<h2 id="input-token-languages-il-input-language-v070">Input Token Languages (<code>-il</code> / <code>--input-language</code>) <em>(v0.7.0)</em><a class="headerlink" href="#input-token-languages-il-input-language-v070" title="Permanent link">&para;</a></h2>
+<p>Use <code>-il LANG</code> or <code>--input-language LANG</code> to write jbocc programs using an alternate keyword token table instead of Lojban:</p>
+<ul>
+<li><code>jbo</code> (default) — canonical Lojban keywords (<a href="../lang/jbo.json">lang/jbo.json</a>)</li>
+<li><code>en</code> — built-in English keyword mapping (<a href="../lang/en.json">lang/en.json</a>)</li>
+<li><code>path/to/lang.json</code> — any custom JSON file conforming to <a href="../schema/language.schema.json">schema/language.schema.json</a></li>
+</ul>
+<p>The token mapper rewrites whole words outside <code>#</code> comments, quoted strings (<code>"..."</code>, <code>lu ... li'u</code>), and dotted identifiers (<code>.name</code>, <code>obj.field</code>) before parsing, so every feature and all 78 targets work identically.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>function .main() returns void does
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>print "Hello, world!".
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>return nothing.
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>end function
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Hello, world!</span>
+</code></pre></div>
+<p>See <a href="../examples/english/README.md">examples/english</a>.</p>
+<blockquote>
+<p><strong>v0.7.1:</strong> Standalone <code>cusku</code> / <code>print</code> accepts <strong>only</strong> quoted strings (<code>"..."</code>, <code>lu ... li'u</code>) or <code>.lerfu</code> string variables — bare unquoted words are rejected with a compile error rather than printed literally. In addition, bare expressions without an explicit <code>cusku</code> / <code>print</code> statement print only when the global <strong><code>EVAL</code></strong> flag is true (<code>--run</code>); compiling (<code>-S</code>, <code>-c</code>, <code>--wasm</code>, or linking) leaves <code>EVAL</code> false.</p>
+</blockquote>
+<h3 id="typed-parameters-array-return-types">Typed Parameters &amp; Array Return Types<a class="headerlink" href="#typed-parameters-array-return-types" title="Permanent link">&para;</a></h3>
+<p>Functions support optional leading dots on parameter names (<code>.x</code> aliases <code>x</code> inside the body), optional parameter types (<code>du</code> / <code>is</code>), optional <code>jalge</code> (<code>returns</code>) before the return type, and arena-backed array return types (<code>liste pe &lt;type&gt;</code> / <code>array of &lt;type&gt;</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>function .doofus(.x is i32) returns array of string does
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>return new array of string size .x
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>end function
+</code></pre></div>
+<p>Lojban equivalent:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>fancu .doofus(.x du i32) jalge liste pe lerfu gasnu
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>xruti cnino liste pe lerfu vasru .x.
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>fanmo fancu.
+</code></pre></div>
+<h3 id="higher-order-functions-for-in-loops-and-extend">Higher-Order Functions, <code>for ... in</code> Loops, and <code>.extend()</code><a class="headerlink" href="#higher-order-functions-for-in-loops-and-extend" title="Permanent link">&para;</a></h3>
+<p>Functions may accept function-typed parameters (<code>du fancu(...) [jalge] &lt;ret&gt;</code> / <code>is function(...) returns &lt;ret&gt;</code>), use multi-word dotted parameter and local names (<code>.cut .tree</code>, <code>.current .tree</code>), iterate arrays with <code>ro &lt;elem&gt; vi &lt;array&gt; gasnu ... fanmo ro.</code> (<code>for &lt;elem&gt; in &lt;array&gt; do ... end for.</code>), and extend arrays using <code>gasnu .extend(&lt;other&gt;) fi &lt;dst&gt;.</code> (<code>do .extend(&lt;other&gt;) to &lt;dst&gt;.</code> or <code>on &lt;dst&gt;</code> — both <code>to</code> and <code>on</code> alias <code>fi</code>). Element types in <code>.extend()</code> must match.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>function .cut .forest(
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    .cut .tree is function(.times is i32) returns array of .plank,
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    .forest is array of .tree
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>) returns array of .plank does
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>    .planks is new array of .plank.
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>    for .current .tree in .forest do
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>        .cut .planks is .cut .tree(.current .tree).
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>        do .extend(.cut .planks) to .planks.
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>    end for.
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    return .planks.
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>end function.
+</code></pre></div>
+<h2 id="lexical-fact-scopes">Lexical fact scopes<a class="headerlink" href="#lexical-fact-scopes" title="Permanent link">&para;</a></h2>
+<p>Run <code>jbocc --run examples/scope/scope.jbo</code> or inspect the compiled program with <code>jbocc -S -o - examples/scope/scope.jbo</code>. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.</p>
+<p>Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. Math bindings and function definitions also follow these blocks.</p>
+<p>The example prints the visible objects from the innermost scope outwards.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ma = ti, ta, tu
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ma = ti, ta
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>ma = ti
+</code></pre></div>
+<h2 id="math-and-functions">Math and functions<a class="headerlink" href="#math-and-functions" title="Permanent link">&para;</a></h2>
+<p>These are jbocc extensions. The <a href="https://mw.lojban.org/papri/Simple_gismu">Lojban root list</a> supplies the words <code>fancu</code> (function), <code>gasnu</code> (does) and <code>fanmo</code> (end).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>fancu .square(x) namcu gasnu
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>    xruti x ** 2.
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>fanmo fancu.
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>fancu .sum .of .squares(a, b) namcu gasnu
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    first = .square(a).
+<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    second = .square(b).
+<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    xruti first + second.
+<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>fanmo fancu.
+<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>
+<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>.sum .of .squares(3, 4).
+</code></pre></div>
+<p>This prints <code>25</code>. Define functions before use. Each segment of a function name starts with a dot followed by a letter or underscore and then letters, digits or underscores. Whitespace separates segments. Identifiers are case insensitive. Calls always use parentheses, even with zero arguments. Arguments evaluate left to right.</p>
+<p>Every function header <strong>must declare a return type</strong> before <code>gasnu</code>: <code>namcu</code> (number), <code>jetnu</code> (boolean, coerced via <code>&gt; 0</code>), <code>lerfu</code> (string), or <code>noda</code> (void/none). Non-<code>noda</code> functions <strong>must return a value using <code>xruti &lt;expr&gt;</code></strong>; <code>noda</code> functions cannot return a value. The two-word marker <code>fanmo fancu</code> means “end function” in jbocc. It is a compiler convention, not a claim about standard Lojban grammar. It can share a line with the body and the next statement. Bare <code>fanmo</code> no longer closes a definition. The markers themselves delimit the header and body, so the following definition and call work on a single line.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).
+</code></pre></div>
+<p>Bodies cannot contain nested declarations, bridi or print statements.</p>
+<p>Parameters and local assignments belong to each call. Free variables resolve through the definition's lexical environment, including later updates to the same binding. A caller's local names cannot replace those bindings. Updates in a function or a <code>tu'e</code> block create local copies of inherited bindings. The enclosing values remain intact on exit.</p>
+<h3 id="expressions">Expressions<a class="headerlink" href="#expressions" title="Permanent link">&para;</a></h3>
+<p>Write one expression per sentence. Top-level assignments store a value silently. Other expressions print their result (including calls and increment or decrement expressions) only when the global <code>EVAL</code> flag is true (<code>--run</code>); when compiling (<code>-S</code>, <code>-c</code>, <code>--wasm</code>, or linking), <code>EVAL</code> is false and output requires an explicit <code>cusku</code> / <code>print</code> statement. The optional prefix <code>math</code> explicitly selects the expression parser. Use parentheses to group operands. The following list runs from highest to lowest precedence.</p>
+<table>
+<thead>
+<tr>
+<th>Operators</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.name(...)</code>, <code>x++</code>, <code>x--</code></td>
+<td>Call, or update a variable and yield its old value</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Power, right associative</td>
+</tr>
+<tr>
+<td><code>+x</code>, <code>-x</code>, <code>!</code>, <code>not</code>, <code>~</code>, <code>++x</code>, <code>--x</code></td>
+<td>Unary sign, logical NOT, bitwise complement, prefix updates returning the new value</td>
+</tr>
+<tr>
+<td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td>
+<td>Multiply, divide, floor divide, modulo with divisor sign</td>
+</tr>
+<tr>
+<td><code>+</code>, <code>-</code></td>
+<td>Add, subtract</td>
+</tr>
+<tr>
+<td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td>
+<td>Left shift, arithmetic right shift</td>
+</tr>
+<tr>
+<td><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td>
+<td>Comparisons</td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td>Bitwise AND</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td>Bitwise XOR</td>
+</tr>
+<tr>
+<td><code>\|</code></td>
+<td>Bitwise OR</td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code>, <code>and</code>, <code>!&amp;</code>, <code>nand</code></td>
+<td>Logical AND, NAND</td>
+</tr>
+<tr>
+<td><code>^^</code>, <code>xor</code>, <code>!^</code>, <code>xnor</code></td>
+<td>Logical XOR, XNOR</td>
+</tr>
+<tr>
+<td><code>\|\|</code>, <code>or</code>, <code>!\|</code>, <code>nor</code></td>
+<td>Logical OR, NOR</td>
+</tr>
+<tr>
+<td><code>=&gt;</code>, <code>implies</code></td>
+<td>Implication, right associative</td>
+</tr>
+<tr>
+<td><code>&lt;=&gt;</code>, <code>iff</code></td>
+<td>Equivalence</td>
+</tr>
+<tr>
+<td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>**=</code></td>
+<td>Assignment and arithmetic updates, right associative</td>
+</tr>
+<tr>
+<td><code>&amp;=</code>, <code>^=</code>, <code>\|=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>, <code>&amp;&amp;=</code>, <code>^^=</code>, <code>\|\|=</code></td>
+<td>Bitwise and logical updates, same precedence as assignment</td>
+</tr>
+</tbody>
+</table>
+<p>For example, <code>-2 ** 2</code> is <code>-4</code>, <code>2 ** -3</code> is <code>0.125</code>, <code>-7 // 3</code> is <code>-3</code>, and <code>-7 % 3</code> is <code>2</code>. Only <code>=</code> can introduce a new variable. Boolean results print as <code>true</code> or <code>false</code>. Numbers greater than zero (<code>&gt; 0</code>) are true; zero and negative numbers (<code>&lt;= 0</code>) are false. Truth-value literals also accept <code>yes</code>, <code>positive</code>, <code>go'i</code>, <code>ja'a</code>, <code>je'a</code>, and <code>jetnu</code> as <code>true</code>, and <code>no</code>, <code>negative</code>, <code>jitfa</code>, <code>na'e</code>, <code>to'e</code>, and <code>no'e</code> as <code>false</code> (examples default to <code>true</code> and <code>false</code>). AND, OR, NAND, NOR and implication skip the right operand when the left determines the answer. Skipped expressions are still parsed.</p>
+<p>Numbers use C double precision. Equality compares numeric values directly. Bitwise operations take signed 32-bit integers with shift counts from 0 through 31. Division by zero, nonfinite results, invalid powers and invalid shifts are compilation errors. Limits include 16 parameters per function, 256 visible functions, 4,096 body expressions, 64 expression levels including calls, and 65,536 evaluated calls per compilation. All inputs are known at compile time. Generated programs print folded results without a runtime math interpreter.</p>
+<h2 id="esp32-gpio-delay-display-and-camera">ESP32 GPIO, delay, display and camera<a class="headerlink" href="#esp32-gpio-delay-display-and-camera" title="Permanent link">&para;</a></h2>
+<p>The <a href="../examples/blink/README.md">blink example</a> (<a href="../examples/blink/blink.jbo">blink.jbo</a>) demonstrates an infinite hardware loop, <a href="../examples/display/README.md">examples/display</a> demonstrates SPI/I2C displays on ESP32-C6/C5/C3, <a href="../examples/cam/README.md">examples/cam</a> demonstrates OV2640 capture, and <a href="../examples/cam-ov3660/README.md">examples/cam-ov3660</a> demonstrates OV3660 + external antenna on ESP32-S3-N16R8. The compiler folds variables, function arguments and arithmetic once, then emits the hardware operations in order. Hardware calls are intended as statements and do not print numeric results. Use <code>--emit</code> to inspect the operation listing. Direct execution, desktop binaries and WebAssembly reject these operations.</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.gpio .output(pin).</code></td>
+<td>Configure push-pull output, initially low.</td>
+</tr>
+<tr>
+<td><code>.gpio .high(pin).</code></td>
+<td>Set the configured pin high.</td>
+</tr>
+<tr>
+<td><code>.gpio .low(pin).</code></td>
+<td>Clear the configured pin low.</td>
+</tr>
+<tr>
+<td><code>.delay(ms).</code></td>
+<td>Wait integer milliseconds from <code>0</code> to <code>60,000</code>.</td>
+</tr>
+<tr>
+<td><code>rapli. ... fanmo rapli.</code></td>
+<td>Repeat the enclosed operation sequence forever.</td>
+</tr>
+<tr>
+<td><code>.antenna .mode(pin, ext).</code></td>
+<td>Drive RF antenna switch GPIO (<code>0</code> = internal, <code>1</code> = external).</td>
+</tr>
+<tr>
+<td><code>.display .spi(sclk, mosi, cs, dc, rst).</code></td>
+<td>Configure SPI display pins (ESP32-C6/C5/C3).</td>
+</tr>
+<tr>
+<td><code>.display .i2c(sda, scl).</code></td>
+<td>Configure I2C OLED pins (ESP32-C6/C5/C3).</td>
+</tr>
+<tr>
+<td><code>.display .init(type).</code></td>
+<td>Initialize display (<code>0</code> = SSD1306 128×64, <code>1</code> = ST7789 240×240, <code>2</code> = ILI9341 240×320).</td>
+</tr>
+<tr>
+<td><code>.display .clear(color).</code></td>
+<td>Clear display to 1-bit or RGB565 color.</td>
+</tr>
+<tr>
+<td><code>.display .pixel(x, y, color).</code></td>
+<td>Set a pixel.</td>
+</tr>
+<tr>
+<td><code>.display .rect(x, y, w, h, color).</code></td>
+<td>Fill a rectangle.</td>
+</tr>
+<tr>
+<td><code>.cam .sensor(model).</code></td>
+<td>Select sensor: <code>2640</code> (OV2640 default, 8-bit regs) or <code>3660</code> (OV3660, 16-bit regs).</td>
+</tr>
+<tr>
+<td><code>.cam .sccb(siod, sioc).</code></td>
+<td>Configure open-drain SCCB/I2C SDA and SCL pins (ESP32-S3*).</td>
+</tr>
+<tr>
+<td><code>.cam .sync(xclk, pclk, vsync, href).</code></td>
+<td>Configure DVP XCLK, PCLK, VSYNC and HREF pins (ESP32-S3*).</td>
+</tr>
+<tr>
+<td><code>.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).</code></td>
+<td>Configure 8-bit parallel DVP data pins Y2..Y9 (ESP32-S3*).</td>
+</tr>
+<tr>
+<td><code>.cam .init(xclk_mhz).</code></td>
+<td>Enable <code>LCD_CAM</code> and <code>GDMA</code>, drive XCLK (<code>1..20</code> MHz), route DVP pins, and initialize sensor to QQVGA (<code>160x120</code>) YUV422.</td>
+</tr>
+<tr>
+<td><code>.cam .reg(addr, reg, val).</code></td>
+<td>Write an 8-bit value to an SCCB register (<code>addr</code> 0..127, <code>reg</code> 0..65535, <code>val</code> 0..255).</td>
+</tr>
+<tr>
+<td><code>.cam .capture().</code></td>
+<td>Capture one QQVGA frame into SRAM (<code>0x3fca0000</code>) and stream <code>P5</code> PGM luminance over UART0.</td>
+</tr>
+</tbody>
+</table>
+<p>Supported GPIO pins exclude strapping, flash, PSRAM, USB and UART0 pins:</p>
+<ul>
+<li><strong>ESP32-WROOM-32 (<code>esp32</code>):</strong> GPIO <code>2, 4, 5, 12..19, 21..23, 25..27, 32, 33</code></li>
+<li><strong>ESP32-C3 (<code>esp32-c3</code>):</strong> GPIO <code>0, 1, 3, 4, 5, 6, 7, 10</code></li>
+<li><strong>ESP32-C5 (<code>esp32-c5</code>):</strong> GPIO <code>0..3, 6..10, 14..17, 22..26</code></li>
+<li><strong>ESP32-C6 (<code>esp32-c6</code>):</strong> GPIO <code>0, 1, 2, 3, 6, 7, 10, 11, 14, 18..23</code></li>
+<li><strong>ESP32-S3 (<code>esp32-s3</code>, <code>esp32-s3-n8r8</code>, <code>esp32-s3-n16r8</code>):</strong> GPIO <code>1..18, 21, 38..42, 47, 48</code> (all 14 camera pins must be distinct)</li>
+</ul>
+<h2 id="additional-embedded-targets">Additional embedded targets<a class="headerlink" href="#additional-embedded-targets" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Hardware</th>
+<th>Extra built-ins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rpi-armv6</code>, <code>rpi-armv7</code>, <code>rpi-arm64</code></td>
+<td>All Raspberry Pi boards (Pi 1/Zero, Pi 2/3/4/5, Zero 2 W, CM3/4/5) + Seeed 2-Ch CAN-Bus(FD) HAT</td>
+<td>Hosted Linux ELF (<code>puts</code>); SocketCAN (<code>can0</code>/<code>can1</code>) via MCP2518FD</td>
+</tr>
+<tr>
+<td><code>freebsd-x64</code>, <code>freebsd-arm64</code></td>
+<td>FreeBSD x86-64 / ARM64</td>
+<td>Hosted ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>openbsd-x64</code>, <code>openbsd-arm64</code></td>
+<td>OpenBSD x86-64 / ARM64</td>
+<td>Hosted ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>netbsd-x64</code>, <code>netbsd-arm64</code></td>
+<td>NetBSD x86-64 / ARM64</td>
+<td>Hosted ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>linux-ppc64le</code></td>
+<td>PowerPC64 LE Linux (<code>powerpc64le-linux-gnu</code>)</td>
+<td>Hosted ELF (<code>puts</code>, ELFv2 ABI)</td>
+</tr>
+<tr>
+<td><code>linux-sparc64</code></td>
+<td>SPARC64 Linux (<code>sparc64-linux-gnu</code>)</td>
+<td>Hosted SPARC V9 ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>cuda-ptx</code></td>
+<td>NVIDIA CUDA PTX (<code>nvptx64-nvidia-cuda</code>)</td>
+<td>PTX 7.0 <code>sm_50</code> kernel (<code>jbocc_main</code>, <code>vprintf</code>)</td>
+</tr>
+<tr>
+<td><code>android-arm64</code>, <code>android-armv7</code>, <code>android-x64</code>, <code>android-x86</code></td>
+<td>All Android NDK ABIs (<code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>, <code>x86</code>)</td>
+<td>Hosted Android ELF (<code>puts</code>, Termux auto-detected)</td>
+</tr>
+<tr>
+<td><code>sensecap-m4-square</code></td>
+<td>Seeed Studio SenseCAP M4 Square (x86-64 Linux, LoRaWAN edge gateway)</td>
+<td>Static <code>linux-x64</code> ELF (<code>_start</code> / syscall)</td>
+</tr>
+<tr>
+<td><code>sensecap-multi</code></td>
+<td>Seeed Studio SenseCAP Multi (ARM64 Linux, PoE LoRaWAN gateway)</td>
+<td>Hosted <code>linux-arm64</code> ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>linkstar-h68k-v2</code></td>
+<td>Seeed Studio LinkStar-H68K V2 (RK3568 Cortex-A55, 4 GB RAM, 32 GB eMMC, 2.5GbE)</td>
+<td>Hosted <code>linux-arm64</code> ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>recomputer-j4012</code>, <code>recomputer-j4012-super</code></td>
+<td>Seeed Studio reComputer J4012 Classic / Super (NVIDIA Orin NX 16GB, Cortex-A78AE v8.2)</td>
+<td>Hosted <code>linux-arm64</code> ELF (<code>puts</code>)</td>
+</tr>
+<tr>
+<td><code>rp2040</code></td>
+<td>Raspberry Pi Pico / RP2040 (ARM Cortex-M0+)</td>
+<td>GPIO <code>0..29</code>, UART0, 1 MHz timer delay</td>
+</tr>
+<tr>
+<td><code>xiao-mg24</code></td>
+<td>Seeed Studio XIAO MG24 / EFR32MG24 (ARM Cortex-M33)</td>
+<td>GPIO <code>0..19</code>, EUSART0, SysTick delay (39 MHz)</td>
+</tr>
+<tr>
+<td><code>xiao-samd21</code></td>
+<td>Seeed Studio XIAO SAMD21 (ATSAMD21G18A Cortex-M0+ @ 48 MHz, 256 KB Flash, 32 KB RAM)</td>
+<td>Pins <code>0..10</code>, SysTick delay (48 MHz)</td>
+</tr>
+<tr>
+<td><code>uno-r3</code></td>
+<td>Arduino UNO R3 (AVR ATmega328P, 16 MHz)</td>
+<td>Pins <code>0..19</code> (D0..D13, A0..A5), USART0 9600 8N1, ms delay</td>
+</tr>
+<tr>
+<td><code>uno-r4-wifi</code></td>
+<td>Arduino UNO R4 WiFi [ABX00087] (Renesas RA4M1 + ESP32-S3 bridge, CAN, DAC, OPAMP, Qwiic)</td>
+<td>Pins <code>0..19</code>, SCI2 UART, SysTick (48 MHz), <code>.matrix .clear().</code>, <code>.matrix .set(row, col, on).</code>, <code>.matrix .show().</code></td>
+</tr>
+<tr>
+<td><code>zynq-7010</code></td>
+<td>7010 AD9363 SDR Board (XC7Z010CLG400 + AD9363ABCZ, 512 MB DDR3, 32 MB QSPI)</td>
+<td>MIO <code>0..53</code>, PS7 UART0, <code>.rf .init(freq_mhz).</code>, <code>.rf .reg(reg, val).</code></td>
+</tr>
+<tr>
+<td><code>heltec-lora-v4</code></td>
+<td>Heltec WiFi LoRa 32 V4 (ESP32-S3, 16 MB Flash, 2 MB PSRAM, SX1262 915 MHz, OLED, GPS/solar)</td>
+<td>ESP32-S3 GPIOs, <code>.lora .spi(sclk, mosi, miso, cs, rst, busy, dio1).</code>, <code>.lora .init(freq_mhz).</code>, <code>.lora .tx(op, byte).</code>, I2C OLED (<code>.display .i2c</code>)</td>
+</tr>
+<tr>
+<td><code>uno-q-mpu</code> / <code>uno-q-mcu</code></td>
+<td>Arduino UNO Q 2GB [ABX00162] / 4GB / GeeekPi Starter Kit (QRB2210 ARM64 Linux + STM32U585 Cortex-M33)</td>
+<td>Debian ARM64 ELF (<code>uno-q-mpu</code>); PA0..PA15, USART1, SysTick 160 MHz (<code>uno-q-mcu</code>); Modulino Knob (rotary encoder) &amp; Modulino Pixels (RGB LED, Qwiic I2C)</td>
+</tr>
+<tr>
+<td><code>esp32-p4</code></td>
+<td>ESP32-P4-WIFI6-DEV-KIT (RV32IMACF @ 400 MHz, 16 MB Flash, + ESP32-C6, MIPI-CSI/DSI, Ethernet)</td>
+<td>GPIO <code>0..54</code>, UART0 (<code>0x500ca000</code>), LP_WDT/TIMG0, displays</td>
+</tr>
+<tr>
+<td><code>klayers-p4-eth</code></td>
+<td>KLAYERS ESP32-P4 Dev Board (RV32IMACF @ 400 MHz, 16 MB Flash, 100 Mbps RJ45)</td>
+<td>GPIO <code>0..54</code>, UART0 (<code>0x500ca000</code>), LP_WDT/TIMG0, displays</td>
+</tr>
+<tr>
+<td><code>esp32-p4-nano</code></td>
+<td>ESP32-P4-NANO (RV32IMACF, 16 MB Flash, 32 MB PSRAM, MIPI-CSI/DSI, H.264, 100M RJ45)</td>
+<td>GPIO <code>0..54</code>, UART0 (<code>0x500ca000</code>), LP_WDT/TIMG0, displays</td>
+</tr>
+<tr>
+<td><code>waveshare-s3-watch</code></td>
+<td>Waveshare ESP32-S3 2.06" AMOLED Touch Watch (ESP32-S3R8, 32 MB Flash, 8 MB PSRAM)</td>
+<td>ESP32-S3 GPIOs, 32 MB flash sizing, CO5300 AMOLED / FT3168 touch notes</td>
+</tr>
+<tr>
+<td><code>m5stack-nanoc6</code></td>
+<td>M5Stack NanoC6 Dev Kit (ESP32-C6, Wi-Fi 6, Zigbee, IR, RGB LED, Grove)</td>
+<td>ESP32-C6 GPIOs, IR TX GPIO 3, Grove SDA=2/SCL=1, Blue LED=7, RGB LED=20</td>
+</tr>
+<tr>
+<td><code>m5sticks3</code></td>
+<td>M5Stack M5StickS3 (ESP32-S3, 8 MB Flash, Mini IoT dev kit)</td>
+<td>ESP32-S3 GPIOs, 8 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>microbit-wukong</code></td>
+<td>ELECFREAKS micro:bit Wukong Expansion Board (nRF52833 Cortex-M4)</td>
+<td>P0 <code>0..31</code>, UARTE0, SysTick 64 MHz, <code>.servo .set(ch, angle).</code>, <code>.motor .set(ch, speed).</code></td>
+</tr>
+<tr>
+<td><code>esp8266</code></td>
+<td>Freenove ESP8266 Dev Board (Xtensa LX106 @ 160 MHz, 2.4 GHz Wi-Fi)</td>
+<td>GPIO <code>0, 2, 4, 5, 12..16</code>, UART0 (<code>0x60000000</code>), ROM <code>ets_delay_us</code></td>
+</tr>
+<tr>
+<td><code>esp8266-nodemcu</code></td>
+<td>Hosyond ESP8266 ESP-12E CP2102 NodeMCU Lua (Xtensa LX106 @ 160 MHz, 4 MB Flash)</td>
+<td>GPIO <code>0, 2, 4, 5, 12..16</code>, UART0 (<code>0x60000000</code>), ROM <code>ets_delay_us</code></td>
+</tr>
+<tr>
+<td><code>esp8266-d1-mini</code></td>
+<td>D1 Mini NodeMCU ESP8266 Type-C (Xtensa LX106 @ 160 MHz, 4 MB Flash, USB-C)</td>
+<td>GPIO <code>0, 2, 4, 5, 12..16</code>, UART0 (<code>0x60000000</code>), ROM <code>ets_delay_us</code></td>
+</tr>
+<tr>
+<td><code>rak4631</code></td>
+<td>RAKwireless WisBlock (RAK19007 Base + RAK4631 Core, nRF52840 + SX1262 915 MHz LoRa)</td>
+<td>GPIO <code>0..47</code>, UARTE0, SysTick 64 MHz, <code>.lora .spi</code>/<code>.init</code>/<code>.tx</code></td>
+</tr>
+<tr>
+<td><code>waveshare-s3-epaper</code></td>
+<td>Waveshare ESP32-S3 1.69" E6 Full-Color e-Paper AIoT Dev Board (16 MB Flash)</td>
+<td>ESP32-S3 GPIOs, <code>.display .spi</code>, <code>.display .init(3).</code> (E6 Spectra 6 e-paper)</td>
+</tr>
+<tr>
+<td><code>xteink-x3</code></td>
+<td>XTEINK X3 3.7" Pocket eBook Reader (ESP32-C3, 16 MB Flash, gyro page turn)</td>
+<td>ESP32-C3 GPIOs, <code>.display .spi</code>, <code>.display .init(3).</code> (SPI e-paper)</td>
+</tr>
+<tr>
+<td><code>nrf54l15-dk</code></td>
+<td>Nordic Semiconductor nRF54L15-DK (ARM Cortex-M33 @ 128 MHz, BLE 6.x/Thread/Matter/Zigbee)</td>
+<td>P1 <code>0..31</code>, UARTE00 (<code>0x5004a000</code>), SysTick 128 MHz</td>
+</tr>
+<tr>
+<td><code>an54lq-db-15</code></td>
+<td>Raytac AN54LQ-DB-15 Nordic nRF54L15 Demo Board (31 GPIO, chip antenna)</td>
+<td>P1 <code>0..31</code>, UARTE00 (<code>0x5004a000</code>), SysTick 128 MHz</td>
+</tr>
+<tr>
+<td><code>an54lq-uat</code></td>
+<td>Raytac AN54LQ-UAT Nordic nRF54L15 BLE 6.0 UART AT Module (u.FL external antenna)</td>
+<td>P1 <code>0..31</code>, UARTE00 (<code>0x5004a000</code>), SysTick 128 MHz</td>
+</tr>
+<tr>
+<td><code>klayers-s3-349</code></td>
+<td>KLAYERS ESP32-S3 3.49" IPS Touchscreen 172×640 (ESP32-S3R8, 16 MB Flash, 8 MB PSRAM)</td>
+<td>ESP32-S3 GPIOs, <code>.display .spi</code>, <code>.display .init(4).</code> (172×640 IPS)</td>
+</tr>
+<tr>
+<td><code>rp2350-geek</code></td>
+<td>Waveshare RP2350 GEEK Dev Board (RP2350 Cortex-M33, 1.14" LCD, I2C, TF card)</td>
+<td>GPIO <code>0..29</code>, UART0 (<code>0x40070000</code>), 1 MHz timer (<code>0x400b0028</code>)</td>
+</tr>
+<tr>
+<td><code>rp2350b-plus-w</code></td>
+<td>Waveshare RP2350B-Plus-W Dev Board (RP2350B Cortex-M33, Wi-Fi/Bluetooth)</td>
+<td>GPIO <code>0..29</code>, UART0 (<code>0x40070000</code>), 1 MHz timer (<code>0x400b0028</code>)</td>
+</tr>
+<tr>
+<td><code>rp2350-matrix</code></td>
+<td>RP2350 Matrix Dev Board (8×8 RGB LED matrix, 6-axis IMU, Dout)</td>
+<td>GPIO <code>0..29</code>, UART0 (<code>0x40070000</code>), 1 MHz timer (<code>0x400b0028</code>)</td>
+</tr>
+<tr>
+<td><code>nano-esp32</code></td>
+<td>Arduino Nano ESP32 [ABX00083] (u-blox NORA-W106 ESP32-S3, 16 MB Flash, 8 MB PSRAM)</td>
+<td>ESP32-S3 GPIOs, 16 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>teensy41</code></td>
+<td>Teensy 4.1 (NXP i.MX RT1062 ARM Cortex-M7 @ 600 MHz)</td>
+<td>Pins <code>0..41</code>, LPUART1 (<code>0x40184000</code>), SysTick 600 MHz</td>
+</tr>
+<tr>
+<td><code>teensy2pp</code></td>
+<td>Teensy 2.0++ (AVR AT90USB1286 @ 16 MHz, USB HID/ISP)</td>
+<td>Pins <code>0..19</code> (PORTD/B/C), USART 9600 8N1, ms delay</td>
+</tr>
+<tr>
+<td><code>artemis-atp</code></td>
+<td>SparkFun RedBoard Artemis ATP (Apollo3 Cortex-M4F, 1 MB Flash, Qwiic, MEMS mic)</td>
+<td>Pins <code>0..47</code>, SysTick delay</td>
+</tr>
+<tr>
+<td><code>adf4351-rf</code></td>
+<td>RF Signal Generator Dev Board (35 MHz–4.4 GHz, ADF4351, SPI lock detect, STM32)</td>
+<td>Pins <code>0..15</code>, USART1, SysTick delay</td>
+</tr>
+<tr>
+<td><code>nucleo-l010rb</code></td>
+<td>ST NUCLEO-L010RB Nucleo-64 (STM32L010RB Cortex-M0+, 128 KB Flash)</td>
+<td>PA0..PA15 (<code>0..15</code>), USART1, SysTick delay</td>
+</tr>
+<tr>
+<td><code>thinknode-m2</code></td>
+<td>ThinkNode M2 LoRa (ESP32-S3 + SX1262 915 MHz + 1.3" OLED, 16 MB Flash)</td>
+<td>ESP32-S3 GPIOs, <code>.lora .spi</code>/<code>.init</code>/<code>.tx</code>, I2C OLED (<code>.display .i2c</code>)</td>
+</tr>
+<tr>
+<td><code>esp32-c6-watch</code></td>
+<td>ESP32-C6 2.06" AMOLED Touch Watch 410×502 (RV32IMAC, 16 MB Flash, AI voice)</td>
+<td>ESP32-C6 GPIOs, 16 MB flash sizing, display support</td>
+</tr>
+<tr>
+<td><code>esp32-st7789-19</code></td>
+<td>ESP32 16MB + integrated 1.9" ST7789 170×320 TFT LCD (Xtensa LX6)</td>
+<td>ESP32 GPIOs, 16 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>esp32-2432s028r</code></td>
+<td>ESP32-2432S028R 2.8" ILI9341 240×320 Resistive Touch (CYD, Xtensa LX6)</td>
+<td>ESP32 GPIOs, UART0, 4 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>esp32-s3-eth-poe</code></td>
+<td>ESP32-S3 Ethernet Dev Board w/ PoE (RJ45 10/100, camera, TF card, 16 MB Flash)</td>
+<td>ESP32-S3 GPIOs, <code>.cam .*</code> camera interface, 16 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>esp32-s3-cam-ov3660</code></td>
+<td>Waveshare ESP32-S3-CAM-OV3660 (OV3660 DVP, SPI/QSPI display, audio, 16 MB Flash)</td>
+<td>ESP32-S3 GPIOs, <code>.cam .*</code> OV3660 (16-bit SCCB), 16 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>esp32-d1-mini</code></td>
+<td>Type-C D1 Mini NodeMCU ESP32 (ESP32-WROOM-32 Xtensa LX6, 4 MB Flash, 5V USB-C)</td>
+<td>ESP32 GPIOs, UART0, 4 MB flash sizing</td>
+</tr>
+<tr>
+<td><code>esp32-devkitc-32</code></td>
+<td>ESP32-DevKitC-32 (ESP-32S Xtensa LX6, CP2102, 4 MB Flash, 30-pin shield)</td>
+<td>ESP32 GPIOs, UART0, 4 MB flash sizing</td>
+</tr>
+<tr>
+<td>ADA254 (peripheral)</td>
+<td>Adafruit MicroSD Card Breakout Board+ [ADA254] (5V/3.3V SPI, <code>CLK</code>/<code>DO</code>/<code>DI</code>/<code>CS</code>/<code>CD</code>)</td>
+<td>See <a href="../examples/microsd/README.md">examples/microsd</a></td>
+</tr>
+<tr>
+<td>T-Radar A121 (peripheral)</td>
+<td>LILYGO T-Radar V1.0 (Acconeer A121 PCR SPI, <code>CS</code>/<code>CLK</code>/<code>MISO</code>/<code>MOSI</code>/<code>INTERRUPT</code>/<code>ENABLE</code>)</td>
+<td>See <a href="../examples/t-radar/README.md">examples/t-radar</a></td>
+</tr>
+<tr>
+<td>EPM240 (CPLD)</td>
+<td>Altera / Intel MAX II EPM240T100C5 CPLD (240 LE, 50 MHz, 10-pin JTAG)</td>
+<td>Verilog starter in <a href="../examples/epm240/README.md">examples/epm240</a></td>
+</tr>
+</tbody>
+</table>
+<p>Only use pins that are available on your board, and check for board-specific connections including JTAG. Delays busy-wait and are not precise scheduling guarantees.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

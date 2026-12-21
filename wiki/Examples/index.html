@@ -1,0 +1,1421 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Language specification, CLI reference, and examples for jbocc.">
+      
+      
+      
+        <link rel="canonical" href="https://samsoupsauce.github.io/jbocc/Examples/">
+      
+      
+        <link rel="prev" href="../Targets-and-CLI-Reference/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Examples - jbocc — The Lojban Compiler</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#examples-index" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="jbocc — The Lojban Compiler" class="md-header__button md-logo" aria-label="jbocc — The Lojban Compiler" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            jbocc — The Lojban Compiler
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Examples
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/SamSoupSauce/jbocc" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SamSoupSauce/jbocc
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="jbocc — The Lojban Compiler" class="md-nav__button md-logo" aria-label="jbocc — The Lojban Compiler" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    jbocc — The Lojban Compiler
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/SamSoupSauce/jbocc" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    SamSoupSauce/jbocc
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Language Specification
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Language Specification
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Language-Specification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview & Limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Basic-Syntax-and-Natural-Fragment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basic Syntax & Natural
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Boolean-Logic-and-Testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Boolean Logic & Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Lexical-Scopes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lexical Scopes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Math-and-Expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Math & Expressions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Functions-and-Operator-Overloading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Functions & Overloading
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Control-Flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Control Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Types-and-Structs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Types & Structs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Packages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Hardware-and-Embedded-Built-ins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardware Built-ins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Input-Languages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input Languages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Targets-and-CLI-Reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Targets & CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#language-feature-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Language &amp; Feature Examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hardware-peripheral-demos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware &amp; Peripheral Demos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-target-examples-77" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-Target Examples (77)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#language-feature-examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Language &amp; Feature Examples
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hardware-peripheral-demos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware &amp; Peripheral Demos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-target-examples-77" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-Target Examples (77)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="examples-index">Examples Index<a class="headerlink" href="#examples-index" title="Permanent link">&para;</a></h1>
+<p>Every example in <code>jbocc/examples/</code> has its own wiki page (<strong>108</strong> total).</p>
+<h2 id="language-feature-examples">Language &amp; Feature Examples<a class="headerlink" href="#language-feature-examples" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="Example-example">example</a></td>
+<td>Basic assertions, <code>xu</code> yes/no questions and <code>ma</code> lookup queries</td>
+</tr>
+<tr>
+<td><a href="Example-natural">natural</a></td>
+<td>Natural fragment: <code>.i</code> separators, <code>se</code>, tanru, <code>be ... be'o</code> and <code>na</code> negation</td>
+</tr>
+<tr>
+<td><a href="Example-print">print</a></td>
+<td>Quoted printing (<code>--english</code> translation) and ESP32-C3 / C6 / S3 UART0 firmware</td>
+</tr>
+<tr>
+<td><a href="Example-logic">logic</a></td>
+<td>Custom prefix Boolean <code>test</code> expressions (<code>na</code>, <code>je</code>, <code>ja</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-scope">scope</a></td>
+<td>Lexical fact scopes with <code>tu'e</code> and <code>tu'u</code> (native, cross and WebAssembly)</td>
+</tr>
+<tr>
+<td><a href="Example-math">math</a></td>
+<td>Compile-time arithmetic, operators, short-circuit logic and scoped bindings</td>
+</tr>
+<tr>
+<td><a href="Example-functions">functions</a></td>
+<td>Multi-word dotted <code>fancu ... gasnu ... fanmo fancu</code> definitions</td>
+</tr>
+<tr>
+<td><a href="Example-if">if</a></td>
+<td>Compile-time conditionals with <code>ganai ... gi ... fanmo ganai</code> (<code>if</code>/<code>then</code>/<code>end if</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-while">while</a></td>
+<td>Compile-time while loops with <code>cabna ... gasnu ... fanmo cabna</code> (<code>while</code>/<code>do</code>/<code>end while</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-for">for</a></td>
+<td>Compile-time for loops with <code>ro ...; ...; ... gasnu ... fanmo ro</code> (<code>for</code>/<code>do</code>/<code>end for</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-do-while">do-while</a></td>
+<td>Compile-time do-while loops with <code>gasnu ... cabna &lt;cond&gt; fanmo gasnu</code> (<code>do</code>/<code>while</code>/<code>end do</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-array">array</a></td>
+<td>Homogeneous compile-time arrays with <code>cnino liste &lt;name&gt; [vasru n] &lt;type&gt;</code></td>
+</tr>
+<tr>
+<td><a href="Example-list">list</a></td>
+<td>Heterogeneous dynamic lists with <code>cnino porsi &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><a href="Example-map">map</a></td>
+<td>Heterogeneous maps (any-type keys &amp; values) with <code>cnino mapti &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><a href="Example-overloading">overloading</a></td>
+<td>Fixed bit-sized types (<code>i8..u64</code>, <code>f32/f64</code>) and <code>pamei</code> operator overloading</td>
+</tr>
+<tr>
+<td><a href="Example-struct">struct</a></td>
+<td>Named structs with dotted names (<code>stura .name ... fanmo stura</code>) and typed fields</td>
+</tr>
+<tr>
+<td><a href="Example-methods">methods</a></td>
+<td>Type methods (<code>pe &lt;type&gt;</code>) and calls (<code>gasnu .m(...) fi &lt;obj&gt;</code>) with <code>sevzi</code> and <code>vasru</code> inheritance</td>
+</tr>
+<tr>
+<td><a href="Example-package">package</a></td>
+<td>Package namespaces (<code>girzu</code>), global reset (<code>girzu .</code>), and imports (<code>pilno</code>)</td>
+</tr>
+<tr>
+<td><a href="Example-types">types</a></td>
+<td>v0.6.0 arena-backed <code>.lerfu</code> string struct, resizing methods, and first-class structs</td>
+</tr>
+<tr>
+<td><a href="Example-english">english</a></td>
+<td>Alternate input token language (<code>-il en</code> / <code>--input-language lang/en.json</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-peripheral-demos">Hardware &amp; Peripheral Demos<a class="headerlink" href="#hardware-peripheral-demos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="Example-blink">blink</a></td>
+<td>Bare-metal ESP32 / C3 / C5 / C6 / S3 / RP2040 / XIAO MG24 / UNO R3 &amp; R4 / Zynq-7010 LED blink loop</td>
+</tr>
+<tr>
+<td><a href="Example-cam">cam</a></td>
+<td>Bare-metal ESP32-S3 OV2640 camera capture (configurable pins, LCD_CAM + GDMA + PGM UART0)</td>
+</tr>
+<tr>
+<td><a href="Example-cam-ov3660">cam-ov3660</a></td>
+<td>ESP32-S3-N16R8 OV3660 camera (16-bit SCCB) + external antenna switch</td>
+</tr>
+<tr>
+<td><a href="Example-display">display</a></td>
+<td>Standard ESP32-C6 / C5 / C3 SPI/I2C displays (SSD1306, ST7789, ILI9341)</td>
+</tr>
+<tr>
+<td><a href="Example-uno-r4-matrix">uno-r4-matrix</a></td>
+<td>Arduino UNO R4 WiFi (RA4M1) 12×8 LED matrix demo</td>
+</tr>
+<tr>
+<td><a href="Example-sdr-ad9363">sdr-ad9363</a></td>
+<td>7010 AD9363 SDR board (XC7Z010CLG400 + AD9363ABCZ) RF init &amp; SPI config</td>
+</tr>
+<tr>
+<td><a href="Example-heltec-lora-v4">heltec-lora-v4</a></td>
+<td>Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 915 MHz + 0.96" OLED).</td>
+</tr>
+<tr>
+<td><a href="Example-wukong">wukong</a></td>
+<td>ELECFREAKS micro:bit Wukong Expansion Board (8× servos, 2× DC motors)</td>
+</tr>
+<tr>
+<td><a href="Example-microsd">microsd</a></td>
+<td>Adafruit MicroSD Card Breakout Board+ [ADA254] SPI wiring &amp; CS/bus check</td>
+</tr>
+<tr>
+<td><a href="Example-t-radar">t-radar</a></td>
+<td>LILYGO T-Radar V1.0 (Acconeer A121 PCR) SPI enable &amp; CS check</td>
+</tr>
+<tr>
+<td><a href="Example-epm240">epm240</a></td>
+<td>Altera / Intel MAX II EPM240T100C5 CPLD Verilog starter (50 MHz blink &amp; logic)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="per-target-examples-77">Per-Target Examples (77)<a class="headerlink" href="#per-target-examples-77" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Target / Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="Example-adf4351-rf">adf4351-rf</a></td>
+<td>ADF4351 RF Signal Generator — STM32 + ADF4351 3-wire SPI LE/CLK/DAT pulse</td>
+</tr>
+<tr>
+<td><a href="Example-an54lq-db-15">an54lq-db-15</a></td>
+<td>Raytac AN54LQ-DB-15 — nRF54L15 chip-antenna demo board P1.09 blink</td>
+</tr>
+<tr>
+<td><a href="Example-an54lq-uat">an54lq-uat</a></td>
+<td>Raytac AN54LQ-UAT — nRF54L15 BLE 6.0 u.FL AT module P1.07 pulse</td>
+</tr>
+<tr>
+<td><a href="Example-android-arm64">android-arm64</a></td>
+<td>Android ARM64 (arm64-v8a) — Android NDK arm64-v8a ELF host check</td>
+</tr>
+<tr>
+<td><a href="Example-android-armv7">android-armv7</a></td>
+<td>Android ARMv7 (armeabi-v7a) — Android NDK armeabi-v7a ELF host check</td>
+</tr>
+<tr>
+<td><a href="Example-android-x64">android-x64</a></td>
+<td>Android x86_64 — Android NDK x86_64 emulator/device check</td>
+</tr>
+<tr>
+<td><a href="Example-android-x86">android-x86</a></td>
+<td>Android x86 (i686) — Android NDK 32-bit x86 cdecl ELF check</td>
+</tr>
+<tr>
+<td><a href="Example-artemis-atp">artemis-atp</a></td>
+<td>SparkFun Artemis ATP — Apollo3 Cortex-M4F pin 47 LED pulse</td>
+</tr>
+<tr>
+<td><a href="Example-cuda-ptx">cuda-ptx</a></td>
+<td>NVIDIA CUDA PTX — PTX 7.0 sm_50 kernel emitting global byte array via vprintf</td>
+</tr>
+<tr>
+<td><a href="Example-esp32">esp32</a></td>
+<td>ESP32-WROOM-32 — ESP32-WROOM-32 GPIO 2 onboard LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-2432s028r">esp32-2432s028r</a></td>
+<td>ESP32-2432S028R (CYD) — Cheap Yellow Display 2.8" ILI9341 backlight GPIO 21 + RGB red GPIO 4</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-c3">esp32-c3</a></td>
+<td>ESP32-C3 — ESP32-C3 RV32IMC GPIO 3 blink</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-c5">esp32-c5</a></td>
+<td>ESP32-C5 — ESP32-C5 dual-band 2.4/5 GHz Wi-Fi 6 GPIO 6 blink</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-c6">esp32-c6</a></td>
+<td>ESP32-C6 — ESP32-C6 ST7789 240x240 display demo</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-c6-watch">esp32-c6-watch</a></td>
+<td>ESP32-C6 2.06" AMOLED Watch — C6 410x502 AMOLED watch ST7789/display test rect</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-d1-mini">esp32-d1-mini</a></td>
+<td>Type-C D1 Mini ESP32 — D1 Mini ESP32 GPIO 2 fast pulse</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-devkitc-32">esp32-devkitc-32</a></td>
+<td>ESP32-DevKitC-32 — DevKitC-32 30-pin terminal shield GPIO 16/17 alternating</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-p4">esp32-p4</a></td>
+<td>ESP32-P4-WIFI6-DEV-KIT — ESP32-P4 400 MHz RV32IMACF high-pin GPIO 40 blink</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-p4-nano">esp32-p4-nano</a></td>
+<td>ESP32-P4-NANO — ESP32-P4-NANO 32MB PSRAM GPIO 26 status pulse</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-s3">esp32-s3</a></td>
+<td>ESP32-S3 — ESP32-S3 OV2640 camera capture (LCD_CAM + GDMA)</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-s3-cam-ov3660">esp32-s3-cam-ov3660</a></td>
+<td>Waveshare ESP32-S3-CAM-OV3660 — S3-CAM OV3660 16-bit SCCB capture demo</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-s3-eth-poe">esp32-s3-eth-poe</a></td>
+<td>ESP32-S3 Ethernet PoE — S3 PoE camera + RJ45 capture demo</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-s3-n16r8">esp32-s3-n16r8</a></td>
+<td>ESP32-S3-N16R8 — S3-N16R8 external antenna switch + OV3660 16-bit SCCB capture</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-s3-n8r8">esp32-s3-n8r8</a></td>
+<td>ESP32-S3-N8R8 — S3 DevKitC-1 N8R8 onboard RGB/LED GPIO 48 pulse</td>
+</tr>
+<tr>
+<td><a href="Example-esp32-st7789-19">esp32-st7789-19</a></td>
+<td>ESP32 16MB + 1.9" ST7789 — ESP32 1.9-inch ST7789 170x320 backlight pulse on GPIO 32</td>
+</tr>
+<tr>
+<td><a href="Example-esp8266">esp8266</a></td>
+<td>Freenove ESP8266 — ESP8266 onboard LED (GPIO 2) blink @ 160 MHz</td>
+</tr>
+<tr>
+<td><a href="Example-esp8266-d1-mini">esp8266-d1-mini</a></td>
+<td>D1 Mini ESP8266 Type-C — D1 Mini Type-C D4/D2 dual-pin toggle</td>
+</tr>
+<tr>
+<td><a href="Example-esp8266-nodemcu">esp8266-nodemcu</a></td>
+<td>Hosyond ESP8266 NodeMCU ESP-12E — NodeMCU CP2102 ESP-12E D4 (GPIO 2) heartbeat</td>
+</tr>
+<tr>
+<td><a href="Example-freebsd-arm64">freebsd-arm64</a></td>
+<td>FreeBSD ARM64 — FreeBSD ELF AArch64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-freebsd-x64">freebsd-x64</a></td>
+<td>FreeBSD x86-64 — FreeBSD ELF x86-64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-klayers-p4-eth">klayers-p4-eth</a></td>
+<td>KLAYERS ESP32-P4 Ethernet — KLAYERS P4 100 Mbps RJ45 status GPIO 32 blink</td>
+</tr>
+<tr>
+<td><a href="Example-klayers-s3-349">klayers-s3-349</a></td>
+<td>KLAYERS S3 3.49" IPS — S3 172x640 IPS touchscreen display init(4) &amp; clear</td>
+</tr>
+<tr>
+<td><a href="Example-linkstar-h68k-v2">linkstar-h68k-v2</a></td>
+<td>LinkStar-H68K V2 — RK3568 4-core A55, 2.5GbE, 4GB RAM, 32GB eMMC check</td>
+</tr>
+<tr>
+<td><a href="Example-linux-arm64">linux-arm64</a></td>
+<td>Linux ARM64 — AArch64 ELF host ABI check with 64-bit register math</td>
+</tr>
+<tr>
+<td><a href="Example-linux-ppc64le">linux-ppc64le</a></td>
+<td>Linux PowerPC64 LE — PowerPC64 LE ELFv2 TOC-relative puts check</td>
+</tr>
+<tr>
+<td><a href="Example-linux-riscv">linux-riscv</a></td>
+<td>Linux RISC-V 64 (RV64GC) — Static RV64GC LP64D syscall check</td>
+</tr>
+<tr>
+<td><a href="Example-linux-sparc64">linux-sparc64</a></td>
+<td>Linux SPARC64 — SPARC V9 64-bit hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-linux-x64">linux-x64</a></td>
+<td>Linux x86-64 — Bare-metal static Linux x86-64 syscall check</td>
+</tr>
+<tr>
+<td><a href="Example-m5stack-nanoc6">m5stack-nanoc6</a></td>
+<td>M5Stack NanoC6 — NanoC6 blue LED (GPIO 7) + IR TX (GPIO 3) demo</td>
+</tr>
+<tr>
+<td><a href="Example-m5sticks3">m5sticks3</a></td>
+<td>M5Stack M5StickS3 — M5StickS3 mini IoT status LED GPIO 10 pulse</td>
+</tr>
+<tr>
+<td><a href="Example-macos-arm64">macos-arm64</a></td>
+<td>macOS Apple Silicon ARM64 — Mach-O Apple Silicon ARM64 host check with page math</td>
+</tr>
+<tr>
+<td><a href="Example-macos-x64">macos-x64</a></td>
+<td>macOS Intel x86-64 — Mach-O Intel x86-64 host check with Mach-O symbol math</td>
+</tr>
+<tr>
+<td><a href="Example-microbit-wukong">microbit-wukong</a></td>
+<td>micro:bit Wukong — Wukong servo S0 sweep + motor M1 drive</td>
+</tr>
+<tr>
+<td><a href="Example-nano-esp32">nano-esp32</a></td>
+<td>Arduino Nano ESP32 — Nano ESP32 [ABX00083] onboard LED GPIO 48 blink</td>
+</tr>
+<tr>
+<td><a href="Example-netbsd-arm64">netbsd-arm64</a></td>
+<td>NetBSD ARM64 — NetBSD ELF AArch64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-netbsd-x64">netbsd-x64</a></td>
+<td>NetBSD x86-64 — NetBSD ELF x86-64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-nrf54l15-dk">nrf54l15-dk</a></td>
+<td>Nordic nRF54L15-DK — nRF54L15 Cortex-M33 @ 128 MHz P1.10 LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-nucleo-l010rb">nucleo-l010rb</a></td>
+<td>ST NUCLEO-L010RB — STM32L010RB Nucleo-64 LD2 (PA5) blink</td>
+</tr>
+<tr>
+<td><a href="Example-openbsd-arm64">openbsd-arm64</a></td>
+<td>OpenBSD ARM64 — OpenBSD ELF AArch64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-openbsd-x64">openbsd-x64</a></td>
+<td>OpenBSD x86-64 — OpenBSD ELF x86-64 hosted puts check</td>
+</tr>
+<tr>
+<td><a href="Example-rak4631">rak4631</a></td>
+<td>RAKwireless RAK4631 — nRF52840 + SX1262 915 MHz LoRa init &amp; TX</td>
+</tr>
+<tr>
+<td><a href="Example-recomputer-j4012">recomputer-j4012</a></td>
+<td>reComputer J4012 Classic — Jetson Orin NX 16GB, 100 TOPS JetPack 5.x check</td>
+</tr>
+<tr>
+<td><a href="Example-recomputer-j4012-super">recomputer-j4012-super</a></td>
+<td>reComputer J4012 Super — Jetson Orin NX 16GB, 157 TOPS MAXN 40W check</td>
+</tr>
+<tr>
+<td><a href="Example-rp2040">rp2040</a></td>
+<td>RP2040 / Raspberry Pi Pico — Pico onboard LED (GPIO 25) blink</td>
+</tr>
+<tr>
+<td><a href="Example-rp2350-geek">rp2350-geek</a></td>
+<td>Waveshare RP2350 GEEK — RP2350 GEEK 1.14" LCD backlight GPIO 25 pulse</td>
+</tr>
+<tr>
+<td><a href="Example-rp2350-matrix">rp2350-matrix</a></td>
+<td>RP2350 Matrix — RP2350 8x8 RGB Matrix Dout pin (GPIO 25) pulse</td>
+</tr>
+<tr>
+<td><a href="Example-rp2350b-plus-w">rp2350b-plus-w</a></td>
+<td>Waveshare RP2350B-Plus-W — RP2350B-Plus-W Wi-Fi/BT GPIO 25 blink</td>
+</tr>
+<tr>
+<td><a href="Example-rpi-arm64">rpi-arm64</a></td>
+<td>Raspberry Pi ARM64 — Pi 3 / 4 / 5 / CM4 / CM5 AArch64 + CAN-Bus(FD) HAT check</td>
+</tr>
+<tr>
+<td><a href="Example-rpi-armv6">rpi-armv6</a></td>
+<td>Raspberry Pi ARMv6 — Pi 1 / Zero / Zero W ARMv6 32-bit Linux check</td>
+</tr>
+<tr>
+<td><a href="Example-rpi-armv7">rpi-armv7</a></td>
+<td>Raspberry Pi ARMv7 — Pi 2 / 3 / 4 / Zero 2 W ARMv7 32-bit Linux check</td>
+</tr>
+<tr>
+<td><a href="Example-sensecap-m4-square">sensecap-m4-square</a></td>
+<td>SenseCAP M4 Square — LoRaWAN x86-64 edge gateway EU/US channel math</td>
+</tr>
+<tr>
+<td><a href="Example-sensecap-multi">sensecap-multi</a></td>
+<td>SenseCAP Multi — ARM64 PoE multi-server LoRaWAN gateway check</td>
+</tr>
+<tr>
+<td><a href="Example-teensy2pp">teensy2pp</a></td>
+<td>Teensy 2.0++ — AT90USB1286 onboard D6 LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-teensy41">teensy41</a></td>
+<td>Teensy 4.1 — i.MX RT1062 @ 600 MHz pin 13 onboard LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-thinknode-m2">thinknode-m2</a></td>
+<td>ThinkNode M2 LoRa — ThinkNode M2 SX1262 915 MHz LoRa init + I2C OLED</td>
+</tr>
+<tr>
+<td><a href="Example-uno-q-mcu">uno-q-mcu</a></td>
+<td>Arduino UNO Q MCU — STM32U585 PA5 status LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-uno-q-mpu">uno-q-mpu</a></td>
+<td>Arduino UNO Q MPU — Qualcomm QRB2210 Debian ARM64 MPU + Modulino Qwiic note</td>
+</tr>
+<tr>
+<td><a href="Example-uno-r3">uno-r3</a></td>
+<td>Arduino UNO R3 — ATmega328P onboard D13 LED blink</td>
+</tr>
+<tr>
+<td><a href="Example-uno-r4-wifi">uno-r4-wifi</a></td>
+<td>Arduino UNO R4 WiFi — RA4M1 12x8 LED matrix corner frame</td>
+</tr>
+<tr>
+<td><a href="Example-waveshare-s3-epaper">waveshare-s3-epaper</a></td>
+<td>Waveshare S3 1.69" E6 e-Paper — S3 Spectra 6 full-color e-paper init(3) &amp; clear</td>
+</tr>
+<tr>
+<td><a href="Example-waveshare-s3-watch">waveshare-s3-watch</a></td>
+<td>Waveshare S3 2.06" Watch — S3R8 32MB Flash watch GPIO 21 haptic/LED pulse</td>
+</tr>
+<tr>
+<td><a href="Example-windows-arm64">windows-arm64</a></td>
+<td>Windows ARM64 — Win64 ARM64 PE/COFF host check</td>
+</tr>
+<tr>
+<td><a href="Example-windows-x64">windows-x64</a></td>
+<td>Windows x64 — Win64 PE/COFF shadow-space ABI check</td>
+</tr>
+<tr>
+<td><a href="Example-xiao-mg24">xiao-mg24</a></td>
+<td>Seeed XIAO MG24 — EFR32MG24 Cortex-M33 LED pin 0 blink</td>
+</tr>
+<tr>
+<td><a href="Example-xiao-samd21">xiao-samd21</a></td>
+<td>Seeed XIAO SAMD21 — ATSAMD21G18A Cortex-M0+ pin 10 blink</td>
+</tr>
+<tr>
+<td><a href="Example-xteink-x3">xteink-x3</a></td>
+<td>XTEINK X3 eBook Reader — XTEINK X3 ESP32-C3 SPI e-paper clear demo</td>
+</tr>
+<tr>
+<td><a href="Example-zynq-7010">zynq-7010</a></td>
+<td>7010 AD9363 SDR Board — XC7Z010 + AD9363ABCZ RF init @ 2400 MHz + SPI reg write</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
