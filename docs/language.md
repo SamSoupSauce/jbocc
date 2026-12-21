@@ -29,7 +29,7 @@ Compilation validates the entire file before execution. Questions see only earli
 
 ### Natural fragment
 
-Use a period to separate sentences. The final period is optional. In a period-delimited source, newlines are whitespace everywhere except inside a token or after a `#` comment, which ends at the physical newline. End each independent statement with a period, including scope markers. For example, `mi citka ti. xu mi citka ti.` produces `yes`. Decimal points, leading dots in names and the Lojban separator `.i` are preserved. Separate a number from the next numeric statement with a space after the period, as in `1. 2.`. Use a separate full stop before a dotted call, as in `x = 2. .square(x).`
+Use a period to separate sentences. The final period is optional. In a period-delimited source, newlines are whitespace everywhere except inside a token or after a `#` comment, which ends at the physical newline. Any uninterrupted run of whitespace (space, tab, newline, or any combination of those) separates keywords and tokens, as long as there is at least one. End each independent statement with a period, including scope markers. For example, `mi citka ti. xu mi citka ti.` produces `yes`. Decimal points, leading dots in names and the Lojban separator `.i` are preserved. Separate a number from the next numeric statement with a space after the period, as in `1. 2.`. Use a separate full stop before a dotted call, as in `x = 2. .square(x).`
 
 For compatibility, sources without any full-stop separators use the original newline-separated syntax. Natural sentences can still use whitespace-delimited `.i`.
 
