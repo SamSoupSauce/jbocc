@@ -995,6 +995,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#c-library-binding-bind-c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C Library Binding (--bind-c)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lexical-fact-scopes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1439,6 +1450,13 @@ fanmo fancu.</code></pre></div>
     return .planks.
 end function.</code></pre></div>
 
+<h2 id="c-library-binding-bind-c">C Library Binding (<code>--bind-c</code>)<a class="headerlink" href="#c-library-binding-bind-c" title="Permanent link">&para;</a></h2>
+<p>Use <code>jbocc --bind-c header.h [impl.c ...] -o prefix</code> to parse a C header and emit:</p>
+<ul>
+<li><strong><code>prefix.jbo</code></strong> — a Lojban package wrapper (<code>girzu .c .&lt;name&gt;.</code>) with typed <code>fancu</code> declarations (and <code>stura</code> definitions when <code>libclang</code> is enabled).</li>
+<li><strong><code>prefix.a</code></strong> — a linkable static archive compiled from the supplied <code>.c</code> sources via <code>JBOCC_CC</code> (<code>cc</code> default) and <code>ar</code>.</li>
+</ul>
+<p>CMake automatically detects <code>libclang</code> (<code>clang-c/Index.h</code> + <code>libclang</code>) and enables <code>JBOCC_HAS_LIBCLANG=1</code> for full AST parsing; when <code>libclang</code> is absent, a built-in C prototype parser handles standard declarations.</p>
 <h2 id="lexical-fact-scopes">Lexical fact scopes<a class="headerlink" href="#lexical-fact-scopes" title="Permanent link">&para;</a></h2>
 <p>Run <code>jbocc --run examples/scope/scope.jbo</code> or inspect the compiled program with <code>jbocc -S -o - examples/scope/scope.jbo</code>. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.</p>
 <p>Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. Math bindings and function definitions also follow these blocks.</p>
