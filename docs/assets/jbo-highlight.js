@@ -242,6 +242,8 @@
     el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types)).join("\n");
   }
 
+const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
+
   function applyLanguage(code) {
     try { localStorage.setItem(STORAGE_KEY, code); } catch (_) {}
     document.querySelectorAll(".jbo-il-select").forEach((sel) => {
@@ -249,7 +251,7 @@
     });
     const prom = code === "jbo" ? Promise.resolve(null) : loadLangJson(code);
     prom.then((langData) => {
-      document.querySelectorAll("code.language-jbo, pre.jbo code").forEach((el) => {
+      document.querySelectorAll(JBO_CODE_SELECTOR).forEach((el) => {
         renderCodeEl(el, langData);
       });
     });
@@ -287,7 +289,7 @@
   }
 
   function run() {
-    const els = document.querySelectorAll("code.language-jbo, pre.jbo code");
+    const els = document.querySelectorAll(JBO_CODE_SELECTOR);
     if (!els.length) return;
     let saved = "jbo";
     try { saved = localStorage.getItem(STORAGE_KEY) || "jbo"; } catch (_) {}
