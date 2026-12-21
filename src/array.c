@@ -1,4 +1,6 @@
 #include "array.h"
+#include "arena.h"
+#include "struct.h"
 #include "compiler.h"
 #include "types.h"
 #include <ctype.h>
@@ -26,6 +28,7 @@ typedef struct {
     int is_map;
     size_t len;
     size_t cap;
+    uint64_t ptr;
     double *nums;
     char (*strs)[MAX_ARRAY_STR];
     ListItem *items;
@@ -49,6 +52,110 @@ int array_get_type(const char *name) {
 size_t array_get_len(const char *name) {
     int id = find_array(name);
     return id < 0 ? 0 : arrays[id].len;
+}
+size_t array_get_cap(const char *name) {
+    int id = find_array(name);
+    return id < 0 ? 0 : arena_cap(arrays[id].ptr) / 8;
+}
+uint64_t array_get_ptr(const char *name) {
+    int id = find_array(name);
+    return id < 0 ? 0 : arrays[id].ptr;
+}
+
+static size_t elem_byte_size(int elem_kind) {
+    switch (elem_kind) {
+    case TY_I8: case TY_U8: case TY_BOOL: return 1;
+    case TY_I16: case TY_U16: return 2;
+    case TY_I32: case TY_U32: case TY_F32: return 4;
+    default: return 8;
+    }
+}
+
+static int ensure_backing(Array *a, size_t new_cap) {
+    if (a->is_list || a->is_map) return 1;
+    if (new_cap == 0) return 1;
+    if (a->type == ARR_STR) {
+        char (*nstrs)[MAX_ARRAY_STR] = realloc(a->strs, new_cap * sizeof *a->strs);
+        if (!nstrs) return 0;
+        if (new_cap > a->cap) memset(nstrs + a->cap, 0, (new_cap - a->cap) * sizeof *a->strs);
+        a->strs = nstrs;
+    } else if (a->elem_kind >= TY_STRUCT_BASE) {
+        /* Struct elements tracked in arena slots */
+    } else {
+        double *nnums = realloc(a->nums, new_cap * sizeof *a->nums);
+        if (!nnums) return 0;
+        if (new_cap > a->cap) memset(nnums + a->cap, 0, (new_cap - a->cap) * sizeof *a->nums);
+        a->nums = nnums;
+    }
+    a->cap = new_cap;
+    return 1;
+}
+
+const char *array_sized_method(const char *name, const char *method,
+                               const double *args, size_t nargs,
+                               double *out_num, int *out_kind) {
+    int id = find_array(name);
+    if (id < 0) return "undefined array";
+    Array *a = &arrays[id];
+    size_t esz = elem_byte_size(a->elem_kind);
+    if (!a->ptr) a->ptr = arena_alloc(a->len * esz, (a->cap ? a->cap : 4) * esz);
+    if (!strcmp(method, ".len")) {
+        if (nargs != 0) return ".len() takes no arguments";
+        *out_num = (double)a->len;
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".cap")) {
+        if (nargs != 0) return ".cap() takes no arguments";
+        *out_num = (double)(arena_cap(a->ptr) / esz);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".ptr")) {
+        if (nargs != 0) return ".ptr() takes no arguments";
+        *out_num = (double)a->ptr;
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".reserve")) {
+        if (nargs != 1) return ".reserve(cap) expects 1 argument";
+        if (!isfinite(args[0]) || args[0] < 0 || args[0] > MAX_ARRAY_LEN)
+            return "array reserve capacity out of range (0..4096)";
+        size_t req = (size_t)args[0];
+        if (!arena_reserve(a->ptr, req * esz)) return "out of memory reserving array";
+        if (req > a->cap && !ensure_backing(a, req)) return "out of memory reserving array";
+        *out_num = (double)(arena_cap(a->ptr) / esz);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".resize") || !strcmp(method, ".zmadu")) {
+        if (nargs != 1) return ".resize(len) expects 1 argument";
+        if (!isfinite(args[0]) || args[0] < 0 || args[0] > MAX_ARRAY_LEN || trunc(args[0]) != args[0])
+            return "array resize length must be integer 0..4096";
+        size_t nlen = (size_t)args[0];
+        if (!arena_realloc(a->ptr, nlen * esz, nlen * esz)) return "out of memory resizing array";
+        if (nlen > a->cap && !ensure_backing(a, nlen)) return "out of memory resizing array";
+        a->len = nlen;
+        *out_num = (double)a->len;
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".grow") || !strcmp(method, ".jmina")) {
+        if (nargs != 1) return ".grow(delta) expects 1 argument";
+        if (!isfinite(args[0]) || trunc(args[0]) != args[0])
+            return "array grow delta must be an integer";
+        long long next = (long long)a->len + (long long)args[0];
+        if (next < 0) next = 0;
+        if (next > MAX_ARRAY_LEN) return "array length exceeds 4096";
+        size_t nlen = (size_t)next;
+        if (!arena_realloc(a->ptr, nlen * esz, nlen * esz)) return "out of memory growing array";
+        if (nlen > a->cap && !ensure_backing(a, nlen)) return "out of memory growing array";
+        a->len = nlen;
+        *out_num = (double)a->len;
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    return "unknown array method";
 }
 
 static int parse_type_word(const char *w, int *out_kind) {
@@ -190,8 +297,16 @@ const char *array_decl(const char *line, size_t depth) {
     }
 
     int elem_kind = TY_F64;
-    int type = parse_type_word(toks[type_idx], &elem_kind);
-    if (type < 0) return "unknown array element type (use i8..i64, u8..u64, f32, f64, namcu, lerfu or jetnu)";
+    int type = -1;
+    if (toks[type_idx][0] == '.') {
+        int sdef = struct_find_def_by_raw(toks[type_idx]);
+        if (sdef < 0) return "undefined struct type for array elements";
+        elem_kind = TY_STRUCT_BASE + sdef;
+        type = ARR_NUM;
+    } else {
+        type = parse_type_word(toks[type_idx], &elem_kind);
+    }
+    if (type < 0) return "unknown array element type (use i8..i64, u8..u64, f32, f64, namcu, .lerfu, .struct or jetnu)";
 
     Array *a = &arrays[narrays++];
     strcpy(a->name, name);
@@ -201,11 +316,12 @@ const char *array_decl(const char *line, size_t depth) {
     a->is_map = 0;
     a->len = count_elems;
     a->cap = count_elems;
+    a->ptr = arena_alloc(count_elems * elem_byte_size(elem_kind), (count_elems ? count_elems : 4) * elem_byte_size(elem_kind));
     a->nums = NULL;
     a->strs = NULL;
     a->items = NULL;
     a->entries = NULL;
-    if (count_elems) {
+    if (count_elems && elem_kind < TY_STRUCT_BASE) {
         if (type == ARR_STR) {
             a->strs = calloc(count_elems, sizeof *a->strs);
             if (!a->strs) return "out of memory allocating string array";

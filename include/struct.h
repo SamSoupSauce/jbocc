@@ -5,6 +5,7 @@
 
 enum { TY_STRUCT_BASE = 100 };
 
+void struct_init(void);
 int in_struct(void);
 int struct_is_stmt(const char *line);
 const char *struct_stmt(const char *line, size_t depth);
@@ -13,6 +14,11 @@ const char *struct_get_field(const char *inst, const char *field,
 
 int struct_find_def_by_raw(const char *raw_dotted);
 int struct_inst_def(const char *inst_name);
+int struct_is_lerfu(const char *inst_name);
+int struct_lerfu_def_id(void);
+const char *struct_lerfu_method(const char *inst_name, const char *method,
+                                const double *args, size_t nargs,
+                                double *out_num, int *out_kind);
 int struct_get_templates(int def_id, const int **out, size_t *count);
 const char *struct_bind_alias(const char *alias_name, const char *target_inst);
 void struct_unbind_alias(const char *alias_name);

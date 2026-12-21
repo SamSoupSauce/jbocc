@@ -1,4 +1,5 @@
 #include "struct.h"
+#include "arena.h"
 #include "package.h"
 #include "compiler.h"
 #include "types.h"
@@ -52,6 +53,32 @@ static size_t ninsts;
 static StructAlias aliases[MAX_ALIASES];
 static size_t naliases;
 
+static int lerfu_def_id = -1;
+static int structs_initialized = 0;
+
+void struct_init(void) {
+    if (structs_initialized) return;
+    structs_initialized = 1;
+    if (ndefs < MAX_STRUCTS) {
+        StructDef *d = &defs[ndefs];
+        lerfu_def_id = (int)ndefs++;
+        strcpy(d->name, ".lerfu");
+        d->nfields = 3;
+        d->ntemplates = 0;
+        strcpy(d->fields[0].name, "ptr");
+        d->fields[0].kind = TY_U64;
+        strcpy(d->fields[1].name, "len");
+        d->fields[1].kind = TY_U64;
+        strcpy(d->fields[2].name, "cap");
+        d->fields[2].kind = TY_U64;
+    }
+}
+
+int struct_lerfu_def_id(void) {
+    struct_init();
+    return lerfu_def_id;
+}
+
 int in_struct(void) { return pending_struct != NULL; }
 
 static int is_ident(const char *s) {
@@ -85,6 +112,7 @@ static int normalize_dotted(const char *raw, char *out, size_t cap) {
 }
 
 static int find_def(const char *name) {
+    struct_init();
     for (size_t i = 0; i < ndefs; ++i)
         if (!strcmp(defs[i].name, name)) return (int)i;
     return -1;
@@ -186,6 +214,95 @@ int struct_inst_def(const char *inst_name) {
     return iid < 0 ? -1 : insts[iid].def_id;
 }
 
+int struct_is_lerfu(const char *inst_name) {
+    struct_init();
+    int iid = find_inst(inst_name);
+    return iid >= 0 && insts[iid].def_id == lerfu_def_id;
+}
+
+static void sync_lerfu_fields(StructInst *si, uint64_t ptr) {
+    si->nums[0] = (double)ptr;
+    si->nums[1] = (double)arena_len(ptr);
+    si->nums[2] = (double)arena_cap(ptr);
+}
+
+const char *struct_lerfu_method(const char *inst_name, const char *method,
+                                const double *args, size_t nargs,
+                                double *out_num, int *out_kind) {
+    struct_init();
+    int iid = find_inst(inst_name);
+    if (iid < 0) return "undefined .lerfu instance";
+    StructInst *si = &insts[iid];
+    if (si->def_id != lerfu_def_id) return "instance is not a .lerfu string struct";
+    uint64_t ptr = (uint64_t)si->nums[0];
+    if (!ptr) {
+        ptr = arena_alloc(0, 16);
+        if (!ptr) return "out of memory allocating .lerfu buffer";
+        sync_lerfu_fields(si, ptr);
+    }
+    if (!strcmp(method, ".len")) {
+        if (nargs != 0) return ".len() takes no arguments";
+        *out_num = (double)arena_len(ptr);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".cap")) {
+        if (nargs != 0) return ".cap() takes no arguments";
+        *out_num = (double)arena_cap(ptr);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".ptr")) {
+        if (nargs != 0) return ".ptr() takes no arguments";
+        *out_num = (double)ptr;
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".reserve")) {
+        if (nargs != 1) return ".reserve(cap) expects 1 argument";
+        if (!isfinite(args[0]) || args[0] < 0 || args[0] > 65536)
+            return ".lerfu reserve capacity out of range (0..65536)";
+        if (!arena_reserve(ptr, (size_t)args[0])) return "out of memory reserving .lerfu buffer";
+        sync_lerfu_fields(si, ptr);
+        *out_num = (double)arena_cap(ptr);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".resize") || !strcmp(method, ".zmadu")) {
+        if (nargs != 1) return ".resize(len) expects 1 argument";
+        if (!isfinite(args[0]) || args[0] < 0 || args[0] > 65536 || trunc(args[0]) != args[0])
+            return ".lerfu resize length must be integer 0..65536";
+        size_t nlen = (size_t)args[0];
+        if (!arena_realloc(ptr, nlen, nlen)) return "out of memory resizing .lerfu buffer";
+        sync_lerfu_fields(si, ptr);
+        *out_num = (double)arena_len(ptr);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".grow") || !strcmp(method, ".jmina")) {
+        if (nargs != 1) return ".grow(delta) expects 1 argument";
+        if (!isfinite(args[0]) || trunc(args[0]) != args[0])
+            return ".lerfu grow delta must be an integer";
+        if (!arena_grow(ptr, (int64_t)args[0], 1)) return "out of memory growing .lerfu buffer";
+        sync_lerfu_fields(si, ptr);
+        *out_num = (double)arena_len(ptr);
+        *out_kind = TY_U64;
+        return NULL;
+    }
+    if (!strcmp(method, ".at")) {
+        if (nargs != 1) return ".at(idx) expects 1 argument";
+        if (!isfinite(args[0]) || args[0] < 0 || trunc(args[0]) != args[0])
+            return ".lerfu index must be a non-negative integer";
+        size_t idx = (size_t)args[0];
+        if (idx >= arena_len(ptr)) return ".lerfu index out of bounds";
+        uint8_t *raw = arena_raw(ptr, NULL);
+        *out_num = (double)raw[idx];
+        *out_kind = TY_U8;
+        return NULL;
+    }
+    return "unknown .lerfu method";
+}
+
 int struct_get_templates(int def_id, const int **out, size_t *count) {
     if (def_id < 0 || (size_t)def_id >= ndefs) return 0;
     *out = defs[def_id].templates;
@@ -262,6 +379,7 @@ const char *struct_get_field(const char *inst_name, const char *field_name,
 }
 
 int struct_is_stmt(const char *line) {
+    struct_init();
     if (pending_struct) return 1;
     if (!strcmp(line, "fanmo stura")) return 1;
     if (!strncmp(line, "stura", 5) && (!line[5] || isspace((unsigned char)line[5]))) return 1;
@@ -269,6 +387,22 @@ int struct_is_stmt(const char *line) {
         const char *p = line + 6;
         while (isspace((unsigned char)*p)) ++p;
         if (*p == '.') return 1;
+    }
+    /* Check standalone .lerfu instance print or assignment: s. / s = "hello" / s = lu hello li'u */
+    {
+        const char *s = line;
+        while (isspace((unsigned char)*s)) ++s;
+        size_t nl = 0;
+        while (isalnum((unsigned char)s[nl]) || s[nl] == '_') ++nl;
+        if (nl > 0 && nl < 64) {
+            char iname[64];
+            memcpy(iname, s, nl); iname[nl] = 0;
+            if (struct_is_lerfu(iname)) {
+                const char *r = s + nl;
+                while (isspace((unsigned char)*r)) ++r;
+                if (!*r || (*r == '=' && r[1] != '=')) return 1;
+            }
+        }
     }
     char inst[64], field[64];
     const char *rest = NULL;
@@ -303,9 +437,18 @@ const char *struct_stmt(const char *line, size_t depth) {
         if (tl >= sizeof tname) return "field type name too long";
         strcpy(tname, colon + 1);
         trim_inplace(tname);
-        int kind = type_parse(tname);
-        if (kind < 0 || kind == TY_VOID)
-            return "invalid struct field type (use i8..i64, u8..u64, f32, f64, namcu, jetnu or lerfu)";
+        int kind = -1;
+        if (tname[0] == '.') {
+            int sdef = struct_find_def_by_raw(tname);
+            if (sdef < 0) return "undefined struct field type";
+            kind = TY_STRUCT_BASE + sdef;
+        } else {
+            kind = type_parse(tname);
+            if (kind == TY_STR)
+                return "lerfu is now the predefined struct .lerfu (use .lerfu instead of scalar lerfu)";
+            if (kind < 0 || kind == TY_VOID)
+                return "invalid struct field type (use i8..i64, u8..u64, f32, f64, namcu, jetnu or .struct)";
+        }
         StructField *f = &pending_struct->fields[pending_struct->nfields++];
         strcpy(f->name, fname);
         f->kind = kind;
@@ -428,7 +571,56 @@ const char *struct_stmt(const char *line, size_t depth) {
         memset(si, 0, sizeof *si);
         strcpy(si->name, iname);
         si->def_id = did;
+        if (did == lerfu_def_id) {
+            uint64_t ptr = arena_alloc(0, 16);
+            if (!ptr) return "out of memory allocating .lerfu buffer";
+            sync_lerfu_fields(si, ptr);
+        }
         return NULL;
+    }
+    /* Handle direct .lerfu instance assignment or print */
+    {
+        const char *s = line;
+        while (isspace((unsigned char)*s)) ++s;
+        size_t nl = 0;
+        while (isalnum((unsigned char)s[nl]) || s[nl] == '_') ++nl;
+        if (nl > 0 && nl < 64) {
+            char iname[64];
+            memcpy(iname, s, nl); iname[nl] = 0;
+            if (struct_is_lerfu(iname)) {
+                const char *r = s + nl;
+                while (isspace((unsigned char)*r)) ++r;
+                int iid = find_inst(iname);
+                StructInst *si = &insts[iid];
+                uint64_t ptr = (uint64_t)si->nums[0];
+                if (!*r) {
+                    size_t slen = arena_len(ptr);
+                    uint8_t *raw = arena_raw(ptr, NULL);
+                    char out[MAX_FIELD_STR];
+                    if (slen >= sizeof out) slen = sizeof out - 1;
+                    if (raw && slen) memcpy(out, raw, slen);
+                    out[slen] = 0;
+                    return emit_print(out) ? NULL : "too many statements";
+                }
+                if (*r == '=' && r[1] != '=') {
+                    char vbuf[1025];
+                    if (strlen(r + 1) >= sizeof vbuf) return ".lerfu value too long";
+                    strcpy(vbuf, r + 1);
+                    trim_inplace(vbuf);
+                    char sbuf[MAX_FIELD_STR];
+                    int quoted = parse_quoted(vbuf, sbuf, sizeof sbuf);
+                    if (quoted < 0) return ".lerfu string exceeds 127 characters";
+                    if (!quoted) return "type mismatch: .lerfu requires a quoted string";
+                    size_t slen = strlen(sbuf);
+                    ptr = arena_realloc(ptr, slen, slen < 16 ? 16 : slen);
+                    if (!ptr) return "out of memory resizing .lerfu buffer";
+                    uint8_t *raw = arena_raw(ptr, NULL);
+                    if (slen) memcpy(raw, sbuf, slen);
+                    sync_lerfu_fields(si, ptr);
+                    return NULL;
+                }
+            }
+        }
     }
     char inst[64], field[64];
     const char *rest = NULL;

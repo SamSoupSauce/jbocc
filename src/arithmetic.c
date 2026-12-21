@@ -883,10 +883,33 @@ static Value call_method(Parser *p, int active, int depth) {
     if (p->token.op != NAME || strcmp(p->name, "fi"))
         return fail(p, "expected fi followed by receiver after method call");
     next(p);
+    /* Built-in sized arena methods on cnino liste arrays: gasnu .grow(4) fi arr */
+    if (p->token.op == NAME && array_exists(p->name) && struct_inst_def(p->name) < 0) {
+        char aname[64];
+        strcpy(aname, p->name);
+        next(p);
+        if (!active || p->error) return number(0);
+        double dargs[MAX_ARGS];
+        for (size_t i = 0; i < n; ++i) dargs[i] = args[i].n;
+        double out_num = 0;
+        int out_kind = TY_U64;
+        const char *err = array_sized_method(aname, mname, dargs, n, &out_num, &out_kind);
+        if (err) return fail(p, err);
+        return typed_val(out_num, out_kind);
+    }
     int nested;
-    Value recv = parse(p, 1, active, depth + 1, &nested);
+    Value recv = parse(p, 14, active, depth + 1, &nested);
     if (!active || p->error) return number(0);
     Function *f = find_method(mname, recv.kind, nfunctions, 0);
+    if (!f && recv.kind == TY_STRUCT_BASE + struct_lerfu_def_id()) {
+        double dargs[MAX_ARGS];
+        for (size_t i = 0; i < n; ++i) dargs[i] = args[i].n;
+        double out_num = 0;
+        int out_kind = TY_U64;
+        const char *err = struct_lerfu_method(recv.inst, mname, dargs, n, &out_num, &out_kind);
+        if (err) return fail(p, err);
+        return typed_val(out_num, out_kind);
+    }
     if (!f) return fail(p, "undefined method for receiver type");
     if (n != f->arity) return fail(p, "method argument count mismatch");
     if (++calls > 65536) return fail(p, "function call budget exceeded");
@@ -1157,7 +1180,7 @@ static const char *define_function(Parser *p) {
     }
     if (p->token.op == CLOSE) return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
     int rtype = -1;
-    if (p->token.op == DOTTED && f->owner_type >= 0) rtype = parse_any_type(p->dotted);
+    if (p->token.op == DOTTED) rtype = parse_any_type(p->dotted);
     else if (p->token.op == NAME) rtype = parse_ret_type(p->name);
     else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) rtype = TY_BOOL;
     if (rtype < 0)

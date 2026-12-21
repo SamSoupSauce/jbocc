@@ -317,6 +317,25 @@ cnino .apple c.   # resolved via pilno
 
 URL-style package paths such as `girzu .github.com/user/repo.` are also accepted by the normalizer. Method names declared with `pe` are attached directly to their receiver type and are not prefixed by `girzu` (the receiver type itself is resolved using the rules above). See [examples/package](../examples/package/README.md).
 
+## Arena-Backed Types & Resizing *(v0.6.0)*
+
+In **v0.6.0**, the type system was redesigned so that **only numbers** (`i8..i64`, `u8..u64`, `f32`, `f64`/`namcu`, plus `u8`-backed `jetnu`) are primitives:
+
+- **Breaking change:** bare scalar `lerfu` is no longer allowed as a `stura` field type. Strings are represented by the **predefined struct `.lerfu`** (fields `ptr: u64`, `len: u64`, `cap: u64`) backed by a compile-time managed memory arena (`src/arena.c`).
+- Every sized type (`.lerfu` strings and `cnino liste` arrays) carries a real byte-addressed arena pointer (starting at `0x10000`) and exposes bolted-on resizing methods callable via `gasnu ... fi <obj>`:
+
+| Method | Kind | Behavior |
+|---|---|---|
+| `.grow(delta)` / `.jmina(delta)` | Incremental | Add/subtract `delta` elements/bytes from `len` (clamped at `0`). |
+| `.resize(new_len)` / `.zmadu(new_len)` | Bulk length | Set `len` directly to `new_len`, reallocating arena capacity as needed. |
+| `.reserve(new_cap)` | Bulk capacity | Pre-allocate arena capacity without changing `len`. |
+| `.len()` | Getter | Returns current `len` (`u64`). |
+| `.cap()` | Getter | Returns current allocated `cap` (`u64`). |
+| `.ptr()` | Getter | Returns real arena byte address (`u64`). |
+| `.at(idx)` | Getter (`.lerfu`) | Returns the `u8` byte at index `idx`. |
+
+Structs are now first-class types in nested struct fields (`pos: .pos`, `name: .lerfu`), array element types (`cnino liste pts vasru 4 .point.`), and all `fancu` return types. See [examples/types](../examples/types/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

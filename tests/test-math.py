@@ -259,4 +259,35 @@ for bad in [
     if not result.returncode or result.stdout:
         sys.exit(f"Expected package error for {bad!r} (rc={result.returncode}, out={result.stdout!r}, err={result.stderr!r})")
     checks += 1
+# v0.6.0: Predefined .lerfu struct, arena pointers, resizing methods, first-class structs
+check(
+    "cnino .lerfu s. s = lu coi li'u. s. "
+    "gasnu .len() fi s. gasnu .at(0) fi s. "
+    "gasnu .reserve(64) fi s. gasnu .cap() fi s. "
+    "gasnu .grow(2) fi s. gasnu .len() fi s. "
+    "gasnu .resize(1) fi s. gasnu .len() fi s. "
+    "gasnu .ptr() fi s > 0.",
+    "coi\n3\n99\n64\n64\n5\n5\n1\n1\ntrue\n",
+)
+check(
+    "cnino liste nums vasru 4 f64. "
+    "gasnu .len() fi nums. "
+    "gasnu .grow(2) fi nums. "
+    "gasnu .resize(10) fi nums. "
+    "gasnu .reserve(32) fi nums. "
+    "gasnu .ptr() fi nums > 0.",
+    "4\n6\n10\n32\ntrue\n",
+)
+check(
+    "stura .pos x: f64. y: f64. fanmo stura. "
+    "stura .ent p: .pos. name: .lerfu. fanmo stura. "
+    "cnino liste swarm vasru 3 .ent. "
+    "gasnu .len() fi swarm. gasnu .grow(5) fi swarm.",
+    "3\n8\n",
+)
+# Breaking change: scalar lerfu rejected in stura fields
+result = subprocess.run([compiler, "--run", "--eval", "stura .bad s: lerfu. fanmo stura."], capture_output=True)
+if not result.returncode or result.stdout:
+    sys.exit("Expected error for scalar lerfu field in stura")
+checks += 1
 print(f"{checks} math and function checks passed")

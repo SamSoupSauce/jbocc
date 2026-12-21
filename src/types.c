@@ -31,6 +31,8 @@ const char *type_name(int kind) {
 }
 
 int type_is_numeric(int kind) { return kind >= TY_I8 && kind <= TY_F64; }
+/* Only numbers (and u8-backed boolean jetnu) are primitives; strings are stura .lerfu. */
+int type_is_primitive(int kind) { return kind >= TY_I8 && kind <= TY_BOOL; }
 int type_is_int(int kind) { return kind >= TY_I8 && kind <= TY_U64; }
 int type_is_signed(int kind) { return kind >= TY_I8 && kind <= TY_I64; }
 

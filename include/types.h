@@ -21,6 +21,7 @@ typedef enum {
 int type_parse(const char *word);
 const char *type_name(int kind);
 int type_is_numeric(int kind);
+int type_is_primitive(int kind);
 int type_is_int(int kind);
 int type_is_signed(int kind);
 const char *type_check_and_cast(int kind, double in, int in_bool, double *out);

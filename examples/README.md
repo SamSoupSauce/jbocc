@@ -22,6 +22,7 @@ Each subfolder contains an example `.jbo` program, a `Makefile`, and its support
 | [struct](struct/README.md) | Named structs with dotted names (`stura .name ... fanmo stura`) and typed fields | All |
 | [methods](methods/README.md) | Type methods (`pe <type>`) and calls (`gasnu .m(...) fi <obj>`) with `sevzi` and `vasru` inheritance | All |
 | [package](package/README.md) | Package namespaces (`girzu`), global reset (`girzu .`), and imports (`pilno`) | All |
+| [types](types/README.md) | v0.6.0 arena-backed `.lerfu` string struct, resizing methods, and first-class structs | All |
 | [blink](blink/README.md) | Bare-metal ESP32 / C3 / C5 / C6 / S3 / RP2040 / XIAO MG24 / UNO R3 & R4 / Zynq-7010 LED blink loop | All MCU targets |
 | [cam](cam/README.md) | Bare-metal ESP32-S3 OV2640 camera capture (configurable pins, LCD_CAM + GDMA + PGM UART0) | `esp32-s3*` |
 | [cam-ov3660](cam-ov3660/README.md) | ESP32-S3-N16R8 OV3660 camera (16-bit SCCB) + external antenna switch | `esp32-s3-n16r8` |

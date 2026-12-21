@@ -2,6 +2,7 @@
 #define LOJBAN_ARRAY_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 enum ArrayType { ARR_NUM = 0, ARR_STR = 1, ARR_BOOL = 2 };
 
@@ -10,6 +11,11 @@ enum { MAX_ARRAYS = 128, MAX_ARRAY_LEN = 4096, MAX_ARRAY_STR = 128 };
 int array_exists(const char *name);
 int array_get_type(const char *name);
 size_t array_get_len(const char *name);
+uint64_t array_get_ptr(const char *name);
+size_t array_get_cap(const char *name);
+const char *array_sized_method(const char *name, const char *method,
+                               const double *args, size_t nargs,
+                               double *out_num, int *out_kind);
 const char *array_decl(const char *line, size_t depth);
 const char *array_assign(const char *name, const char *idx_expr, const char *val_expr, size_t depth);
 const char *array_read(const char *name, const char *idx_expr, size_t depth,
