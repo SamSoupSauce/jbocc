@@ -108,7 +108,7 @@ def main():
         index_entries.sort(key=lambda e: (0 if e["code"] == "jbo" else 1, e["code"]))
         (lang_out / "index.json").write_text(json.dumps(index_entries, indent=2) + "\n", encoding="utf-8")
 
-    wiki_mds = sorted(WIKI_SRC.glob("*.md"))
+    wiki_mds = sorted(WIKI_SRC.rglob("*.md"))
     known_pages = set()
     example_names = set()
     for p in wiki_mds:
