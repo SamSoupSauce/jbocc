@@ -24,6 +24,8 @@ typedef struct MemEntry {
     int type_id;                              /* owning TypeMemTable id */
     int ref_count;                            /* reference count */
     int alive;                                /* 1 while allocated, 0 after free */
+    int from_c;                               /* hidden flag: 1 if originated from C */
+    int gc_enabled;                           /* 1 = auto-GC (default), 0 = no auto-GC */
     int marking;                              /* cycle guard for recursive GC */
     struct MemEntry *children[JBO_MAX_MEM_CHILDREN];
     size_t nchildren;
@@ -64,6 +66,7 @@ void jbo_retain(MemEntry *e);
 size_t jbo_release(MemEntry *e);
 size_t jbo_free(MemEntry *e);
 void jbo_add_child(MemEntry *parent, MemEntry *child);
+void jbo_set_gc_flags(MemEntry *e, int from_c, int gc_enabled);
 MemEntry *jbo_find_by_ptr(uintptr_t addr);
 size_t jbo_gc_collect(int type_id);
 size_t jbo_type_live_count(int type_id);

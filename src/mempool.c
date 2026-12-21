@@ -59,6 +59,8 @@ MemEntry *jbo_calloc(int type_id, size_t count, size_t elem_size) {
     e->type_id = type_id;
     e->ref_count = 1;
     e->alive = 1;
+    e->from_c = 0;
+    e->gc_enabled = 1;
     e->marking = 0;
     e->nchildren = 0;
 
@@ -114,6 +116,12 @@ void jbo_retain(MemEntry *e) {
     if (e && e->alive) e->ref_count++;
 }
 
+void jbo_set_gc_flags(MemEntry *e, int from_c, int gc_enabled) {
+    if (!e || !e->alive) return;
+    e->from_c = from_c ? 1 : 0;
+    e->gc_enabled = (from_c ? 0 : (gc_enabled ? 1 : 0));
+}
+
 void jbo_add_child(MemEntry *parent, MemEntry *child) {
     if (!parent || !child || !parent->alive || !child->alive) return;
     if (parent == child) return;
@@ -137,7 +145,8 @@ static size_t free_recursive(MemEntry *e) {
         e->children[i] = NULL;
         if (ch && ch->alive) {
             if (ch->ref_count > 0) ch->ref_count--;
-            if (ch->ref_count <= 0) freed += free_recursive(ch);
+            if (ch->ref_count <= 0 && !ch->from_c && ch->gc_enabled)
+                freed += free_recursive(ch);
         }
     }
 
@@ -180,7 +189,7 @@ size_t jbo_free(MemEntry *e) {
 size_t jbo_release(MemEntry *e) {
     if (!e || !e->alive) return 0;
     if (e->ref_count > 0) e->ref_count--;
-    if (e->ref_count <= 0) return free_recursive(e);
+    if (e->ref_count <= 0 && !e->from_c && e->gc_enabled) return free_recursive(e);
     return 0;
 }
 
@@ -201,6 +210,7 @@ size_t jbo_gc_collect(int type_id) {
         for (size_t i = 0; i < entry_cursor; ++i) {
             MemEntry *e = &entry_storage[i];
             if (!e->alive) continue;
+            if (e->from_c || !e->gc_enabled) continue;
             if (type_id >= 0 && e->type_id != type_id) continue;
             if (e->ref_count <= 0) {
                 swept += free_recursive(e);

@@ -37,6 +37,8 @@ typedef struct {
     int def_id;
     int ref_count;    /* live handle references to this owning instance */
     int alive;        /* 1 while allocated, 0 after release/sweep */
+    int from_c;       /* hidden flag: 1 if instance originated from C */
+    int gc_enabled;   /* 1 = auto-GC (default), 0 = no auto-GC */
     int scope_level;  /* owning tu'e/tu'u scope depth */
     int target_id;    /* -1 if owning storage, else target StructInst index */
     MemEntry *mem;    /* real heap MemEntry in def's TypeMemTable */
@@ -462,11 +464,16 @@ const char *struct_bind_lerfu_ptr(const char *lhs_name, unsigned long long ptr, 
         si->def_id = lerfu_def_id;
         si->ref_count = 1;
         si->alive = 1;
+        si->from_c = 1;
+        si->gc_enabled = 0;
         si->scope_level = (int)depth;
         si->target_id = -1;
     }
     sync_lerfu_fields(si, (uint64_t)ptr);
     si->nums[0] = (double)(uint64_t)ptr;
+    si->from_c = 1;
+    si->gc_enabled = 0;
+    if (si->mem) jbo_set_gc_flags(si->mem, 1, 0);
     return NULL;
 }
 
@@ -483,6 +490,7 @@ size_t struct_clean_def(int def_id) {
     for (size_t i = 0; i < ninsts; ++i) {
         StructInst *si = &insts[i];
         if (!si->alive || si->target_id >= 0) continue;
+        if (si->from_c || !si->gc_enabled) continue;
         if (def_id >= 0 && si->def_id != def_id) continue;
         if (si->ref_count <= 0) {
             if (si->def_id == lerfu_def_id) {
@@ -808,12 +816,36 @@ const char *struct_stmt(const char *line, size_t depth) {
         return first_field ? struct_stmt(first_field, depth) : NULL;
     }
     if (!strncmp(line, "cnino ", 6)) {
-        /* Syntax: cnino .dotted .name <instance_name> */
+        /* Syntax: cnino .dotted .name <instance_name> [.garbage .collectible <bool>] */
         const char *p = line + 6;
         while (isspace((unsigned char)*p)) ++p;
         if (*p != '.') return "expected dotted struct type after cnino";
-        /* Extract dotted segments up to the trailing identifier (instance name). */
+        int gc_enabled = 1;
+        char decl_buf[256];
+        const char *gc_pos = strstr(p, ".garbage .collectible");
         const char *last_tok = line + strlen(line);
+        if (gc_pos) {
+            size_t head_len = (size_t)(gc_pos - p);
+            if (head_len >= sizeof decl_buf) return "struct declaration too long";
+            memcpy(decl_buf, p, head_len);
+            decl_buf[head_len] = 0;
+            trim_inplace(decl_buf);
+            const char *gp = gc_pos + strlen(".garbage .collectible");
+            while (isspace((unsigned char)*gp) || *gp == '=' || *gp == ':') ++gp;
+            if (!strncmp(gp, "du", 2) && isspace((unsigned char)gp[2])) {
+                gp += 2;
+                while (isspace((unsigned char)*gp)) ++gp;
+            }
+            if (!strncmp(gp, "false", 5) || !strncmp(gp, "jitfa", 5) || !strncmp(gp, "no", 2) || *gp == '0')
+                gc_enabled = 0;
+            else if (!strncmp(gp, "true", 4) || !strncmp(gp, "jetnu", 5) || !strncmp(gp, "go'i", 4) || !strncmp(gp, "yes", 3) || *gp == '1')
+                gc_enabled = 1;
+            else
+                return "expected bool (true/false) for .garbage .collectible";
+            p = decl_buf;
+            last_tok = decl_buf + strlen(decl_buf);
+        }
+        /* Extract dotted segments up to the trailing identifier (instance name). */
         while (last_tok > p && isspace((unsigned char)last_tok[-1])) --last_tok;
         const char *inst_start = last_tok;
         while (inst_start > p && !isspace((unsigned char)inst_start[-1])) --inst_start;
@@ -838,16 +870,22 @@ const char *struct_stmt(const char *line, size_t depth) {
         si->def_id = did;
         si->ref_count = 1;
         si->alive = 1;
+        si->from_c = 0;
+        si->gc_enabled = gc_enabled;
         si->scope_level = (int)depth;
         si->target_id = -1;
         si->mem = jbo_calloc(TY_STRUCT_BASE + did, 1, sizeof si->nums);
         if (!si->mem) return "out of memory allocating struct in global memory pool";
+        jbo_set_gc_flags(si->mem, 0, gc_enabled);
         if (did == lerfu_def_id) {
             uint64_t ptr = arena_alloc(0, 16);
             if (!ptr) return "out of memory allocating .lerfu buffer";
             sync_lerfu_fields(si, ptr);
             MemEntry *buf = jbo_find_by_ptr((uintptr_t)ptr);
-            if (buf) jbo_add_child(si->mem, buf);
+            if (buf) {
+                jbo_set_gc_flags(buf, 0, gc_enabled);
+                jbo_add_child(si->mem, buf);
+            }
         }
         return NULL;
     }

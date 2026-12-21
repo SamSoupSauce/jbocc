@@ -643,4 +643,32 @@ r_ok = subprocess.run(
 if r_ok.returncode or r_ok.stdout != "16\n":
     sys.exit(f"Expected --max-memory 256 to succeed, got rc={r_ok.returncode} out={r_ok.stdout!r} err={r_ok.stderr!r}")
 checks += 1
+# .garbage .collectible bool constructor flag & hidden from_c protection
+check(
+    "stura .item\n"
+    "v: f64.\n"
+    "fanmo stura.\n"
+    "cnino .item pinned .garbage .collectible false.\n"
+    "cnino .item auto_gc .garbage .collectible true.\n"
+    "cnino .item keeper.\n"
+    "judri .pinned du judri .keeper.\n"
+    "judri .auto_gc du judri .keeper.\n"
+    "gasnu .clean fi .item.\n",
+    "1\n",
+)
+# Hidden from_c flag protects C-originated .lerfu pointers from auto-GC
+check(
+    "cnino .lerfu base.\n"
+    'base = "hi".\n'
+    "fancu .cptr sepi jalge u64 gasnu\n"
+    "xruti gasnu .ptr fi base.\n"
+    "fanmo fancu.\n"
+    "judri .cstr du .cptr().\n"
+    "tu'e.\n"
+    "cnino .lerfu tmp.\n"
+    "judri .cstr du judri .tmp.\n"
+    "tu'u.\n"
+    "gasnu .clean fi .lerfu.\n",
+    "0\n",
+)
 print(f"{checks} math and function checks passed")
