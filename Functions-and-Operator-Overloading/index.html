@@ -1132,22 +1132,22 @@
 <h1 id="functions-and-operator-overloading">Functions and Operator Overloading<a class="headerlink" href="#functions-and-operator-overloading" title="Permanent link">&para;</a></h1>
 <p><code>jbocc</code> supports user-defined compile-time functions with <code>fancu ... gasnu ... fanmo fancu</code> and operator overloading with <code>pamei ... gasnu ... fanmo pamei</code>. See <a href="../examples/functions/">Example-functions</a> and <a href="../examples/overloading/">Example-overloading</a>.</p>
 <h2 id="function-definitions-fancu">Function Definitions (<code>fancu</code>)<a class="headerlink" href="#function-definitions-fancu" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>fancu .square(x) namcu gasnu
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    xruti x ** 2.
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>fanmo fancu.
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>fancu .sum .of .squares(a, b) namcu gasnu
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    first = .square(a).
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    second = .square(b).
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    xruti first + second.
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>fanmo fancu.
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>.sum .of .squares(3, 4).
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a># 25
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu
+    xruti x ** 2.
+fanmo fancu.
+
+fancu .sum .of .squares(a, b) namcu gasnu
+    first = .square(a).
+    second = .square(b).
+    xruti first + second.
+fanmo fancu.
+
+.sum .of .squares(3, 4).
+# 25</code></pre></div>
+
 <p>Because markers delimit the header and body, definitions and calls also work on a single line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).</code></pre></div>
+
 <h3 id="dotted-function-names">Dotted Function Names<a class="headerlink" href="#dotted-function-names" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each segment begins with a dot (<code>.</code>) followed by a letter or underscore, then letters, digits, or underscores.</li>
@@ -1194,24 +1194,24 @@
 </tbody>
 </table>
 <p>Parameters may include an optional leading dot (<code>.x</code> aliases <code>x</code> inside the body) and an optional type annotation (<code>du</code> / <code>is</code>). The optional <code>jalge</code> (<code>returns</code>) keyword may precede the return type:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>function .doofus(.x is i32) returns array of string does
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>return new array of string size .x
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>end function
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .doofus(.x is i32) returns array of string does
+return new array of string size .x
+end function</code></pre></div>
+
 <h3 id="higher-order-function-parameters">Higher-Order Function Parameters<a class="headerlink" href="#higher-order-function-parameters" title="Permanent link">&para;</a></h3>
 <p>Parameters may be multi-word dotted names (e.g. <code>.cut .tree</code>) and accept function signatures (<code>du fancu(...) [jalge] &lt;ret&gt;</code> / <code>is function(...) returns &lt;ret&gt;</code>). Pass functions by dotted name; callback arity is validated at call time:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>function .cut .forest(
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>    .cut .tree is function(.times is i32) returns array of .plank,
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    .forest is array of .tree
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>) returns array of .plank does
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    .planks is new array of .plank.
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    for .current .tree in .forest do
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>        .cut .planks is .cut .tree(.current .tree).
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>        do .extend(.cut .planks) to .planks.
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    end for.
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    return .planks.
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>end function.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .cut .forest(
+    .cut .tree is function(.times is i32) returns array of .plank,
+    .forest is array of .tree
+) returns array of .plank does
+    .planks is new array of .plank.
+    for .current .tree in .forest do
+        .cut .planks is .cut .tree(.current .tree).
+        do .extend(.cut .planks) to .planks.
+    end for.
+    return .planks.
+end function.</code></pre></div>
+
 <ul>
 <li>Non-<code>noda</code> functions must return a value explicitly using <code>xruti &lt;expr&gt;</code>.</li>
 <li><code>fanmo fancu</code> (two words) closes the function. Bare <code>fanmo</code> is not valid.</li>
@@ -1235,28 +1235,28 @@
 <h2 id="operator-overloading-pamei">Operator Overloading (<code>pamei</code>)<a class="headerlink" href="#operator-overloading-pamei" title="Permanent link">&para;</a></h2>
 <p>Any binary or unary operator can be overloaded for any combination of formal types (including structs) using <code>pamei ... gasnu ... fanmo pamei</code>. An explicit return type and <code>xruti</code> return statement are required.</p>
 <h3 id="binary-overload">Binary Overload<a class="headerlink" href="#binary-overload" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pamei (x: i32) + (y: i32) i32 gasnu
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    xruti x * 10 + y.
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>fanmo pamei.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.</code></pre></div>
+
 <h3 id="unary-overload">Unary Overload<a class="headerlink" href="#unary-overload" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>pamei -(v: i32) i32 gasnu
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    xruti 0 - v * 2.
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>fanmo pamei.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.</code></pre></div>
+
 <h3 id="struct-operator-overloads">Struct Operator Overloads<a class="headerlink" href="#struct-operator-overloads" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pamei (a: .vec) + (b: .vec) .vec gasnu
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    cnino .vec res.
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    res.x = a.x + b.x.
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    res.y = a.y + b.y.
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    res.z = a.z + b.z.
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    xruti res.
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>fanmo pamei.
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>pamei (a: .vec) == (b: .vec) jetnu gasnu
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>fanmo pamei.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x + b.x.
+    res.y = a.y + b.y.
+    res.z = a.z + b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+fanmo pamei.</code></pre></div>
+
 <p>See <a href="../Types-and-Structs/">Types and Structs</a> for struct definitions and template composition.</p>
 <h2 id="type-methods-pe-and-gasnu-fi-v051">Type Methods (<code>pe</code> and <code>gasnu ... fi</code>) <em>(v0.5.1)</em><a class="headerlink" href="#type-methods-pe-and-gasnu-fi-v051" title="Permanent link">&para;</a></h2>
 <p>Attach methods to any struct or formal primitive type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>) using natural-language Lojban syntax. See <a href="../examples/methods/">Example-methods</a>.</p>
@@ -1268,32 +1268,31 @@
 <li><strong>Template inheritance (<code>vasru</code>)</strong>: Lookup checks the receiver's exact type first, then recursively searches its <code>vasru</code> template structs in declaration order. A method defined on the child struct overrides the template's method.</li>
 <li><strong>Standalone &amp; expression use</strong>: Works both as a standalone statement (prints non-<code>noda</code> return values; silent for <code>noda</code>) and inside expressions, assignments, conditions, and <code>xruti</code> (including nested calls like <code>gasnu .helper() fi sevzi</code>).</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>stura .tree
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>    wood: f64.
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>fanmo stura.
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>stura .oak .tree vasru .tree
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    hardness: f64.
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>fanmo stura.
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>fancu .chop .wood(n) pe .tree f64 gasnu
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    sevzi.wood -= n.
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    xruti sevzi.wood.
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>fanmo fancu.
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>cnino .oak .tree myOak.
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>myOak.wood = 10.
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>remaining = gasnu .chop .wood(4) fi myOak.
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>remaining.    # 6
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>myOak.wood.   # 6
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
+    wood: f64.
+fanmo stura.
+
+stura .oak .tree vasru .tree
+    hardness: f64.
+fanmo stura.
+
+fancu .chop .wood(n) pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+cnino .oak .tree myOak.
+myOak.wood = 10.
+remaining = gasnu .chop .wood(4) fi myOak.
+remaining.    # 6
+myOak.wood.   # 6</code></pre></div>
+
 <p>Primitive types work the same way:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>fancu .double() pe f64 f64 gasnu
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    xruti sevzi * 2.
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>fanmo fancu.
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>gasnu .double() fi 21.   # 42
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .double() pe f64 f64 gasnu
+    xruti sevzi * 2.
+fanmo fancu.
+
+gasnu .double() fi 21.   # 42</code></pre></div>
 
 
 

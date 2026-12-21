@@ -828,66 +828,66 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>types.jbo
 </code></pre></div>
 <h2 id="source-typesjbo">Source (<code>types.jbo</code>)<a class="headerlink" href="#source-typesjbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># v0.6.0: Numeric-only primitives, arena-backed .lerfu string struct,
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a># and incremental/bulk resizing methods on sized types.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a># Predefined string struct .lerfu (ptr, len, cap backed by compile-time arena)
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>cnino .lerfu msg.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>msg = lu coi ro do li'u.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>msg.
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>gasnu .len() fi msg.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>gasnu .at(0) fi msg.
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>gasnu .ptr() fi msg &gt; 0.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a># Bulk reserve &amp; resize, incremental grow
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>gasnu .reserve(64) fi msg.
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>gasnu .cap() fi msg.
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>gasnu .grow(4) fi msg.
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>gasnu .len() fi msg.
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>gasnu .resize(5) fi msg.
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>gasnu .len() fi msg.
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a># Arena-backed array resizing
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>cnino liste nums vasru 4 f64.
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>gasnu .len() fi nums.
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>gasnu .grow(2) fi nums.
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>gasnu .resize(10) fi nums.
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>gasnu .reserve(32) fi nums.
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>gasnu .ptr() fi nums &gt; 0.
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a># Structs as nested fields and arrays of structs
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>stura .pos
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>    x: f64.
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>    y: f64.
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>fanmo stura.
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>stura .entity
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    pos: .pos.
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>    name: .lerfu.
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>fanmo stura.
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>cnino liste swarm vasru 3 .entity.
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>gasnu .len() fi swarm.
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>gasnu .grow(5) fi swarm.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># v0.6.0: Numeric-only primitives, arena-backed .lerfu string struct,
+# and incremental/bulk resizing methods on sized types.
+
+# Predefined string struct .lerfu (ptr, len, cap backed by compile-time arena)
+cnino .lerfu msg.
+msg = lu coi ro do li&#x27;u.
+msg.
+gasnu .len() fi msg.
+gasnu .at(0) fi msg.
+gasnu .ptr() fi msg &gt; 0.
+
+# Bulk reserve &amp; resize, incremental grow
+gasnu .reserve(64) fi msg.
+gasnu .cap() fi msg.
+gasnu .grow(4) fi msg.
+gasnu .len() fi msg.
+gasnu .resize(5) fi msg.
+gasnu .len() fi msg.
+
+# Arena-backed array resizing
+cnino liste nums vasru 4 f64.
+gasnu .len() fi nums.
+gasnu .grow(2) fi nums.
+gasnu .resize(10) fi nums.
+gasnu .reserve(32) fi nums.
+gasnu .ptr() fi nums &gt; 0.
+
+# Structs as nested fields and arrays of structs
+stura .pos
+    x: f64.
+    y: f64.
+fanmo stura.
+
+stura .entity
+    pos: .pos.
+    name: .lerfu.
+fanmo stura.
+
+cnino liste swarm vasru 3 .entity.
+gasnu .len() fi swarm.
+gasnu .grow(5) fi swarm.</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nf">all</span><span class="o">:</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>types.jbo<span class="w"> </span>-o<span class="w"> </span>types
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nf">run</span><span class="o">:</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>types.jbo
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nf">asm</span><span class="o">:</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>types.jbo<span class="w"> </span>-o<span class="w"> </span>types.S
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>types.wasm<span class="w"> </span>types.jbo
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>types.wasm
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>types<span class="w"> </span>types.S<span class="w"> </span>types.o<span class="w"> </span>types.wasm
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nf">all</span><span class="o">:</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>types.jbo<span class="w"> </span>-o<span class="w"> </span>types
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="nf">run</span><span class="o">:</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>types.jbo
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nf">asm</span><span class="o">:</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>types.jbo<span class="w"> </span>-o<span class="w"> </span>types.S
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>types.wasm<span class="w"> </span>types.jbo
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>types.wasm
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>types<span class="w"> </span>types.S<span class="w"> </span>types.o<span class="w"> </span>types.wasm
 </code></pre></div>
 
 

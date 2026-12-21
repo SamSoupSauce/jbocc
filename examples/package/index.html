@@ -830,62 +830,62 @@
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>350
 </code></pre></div>
 <h2 id="source-packagejbo">Source (<code>package.jbo</code>)<a class="headerlink" href="#source-packagejbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>girzu .my .cool .shit.
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>stura .apple
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    weight: f64.
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>fanmo stura.
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>fancu .double(x) f64 gasnu
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    xruti x * 2.
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>fanmo fancu.
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>girzu .my .cool.
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>stura .mango
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    sweetness: f64.
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>fanmo stura.
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a># Relative to current package .my .cool
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>cnino .shit .apple relApple.
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>relApple.weight = 150.
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>relApple.weight.
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a># Reset to global package
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>girzu .
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a># Fully qualified reference works from global
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>cnino .my .cool .shit .apple fqApple.
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>fqApple.weight = 200.
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>fqApple.weight.
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a># Import with pilno (always fully qualified)
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>pilno .my .cool .shit.
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>cnino .apple importedApple.
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>importedApple.weight = 175.
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>importedApple.weight.
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>.double(importedApple.weight).
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
+
+stura .apple
+    weight: f64.
+fanmo stura.
+
+fancu .double(x) f64 gasnu
+    xruti x * 2.
+fanmo fancu.
+
+girzu .my .cool.
+
+stura .mango
+    sweetness: f64.
+fanmo stura.
+
+# Relative to current package .my .cool
+cnino .shit .apple relApple.
+relApple.weight = 150.
+relApple.weight.
+
+# Reset to global package
+girzu .
+
+# Fully qualified reference works from global
+cnino .my .cool .shit .apple fqApple.
+fqApple.weight = 200.
+fqApple.weight.
+
+# Import with pilno (always fully qualified)
+pilno .my .cool .shit.
+
+cnino .apple importedApple.
+importedApple.weight = 175.
+importedApple.weight.
+
+.double(importedApple.weight).</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nf">all</span><span class="o">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>package.jbo<span class="w"> </span>-o<span class="w"> </span>package
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nf">run</span><span class="o">:</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>package.jbo
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nf">asm</span><span class="o">:</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>package.jbo<span class="w"> </span>-o<span class="w"> </span>package.S
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>package.wasm<span class="w"> </span>package.jbo
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>package.wasm
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>package<span class="w"> </span>package.S<span class="w"> </span>package.o<span class="w"> </span>package.wasm
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nf">all</span><span class="o">:</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>package.jbo<span class="w"> </span>-o<span class="w"> </span>package
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nf">run</span><span class="o">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>package.jbo
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nf">asm</span><span class="o">:</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>package.jbo<span class="w"> </span>-o<span class="w"> </span>package.S
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>package.wasm<span class="w"> </span>package.jbo
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>package.wasm
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>package<span class="w"> </span>package.S<span class="w"> </span>package.o<span class="w"> </span>package.wasm
 </code></pre></div>
 
 

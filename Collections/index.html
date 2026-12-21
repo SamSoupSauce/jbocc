@@ -969,11 +969,11 @@
 <li><code>namcu</code> (<code>number</code>, <code>numbers</code>, <code>int</code>, <code>ints</code>, <code>float</code>, <code>floats</code>) — default <code>0</code></li>
 <li><code>jetnu</code> (<code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code>) — default <code>false</code></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cnino liste foo vasru 12 lerfu.
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>foo[0] = lu hello world li'u.
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>klani foo.
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>foo[0].
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">cnino liste foo vasru 12 lerfu.
+foo[0] = lu hello world li&#x27;u.
+klani foo.
+foo[0].</code></pre></div>
+
 <p>Limits: size <code>&lt;n&gt;</code> in <code>0..4096</code>; up to <strong>128</strong> arrays per program. Out-of-bounds indices or type mismatches are compile errors.</p>
 <p>Since <strong>v0.6.0</strong>, <code>cnino liste</code> arrays also accept struct element types (<code>cnino liste swarm vasru 3 .entity.</code>), are backed by a real compile-time arena pointer, and support resizing via <code>gasnu .grow(d) fi arr.</code>, <code>gasnu .resize(n) fi arr.</code>, <code>gasnu .reserve(n) fi arr.</code>, <code>gasnu .extend(other) fi arr.</code> (or <code>do .extend(other) to arr.</code> — matching element types enforced), <code>gasnu .len() fi arr.</code>, <code>gasnu .cap() fi arr.</code>, and <code>gasnu .ptr() fi arr.</code>. See <a href="../Types-and-Structs/">Types and Structs</a> and <a href="../examples/types/">Example-types</a>.</p>
 <h2 id="lists-cnino-porsi">Lists (<code>cnino porsi</code>)<a class="headerlink" href="#lists-cnino-porsi" title="Permanent link">&para;</a></h2>

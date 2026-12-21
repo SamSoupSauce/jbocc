@@ -888,50 +888,50 @@
 </code></pre></div>
 <p>The ESP32-C3 firmware has been verified in Espressif QEMU by tracing alternating GPIO3 set/clear register writes (<code>JBOCC_C3_QEMU</code>, <code>JBOCC_C6_QEMU</code>, <code>JBOCC_S3_QEMU</code>); physical hardware LED timing remains unverified. See the <a href="../../Language-Specification/">GPIO, delay and camera reference</a>.</p>
 <h2 id="source-blinkjbo">Source (<code>blink.jbo</code>)<a class="headerlink" href="#source-blinkjbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># Active-high external LED on GPIO3. Delay values are milliseconds.
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>fancu .blink .led(pin, ms) noda gasnu
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    .gpio .high(pin).
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    .delay(ms).
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    .gpio .low(pin).
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    .delay(ms).
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>fanmo fancu.
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>led = 3.
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>.gpio .output(led).
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>rapli.
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    .blink .led(led, 500).
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>fanmo rapli.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Active-high external LED on GPIO3. Delay values are milliseconds.
+fancu .blink .led(pin, ms) noda gasnu
+    .gpio .high(pin).
+    .delay(ms).
+    .gpio .low(pin).
+    .delay(ms).
+fanmo fancu.
+
+led = 3.
+.gpio .output(led).
+rapli.
+    .blink .led(led, 500).
+fanmo rapli.</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">TARGET</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esp32-c3
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">CHIP</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">$(</span>subst<span class="w"> </span>-,,<span class="k">$(</span>TARGET<span class="k">))</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nf">blink.bin</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span><span class="k">$(</span>TARGET<span class="k">)</span><span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">S</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="nf">blink.S</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span><span class="k">$(</span>TARGET<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span><span class="k">$(</span>CHIP<span class="k">)</span><span class="w"> </span>image-info<span class="w"> </span>$&lt;
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span><span class="k">$(</span>CHIP<span class="k">)</span><span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>
-<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>blink.S<span class="w"> </span>blink.o<span class="w"> </span>blink.elf<span class="w"> </span>blink.bin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">TARGET</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esp32-c3
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">CHIP</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">$(</span>subst<span class="w"> </span>-,,<span class="k">$(</span>TARGET<span class="k">))</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nf">blink.bin</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span><span class="k">$(</span>TARGET<span class="k">)</span><span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">S</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="nf">blink.S</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span><span class="k">$(</span>TARGET<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span><span class="k">$(</span>CHIP<span class="k">)</span><span class="w"> </span>image-info<span class="w"> </span>$&lt;
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">blink</span>.<span class="n">bin</span>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span><span class="k">$(</span>CHIP<span class="k">)</span><span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a>
+<a id="__codelineno-4-28" name="__codelineno-4-28" href="#__codelineno-4-28"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-4-29" name="__codelineno-4-29" href="#__codelineno-4-29"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>blink.S<span class="w"> </span>blink.o<span class="w"> </span>blink.elf<span class="w"> </span>blink.bin
 </code></pre></div>
 
 

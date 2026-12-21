@@ -930,20 +930,19 @@
 </ol>
 <p>Method names declared with <code>pe</code> are attached directly to their receiver type and are not prefixed by <code>girzu</code> (the receiver type itself is resolved using the rules above).</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>girzu .my .cool .shit.
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>stura .apple
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    weight: f64.
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>fanmo stura.
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>girzu .my .cool.
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>cnino .shit .apple relApple.      # relative to .my .cool
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>girzu .
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>cnino .my .cool .shit .apple fq.  # fully qualified from global
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pilno .my .cool .shit.
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>cnino .apple imported.            # resolved via pilno
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
+stura .apple
+    weight: f64.
+fanmo stura.
+
+girzu .my .cool.
+cnino .shit .apple relApple.      # relative to .my .cool
+
+girzu .
+cnino .my .cool .shit .apple fq.  # fully qualified from global
+
+pilno .my .cool .shit.
+cnino .apple imported.            # resolved via pilno</code></pre></div>
 
 
 

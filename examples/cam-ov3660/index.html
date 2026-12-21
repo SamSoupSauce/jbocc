@@ -822,62 +822,62 @@
 </code></pre></div>
 <p>Edit <code>ant_sw</code> and camera pin variables in <a href="#source-camov3660jbo">cam-ov3660.jbo</a> to match your board. See the <a href="../../Language-Specification/">hardware reference</a>.</p>
 <h2 id="source-cam-ov3660jbo">Source (<code>cam-ov3660.jbo</code>)<a class="headerlink" href="#source-cam-ov3660jbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># ESP32-S3-N16R8 CAM with OV3660 sensor and external antenna switch.
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a># 16MB Flash, 8MB Octal PSRAM. Pins are configurable for your board.
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>ant_sw = 21.
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>.antenna .mode(ant_sw, 1).
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>siod = 4.
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>sioc = 5.
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>xclk = 15.
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>pclk = 13.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>vsync = 6.
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>href = 7.
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>d0 = 11.
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>d1 = 9.
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>d2 = 8.
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>d3 = 10.
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>d4 = 12.
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>d5 = 18.
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>d6 = 17.
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>d7 = 16.
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>.cam .sensor(3660).
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>.cam .sccb(siod, sioc).
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>.cam .sync(xclk, pclk, vsync, href).
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>.cam .init(10).
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>.cam .capture().
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-S3-N16R8 CAM with OV3660 sensor and external antenna switch.
+# 16MB Flash, 8MB Octal PSRAM. Pins are configurable for your board.
+
+ant_sw = 21.
+.antenna .mode(ant_sw, 1).
+
+siod = 4.
+sioc = 5.
+xclk = 15.
+pclk = 13.
+vsync = 6.
+href = 7.
+d0 = 11.
+d1 = 9.
+d2 = 8.
+d3 = 10.
+d4 = 12.
+d5 = 18.
+d6 = 17.
+d7 = 16.
+
+.cam .sensor(3660).
+.cam .sccb(siod, sioc).
+.cam .sync(xclk, pclk, vsync, href).
+.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
+.cam .init(10).
+.cam .capture().</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nf">cam-ov3660.bin</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3-n16r8<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">S</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nf">cam-ov3660.S</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3-n16r8<span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>image-info<span class="w"> </span>$&lt;
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>cam-ov3660.S<span class="w"> </span>cam-ov3660.o<span class="w"> </span>cam-ov3660.elf<span class="w"> </span>cam-ov3660.bin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="nf">cam-ov3660.bin</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3-n16r8<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">S</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="nf">cam-ov3660.S</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3-n16r8<span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">jbo</span>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>image-info<span class="w"> </span>$&lt;
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>-<span class="n">ov</span>3660.<span class="n">bin</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>cam-ov3660.S<span class="w"> </span>cam-ov3660.o<span class="w"> </span>cam-ov3660.elf<span class="w"> </span>cam-ov3660.bin
 </code></pre></div>
 
 

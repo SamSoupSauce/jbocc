@@ -832,57 +832,57 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>42
 </code></pre></div>
 <h2 id="source-methodsjbo">Source (<code>methods.jbo</code>)<a class="headerlink" href="#source-methodsjbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>stura .tree
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    wood: f64.
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>fanmo stura.
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>stura .oak .tree vasru .tree
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    hardness: f64.
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>fanmo stura.
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>fancu .chop .wood(n) pe .tree f64 gasnu
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    sevzi.wood -= n.
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    xruti sevzi.wood.
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>fanmo fancu.
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>fancu .is .standing() pe .tree jetnu gasnu
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    xruti sevzi.wood &gt; 0.
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>fanmo fancu.
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>fancu .double() pe f64 f64 gasnu
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    xruti sevzi * 2.
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>fanmo fancu.
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>cnino .oak .tree myOak.
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>myOak.wood = 10.
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>myOak.hardness = 3.
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>remaining = gasnu .chop .wood(4) fi myOak.
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>remaining.
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>myOak.wood.
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>gasnu .is .standing() fi myOak.
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>gasnu .chop .wood(6) fi myOak.
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>gasnu .is .standing() fi myOak.
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>gasnu .double() fi 21.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
+    wood: f64.
+fanmo stura.
+
+stura .oak .tree vasru .tree
+    hardness: f64.
+fanmo stura.
+
+fancu .chop .wood(n) pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+fancu .is .standing() pe .tree jetnu gasnu
+    xruti sevzi.wood &gt; 0.
+fanmo fancu.
+
+fancu .double() pe f64 f64 gasnu
+    xruti sevzi * 2.
+fanmo fancu.
+
+cnino .oak .tree myOak.
+myOak.wood = 10.
+myOak.hardness = 3.
+
+remaining = gasnu .chop .wood(4) fi myOak.
+remaining.
+myOak.wood.
+gasnu .is .standing() fi myOak.
+gasnu .chop .wood(6) fi myOak.
+gasnu .is .standing() fi myOak.
+gasnu .double() fi 21.</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nf">all</span><span class="o">:</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>methods.jbo<span class="w"> </span>-o<span class="w"> </span>methods
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nf">run</span><span class="o">:</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>methods.jbo
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nf">asm</span><span class="o">:</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>methods.jbo<span class="w"> </span>-o<span class="w"> </span>methods.S
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>methods.wasm<span class="w"> </span>methods.jbo
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>methods.wasm
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>methods<span class="w"> </span>methods.S<span class="w"> </span>methods.o<span class="w"> </span>methods.wasm
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nf">all</span><span class="o">:</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>methods.jbo<span class="w"> </span>-o<span class="w"> </span>methods
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nf">run</span><span class="o">:</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>methods.jbo
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nf">asm</span><span class="o">:</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>methods.jbo<span class="w"> </span>-o<span class="w"> </span>methods.S
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="nf">run-wasm</span><span class="o">:</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--wasm<span class="w"> </span>methods.wasm<span class="w"> </span>methods.jbo
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span>node<span class="w"> </span>../run.mjs<span class="w"> </span>methods.wasm
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>methods<span class="w"> </span>methods.S<span class="w"> </span>methods.o<span class="w"> </span>methods.wasm
 </code></pre></div>
 
 

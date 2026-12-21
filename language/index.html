@@ -1147,11 +1147,11 @@
 <li><code>ganai &lt;condition&gt; gi</code> — start conditional (<strong>if</strong> <code>&lt;condition&gt;</code> <strong>then</strong>)</li>
 <li><code>fanmo ganai</code> — close conditional (<strong>end if</strong>)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>x = 10.
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ganai x &gt; 5 gi
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    mi cusku lu x is greater than five li'u.
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>fanmo ganai.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">x = 10.
+ganai x &gt; 5 gi
+    mi cusku lu x is greater than five li&#x27;u.
+fanmo ganai.</code></pre></div>
+
 <p>Conditions are evaluated with the compile-time math and Boolean expression parser (nonzero is true, zero is false; assignments are disallowed inside the condition). Statements inside a false branch are skipped at compile time, so conditionals work uniformly across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 native/embedded targets. Up to 64 nested <code>ganai</code> blocks are supported. See <a href="../examples/if/README.md">examples/if</a>.</p>
 <h2 id="while-loops">While loops<a class="headerlink" href="#while-loops" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports compile-time <code>while</code> loops using Lojban keywords:</p>
@@ -1159,14 +1159,14 @@
 <li><code>cabna &lt;condition&gt; gasnu</code> — start loop (<strong>while</strong> <code>&lt;condition&gt;</code> <strong>do</strong>)</li>
 <li><code>fanmo cabna</code> — close loop (<strong>end while</strong>)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>i = 1.
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sum = 0.
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>cabna i &lt;= 5 gasnu
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    sum += i.
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    i += 1.
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>fanmo cabna.
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>sum.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">i = 1.
+sum = 0.
+cabna i &lt;= 5 gasnu
+    sum += i.
+    i += 1.
+fanmo cabna.
+sum.</code></pre></div>
+
 <p>Conditions are re-evaluated before each iteration with <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Supports up to 16 nested <code>cabna</code> loops, up to 256 statements per loop body, and a safety cap of 100,000 total iterations per compilation. Works uniformly across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 native/embedded targets. See <a href="../examples/while/README.md">examples/while</a>.</p>
 <h2 id="for-loops">For loops<a class="headerlink" href="#for-loops" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports compile-time <code>for</code> loops using Lojban keywords:</p>
@@ -1174,12 +1174,12 @@
 <li><code>ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu</code> — start loop (<strong>for</strong> <code>&lt;init&gt;; &lt;condition&gt;; &lt;step&gt;</code> <strong>do</strong>)</li>
 <li><code>fanmo ro</code> — close loop (<strong>end for</strong>)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sum = 0.
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ro i = 1; i &lt;= 5; i += 1 gasnu
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    sum += i.
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>fanmo ro.
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sum.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">sum = 0.
+ro i = 1; i &lt;= 5; i += 1 gasnu
+    sum += i.
+fanmo ro.
+sum.</code></pre></div>
+
 <p><code>&lt;init&gt;</code> may be an assignment (<code>i = 1</code>) or a bare iterator name (<code>i</code>, initialized to <code>0</code> if undefined or keeping its existing value). Conditions use <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Shares the same nesting (up to 16 levels), body size (256 statements), and iteration safety cap (100,000) as <code>cabna</code> loops, and works across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 targets. See <a href="../examples/for/README.md">examples/for</a>.</p>
 <h2 id="do-while-loops">Do-while loops<a class="headerlink" href="#do-while-loops" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports compile-time <code>do ... while</code> loops using Lojban keywords:</p>
@@ -1188,13 +1188,13 @@
 <li><code>cabna &lt;condition&gt;</code> — loop condition (<strong>while</strong> <code>&lt;condition&gt;</code>)</li>
 <li><code>fanmo gasnu</code> — close loop (<strong>end do</strong>)</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>i = 1.
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gasnu
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    i.
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    i += 1.
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>cabna i &lt;= 3.
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>fanmo gasnu.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">i = 1.
+gasnu
+    i.
+    i += 1.
+cabna i &lt;= 3.
+fanmo gasnu.</code></pre></div>
+
 <p>The body always executes at least once before <code>&lt;condition&gt;</code> is evaluated via <code>eval_cond()</code> (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false; Lojban truth-value words are accepted). Shares the same nesting (16 levels), body size (256 statements), and iteration safety cap (100,000) as <code>cabna</code> and <code>ro</code> loops. See <a href="../examples/do-while/README.md">examples/do-while</a>.</p>
 <h2 id="arrays">Arrays<a class="headerlink" href="#arrays" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports compile-time <strong>homogeneous</strong> (single-type) arrays using Lojban keywords:</p>
@@ -1210,11 +1210,11 @@
 <li><code>namcu</code> (<code>number</code>, <code>numbers</code>, <code>int</code>, <code>ints</code>, <code>float</code>, <code>floats</code>) — initialized to <code>0</code></li>
 <li><code>jetnu</code> (<code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code>) — initialized to <code>false</code></li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>cnino liste foo vasru 12 lerfu.
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>foo[0] = lu hello world li'u.
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>klani foo.
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>foo[0].
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">cnino liste foo vasru 12 lerfu.
+foo[0] = lu hello world li&#x27;u.
+klani foo.
+foo[0].</code></pre></div>
+
 <p>Size <code>&lt;n&gt;</code> accepts any integer expression in <code>0..4096</code>. Up to 128 arrays may be declared per program. Assigning the wrong type or indexing out of bounds is a compile error. See <a href="../examples/array/README.md">examples/array</a>.</p>
 <h2 id="lists">Lists<a class="headerlink" href="#lists" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> also supports compile-time <strong>heterogeneous</strong> (any-type) dynamic lists using Lojban keywords:</p>
@@ -1245,48 +1245,48 @@
 </ul>
 <p>Fixed-width types work in typed variable declarations (<code>u8 b = 200.</code>), function return types, typed <code>cnino liste</code> arrays, and operator overloads. Out-of-range values and incompatible assignments are static compile errors.</p>
 <p>Any binary or unary operator can be overloaded for any type pair/operand using <code>pamei ... gasnu ... fanmo pamei</code> (requiring an explicit return type and <code>xruti</code> return statement):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>pamei (x: i32) + (y: i32) i32 gasnu
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    xruti x * 10 + y.
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>fanmo pamei.
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>pamei -(v: i32) i32 gasnu
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    xruti 0 - v * 2.
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>fanmo pamei.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.
+
+pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.</code></pre></div>
+
 <p>See <a href="../examples/overloading/README.md">examples/overloading</a>.</p>
 <h2 id="structs">Structs<a class="headerlink" href="#structs" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports named structs using Lojban <strong><code>stura</code></strong> (<em>struct</em>) followed by the same multi-word dotted naming convention as <code>fancu</code> (with no parameter list or function body), closed by <strong><code>fanmo stura</code></strong> (<em>end struct</em>). Structs may use <strong>zero, one, or multiple</strong> template structs via <code>vasru</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>stura .pos
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    x: f64.
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>    y: f64.
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>fanmo stura.
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>stura .named
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    label: .lerfu.
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>fanmo stura.
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>stura .point vasru .pos
-<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    z: f64.
-<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>fanmo stura.
-<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>
-<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>stura .vec vasru .pos, .named
-<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    z: f64.
-<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>fanmo stura.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .pos
+    x: f64.
+    y: f64.
+fanmo stura.
+
+stura .named
+    label: .lerfu.
+fanmo stura.
+
+stura .point vasru .pos
+    z: f64.
+fanmo stura.
+
+stura .vec vasru .pos, .named
+    z: f64.
+fanmo stura.</code></pre></div>
+
 <p>Fields accept any formal type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>, <code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>). Instances are created with <code>cnino .dotted .name &lt;instance&gt;.</code> (defaulting to <code>0</code>, <code>false</code>, or <code>""</code>), and field assignments are statically type- and range-checked.</p>
 <p>Structs <strong>fully support <code>pamei</code> operator overloading</strong> (binary and unary, taking and returning structs or primitive types):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>pamei (a: .vec) + (b: .vec) .vec gasnu
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>    cnino .vec res.
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>    res.x = a.x + b.x.
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>    res.y = a.y + b.y.
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>    res.z = a.z + b.z.
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>    xruti res.
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>fanmo pamei.
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>pamei (a: .vec) == (b: .vec) jetnu gasnu
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>fanmo pamei.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x + b.x.
+    res.y = a.y + b.y.
+    res.z = a.z + b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+fanmo pamei.</code></pre></div>
+
 <p>Up to 64 struct definitions, 32 fields per struct, and 128 instances are supported. See <a href="../examples/struct/README.md">examples/struct</a>.</p>
 <h2 id="methods-pe-and-gasnu-fi">Methods (<code>pe</code> and <code>gasnu ... fi</code>)<a class="headerlink" href="#methods-pe-and-gasnu-fi" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> v0.5.1 supports natural-language method definitions attached to any struct or formal primitive type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>):</p>
@@ -1297,20 +1297,20 @@
 <li><strong>Template inheritance</strong>: Methods defined on <code>vasru</code> template structs are automatically inherited by composing structs. An exact method on the child struct overrides the template's method.</li>
 <li><strong>Usage</strong>: <code>gasnu .method(...) fi &lt;receiver&gt;</code> works both as a standalone statement (prints non-<code>noda</code> return values; silent for <code>noda</code>) and inside expressions, assignments, conditions, and <code>xruti</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>stura .tree
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>    wood: f64.
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>fanmo stura.
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>fancu .chop .wood(n) pe .tree f64 gasnu
-<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    sevzi.wood -= n.
-<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    xruti sevzi.wood.
-<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>fanmo fancu.
-<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
-<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>cnino .tree myTree.
-<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>myTree.wood = 10.
-<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>gasnu .chop .wood(4) fi myTree.
-<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>myTree.wood.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
+    wood: f64.
+fanmo stura.
+
+fancu .chop .wood(n) pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+cnino .tree myTree.
+myTree.wood = 10.
+gasnu .chop .wood(4) fi myTree.
+myTree.wood.</code></pre></div>
+
 <p>Both calls print <code>6</code> because <code>sevzi.wood -= n</code> mutates <code>myTree.wood</code> in place. See <a href="../examples/methods/README.md">examples/methods</a>.</p>
 <h2 id="packages-girzu-and-pilno">Packages (<code>girzu</code> and <code>pilno</code>)<a class="headerlink" href="#packages-girzu-and-pilno" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone:</p>
@@ -1326,20 +1326,20 @@
 <li><strong>Current package relative</strong>: <code>&lt;current girzu&gt; N</code> (so inside <code>girzu .my .cool</code>, <code>.shit .apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
 <li><strong>Active <code>pilno</code> imports</strong> (most recent first): <code>&lt;pilno path&gt; N</code> (so after <code>pilno .my .cool .shit</code>, <code>.apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>girzu .my .cool .shit.
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>stura .apple
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>    weight: f64.
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>fanmo stura.
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>girzu .my .cool.
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>cnino .shit .apple a.   # relative to .my .cool
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>girzu .
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>cnino .my .cool .shit .apple b.   # fully qualified
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>pilno .my .cool .shit.
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>cnino .apple c.   # resolved via pilno
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
+stura .apple
+    weight: f64.
+fanmo stura.
+
+girzu .my .cool.
+cnino .shit .apple a.   # relative to .my .cool
+
+girzu .
+cnino .my .cool .shit .apple b.   # fully qualified
+
+pilno .my .cool .shit.
+cnino .apple c.   # resolved via pilno</code></pre></div>
+
 <p>URL-style package paths such as <code>girzu .github.com/user/repo.</code> are also accepted by the normalizer. Method names declared with <code>pe</code> are attached directly to their receiver type and are not prefixed by <code>girzu</code> (the receiver type itself is resolved using the rules above). See <a href="../examples/package/README.md">examples/package</a>.</p>
 <h2 id="arena-backed-types-resizing-v060">Arena-Backed Types &amp; Resizing <em>(v0.6.0)</em><a class="headerlink" href="#arena-backed-types-resizing-v060" title="Permanent link">&para;</a></h2>
 <p>In <strong>v0.6.0</strong>, the type system was redesigned so that <strong>only numbers</strong> (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives:</p>
@@ -1402,13 +1402,13 @@
 <li><code>path/to/lang.json</code> — any custom JSON file conforming to <a href="../schema/language.schema.json">schema/language.schema.json</a></li>
 </ul>
 <p>The token mapper rewrites whole words outside <code>#</code> comments, quoted strings (<code>"..."</code>, <code>lu ... li'u</code>), and dotted identifiers (<code>.name</code>, <code>obj.field</code>) before parsing, so every feature and all 78 targets work identically.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>function .main() returns void does
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>print "Hello, world!".
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>return nothing.
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>end function
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="c1"># Hello, world!</span>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .main() returns void does
+print &quot;Hello, world!&quot;.
+return nothing.
+end function</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># Hello, world!</span>
 </code></pre></div>
 <p>See <a href="../examples/english/README.md">examples/english</a>.</p>
 <blockquote>
@@ -1416,55 +1416,55 @@
 </blockquote>
 <h3 id="typed-parameters-array-return-types">Typed Parameters &amp; Array Return Types<a class="headerlink" href="#typed-parameters-array-return-types" title="Permanent link">&para;</a></h3>
 <p>Functions support optional leading dots on parameter names (<code>.x</code> aliases <code>x</code> inside the body), optional parameter types (<code>du</code> / <code>is</code>), optional <code>jalge</code> (<code>returns</code>) before the return type, and arena-backed array return types (<code>liste pe &lt;type&gt;</code> / <code>array of &lt;type&gt;</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>function .doofus(.x is i32) returns array of string does
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>return new array of string size .x
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>end function
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .doofus(.x is i32) returns array of string does
+return new array of string size .x
+end function</code></pre></div>
+
 <p>Lojban equivalent:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>fancu .doofus(.x du i32) jalge liste pe lerfu gasnu
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>xruti cnino liste pe lerfu vasru .x.
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>fanmo fancu.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .doofus(.x du i32) jalge liste pe lerfu gasnu
+xruti cnino liste pe lerfu vasru .x.
+fanmo fancu.</code></pre></div>
+
 <h3 id="higher-order-functions-for-in-loops-and-extend">Higher-Order Functions, <code>for ... in</code> Loops, and <code>.extend()</code><a class="headerlink" href="#higher-order-functions-for-in-loops-and-extend" title="Permanent link">&para;</a></h3>
 <p>Functions may accept function-typed parameters (<code>du fancu(...) [jalge] &lt;ret&gt;</code> / <code>is function(...) returns &lt;ret&gt;</code>), use multi-word dotted parameter and local names (<code>.cut .tree</code>, <code>.current .tree</code>), iterate arrays with <code>ro &lt;elem&gt; vi &lt;array&gt; gasnu ... fanmo ro.</code> (<code>for &lt;elem&gt; in &lt;array&gt; do ... end for.</code>), and extend arrays using <code>gasnu .extend(&lt;other&gt;) fi &lt;dst&gt;.</code> (<code>do .extend(&lt;other&gt;) to &lt;dst&gt;.</code> or <code>on &lt;dst&gt;</code> — both <code>to</code> and <code>on</code> alias <code>fi</code>). Element types in <code>.extend()</code> must match.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>function .cut .forest(
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>    .cut .tree is function(.times is i32) returns array of .plank,
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    .forest is array of .tree
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>) returns array of .plank does
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>    .planks is new array of .plank.
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>    for .current .tree in .forest do
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>        .cut .planks is .cut .tree(.current .tree).
-<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>        do .extend(.cut .planks) to .planks.
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>    end for.
-<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>    return .planks.
-<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>end function.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .cut .forest(
+    .cut .tree is function(.times is i32) returns array of .plank,
+    .forest is array of .tree
+) returns array of .plank does
+    .planks is new array of .plank.
+    for .current .tree in .forest do
+        .cut .planks is .cut .tree(.current .tree).
+        do .extend(.cut .planks) to .planks.
+    end for.
+    return .planks.
+end function.</code></pre></div>
+
 <h2 id="lexical-fact-scopes">Lexical fact scopes<a class="headerlink" href="#lexical-fact-scopes" title="Permanent link">&para;</a></h2>
 <p>Run <code>jbocc --run examples/scope/scope.jbo</code> or inspect the compiled program with <code>jbocc -S -o - examples/scope/scope.jbo</code>. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.</p>
 <p>Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. Math bindings and function definitions also follow these blocks.</p>
 <p>The example prints the visible objects from the innermost scope outwards.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>ma = ti, ta, tu
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>ma = ti, ta
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>ma = ti
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ma = ti, ta, tu
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ma = ti, ta
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>ma = ti
 </code></pre></div>
 <h2 id="math-and-functions">Math and functions<a class="headerlink" href="#math-and-functions" title="Permanent link">&para;</a></h2>
 <p>These are jbocc extensions. The <a href="https://mw.lojban.org/papri/Simple_gismu">Lojban root list</a> supplies the words <code>fancu</code> (function), <code>gasnu</code> (does) and <code>fanmo</code> (end).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>fancu .square(x) namcu gasnu
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>    xruti x ** 2.
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>fanmo fancu.
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>fancu .sum .of .squares(a, b) namcu gasnu
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>    first = .square(a).
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a>    second = .square(b).
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>    xruti first + second.
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a>fanmo fancu.
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a>.sum .of .squares(3, 4).
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu
+    xruti x ** 2.
+fanmo fancu.
+
+fancu .sum .of .squares(a, b) namcu gasnu
+    first = .square(a).
+    second = .square(b).
+    xruti first + second.
+fanmo fancu.
+
+.sum .of .squares(3, 4).</code></pre></div>
+
 <p>This prints <code>25</code>. Define functions before use. Each segment of a function name starts with a dot followed by a letter or underscore and then letters, digits or underscores. Whitespace separates segments. Identifiers are case insensitive. Calls always use parentheses, even with zero arguments. Arguments evaluate left to right.</p>
 <p>Every function header <strong>must declare a return type</strong> before <code>gasnu</code>: <code>namcu</code> (number), <code>jetnu</code> (boolean, coerced via <code>&gt; 0</code>), <code>lerfu</code> (string), or <code>noda</code> (void/none). Non-<code>noda</code> functions <strong>must return a value using <code>xruti &lt;expr&gt;</code></strong>; <code>noda</code> functions cannot return a value. The two-word marker <code>fanmo fancu</code> means “end function” in jbocc. It is a compiler convention, not a claim about standard Lojban grammar. It can share a line with the body and the next statement. Bare <code>fanmo</code> no longer closes a definition. The markers themselves delimit the header and body, so the following definition and call work on a single line.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).</code></pre></div>
+
 <p>Bodies cannot contain nested declarations, bridi or print statements.</p>
 <p>Parameters and local assignments belong to each call. Free variables resolve through the definition's lexical environment, including later updates to the same binding. A caller's local names cannot replace those bindings. Updates in a function or a <code>tu'e</code> block create local copies of inherited bindings. The enclosing values remain intact on exit.</p>
 <h3 id="expressions">Expressions<a class="headerlink" href="#expressions" title="Permanent link">&para;</a></h3>

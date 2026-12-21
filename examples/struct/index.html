@@ -823,102 +823,102 @@
 </code></pre></div>
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-structjbo">Source (<code>struct.jbo</code>)<a class="headerlink" href="#source-structjbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># Structs with zero, one, or multiple templates (vasru) and full operator overloading (pamei).
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a># No template structs
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>stura .pos
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    x: f64.
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    y: f64.
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>fanmo stura.
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>stura .named
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    label: .lerfu.
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>fanmo stura.
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a># Single template struct
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>stura .point vasru .pos
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>    z: f64.
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>fanmo stura.
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a># Multiple template structs
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>stura .vec vasru .pos, .named
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>    z: f64.
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>fanmo stura.
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a># Operator overloading on structs: binary '+', '==', '*', and unary '-'
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>pamei (a: .vec) + (b: .vec) .vec gasnu
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>    cnino .vec res.
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>    res.x = a.x + b.x.
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>    res.y = a.y + b.y.
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>    res.z = a.z + b.z.
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>    xruti res.
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>fanmo pamei.
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>pamei (a: .vec) == (b: .vec) jetnu gasnu
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>fanmo pamei.
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>pamei (a: .vec) * (b: .vec) f64 gasnu
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>    xruti a.x * b.x + a.y * b.y + a.z * b.z.
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>fanmo pamei.
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>pamei -(a: .vec) .vec gasnu
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    cnino .vec res.
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>    res.x = 0 - a.x.
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    res.y = 0 - a.y.
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>    res.z = 0 - a.z.
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>    xruti res.
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>fanmo pamei.
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>cnino .vec v1.
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>v1.x = 1.
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>v1.y = 2.
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>v1.z = 3.
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>cnino .vec v2.
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>v2.x = 4.
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>v2.y = 5.
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>v2.z = 6.
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>cnino .vec sum.
-<a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>sum = v1 + v2.
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>sum.x.
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>sum.y.
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>sum.z.
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>cnino .vec neg.
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>neg = -v1.
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>neg.x.
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>neg.y.
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>neg.z.
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>v1 == v1.
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>v1 == v2.
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>v1 * v2.
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Structs with zero, one, or multiple templates (vasru) and full operator overloading (pamei).
+
+# No template structs
+stura .pos
+    x: f64.
+    y: f64.
+fanmo stura.
+
+stura .named
+    label: .lerfu.
+fanmo stura.
+
+# Single template struct
+stura .point vasru .pos
+    z: f64.
+fanmo stura.
+
+# Multiple template structs
+stura .vec vasru .pos, .named
+    z: f64.
+fanmo stura.
+
+# Operator overloading on structs: binary &#x27;+&#x27;, &#x27;==&#x27;, &#x27;*&#x27;, and unary &#x27;-&#x27;
+pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x + b.x.
+    res.y = a.y + b.y.
+    res.z = a.z + b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+fanmo pamei.
+
+pamei (a: .vec) * (b: .vec) f64 gasnu
+    xruti a.x * b.x + a.y * b.y + a.z * b.z.
+fanmo pamei.
+
+pamei -(a: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = 0 - a.x.
+    res.y = 0 - a.y.
+    res.z = 0 - a.z.
+    xruti res.
+fanmo pamei.
+
+cnino .vec v1.
+v1.x = 1.
+v1.y = 2.
+v1.z = 3.
+
+cnino .vec v2.
+v2.x = 4.
+v2.y = 5.
+v2.z = 6.
+
+cnino .vec sum.
+sum = v1 + v2.
+sum.x.
+sum.y.
+sum.z.
+
+cnino .vec neg.
+neg = -v1.
+neg.x.
+neg.y.
+neg.z.
+
+v1 == v1.
+v1 == v2.
+v1 * v2.</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">run</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">clean</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>-<span class="n">demo</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nf">struct-demo</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="nf">run</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>$&lt;
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">S</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="nf">struct.S</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>struct-demo<span class="w"> </span>struct.S<span class="w"> </span>struct.o
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">run</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">clean</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>-<span class="n">demo</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="nf">struct-demo</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="nf">run</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--run<span class="w"> </span>$&lt;
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">S</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="nf">struct.S</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">struct</span>.<span class="n">jbo</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>struct-demo<span class="w"> </span>struct.S<span class="w"> </span>struct.o
 </code></pre></div>
 
 

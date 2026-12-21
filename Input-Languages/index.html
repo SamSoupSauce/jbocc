@@ -943,12 +943,12 @@
 </tbody>
 </table>
 <h2 id="example-il-en">Example (<code>-il en</code>)<a class="headerlink" href="#example-il-en" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>function .main() returns void does print "Hello, world!". return nothing. end function
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>--input-language<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>lang/en.json<span class="w"> </span>examples/english/english.jbo
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Hello, world!</span>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .main() returns void does print &quot;Hello, world!&quot;. return nothing. end function</code></pre></div>
+
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>--input-language<span class="w"> </span>en<span class="w"> </span>examples/english/english.jbo
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>jbocc<span class="w"> </span>--run<span class="w"> </span>-il<span class="w"> </span>lang/en.json<span class="w"> </span>examples/english/english.jbo
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Hello, world!</span>
 </code></pre></div>
 <blockquote>
 <p><strong>v0.7.1:</strong> Standalone <code>cusku</code> / <code>print</code> accepts <strong>only</strong> quoted strings (<code>"..."</code>, <code>lu ... li'u</code>) or <code>.lerfu</code> string variables. Bare unquoted words are rejected with a compile error rather than printed literally. Bare expressions without an explicit <code>cusku</code> / <code>print</code> statement print only when the global <strong><code>EVAL</code></strong> flag is true (<code>--run</code>); compiling (<code>-S</code>, <code>-c</code>, <code>--wasm</code>, or linking) leaves <code>EVAL</code> false.</p>

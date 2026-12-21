@@ -949,60 +949,60 @@
 </code></pre></div>
 <p>Open UART0 at 115200 baud, 8N1, and reset the board. After the ROM boot log, the firmware transmits the <code>P5\n160 120\n255\n</code> header followed by 19,200 grayscale pixel bytes. Physical hardware capture remains unverified. See the <a href="../../Language-Specification/">ESP32 hardware and camera reference</a>.</p>
 <h2 id="source-camjbo">Source (<code>cam.jbo</code>)<a class="headerlink" href="#source-camjbo" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># ESP32-S3 OV2640 camera capture (QQVGA 160x120 grayscale PGM over UART0).
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a># Edit the pin variables below for your board (no hardcoded board pinout).
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a># Shown: Freenove ESP32-S3-WROOM CAM / ESP32-S3-EYE.
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a># See README.md for Seeed Studio XIAO ESP32S3 Sense and custom pinouts.
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>siod = 4.
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>sioc = 5.
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>xclk = 15.
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>pclk = 13.
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>vsync = 6.
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>href = 7.
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>d0 = 11.
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>d1 = 9.
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>d2 = 8.
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>d3 = 10.
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>d4 = 12.
-<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>d5 = 18.
-<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>d6 = 17.
-<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>d7 = 16.
-<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>
-<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>.cam .sccb(siod, sioc).
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>.cam .sync(xclk, pclk, vsync, href).
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a>.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
-<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a>.cam .init(10).
-<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>.cam .capture().
-</code></pre></div>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-S3 OV2640 camera capture (QQVGA 160x120 grayscale PGM over UART0).
+# Edit the pin variables below for your board (no hardcoded board pinout).
+# Shown: Freenove ESP32-S3-WROOM CAM / ESP32-S3-EYE.
+# See README.md for Seeed Studio XIAO ESP32S3 Sense and custom pinouts.
+
+siod = 4.
+sioc = 5.
+xclk = 15.
+pclk = 13.
+vsync = 6.
+href = 7.
+d0 = 11.
+d1 = 9.
+d2 = 8.
+d3 = 10.
+d4 = 12.
+d5 = 18.
+d6 = 17.
+d7 = 16.
+
+.cam .sccb(siod, sioc).
+.cam .sync(xclk, pclk, vsync, href).
+.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).
+.cam .init(10).
+.cam .capture().</code></pre></div>
+
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nf">cam.bin</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">S</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="nf">cam.S</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3<span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>image-info<span class="w"> </span>$&lt;
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
-<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>
-<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="nf">clean</span><span class="o">:</span>
-<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>cam.S<span class="w"> </span>cam.o<span class="w"> </span>cam.elf<span class="w"> </span>cam.bin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">ESPTOOL</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>esptool
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">PORT</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>/dev/ttyUSB0
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nf">.PHONY</span><span class="o">:</span><span class="w"> </span><span class="n">all</span> <span class="n">asm</span> <span class="n">emit</span> <span class="n">info</span> <span class="n">flash</span> <span class="n">clean</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nf">all</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nf">cam.bin</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nf">asm</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">S</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nf">cam.S</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--target<span class="w"> </span>esp32-s3<span class="w"> </span>-S<span class="w"> </span>$&lt;<span class="w"> </span>-o<span class="w"> </span><span class="nv">$@</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="nf">emit</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">jbo</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="w">    </span><span class="k">$(</span>JBOCC<span class="k">)</span><span class="w"> </span>--emit<span class="w"> </span>$&lt;
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="nf">info</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>image-info<span class="w"> </span>$&lt;
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="nf">flash</span><span class="o">:</span><span class="w"> </span><span class="n">cam</span>.<span class="n">bin</span>
+<a id="__codelineno-4-24" name="__codelineno-4-24" href="#__codelineno-4-24"></a><span class="w">    </span><span class="k">$(</span>ESPTOOL<span class="k">)</span><span class="w"> </span>--chip<span class="w"> </span>esp32s3<span class="w"> </span>--port<span class="w"> </span><span class="k">$(</span>PORT<span class="k">)</span><span class="w"> </span>write-flash<span class="w"> </span>0x0<span class="w"> </span>$&lt;
+<a id="__codelineno-4-25" name="__codelineno-4-25" href="#__codelineno-4-25"></a>
+<a id="__codelineno-4-26" name="__codelineno-4-26" href="#__codelineno-4-26"></a><span class="nf">clean</span><span class="o">:</span>
+<a id="__codelineno-4-27" name="__codelineno-4-27" href="#__codelineno-4-27"></a><span class="w">    </span>rm<span class="w"> </span>-f<span class="w"> </span>cam.S<span class="w"> </span>cam.o<span class="w"> </span>cam.elf<span class="w"> </span>cam.bin
 </code></pre></div>
 
 
