@@ -11,10 +11,13 @@ enum { TY_ARRAY_BASE = 200 };
 
 int array_exists(const char *name);
 int array_get_type(const char *name);
+int array_get_elem_kind(const char *name);
 size_t array_get_len(const char *name);
 uint64_t array_get_ptr(const char *name);
 size_t array_get_cap(const char *name);
 int array_create_anon(int elem_kind, size_t len, char *out_name, size_t cap);
+const char *array_extend(const char *dst_name, const char *src_name, size_t *out_len);
+const char *array_get_elem_num(const char *name, size_t idx, double *out_num, int *out_kind);
 const char *array_sized_method(const char *name, const char *method,
                                const double *args, size_t nargs,
                                double *out_num, int *out_kind);

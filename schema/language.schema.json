@@ -43,6 +43,7 @@
         "gi": { "type": "string" },
         "cabna": { "type": "string" },
         "ro": { "type": "string" },
+        "vi": { "type": "string" },
         "rapli": { "type": "string" },
         "stura": { "type": "string" },
         "pamei": { "type": "string" },

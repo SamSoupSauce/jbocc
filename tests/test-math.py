@@ -364,4 +364,43 @@ check(
     "gasnu .len() fi .doofus(4).",
     "4\n",
 )
+# Higher-order function parameter, for-in loop, multi-word dotted locals, .extend(...) to/on
+cut_forest_en = (
+    "struct .plank\n  len: f64.\nend struct.\n"
+    "struct .tree\n  wood: i32.\nend struct.\n"
+    "function .make .planks(.times is i32) returns array of .plank does\n"
+    "return new array of .plank size .times\n"
+    "end function.\n"
+    "function .cut .forest(.cut .tree is function(.times is i32) returns array of .plank, .forest is array of .tree) returns array of .plank does\n"
+    ".planks is new array of .plank.\n"
+    "for .current .tree in .forest do\n"
+    ".cut .planks is .cut .tree(.current .tree).\n"
+    "do .extend(.cut .planks) to .planks.\n"
+    "end for.\n"
+    "return .planks.\n"
+    "end function.\n"
+    "trees = new array of .tree size 3.\n"
+    "result = .cut .forest(.make .planks, trees).\n"
+    "do .len() on result.\n"
+)
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", cut_forest_en], capture_output=True, text=True)
+if r.returncode or r.stdout != "0\n":
+    sys.exit(f"Expected 0 for .cut .forest (3 trees with 0 wood), got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
+# Direct .extend() with matching element types
+extend_en = (
+    "a = new array of f64 size 2.\n"
+    "b = new array of f64 size 5.\n"
+    "do .extend(b) to a.\n"
+    "do .len() on a.\n"
+)
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", extend_en], capture_output=True, text=True)
+if r.returncode or r.stdout != "7\n7\n":
+    sys.exit(f"Expected 7/7 for .extend() to, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
+# Type mismatch in .extend() must fail
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", "a = new array of f64 size 2. b = new array of i32 size 2. do .extend(b) to a."], capture_output=True, text=True)
+if not r.returncode or r.stdout:
+    sys.exit("Expected element type mismatch error in .extend()")
+checks += 1
 print(f"{checks} math and function checks passed")

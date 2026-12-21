@@ -15,10 +15,11 @@ typedef struct { char name[64]; Value value; size_t level; int fixed_type; } Bin
 static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
 
-enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128 };
+enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128, TY_FUNC_BASE = 300 };
 typedef struct {
     char name[256], params[MAX_ARGS][64];
     int param_types[MAX_ARGS];
+    int param_arity[MAX_ARGS];
     size_t start, lines;
     size_t arity, level, visible;
     int ret_type;
@@ -798,8 +799,57 @@ static Value exec_overload(Parser *p, OpOverload *ov, Value a, Value b, int dept
     return value;
 }
 
+static void param_key(const char *raw, char *out, size_t cap) {
+    if (raw[0] == '.' && !strchr(raw, ' '))
+        strncpy(out, raw + 1, cap - 1);
+    else
+        strncpy(out, raw, cap - 1);
+    out[cap - 1] = 0;
+}
+
+static Value parse_array_ctor(Parser *p, int active, int depth) {
+    /* Current token is 'cnino'. Expect: liste [pe] <type> [vasru <len>] */
+    next(p);
+    if (p->token.op != NAME || strcmp(p->name, "liste"))
+        return fail(p, "expected 'liste' after 'cnino' in array constructor");
+    next(p);
+    if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+    int ek = -1;
+    if (p->token.op == DOTTED) ek = parse_any_type(p->dotted);
+    else if (p->token.op == NAME) ek = type_parse(p->name);
+    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) ek = TY_BOOL;
+    if (ek < 0 || ek == TY_VOID)
+        return fail(p, "invalid element type in array constructor");
+    next(p);
+    size_t len = 0;
+    if (p->token.op == NAME && !strcmp(p->name, "vasru")) {
+        next(p);
+        int assign_tmp;
+        Value szv = parse(p, 1, active, depth + 1, &assign_tmp);
+        if (p->error) return number(0);
+        if (active) {
+            if (szv.boolean || !isfinite(szv.n) || szv.n < 0 || szv.n > MAX_ARRAY_LEN || trunc(szv.n) != szv.n)
+                return fail(p, "array length must be an integer 0..4096");
+            len = (size_t)szv.n;
+        }
+    }
+    if (!active) return number(0);
+    char aname[64];
+    if (!array_create_anon(ek, len, aname, sizeof aname))
+        return fail(p, "failed to allocate array");
+    Value v = {0, 0, TY_ARRAY_BASE + ek, {0}};
+    snprintf(v.inst, sizeof v.inst, "%s", aname);
+    return v;
+}
+
 static Value call_function(Parser *p, int active, int depth) {
-    Function *f = find_function(p->dotted,p->function_limit);
+    char pkey[64];
+    param_key(p->dotted, pkey, sizeof pkey);
+    Binding *fb = find_name(p, pkey);
+    Function *f = NULL;
+    if (fb && fb->value.kind == TY_FUNC_BASE)
+        f = find_function_exact(fb->value.inst, nfunctions);
+    if (!f) f = find_function(p->dotted, p->function_limit);
     const Builtin *b = find_builtin(p->dotted);
     if (!f && !b) return fail(p,"undefined function");
     size_t arity = b ? b->arity : f->arity;
@@ -826,7 +876,18 @@ static Value call_function(Parser *p, int active, int depth) {
     Parser body = {.level=f->level+1, .base=nbindings,
                    .visible=f->visible, .function_limit=(size_t)(f-functions)+1};
     for (size_t i = 0; i < n; ++i) {
-        if (f->param_types[i] >= 0 && f->param_types[i] < TY_STRUCT_BASE) {
+        if (f->param_types[i] == TY_FUNC_BASE) {
+            if (args[i].kind != TY_FUNC_BASE) {
+                nbindings = body.base;
+                return fail(p, "expected a function argument");
+            }
+            Function *cb = find_function_exact(args[i].inst, nfunctions);
+            if (!cb) { nbindings = body.base; return fail(p, "undefined callback function"); }
+            if (f->param_arity[i] >= 0 && (int)cb->arity != f->param_arity[i]) {
+                nbindings = body.base;
+                return fail(p, "callback function arity mismatch");
+            }
+        } else if (f->param_types[i] >= 0 && f->param_types[i] < TY_STRUCT_BASE) {
             double cast = 0;
             const char *err = type_check_and_cast(f->param_types[i], args[i].n, args[i].boolean, &cast);
             if (err) { nbindings = body.base; return fail(p, err); }
@@ -839,6 +900,61 @@ static Value call_function(Parser *p, int active, int depth) {
     for (size_t i = 0; i < f->lines && !body.error; ++i) {
         const char *line = body_lines[f->start+i];
         int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+        if (!is_ret && !strncmp(line, "ro ", 3)) {
+            /* For-each loop inside function body: ro <elem> vi <arr> gasnu ... fanmo ro */
+            const char *vi = strstr(line, " vi ");
+            const char *gn = strstr(line, " gasnu");
+            if (vi && gn && vi < gn) {
+                size_t elen = (size_t)(vi - (line + 3));
+                char elem_raw[128], elem_k[64], arr_expr[256];
+                if (elen >= sizeof elem_raw) { body.error = "loop element name too long"; break; }
+                memcpy(elem_raw, line + 3, elen); elem_raw[elen] = 0;
+                while (elen && isspace((unsigned char)elem_raw[elen - 1])) elem_raw[--elen] = 0;
+                size_t alen = (size_t)(gn - (vi + 4));
+                if (alen >= sizeof arr_expr) { body.error = "loop iterable expression too long"; break; }
+                memcpy(arr_expr, vi + 4, alen); arr_expr[alen] = 0;
+                body.cursor = elem_raw;
+                next(&body);
+                if (body.token.op == DOTTED) param_key(body.dotted, elem_k, sizeof elem_k);
+                else if (body.token.op == NAME) strncpy(elem_k, body.name, sizeof elem_k - 1);
+                else { body.error = "expected element name in for-in loop"; break; }
+                body.cursor = arr_expr;
+                next(&body);
+                int assign_tmp;
+                Value av = parse(&body, 1, 1, depth + 1, &assign_tmp);
+                if (body.error) break;
+                if (av.kind < TY_ARRAY_BASE) { body.error = "for-in requires an array iterable"; break; }
+                size_t start_j = i + 1;
+                size_t end_j = start_j;
+                int nest = 0;
+                while (end_j < f->lines) {
+                    const char *bl = body_lines[f->start + end_j];
+                    if (!strncmp(bl, "ro ", 3)) ++nest;
+                    else if (!strcmp(bl, "fanmo ro")) {
+                        if (!nest) break;
+                        --nest;
+                    }
+                    ++end_j;
+                }
+                if (end_j >= f->lines) { body.error = "missing fanmo ro in function body"; break; }
+                size_t arr_n = array_get_len(av.inst);
+                for (size_t idx = 0; idx < arr_n && !body.error; ++idx) {
+                    double enumv = 0;
+                    int ek = TY_F64;
+                    array_get_elem_num(av.inst, idx, &enumv, &ek);
+                    Value ev = typed_val(enumv, ek);
+                    store(&body, elem_k, ev);
+                    for (size_t j = start_j; j < end_j && !body.error; ++j) {
+                        body.cursor = body_lines[f->start + j];
+                        next(&body);
+                        int assign2;
+                        parse(&body, 1, 1, depth + 1, &assign2);
+                    }
+                }
+                i = end_j;
+                continue;
+            }
+        }
         if (is_ret) {
             if (f->ret_type == TY_VOID) {
                 returned = 1;
@@ -848,42 +964,9 @@ static Value call_function(Parser *p, int active, int depth) {
             while (isspace((unsigned char)*rexpr)) ++rexpr;
             if (f->ret_type >= TY_ARRAY_BASE && !strncmp(rexpr, "cnino ", 6)) {
                 body.cursor = rexpr;
-                next(&body); /* cnino */
-                next(&body); /* liste */
-                if (body.token.op != NAME || strcmp(body.name, "liste")) {
-                    body.error = "expected 'cnino liste ...' for array return";
-                    break;
-                }
                 next(&body);
-                if (body.token.op == NAME && !strcmp(body.name, "pe")) next(&body);
-                int ek = -1;
-                if (body.token.op == DOTTED) ek = parse_any_type(body.dotted);
-                else if (body.token.op == NAME) ek = type_parse(body.name);
-                else if (body.token.op == TRUE_LIT && body.token.text && !strcmp(body.token.text, "jetnu")) ek = TY_BOOL;
-                if (ek < 0 || ek == TY_VOID) {
-                    body.error = "invalid element type in returned array";
-                    break;
-                }
-                next(&body);
-                if (body.token.op != NAME || strcmp(body.name, "vasru")) {
-                    body.error = "expected vasru/size followed by array length";
-                    break;
-                }
-                next(&body);
-                int assign_tmp;
-                Value szv = parse(&body, 1, 1, depth + 1, &assign_tmp);
+                value = parse_array_ctor(&body, 1, depth + 1);
                 if (body.error) break;
-                if (szv.boolean || !isfinite(szv.n) || szv.n < 0 || szv.n > MAX_ARRAY_LEN || trunc(szv.n) != szv.n) {
-                    body.error = "array length must be an integer 0..4096";
-                    break;
-                }
-                char aname[64];
-                if (!array_create_anon(ek, (size_t)szv.n, aname, sizeof aname)) {
-                    body.error = "failed to allocate returned array";
-                    break;
-                }
-                value = (Value){0, 0, TY_ARRAY_BASE + ek, {0}};
-                snprintf(value.inst, sizeof value.inst, "%s", aname);
                 returned = 1;
                 break;
             }
@@ -954,6 +1037,14 @@ static Value call_method(Parser *p, int active, int depth) {
     Value recv = parse(p, 14, active, depth + 1, &nested);
     if (!active || p->error) return number(0);
     if (recv.kind >= TY_ARRAY_BASE) {
+        if (!strcmp(mname, ".extend")) {
+            if (n != 1 || args[0].kind < TY_ARRAY_BASE)
+                return fail(p, ".extend() expects 1 array argument");
+            size_t new_len = 0;
+            const char *err = array_extend(recv.inst, args[0].inst, &new_len);
+            if (err) return fail(p, err);
+            return typed_val((double)new_len, TY_U64);
+        }
         double dargs[MAX_ARGS];
         for (size_t i = 0; i < n; ++i) dargs[i] = args[i].n;
         double out_num = 0;
@@ -1210,9 +1301,8 @@ static const char *define_function(Parser *p) {
         for (;;) {
             if (f->arity == MAX_ARGS) return "too many parameters";
             char pname[64];
-            if (p->token.op == DOTTED && !strchr(p->dotted, ' ')) {
-                strncpy(pname, p->dotted + 1, sizeof pname - 1);
-                pname[sizeof pname - 1] = 0;
+            if (p->token.op == DOTTED) {
+                param_key(p->dotted, pname, sizeof pname);
             } else if (p->token.op == NAME) {
                 strcpy(pname, p->name);
             } else {
@@ -1222,16 +1312,64 @@ static const char *define_function(Parser *p) {
                 if (!strcmp(f->params[i], pname)) return "duplicate parameter";
             strcpy(f->params[f->arity], pname);
             f->param_types[f->arity] = -1;
+            f->param_arity[f->arity] = -1;
             next(p);
             if (p->token.op == NAME && !strcmp(p->name, "du")) {
                 next(p);
-                int pt = -1;
-                if (p->token.op == DOTTED) pt = parse_any_type(p->dotted);
-                else if (p->token.op == NAME) pt = type_parse(p->name);
-                else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) pt = TY_BOOL;
-                if (pt < 0 || pt == TY_VOID) return "invalid parameter type after du/is";
-                f->param_types[f->arity] = pt;
-                next(p);
+                if (p->token.op == NAME && !strcmp(p->name, "fancu")) {
+                    /* Higher-order function parameter signature: fancu(<args>) [jalge] <ret> */
+                    next(p);
+                    if (p->token.op != OPEN) return "expected '(' after fancu in parameter type";
+                    next(p);
+                    int cb_arity = 0;
+                    if (p->token.op != CLOSE) {
+                        for (;;) {
+                            /* Skip parameter name and optional 'du <type>' */
+                            if (p->token.op != DOTTED && p->token.op != NAME)
+                                return "expected parameter name in function type";
+                            next(p);
+                            if (p->token.op == NAME && !strcmp(p->name, "du")) {
+                                next(p);
+                                if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+                                    next(p);
+                                    if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+                                }
+                                if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
+                            }
+                            ++cb_arity;
+                            if (p->token.op != COMMA) break;
+                            next(p);
+                        }
+                    }
+                    if (p->token.op != CLOSE) return "expected ')' in function type";
+                    next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "jalge")) next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+                        next(p);
+                        if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+                    }
+                    if (p->token.op == DOTTED || p->token.op == NAME || p->token.op == TRUE_LIT) next(p);
+                    f->param_types[f->arity] = TY_FUNC_BASE;
+                    f->param_arity[f->arity] = cb_arity;
+                } else if (p->token.op == NAME && !strcmp(p->name, "liste")) {
+                    next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "pe")) next(p);
+                    int ek = -1;
+                    if (p->token.op == DOTTED) ek = parse_any_type(p->dotted);
+                    else if (p->token.op == NAME) ek = type_parse(p->name);
+                    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) ek = TY_BOOL;
+                    if (ek < 0 || ek == TY_VOID) return "invalid array parameter element type";
+                    f->param_types[f->arity] = TY_ARRAY_BASE + ek;
+                    next(p);
+                } else {
+                    int pt = -1;
+                    if (p->token.op == DOTTED) pt = parse_any_type(p->dotted);
+                    else if (p->token.op == NAME) pt = type_parse(p->name);
+                    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) pt = TY_BOOL;
+                    if (pt < 0 || pt == TY_VOID) return "invalid parameter type after du/is";
+                    f->param_types[f->arity] = pt;
+                    next(p);
+                }
             }
             ++f->arity;
             if (p->token.op != COMMA) break;
@@ -1315,21 +1453,30 @@ const char *function_line(const char *line) {
     }
     if (nlines == MAX_CODE) return "too many function/overload body lines";
     int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
-    if (pending_op || (pending && pending->owner_type >= 0)) {
+    if (pending_op) {
         if (is_ret) {
             const char *expr = line + 5;
             while (isspace((unsigned char)*expr)) ++expr;
-            if (pending && pending->ret_type == TY_VOID) {
-                if (*expr) return "noda method cannot return a value";
+            if (!*expr) return "expected return expression after xruti";
+            pending_op->has_return = 1;
+        }
+        strcpy(body_lines[nlines++], line);
+        ++pending_op->lines;
+        return NULL;
+    }
+    if (pending && (pending->owner_type >= 0 || pending->ret_type >= TY_ARRAY_BASE || !strncmp(line, "ro ", 3) || !strcmp(line, "fanmo ro") || strstr(line, " du ") || !strncmp(line, "gasnu ", 6))) {
+        if (is_ret) {
+            const char *expr = line + 5;
+            while (isspace((unsigned char)*expr)) ++expr;
+            if (pending->ret_type == TY_VOID) {
+                if (*expr && strcmp(expr, "noda")) return "noda method cannot return a value";
             } else {
                 if (!*expr) return "expected return expression after xruti";
-                if (pending_op) pending_op->has_return = 1;
-                else pending->has_return = 1;
+                pending->has_return = 1;
             }
         }
         strcpy(body_lines[nlines++], line);
-        if (pending_op) ++pending_op->lines;
-        else ++pending->lines;
+        ++pending->lines;
         return NULL;
     }
     if (is_ret) {
@@ -1398,16 +1545,47 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
     Value left = number(0);
     int nested = 0;
     *assignment = 0;
-    if (first.op == DOTTED) {
+    if (first.op == NAME && !strcmp(p->name, "cnino")) {
+        left = parse_array_ctor(p, active, depth);
+    } else if (first.op == DOTTED) {
+        char pkey[64];
+        param_key(p->dotted, pkey, sizeof pkey);
         const char *after = p->cursor;
         while (isspace((unsigned char)*after)) ++after;
-        if (*after != '(' && !strchr(p->dotted, ' ')) {
-            Binding *b = find_name(p, p->dotted + 1);
+        if (*after != '(') {
+            Binding *b = find_name(p, pkey);
             if (b) {
+                strcpy(name, pkey);
                 left = b->value;
                 next(p);
+                if (p->token.op == NAME && !strcmp(p->name, "du")) {
+                    next(p);
+                    int assign2;
+                    Value rv = parse(p, 1, active, depth + 1, &assign2);
+                    if (active && !p->error) store(p, pkey, rv);
+                    *assignment = 1;
+                    return rv;
+                }
             } else {
-                left = call_function(p,active,depth);
+                Function *fn = find_function(p->dotted, p->function_limit);
+                if (fn) {
+                    left = (Value){0, 0, TY_FUNC_BASE, {0}};
+                    snprintf(left.inst, sizeof left.inst, "%s", fn->name);
+                    next(p);
+                } else {
+                    strcpy(name, pkey);
+                    next(p);
+                    if (p->token.op == NAME && !strcmp(p->name, "du")) {
+                        /* Local variable declaration: .planks du <expr> */
+                        next(p);
+                        int assign2;
+                        Value rv = parse(p, 1, active, depth + 1, &assign2);
+                        if (active && !p->error) store(p, pkey, rv);
+                        *assignment = 1;
+                        return rv;
+                    }
+                    if (active) return fail(p, "undefined variable or function");
+                }
             }
         } else {
             left = call_function(p,active,depth);

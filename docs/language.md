@@ -380,6 +380,24 @@ xruti cnino liste pe lerfu vasru .x.
 fanmo fancu.
 ```
 
+### Higher-Order Functions, `for ... in` Loops, and `.extend()`
+
+Functions may accept function-typed parameters (`du fancu(...) [jalge] <ret>` / `is function(...) returns <ret>`), use multi-word dotted parameter and local names (`.cut .tree`, `.current .tree`), iterate arrays with `ro <elem> vi <array> gasnu ... fanmo ro.` (`for <elem> in <array> do ... end for.`), and extend arrays using `gasnu .extend(<other>) fi <dst>.` (`do .extend(<other>) to <dst>.` or `on <dst>` — both `to` and `on` alias `fi`). Element types in `.extend()` must match.
+
+```text
+function .cut .forest(
+    .cut .tree is function(.times is i32) returns array of .plank,
+    .forest is array of .tree
+) returns array of .plank does
+    .planks is new array of .plank.
+    for .current .tree in .forest do
+        .cut .planks is .cut .tree(.current .tree).
+        do .extend(.cut .planks) to .planks.
+    end for.
+    return .planks.
+end function.
+```
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

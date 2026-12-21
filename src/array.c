@@ -49,6 +49,63 @@ int array_get_type(const char *name) {
     int id = find_array(name);
     return id < 0 ? -1 : arrays[id].type;
 }
+int array_get_elem_kind(const char *name) {
+    int id = find_array(name);
+    return id < 0 ? -1 : arrays[id].elem_kind;
+}
+const char *array_extend(const char *dst_name, const char *src_name, size_t *out_len) {
+    int did = find_array(dst_name);
+    int sid = find_array(src_name);
+    if (did < 0 || sid < 0) return "undefined array in .extend()";
+    Array *dst = &arrays[did];
+    Array *src = &arrays[sid];
+    if (dst->elem_kind != src->elem_kind)
+        return "type mismatch in .extend(): array element types must match";
+    if (dst->len + src->len > MAX_ARRAY_LEN)
+        return "array length exceeds 4096 in .extend()";
+    size_t nlen = dst->len + src->len;
+    size_t esz = 8;
+    switch (dst->elem_kind) {
+    case TY_I8: case TY_U8: case TY_BOOL: esz = 1; break;
+    case TY_I16: case TY_U16: esz = 2; break;
+    case TY_I32: case TY_U32: case TY_F32: esz = 4; break;
+    default: esz = 8; break;
+    }
+    if (!dst->ptr) dst->ptr = arena_alloc(dst->len * esz, (dst->cap ? dst->cap : 4) * esz);
+    if (!arena_realloc(dst->ptr, nlen * esz, nlen * esz))
+        return "out of memory extending array";
+    if (src->len && dst->elem_kind < TY_STRUCT_BASE) {
+        if (nlen > dst->cap) {
+            if (dst->type == ARR_STR) {
+                char (*ns)[MAX_ARRAY_STR] = realloc(dst->strs, nlen * sizeof *dst->strs);
+                if (!ns) return "out of memory extending string array";
+                dst->strs = ns;
+            } else {
+                double *nn = realloc(dst->nums, nlen * sizeof *dst->nums);
+                if (!nn) return "out of memory extending array";
+                dst->nums = nn;
+            }
+            dst->cap = nlen;
+        }
+        if (dst->type == ARR_STR && src->strs)
+            memcpy(dst->strs + dst->len, src->strs, src->len * sizeof *dst->strs);
+        else if (src->nums)
+            memcpy(dst->nums + dst->len, src->nums, src->len * sizeof *dst->nums);
+    }
+    dst->len = nlen;
+    if (out_len) *out_len = nlen;
+    return NULL;
+}
+const char *array_get_elem_num(const char *name, size_t idx, double *out_num, int *out_kind) {
+    int id = find_array(name);
+    if (id < 0) return "undefined array";
+    Array *a = &arrays[id];
+    if (idx >= a->len) return "array index out of bounds";
+    *out_kind = a->elem_kind;
+    if (a->elem_kind < TY_STRUCT_BASE && a->nums) *out_num = a->nums[idx];
+    else *out_num = 0;
+    return NULL;
+}
 size_t array_get_len(const char *name) {
     int id = find_array(name);
     return id < 0 ? 0 : arrays[id].len;
