@@ -812,15 +812,15 @@
 le = 4.
 clk = 5.
 dat = 7.
-.gpio .output(le).
-.gpio .output(clk).
-.gpio .output(dat).
-.gpio .high(le).
-.delay(10).
-.gpio .low(le).
-.gpio .high(clk).
-.gpio .low(clk).
-.gpio .high(le).</code></pre></div>
+minde .gpio .output be le fanmo minde.
+minde .gpio .output be clk fanmo minde.
+minde .gpio .output be dat fanmo minde.
+minde .gpio .high be le fanmo minde.
+minde .delay be 10 fanmo minde.
+minde .gpio .low be le fanmo minde.
+minde .gpio .high be clk fanmo minde.
+minde .gpio .low be clk fanmo minde.
+minde .gpio .high be le fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

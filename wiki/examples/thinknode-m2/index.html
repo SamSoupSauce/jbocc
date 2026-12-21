@@ -809,12 +809,12 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-thinknode-m2jbo">Source (<code>thinknode-m2.jbo</code>)<a class="headerlink" href="#source-thinknode-m2jbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ThinkNode M2 LoRa — ThinkNode M2 SX1262 915 MHz LoRa init + I2C OLED
-.lora .spi(9, 10, 11, 8, 12, 13, 14).
-.lora .init(915).
-.lora .tx(131, 0).
-.display .i2c(17, 18).
-.display .init(0).
-.display .clear(0).</code></pre></div>
+minde .lora .spi be 9, 10, 11, 8, 12, 13, 14 fanmo minde.
+minde .lora .init be 915 fanmo minde.
+minde .lora .tx be 131, 0 fanmo minde.
+minde .display .i2c be 17, 18 fanmo minde.
+minde .display .init be 0 fanmo minde.
+minde .display .clear be 0 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

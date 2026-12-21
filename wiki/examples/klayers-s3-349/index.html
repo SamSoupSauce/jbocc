@@ -809,9 +809,9 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-klayers-s3-349jbo">Source (<code>klayers-s3-349.jbo</code>)<a class="headerlink" href="#source-klayers-s3-349jbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># KLAYERS S3 3.49&quot; IPS — S3 172x640 IPS touchscreen display init(4) &amp; clear
-.display .spi(10, 11, 12, 13, 14).
-.display .init(4).
-.display .clear(0).</code></pre></div>
+minde .display .spi be 10, 11, 12, 13, 14 fanmo minde.
+minde .display .init be 4 fanmo minde.
+minde .display .clear be 0 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

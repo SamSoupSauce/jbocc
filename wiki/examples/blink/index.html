@@ -889,17 +889,17 @@
 <p>The ESP32-C3 firmware has been verified in Espressif QEMU by tracing alternating GPIO3 set/clear register writes (<code>JBOCC_C3_QEMU</code>, <code>JBOCC_C6_QEMU</code>, <code>JBOCC_S3_QEMU</code>); physical hardware LED timing remains unverified. See the <a href="../../Language-Specification/">GPIO, delay and camera reference</a>.</p>
 <h2 id="source-blinkjbo">Source (<code>blink.jbo</code>)<a class="headerlink" href="#source-blinkjbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Active-high external LED on GPIO3. Delay values are milliseconds.
-fancu .blink .led(pin, ms) noda gasnu
-    .gpio .high(pin).
-    .delay(ms).
-    .gpio .low(pin).
-    .delay(ms).
+fancu .blink .led sepi pin e ms jalge noda gasnu
+    minde .gpio .high be pin fanmo minde.
+    minde .delay be ms fanmo minde.
+    minde .gpio .low be pin fanmo minde.
+    minde .delay be ms fanmo minde.
 fanmo fancu.
 
 led = 3.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-    .blink .led(led, 500).
+    minde .blink .led be led, 500 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

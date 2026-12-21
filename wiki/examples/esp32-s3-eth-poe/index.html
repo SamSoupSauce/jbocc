@@ -809,11 +809,11 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-esp32-s3-eth-poejbo">Source (<code>esp32-s3-eth-poe.jbo</code>)<a class="headerlink" href="#source-esp32-s3-eth-poejbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-S3 Ethernet PoE — S3 PoE camera + RJ45 capture demo
-.cam .sccb(4, 5).
-.cam .sync(15, 13, 6, 7).
-.cam .data(11, 9, 8, 10, 12, 18, 17, 16).
-.cam .init(10).
-.cam .capture().</code></pre></div>
+minde .cam .sccb be 4, 5 fanmo minde.
+minde .cam .sync be 15, 13, 6, 7 fanmo minde.
+minde .cam .data be 11, 9, 8, 10, 12, 18, 17, 16 fanmo minde.
+minde .cam .init be 10 fanmo minde.
+minde .cam .capture fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

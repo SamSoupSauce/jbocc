@@ -826,13 +826,13 @@
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ELECFREAKS micro:bit Wukong Expansion Board demo.
 # Drives servo S0 to 90 deg, S1 to 45 deg, motor M1 forward at 60%, M2 reverse at -40%.
 
-.servo .set(0, 90).
-.servo .set(1, 45).
-.motor .set(1, 60).
-.motor .set(2, -40).
-.delay(1000).
-.motor .set(1, 0).
-.motor .set(2, 0).</code></pre></div>
+minde .servo .set be 0, 90 fanmo minde.
+minde .servo .set be 1, 45 fanmo minde.
+minde .motor .set be 1, 60 fanmo minde.
+minde .motor .set be 2, -40 fanmo minde.
+minde .delay be 1000 fanmo minde.
+minde .motor .set be 1, 0 fanmo minde.
+minde .motor .set be 2, 0 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

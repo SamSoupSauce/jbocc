@@ -809,9 +809,9 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-zynq-7010jbo">Source (<code>zynq-7010.jbo</code>)<a class="headerlink" href="#source-zynq-7010jbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># 7010 AD9363 SDR Board — XC7Z010 + AD9363ABCZ RF init @ 2400 MHz + SPI reg write
-.rf .init(2400).
-.rf .reg(16, 1).
-.rf .reg(20, 8).</code></pre></div>
+minde .rf .init be 2400 fanmo minde.
+minde .rf .reg be 16, 1 fanmo minde.
+minde .rf .reg be 20, 8 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

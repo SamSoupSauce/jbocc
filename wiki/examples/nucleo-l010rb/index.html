@@ -810,12 +810,12 @@
 <h2 id="source-nucleo-l010rbjbo">Source (<code>nucleo-l010rb.jbo</code>)<a class="headerlink" href="#source-nucleo-l010rbjbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ST NUCLEO-L010RB — STM32L010RB Nucleo-64 LD2 (PA5) blink
 ld2 = 5.
-.gpio .output(ld2).
+minde .gpio .output be ld2 fanmo minde.
 rapli.
-.gpio .high(ld2).
-.delay(500).
-.gpio .low(ld2).
-.delay(500).
+minde .gpio .high be ld2 fanmo minde.
+minde .delay be 500 fanmo minde.
+minde .gpio .low be ld2 fanmo minde.
+minde .delay be 500 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

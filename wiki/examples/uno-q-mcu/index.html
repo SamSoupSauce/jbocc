@@ -810,12 +810,12 @@
 <h2 id="source-uno-q-mcujbo">Source (<code>uno-q-mcu.jbo</code>)<a class="headerlink" href="#source-uno-q-mcujbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Arduino UNO Q MCU — STM32U585 PA5 status LED blink
 pa5 = 5.
-.gpio .output(pa5).
+minde .gpio .output be pa5 fanmo minde.
 rapli.
-.gpio .high(pa5).
-.delay(400).
-.gpio .low(pa5).
-.delay(400).
+minde .gpio .high be pa5 fanmo minde.
+minde .delay be 400 fanmo minde.
+minde .gpio .low be pa5 fanmo minde.
+minde .delay be 400 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

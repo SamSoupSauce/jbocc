@@ -840,30 +840,30 @@ stura .oak .tree vasru .tree
     hardness: f64.
 fanmo stura.
 
-fancu .chop .wood(n) pe .tree f64 gasnu
+fancu .chop .wood sepi n pe .tree f64 gasnu
     sevzi.wood -= n.
     xruti sevzi.wood.
 fanmo fancu.
 
-fancu .is .standing() pe .tree jetnu gasnu
+fancu .is .standing sepi pe .tree jetnu gasnu
     xruti sevzi.wood &gt; 0.
 fanmo fancu.
 
-fancu .double() pe f64 f64 gasnu
-    xruti sevzi * 2.
+fancu .double sepi pe f64 f64 gasnu
+    xruti sevzi pilji 2.
 fanmo fancu.
 
 cnino .oak .tree myOak.
 myOak.wood = 10.
 myOak.hardness = 3.
 
-remaining = gasnu .chop .wood(4) fi myOak.
+remaining = gasnu .chop .wood be 4 fi myOak.
 remaining.
 myOak.wood.
-gasnu .is .standing() fi myOak.
-gasnu .chop .wood(6) fi myOak.
-gasnu .is .standing() fi myOak.
-gasnu .double() fi 21.</code></pre></div>
+gasnu .is .standing fi myOak.
+gasnu .chop .wood be 6 fi myOak.
+gasnu .is .standing fi myOak.
+gasnu .double fi 21.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span>../../build/jbocc

@@ -809,12 +809,12 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-uno-r4-wifijbo">Source (<code>uno-r4-wifi.jbo</code>)<a class="headerlink" href="#source-uno-r4-wifijbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Arduino UNO R4 WiFi — RA4M1 12x8 LED matrix corner frame
-.matrix .clear().
-.matrix .set(0, 0, 1).
-.matrix .set(0, 11, 1).
-.matrix .set(7, 0, 1).
-.matrix .set(7, 11, 1).
-.matrix .show().</code></pre></div>
+minde .matrix .clear fanmo minde.
+minde .matrix .set be 0, 0, 1 fanmo minde.
+minde .matrix .set be 0, 11, 1 fanmo minde.
+minde .matrix .set be 7, 0, 1 fanmo minde.
+minde .matrix .set be 7, 11, 1 fanmo minde.
+minde .matrix .show fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

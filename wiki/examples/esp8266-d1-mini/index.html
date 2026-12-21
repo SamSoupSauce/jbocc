@@ -811,15 +811,15 @@
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># D1 Mini ESP8266 Type-C — D1 Mini Type-C D4/D2 dual-pin toggle
 led = 2.
 d2 = 4.
-.gpio .output(led).
-.gpio .output(d2).
+minde .gpio .output be led fanmo minde.
+minde .gpio .output be d2 fanmo minde.
 rapli.
-.gpio .high(led).
-.gpio .low(d2).
-.delay(300).
-.gpio .low(led).
-.gpio .high(d2).
-.delay(300).
+minde .gpio .high be led fanmo minde.
+minde .gpio .low be d2 fanmo minde.
+minde .delay be 300 fanmo minde.
+minde .gpio .low be led fanmo minde.
+minde .gpio .high be d2 fanmo minde.
+minde .delay be 300 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

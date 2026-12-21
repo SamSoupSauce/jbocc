@@ -809,10 +809,10 @@
 <p>See the <a href="../../Examples/">examples index</a> and <a href="../../Language-Specification/">language reference</a>.</p>
 <h2 id="source-esp32-c6-watchjbo">Source (<code>esp32-c6-watch.jbo</code>)<a class="headerlink" href="#source-esp32-c6-watchjbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-C6 2.06&quot; AMOLED Watch — C6 410x502 AMOLED watch ST7789/display test rect
-.display .spi(18, 19, 20, 21, 22).
-.display .init(1).
-.display .clear(0).
-.display .pixel(20, 20, 65535).</code></pre></div>
+minde .display .spi be 18, 19, 20, 21, 22 fanmo minde.
+minde .display .init be 1 fanmo minde.
+minde .display .clear be 0 fanmo minde.
+minde .display .pixel be 20, 20, 65535 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

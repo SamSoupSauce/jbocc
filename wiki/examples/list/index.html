@@ -825,21 +825,21 @@
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Heterogeneous dynamic list using Lojban cnino (new), porsi (list), jmina (append), klani (length).
 cnino porsi foo.
 
-foo[0] = lu mixed list li&#x27;u.
-foo[1] = 42.
-foo[2] = true.
+cmima 0 pe foo = lu mixed list li&#x27;u.
+cmima 1 pe foo = 42.
+cmima 2 pe foo = true.
 jmina foo 3.5.
 jmina foo go&#x27;i.
 
 klani foo.
-foo[0].
-foo[1].
-foo[2].
-foo[3].
-foo[4].
+cmima 0 pe foo.
+cmima 1 pe foo.
+cmima 2 pe foo.
+cmima 3 pe foo.
+cmima 4 pe foo.
 
 # Numeric elements can participate directly in math expressions.
-foo[1] + foo[3].</code></pre></div>
+cmima 1 pe foo sumji cmima 3 pe foo.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

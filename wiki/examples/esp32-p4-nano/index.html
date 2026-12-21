@@ -810,12 +810,12 @@
 <h2 id="source-esp32-p4-nanojbo">Source (<code>esp32-p4-nano.jbo</code>)<a class="headerlink" href="#source-esp32-p4-nanojbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-P4-NANO — ESP32-P4-NANO 32MB PSRAM GPIO 26 status pulse
 led = 26.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-.gpio .high(led).
-.delay(200).
-.gpio .low(led).
-.delay(800).
+minde .gpio .high be led fanmo minde.
+minde .delay be 200 fanmo minde.
+minde .gpio .low be led fanmo minde.
+minde .delay be 800 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

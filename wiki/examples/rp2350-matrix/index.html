@@ -810,12 +810,12 @@
 <h2 id="source-rp2350-matrixjbo">Source (<code>rp2350-matrix.jbo</code>)<a class="headerlink" href="#source-rp2350-matrixjbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># RP2350 Matrix — RP2350 8x8 RGB Matrix Dout pin (GPIO 25) pulse
 dout = 25.
-.gpio .output(dout).
+minde .gpio .output be dout fanmo minde.
 rapli.
-.gpio .high(dout).
-.delay(100).
-.gpio .low(dout).
-.delay(400).
+minde .gpio .high be dout fanmo minde.
+minde .delay be 100 fanmo minde.
+minde .gpio .low be dout fanmo minde.
+minde .delay be 400 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

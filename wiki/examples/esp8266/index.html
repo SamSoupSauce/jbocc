@@ -810,12 +810,12 @@
 <h2 id="source-esp8266jbo">Source (<code>esp8266.jbo</code>)<a class="headerlink" href="#source-esp8266jbo" title="Permanent link">&para;</a></h2>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Freenove ESP8266 — ESP8266 onboard LED (GPIO 2) blink @ 160 MHz
 led = 2.
-.gpio .output(led).
+minde .gpio .output be led fanmo minde.
 rapli.
-.gpio .high(led).
-.delay(400).
-.gpio .low(led).
-.delay(400).
+minde .gpio .high be led fanmo minde.
+minde .delay be 400 fanmo minde.
+minde .gpio .low be led fanmo minde.
+minde .delay be 400 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>

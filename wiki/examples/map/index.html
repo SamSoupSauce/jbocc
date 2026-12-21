@@ -825,21 +825,21 @@
 # Both keys and values can be any type: string, number, or boolean.
 cnino mapti foo.
 
-foo[&quot;name&quot;] = &quot;jbocc&quot;.
-foo[42] = &quot;answer&quot;.
-foo[true] = 100.
-foo[1] = go&#x27;i.
-foo[lu greeting li&#x27;u] = lu coi ro do li&#x27;u.
+cmima &quot;name&quot; pe foo = &quot;jbocc&quot;.
+cmima 42 pe foo = &quot;answer&quot;.
+cmima true pe foo = 100.
+cmima 1 pe foo = go&#x27;i.
+cmima lu greeting li&#x27;u pe foo = lu coi ro do li&#x27;u.
 
 klani foo.
-foo[&quot;name&quot;].
-foo[42].
-foo[true].
-foo[1].
-foo[lu greeting li&#x27;u].
+cmima &quot;name&quot; pe foo.
+cmima 42 pe foo.
+cmima true pe foo.
+cmima 1 pe foo.
+cmima lu greeting li&#x27;u pe foo.
 
 # Numeric map values work directly in expressions.
-foo[true] + 23.</code></pre></div>
+cmima true pe foo sumji 23.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

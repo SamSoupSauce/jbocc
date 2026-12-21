@@ -826,8 +826,8 @@
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># 7010 AD9363 SDR Board (Xilinx XC7Z010CLG400 + AD9363ABCZ).
 # Initialize AD9363 transceiver to 2400 MHz and write a sample register.
 
-.rf .init(2400).
-.rf .reg(16, 1).</code></pre></div>
+minde .rf .init be 2400 fanmo minde.
+minde .rf .reg be 16, 1 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

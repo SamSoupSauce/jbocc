@@ -875,11 +875,11 @@ cs = 20.
 dc = 21.
 rst = 22.
 
-.display .spi(sclk, mosi, cs, dc, rst).
-.display .init(1).
-.display .clear(0).
-.display .rect(40, 40, 160, 160, 63488).
-.display .pixel(120, 120, 65535).</code></pre></div>
+minde .display .spi be sclk, mosi, cs, dc, rst fanmo minde.
+minde .display .init be 1 fanmo minde.
+minde .display .clear be 0 fanmo minde.
+minde .display .rect be 40, 40, 160, 160, 63488 fanmo minde.
+minde .display .pixel be 120, 120, 65535 fanmo minde.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">JBOCC</span><span class="w"> </span><span class="o">?=</span><span class="w"> </span><span class="k">$(if</span><span class="w"> </span><span class="k">$(</span>wildcard<span class="w"> </span>../../build/jbocc<span class="k">)</span>,../../build/jbocc,jbocc<span class="k">)</span>

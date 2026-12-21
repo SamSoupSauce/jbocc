@@ -811,13 +811,13 @@
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># M5Stack NanoC6 — NanoC6 blue LED (GPIO 7) + IR TX (GPIO 3) demo
 blue = 7.
 ir = 3.
-.gpio .output(blue).
-.gpio .output(ir).
+minde .gpio .output be blue fanmo minde.
+minde .gpio .output be ir fanmo minde.
 rapli.
-.gpio .high(blue).
-.delay(250).
-.gpio .low(blue).
-.delay(250).
+minde .gpio .high be blue fanmo minde.
+minde .delay be 250 fanmo minde.
+minde .gpio .low be blue fanmo minde.
+minde .delay be 250 fanmo minde.
 fanmo rapli.</code></pre></div>
 
 <h2 id="makefile">Makefile<a class="headerlink" href="#makefile" title="Permanent link">&para;</a></h2>
