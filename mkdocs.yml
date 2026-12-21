@@ -37,9 +37,13 @@ markdown_extensions:
 
 extra_css:
   - assets/jbo-highlight.css
+  - assets/jbo-playground.css
 
 extra_javascript:
   - assets/jbo-highlight.js
+  - assets/jbo-vfs.js
+  - assets/jbo-shell.js
+  - assets/jbo-playground.js
 
 nav:
   - Home: index.md

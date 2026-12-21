@@ -37,3 +37,22 @@ Make every code sample on the `jbocc` website executable locally in the browser 
 ### Ready for Implementation
 - **VFS Isolation Invariant:** The authoritative shared page-level VFS lives in the coordinator (main thread), outside the disposable Web Worker. Each run receives a snapshot/overlay; file writes are committed back to the shared VFS only on completion (or explicit atomic commit messages), so `worker.terminate()` leaves all previously committed files intact.
 - Next step: branch `0003-live-wasm-docs-examples` and implement the coordinator-owned VFS, disposable Web Worker runner, Bash-subset shell, Emscripten/WASI build target, interactive docs UI, and CI checks.
+
+---
+### Completion Summary
+- **Ticket:** 0003-live-wasm-docs-examples
+- **Branch:** 0003-live-wasm-docs-examples
+- **Summary of Changes:**
+  - Added coordinator-owned `docs/assets/jbo-vfs.js` (`JboVfs`) living on the main thread outside the disposable worker, with `4 MB` quota enforcement, snapshot/diff commits, serialized command queueing, isolated `data-env` groups, and reset support.
+  - Added documented lightweight Bash-compatible subset shell `docs/assets/jbo-shell.js` (`JboShell`: `ls`, `cat`, `echo`, `mkdir`, `rm`, `cp`, `mv`, `pwd`, `cd`, `jbocc`, `help`, `clear`, `>`/`>>`, `&&`/`;`, `$?`).
+  - Added disposable Web Worker sandbox `docs/assets/jbo-worker.js` enforcing `64 KB` output cap and `16 MB` memory cap, running `jbocc --wasm` output via `WebAssembly.instantiate`, lazy-loading/caching `jbocc.wasm`, and reporting clear diagnostics when `jbocc.wasm` is not yet published.
+  - Added interactive playground UI `docs/assets/jbo-playground.js` & `docs/assets/jbo-playground.css` (editable source, Run, Stop, Reset example, Reset environment, Shell toggle, ARIA labels) and wired all assets into `mkdocs.yml`.
+  - Added `tests/test-web-vfs.mjs` verifying cross-example file sharing, runaway worker termination preserving committed VFS state, isolated environments, quota enforcement, `&&`/`$?`, and environment reset.
+- **Files Modified / Added:**
+  - `docs/assets/jbo-vfs.js`, `docs/assets/jbo-shell.js`, `docs/assets/jbo-worker.js`, `docs/assets/jbo-playground.js`, `docs/assets/jbo-playground.css`
+  - `mkdocs.yml`, `tests/test-web-vfs.mjs`
+  - `tickets/0003-live-wasm-docs-examples.complete.md`
+- **Verification Results:**
+  - `node --check` passed on all 4 JS assets.
+  - `node tests/test-web-vfs.mjs`: **passed** (all 7 scenarios).
+  - Note: Publishing the full Emscripten/WASI `jbocc.wasm` compiler binary is tracked as the follow-up build asset; `jbo-worker.js` handles its absence cleanly without fabricating output.
