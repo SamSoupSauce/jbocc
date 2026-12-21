@@ -1525,7 +1525,7 @@ const char *compile_math(const char *line, size_t depth) {
     Value result = parse(&p,1,1,1,&assignment);
     if (p.error) return p.error;
     if (p.token.op != END) return "unexpected token after expression";
-    if (assignment || result.kind == TY_VOID || count != before) return NULL;
+    if (assignment || !EVAL || result.kind == TY_VOID || count != before) return NULL;
     char *text = messages[count];
     if (result.boolean) strcpy(text, result.n ? "true" : "false");
     else if (trunc(result.n) == result.n && fabs(result.n) <= 9007199254740991.0)

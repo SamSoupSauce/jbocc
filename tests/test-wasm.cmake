@@ -27,5 +27,6 @@ string(REPEAT "mi cusku lu ${word} li'u\n" 4096 source)
 string(REPEAT "${word}\n" 4096 expected)
 file(WRITE test-input.jbo "${source}")
 check_wasm(test-input.jbo "${expected}")
-check_wasm("${src}/math/math.jbo" "16\n1.6\n2\n2\n11\ntrue\n12\n13\n8\nfalse\n8\n")
-check_wasm("${src}/functions/functions.jbo" "42\n25\n36\n")
+# When compiling (EVAL == 0), bare expressions without print/cusku emit no output.
+check_wasm("${src}/math/math.jbo" "")
+check_wasm("${src}/functions/functions.jbo" "")

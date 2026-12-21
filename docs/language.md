@@ -360,7 +360,7 @@ jbocc --run -il en examples/english/english.jbo
 
 See [examples/english](../examples/english/README.md).
 
-> **v0.7.1:** Standalone `cusku` / `print` accepts **only** quoted strings (`"..."`, `lu ... li'u`) or `.lerfu` string variables — bare unquoted words are rejected with a compile error rather than printed literally.
+> **v0.7.1:** Standalone `cusku` / `print` accepts **only** quoted strings (`"..."`, `lu ... li'u`) or `.lerfu` string variables — bare unquoted words are rejected with a compile error rather than printed literally. In addition, bare expressions without an explicit `cusku` / `print` statement print only when the global **`EVAL`** flag is true (`--run`); compiling (`-S`, `-c`, `--wasm`, or linking) leaves `EVAL` false.
 
 ## Lexical fact scopes
 

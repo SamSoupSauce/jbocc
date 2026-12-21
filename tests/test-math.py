@@ -332,4 +332,13 @@ for bad in [
     if not r.returncode or r.stdout:
         sys.exit(f"Expected cusku error for bare word {bad!r}")
     checks += 1
+# EVAL global: compiling (-S) does NOT emit output for bare expressions without cusku/print
+r = subprocess.run([compiler, "-S", "-o", "-", "--eval", "1 + 2."], capture_output=True, text=True)
+if r.returncode or ".ascii" in r.stdout:
+    sys.exit(f"Expected no implicit print of 3 when compiling (EVAL=0), got rc={r.returncode} out={r.stdout!r}")
+checks += 1
+r = subprocess.run([compiler, "-S", "-o", "-", "--eval", 'cusku "hi"'], capture_output=True, text=True)
+if r.returncode or '.ascii "hi\\n"' not in r.stdout and '.ascii "hi"' not in r.stdout:
+    sys.exit(f"Expected explicit cusku output when compiling, got rc={r.returncode} out={r.stdout!r}")
+checks += 1
 print(f"{checks} math and function checks passed")

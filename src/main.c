@@ -94,6 +94,7 @@ static const char *scope_marker(int op) {
     return NULL;
 }
 int english;
+int EVAL;
 const char *compile_sentence(char *line, size_t start) {
     line_number = start;
     const char *sep = " ";
@@ -559,6 +560,7 @@ int main(int argc, char **argv) {
     }
     atexit(cleanup);
     selected_target = target;
+    EVAL = run;
     int failed = compile_source(in,source);
     if (in && in != stdin) fclose(in);
     if (failed) return 1;
