@@ -10,6 +10,7 @@ on:
       - "sitemap.xml.gz"
       - "assets/**"
       - "search/**"
+      - "examples/*/index.html"
   workflow_dispatch:
 
 permissions:
@@ -34,16 +35,8 @@ jobs:
           repository: SamSoupSauce/jbocc.wiki
           path: _wiki
 
-      - name: Populate docs directory from wiki source
-        shell: bash
-        run: |
-          set -euo pipefail
-          rm -rf docs_build
-          mkdir -p docs_build
-          cp _wiki/*.md docs_build/
-          rm -f docs_build/_Sidebar.md docs_build/_Footer.md
-          cp _wiki/Home.md docs_build/index.md
-          cp docs/language.md docs_build/language.md
+      - name: Prepare docs_build with examples/ and jbo syntax highlighting
+        run: python3 scripts/prepare_mkdocs.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

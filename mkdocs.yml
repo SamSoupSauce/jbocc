@@ -35,6 +35,12 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.superfences
 
+extra_css:
+  - assets/jbo-highlight.css
+
+extra_javascript:
+  - assets/jbo-highlight.js
+
 nav:
   - Home: index.md
   - Language Specification:
