@@ -14,6 +14,8 @@ static int stop(const char *s, size_t i) {
         if (!i || (!isalnum((unsigned char)s[i-1]) && s[i-1] != ')')) return 0;
         if (after == 'e' && isdigit((unsigned char)s[i-1]) &&
             (isdigit((unsigned char)s[i+2]) || s[i+2] == '+' || s[i+2] == '-')) return 0;
+        /* Keep struct field access like p.x or p1.a intact. */
+        if (isalnum((unsigned char)s[i-1]) || s[i-1] == '_') return 0;
     }
     return 1;
 }
@@ -101,6 +103,24 @@ static int scan(const char *s, int delimited) {
                 n = space = 0;
                 continue;
             }
+            if (word(s+j,"pamei")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo pamei";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
+            if (word(s+j,"stura")) {
+                if (submit(sentence,n,start)) return 1;
+                char end[] = "fanmo stura";
+                if (submit(end,sizeof end-1,line)) return 1;
+                i = j+4;
+                line += extra;
+                n = space = 0;
+                continue;
+            }
         }
         if (!n && word(s+i,"gasnu")) {
             char kw[] = "gasnu";
@@ -110,7 +130,7 @@ static int scan(const char *s, int delimited) {
             continue;
         }
         if (n && (space || sentence[n-1] == ')') &&
-            ((n >= 6 && (!memcmp(sentence,"fancu ",6) || !memcmp(sentence,"cabna ",6))) ||
+            ((n >= 6 && (!memcmp(sentence,"fancu ",6) || !memcmp(sentence,"cabna ",6) || !memcmp(sentence,"pamei ",6))) ||
              (n >= 3 && !memcmp(sentence,"ro ",3))) && word(s+i,"gasnu")) {
             if (n + 6 >= sizeof sentence) goto too_long;
             memcpy(sentence+n," gasnu",6);

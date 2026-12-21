@@ -561,3 +561,29 @@ for bad in \
     if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
     test ! -s "$tmp/out"
 done
+
+# Structs: stura .dotted .name [vasru .t1, .t2] ... fanmo stura + operator overloading
+printf "5\n7\n9\n-1\n-2\n-3\ntrue\nfalse\n32\n" > "$tmp/expected"
+"$compiler" --run examples/struct/struct.jbo > "$tmp/struct-out"
+diff -u "$tmp/expected" "$tmp/struct-out"
+"$compiler" --run --eval "stura .pair a: u8. b: u8. fanmo stura. cnino .pair p1. cnino .pair p2. p1.a = 1. p2.a = 2. p1.a + p2.a." | grep -qx '3'
+"$compiler" --run --eval "stura .flag ok: jetnu. fanmo stura. cnino .flag f. f.ok = 5. ganai f.ok gi 42. fanmo ganai." | grep -qx '42'
+# Single template struct
+"$compiler" --run --eval "stura .a x: i32. fanmo stura. stura .b vasru .a y: i32. fanmo stura. cnino .b i. i.x = 10. i.y = 20. i.x + i.y." | grep -qx '30'
+# Multiple template structs + transitive template
+"$compiler" --run --eval "stura .a x: i32. fanmo stura. stura .b y: i32. fanmo stura. stura .c vasru .a, .b z: i32. fanmo stura. cnino .c i. i.x = 1. i.y = 2. i.z = 3. i.x + i.y + i.z." | grep -qx '6'
+for bad in \
+    'stura point x: i32. fanmo stura.' \
+    'stura .p x: i32.' \
+    'fanmo stura.' \
+    'stura .p x: bogus. fanmo stura.' \
+    'stura .p x: i32. x: i32. fanmo stura.' \
+    'stura .p vasru .missing x: i32. fanmo stura.' \
+    'stura .a x: i32. fanmo stura. stura .b x: i32. fanmo stura. stura .c vasru .a, .b fanmo stura.' \
+    'stura .p x: u8. fanmo stura. cnino .p a. a.x = 300.' \
+    'stura .p x: i32. fanmo stura. cnino .p a. a.y = 1.' \
+    'stura .p x: i32. fanmo stura. cnino .p a. a.x = "hi".' \
+    'cnino .missing a.'; do
+    if "$compiler" --eval "$bad" --run > "$tmp/out" 2>"$tmp/err"; then exit 1; fi
+    test ! -s "$tmp/out"
+done

@@ -6,6 +6,7 @@
 
 #include "compiler.h"
 #include "array.h"
+#include "struct.h"
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka"
 };
@@ -95,7 +96,7 @@ const char *compile_sentence(char *line, size_t start) {
     line_number = start;
     const char *sep = " ";
     if (loop_done) return "code after infinite loop";
-    if (in_function() || !strcmp(line,"fanmo fancu")) return function_line(line);
+    if (in_function() || !strcmp(line,"fanmo fancu") || !strcmp(line,"fanmo pamei")) return function_line(line);
     if (while_depth) {
         WhileFrame *wf = &while_stack[while_depth - 1];
         int end_while = !strcmp(line,"fanmo cabna");
@@ -321,6 +322,7 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (struct_is_stmt(line)) return struct_stmt(line, depth);
     if (array_is_stmt(line)) return array_stmt(line, depth);
     if (math_line(line)) {
         const char *error = compile_math(line, depth);
@@ -520,6 +522,10 @@ int main(int argc, char **argv) {
     if (failed) return 1;
     if (in_function()) {
         fprintf(stderr, "line %zu: missing fanmo fancu\n", function_start);
+        return 1;
+    }
+    if (in_struct()) {
+        fputs("Error: missing fanmo stura\n", stderr);
         return 1;
     }
     if (depth) {

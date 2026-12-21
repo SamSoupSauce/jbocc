@@ -1,5 +1,6 @@
 #include "array.h"
 #include "compiler.h"
+#include "types.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -20,6 +21,7 @@ typedef struct {
 typedef struct {
     char name[64];
     int type; /* ARR_NUM/ARR_STR/ARR_BOOL for arrays, -1 for lists/maps */
+    int elem_kind; /* TypeKind for fixed-width typed numeric arrays */
     int is_list;
     int is_map;
     size_t len;
@@ -49,17 +51,13 @@ size_t array_get_len(const char *name) {
     return id < 0 ? 0 : arrays[id].len;
 }
 
-static int parse_type_word(const char *w) {
-    if (!strcmp(w, "namcu") || !strcmp(w, "number") || !strcmp(w, "numbers") ||
-        !strcmp(w, "int") || !strcmp(w, "ints") || !strcmp(w, "float") || !strcmp(w, "floats"))
-        return ARR_NUM;
-    if (!strcmp(w, "lerfu") || !strcmp(w, "string") || !strcmp(w, "strings") ||
-        !strcmp(w, "text"))
-        return ARR_STR;
-    if (!strcmp(w, "jetnu") || !strcmp(w, "bool") || !strcmp(w, "bools") ||
-        !strcmp(w, "boolean") || !strcmp(w, "booleans"))
-        return ARR_BOOL;
-    return -1;
+static int parse_type_word(const char *w, int *out_kind) {
+    int k = type_parse(w);
+    if (k < 0 || k == TY_VOID) return -1;
+    if (out_kind) *out_kind = k;
+    if (k == TY_STR) return ARR_STR;
+    if (k == TY_BOOL) return ARR_BOOL;
+    return ARR_NUM;
 }
 
 static int is_ident(const char *s) {
@@ -191,12 +189,14 @@ const char *array_decl(const char *line, size_t depth) {
         return "expected: cnino liste <name> [vasru <n>] <type>";
     }
 
-    int type = parse_type_word(toks[type_idx]);
-    if (type < 0) return "unknown array element type (use namcu, lerfu or jetnu)";
+    int elem_kind = TY_F64;
+    int type = parse_type_word(toks[type_idx], &elem_kind);
+    if (type < 0) return "unknown array element type (use i8..i64, u8..u64, f32, f64, namcu, lerfu or jetnu)";
 
     Array *a = &arrays[narrays++];
     strcpy(a->name, name);
     a->type = type;
+    a->elem_kind = elem_kind;
     a->is_list = 0;
     a->is_map = 0;
     a->len = count_elems;
@@ -388,8 +388,10 @@ const char *array_assign(const char *name, const char *idx_expr, const char *val
     if (a->type == ARR_BOOL) {
         a->nums[idx] = d > 0 ? 1.0 : 0.0;
     } else {
-        if (is_bool) return "type mismatch: cannot assign boolean to numeric array";
-        a->nums[idx] = d;
+        double cast = 0;
+        err = type_check_and_cast(a->elem_kind, d, is_bool, &cast);
+        if (err) return err;
+        a->nums[idx] = cast;
     }
     return NULL;
 }

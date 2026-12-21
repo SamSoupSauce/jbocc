@@ -1,0 +1,24 @@
+# Formal fixed bit-sized numeric types and operator overloading (pamei).
+
+# Fixed bit-sized typed variables
+i8 small = -128.
+u8 byte = 255.
+i32 a = 3.
+i32 b = 4.
+f32 half = 1.5.
+
+# Overload binary '+' for (i32, i32) -> i32
+pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.
+
+# Overload unary '-' for (i32) -> i32
+pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.
+
+small.
+byte.
+half.
+a + b.
+-a.

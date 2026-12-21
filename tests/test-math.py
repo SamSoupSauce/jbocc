@@ -141,4 +141,25 @@ for word in ("false", "no", "negative", "jitfa", "na'e", "to'e", "no'e"):
 check("go'i && ja'a && jetnu", "true\n")
 check("jitfa || to'e || no", "false\n")
 check("ganai go'i gi 123. fanmo ganai. ganai jitfa gi 456. fanmo ganai.", "123\n")
+# Fixed bit-sized numeric types
+check("i8 a = -128. u8 b = 255. i16 c = -32768. u16 d = 65535. f32 e = 1.5. a. b. c. d. e.", "-128\n255\n-32768\n65535\n1.5\n")
+check("fancu .byte(x) u8 gasnu xruti x. fanmo fancu. .byte(200).", "200\n")
+for bad in [
+    "i8 a = 128.",
+    "i8 a = -129.",
+    "u8 b = 256.",
+    "u8 b = -1.",
+    "u8 b = 1.5.",
+    "u8 b = true.",
+    "u8 b = 10. b = 300.",
+    "fancu .byte(x) u8 gasnu xruti x. fanmo fancu. .byte(300).",
+]:
+    result = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
+    if not result.returncode or result.stdout:
+        sys.exit(f"Expected fixed-width type error for {bad!r}")
+    checks += 1
+# Operator overloading (binary & unary)
+check("i32 a = 3. i32 b = 4. pamei (x: i32) + (y: i32) i32 gasnu xruti x * 10 + y. fanmo pamei. a + b.", "34\n")
+check("i32 a = 3. pamei -(v: i32) i32 gasnu xruti 0 - v * 2. fanmo pamei. -a.", "-6\n")
+check("u8 a = 10. u8 b = 20. pamei (x: u8) * (y: u8) u8 gasnu xruti x + y. fanmo pamei. a * b.", "30\n")
 print(f"{checks} math and function checks passed")

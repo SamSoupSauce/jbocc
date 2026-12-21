@@ -187,6 +187,74 @@ Unlike `cnino liste` arrays (which enforce a single element type), `cnino porsi`
 
 Keys are matched by both type and value, so `1`, `true`, and `"1"` are distinct keys. See [examples/map](../examples/map/README.md).
 
+## Fixed-width types and operator overloading
+
+`jbocc` enforces a formal static type system with fixed bit-sized numeric types:
+
+- **Signed integers:** `i8` (`-128..127`), `i16` (`-32768..32767`), `i32`, `i64` (alias `int`)
+- **Unsigned integers:** `u8` (`0..255`), `u16` (`0..65535`), `u32`, `u64` (alias `uint`)
+- **Floating-point:** `f32` (single precision, alias `float`), `f64` (double precision, aliases `double`, `namcu`)
+- **Other:** `jetnu` (`bool`), `lerfu` (`string`), `noda` (`void`)
+
+Fixed-width types work in typed variable declarations (`u8 b = 200.`), function return types, typed `cnino liste` arrays, and operator overloads. Out-of-range values and incompatible assignments are static compile errors.
+
+Any binary or unary operator can be overloaded for any type pair/operand using `pamei ... gasnu ... fanmo pamei` (requiring an explicit return type and `xruti` return statement):
+
+```text
+pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.
+
+pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.
+```
+
+See [examples/overloading](../examples/overloading/README.md).
+
+## Structs
+
+`jbocc` supports named structs using Lojban **`stura`** (*struct*) followed by the same multi-word dotted naming convention as `fancu` (with no parameter list or function body), closed by **`fanmo stura`** (*end struct*). Structs may use **zero, one, or multiple** template structs via `vasru`:
+
+```text
+stura .pos
+    x: f64.
+    y: f64.
+fanmo stura.
+
+stura .named
+    label: lerfu.
+fanmo stura.
+
+stura .point vasru .pos
+    z: f64.
+fanmo stura.
+
+stura .vec vasru .pos, .named
+    z: f64.
+fanmo stura.
+```
+
+Fields accept any formal type (`i8..i64`, `u8..u64`, `f32`, `f64`, `namcu`, `jetnu`, `lerfu`). Instances are created with `cnino .dotted .name <instance>.` (defaulting to `0`, `false`, or `""`), and field assignments are statically type- and range-checked.
+
+Structs **fully support `pamei` operator overloading** (binary and unary, taking and returning structs or primitive types):
+
+```text
+pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x + b.x.
+    res.y = a.y + b.y.
+    res.z = a.z + b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) && (a.y == b.y) && (a.z == b.z).
+fanmo pamei.
+```
+
+Up to 64 struct definitions, 32 fields per struct, and 128 instances are supported. See [examples/struct](../examples/struct/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

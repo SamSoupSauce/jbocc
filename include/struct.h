@@ -1,0 +1,20 @@
+#ifndef LOJBAN_STRUCT_H
+#define LOJBAN_STRUCT_H
+
+#include <stddef.h>
+
+enum { TY_STRUCT_BASE = 100 };
+
+int in_struct(void);
+int struct_is_stmt(const char *line);
+const char *struct_stmt(const char *line, size_t depth);
+const char *struct_get_field(const char *inst, const char *field,
+                             int *out_kind, double *out_num, const char **out_str);
+
+int struct_find_def_by_raw(const char *raw_dotted);
+int struct_inst_def(const char *inst_name);
+const char *struct_alias_inst(const char *alias_name, const char *src_inst);
+void struct_drop_inst(const char *name);
+const char *struct_copy_inst(const char *dst_name, const char *src_name);
+
+#endif

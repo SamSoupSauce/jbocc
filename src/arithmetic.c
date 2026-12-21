@@ -1,5 +1,7 @@
 #include "compiler.h"
 #include "array.h"
+#include "types.h"
+#include "struct.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
@@ -7,13 +9,12 @@
 #include <string.h>
 
 /* Expressions have no runtime inputs. Parse and fold them in source order. */
-typedef struct { double n; int boolean; } Value;
-typedef struct { char name[64]; Value value; size_t level; } Binding;
+typedef struct { double n; int boolean; int kind; char inst[64]; } Value;
+typedef struct { char name[64]; Value value; size_t level; int fixed_type; } Binding;
 static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
 
-enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256 };
-enum { RET_NUM = 0, RET_BOOL = 1, RET_STR = 2, RET_VOID = 3 };
+enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128 };
 typedef struct {
     char name[128], params[MAX_ARGS][64];
     size_t start, lines;
@@ -21,12 +22,24 @@ typedef struct {
     int ret_type;
     int has_return;
 } Function;
+typedef struct {
+    char op[8];
+    int is_unary;
+    int lhs_type, rhs_type, ret_type;
+    char lhs_name[64], rhs_name[64];
+    size_t start, lines;
+    int has_return;
+} OpOverload;
+static OpOverload overloads[MAX_OVERLOADS];
+static size_t noverloads;
+static OpOverload *pending_op;
+static int in_overload_exec;
 static Function functions[MAX_FUNCTIONS];
 static size_t nfunctions, calls, nlines;
 static char body_lines[MAX_CODE][1025];
 static Function *pending;
 
-int in_function(void) { return pending != NULL; }
+int in_function(void) { return pending != NULL || pending_op != NULL; }
 
 void math_leave(size_t level) {
     while (nfunctions && functions[nfunctions-1].level == level) --nfunctions;
@@ -76,8 +89,14 @@ typedef struct {
 } Parser;
 
 static int truthy(double n) { return n > 0; }
-static Value number(double x) { return (Value){x,0}; }
-static Value boolean(int x) { return (Value){!!x,1}; }
+static Value number(double x) { Value v = {x,0,TY_F64,{0}}; return v; }
+static Value boolean(int x) { Value v = {!!x,1,TY_BOOL,{0}}; return v; }
+static Value typed_val(double x, int kind) { Value v = {x, kind == TY_BOOL, kind, {0}}; return v; }
+static Value struct_val(int def_id, const char *inst_name) {
+    Value v = {0, 0, TY_STRUCT_BASE + def_id, {0}};
+    snprintf(v.inst, sizeof v.inst, "%s", inst_name);
+    return v;
+}
 static Value fail(Parser *p, const char *message) {
     if (!p->error) p->error = message;
     return number(0);
@@ -167,6 +186,13 @@ static void store(Parser *p, const char *name, Value value) {
         b = &bindings[nbindings++];
         strcpy(b->name,name);
         b->level = p->level;
+        b->fixed_type = 0;
+    }
+    if (b->fixed_type) {
+        double cast = 0;
+        const char *err = type_check_and_cast(b->value.kind, value.n, value.boolean, &cast);
+        if (err) { fail(p, err); return; }
+        value = typed_val(cast, b->value.kind);
     }
     b->value = value;
 }
@@ -611,6 +637,126 @@ static Value device_call(Parser *p, int op, Value *args, size_t nargs) {
     return number(0);
 }
 
+static const char *op_symbol(enum Op op) {
+    switch (op) {
+    case ADD: return "+"; case SUB: return "-"; case MUL: return "*";
+    case DIVIDE: return "/"; case FLOOR_DIV: return "//"; case MOD: return "%";
+    case POWER: return "**"; case LT: return "<"; case LE: return "<=";
+    case GT: return ">"; case GE: return ">="; case EQ: return "=="; case NE: return "!=";
+    case BAND: return "&"; case BOR: return "|"; case BXOR: return "^";
+    case BNOT: return "~"; case SHL: return "<<"; case SHR: return ">>";
+    case NEGATE: return "!"; case BOTH: return "&&"; case EITHER: return "||";
+    case XOR: return "^^"; case NAND: return "!&"; case NOR: return "!|";
+    case XNOR: return "!^"; case IMPLIES: return "=>"; case IFF: return "<=>";
+    default: return NULL;
+    }
+}
+
+static OpOverload *find_overload(const char *sym, int is_unary, int lhs_type, int rhs_type) {
+    if (!sym || in_overload_exec) return NULL;
+    for (size_t i = noverloads; i > 0; --i) {
+        OpOverload *ov = &overloads[i - 1];
+        if (ov->is_unary == is_unary && !strcmp(ov->op, sym) &&
+            ov->lhs_type == lhs_type && (is_unary || ov->rhs_type == rhs_type))
+            return ov;
+    }
+    return NULL;
+}
+
+static unsigned ov_temp_seq;
+
+static Value exec_overload(Parser *p, OpOverload *ov, Value a, Value b, int depth) {
+    if (++calls > 65536) return fail(p, "operator overload call budget exceeded");
+    Parser body = {.level=p->level+1, .base=nbindings,
+                   .visible=0, .function_limit=nfunctions};
+    int saved_in_ov = in_overload_exec;
+    in_overload_exec = 1;
+    int aliased_lhs = 0, aliased_rhs = 0;
+    if (a.kind >= TY_STRUCT_BASE) {
+        const char *e = struct_alias_inst(ov->lhs_name, a.inst);
+        if (e) { in_overload_exec = saved_in_ov; return fail(p, e); }
+        aliased_lhs = 1;
+    } else {
+        store(&body, ov->lhs_name, a);
+    }
+    if (!ov->is_unary) {
+        if (b.kind >= TY_STRUCT_BASE) {
+            const char *e = struct_alias_inst(ov->rhs_name, b.inst);
+            if (e) {
+                if (aliased_lhs) struct_drop_inst(ov->lhs_name);
+                in_overload_exec = saved_in_ov;
+                return fail(p, e);
+            }
+            aliased_rhs = 1;
+        } else {
+            store(&body, ov->rhs_name, b);
+        }
+    }
+    Value value = typed_val(0, ov->ret_type);
+    int returned = 0;
+    char local_insts[16][64];
+    size_t nlocal = 0;
+    for (size_t i = 0; i < ov->lines && !body.error; ++i) {
+        const char *line = body_lines[ov->start + i];
+        int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+        if (is_ret) {
+            body.cursor = line + 5;
+            next(&body);
+            int assignment;
+            value = parse(&body, 1, 1, depth + 1, &assignment);
+            if (!body.error) {
+                if (ov->ret_type >= TY_STRUCT_BASE) {
+                    if (value.kind != ov->ret_type || !value.inst[0]) {
+                        body.error = "struct return type mismatch";
+                    } else {
+                        char tname[64];
+                        snprintf(tname, sizeof tname, "__ov%u", ++ov_temp_seq);
+                        const char *e = struct_alias_inst(tname, value.inst);
+                        if (e) body.error = e;
+                        else value = struct_val(ov->ret_type - TY_STRUCT_BASE, tname);
+                    }
+                } else {
+                    double cast = 0;
+                    const char *err = type_check_and_cast(ov->ret_type, value.n, value.boolean, &cast);
+                    if (err) body.error = err;
+                    else value = typed_val(cast, ov->ret_type);
+                }
+            }
+            returned = 1;
+            break;
+        }
+        if (struct_is_stmt(line)) {
+            if (!strncmp(line, "cnino ", 6) && nlocal < 16) {
+                const char *sp = line + strlen(line);
+                while (sp > line && isspace((unsigned char)sp[-1])) --sp;
+                const char *st = sp;
+                while (st > line && !isspace((unsigned char)st[-1])) --st;
+                size_t nl = (size_t)(sp - st);
+                if (nl > 0 && nl < 64) {
+                    memcpy(local_insts[nlocal], st, nl);
+                    local_insts[nlocal][nl] = 0;
+                    ++nlocal;
+                }
+            }
+            const char *err = struct_stmt(line, body.level);
+            if (err) body.error = err;
+            continue;
+        }
+        body.cursor = line;
+        next(&body);
+        int assignment;
+        parse(&body, 1, 1, depth + 1, &assignment);
+    }
+    for (size_t k = 0; k < nlocal; ++k) struct_drop_inst(local_insts[k]);
+    if (aliased_rhs) struct_drop_inst(ov->rhs_name);
+    if (aliased_lhs) struct_drop_inst(ov->lhs_name);
+    in_overload_exec = saved_in_ov;
+    nbindings = body.base;
+    if (body.error) return fail(p, body.error);
+    if (!returned) return fail(p, "operator overload exited without xruti");
+    return value;
+}
+
 static Value call_function(Parser *p, int active, int depth) {
     Function *f = find_function(p->dotted,p->function_limit);
     const Builtin *b = find_builtin(p->dotted);
@@ -645,7 +791,7 @@ static Value call_function(Parser *p, int active, int depth) {
         const char *line = body_lines[f->start+i];
         int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
         if (is_ret) {
-            if (f->ret_type == RET_VOID) {
+            if (f->ret_type == TY_VOID) {
                 returned = 1;
                 break;
             }
@@ -654,10 +800,10 @@ static Value call_function(Parser *p, int active, int depth) {
             int assignment;
             value = parse(&body,1,1,depth+1,&assignment);
             if (!body.error) {
-                if (f->ret_type == RET_BOOL) value = boolean(truthy(value.n));
-                else if (f->ret_type == RET_NUM && value.boolean) {
-                    body.error = "type mismatch: expected namcu return value";
-                }
+                double cast = 0;
+                const char *err = type_check_and_cast(f->ret_type, value.n, value.boolean, &cast);
+                if (err) body.error = err;
+                else value = typed_val(cast, f->ret_type);
             }
             returned = 1;
             break;
@@ -669,17 +815,145 @@ static Value call_function(Parser *p, int active, int depth) {
     }
     nbindings = body.base;
     if (body.error) return fail(p,body.error);
-    if (f->ret_type != RET_VOID && !returned)
+    if (f->ret_type != TY_VOID && !returned)
         return fail(p,"function exited without xruti return statement");
     return value;
 }
 
 static int parse_ret_type(const char *w) {
-    if (!strcmp(w,"namcu") || !strcmp(w,"number") || !strcmp(w,"int") || !strcmp(w,"float")) return RET_NUM;
-    if (!strcmp(w,"jetnu") || !strcmp(w,"bool") || !strcmp(w,"boolean")) return RET_BOOL;
-    if (!strcmp(w,"lerfu") || !strcmp(w,"string") || !strcmp(w,"text")) return RET_STR;
-    if (!strcmp(w,"noda") || !strcmp(w,"void") || !strcmp(w,"none")) return RET_VOID;
-    return -1;
+    return type_parse(w);
+}
+
+static int parse_any_type(const char *w) {
+    if (w[0] == '.') {
+        int did = struct_find_def_by_raw(w);
+        return did < 0 ? -1 : TY_STRUCT_BASE + did;
+    }
+    return type_parse(w);
+}
+
+static size_t read_type_tok(const char *s, char *out, size_t cap) {
+    size_t i = 0;
+    if (s[i] == '.') {
+        while (s[i] && s[i] != ')' && !isspace((unsigned char)s[i])) {
+            if (i + 1 >= cap) return 0;
+            out[i] = s[i]; ++i;
+        }
+        while (s[i] && isspace((unsigned char)s[i])) {
+            size_t j = i;
+            while (isspace((unsigned char)s[j])) ++j;
+            if (s[j] != '.') break;
+            if (i + 1 >= cap) return 0;
+            out[i++] = ' ';
+            i = j;
+            while (s[i] && s[i] != ')' && !isspace((unsigned char)s[i])) {
+                if (i + 1 >= cap) return 0;
+                out[i] = s[i]; ++i;
+            }
+        }
+        out[i] = 0;
+        return i;
+    }
+    while (word_char((unsigned char)s[i])) {
+        if (i + 1 >= cap) return 0;
+        out[i] = s[i]; ++i;
+    }
+    out[i] = 0;
+    return i;
+}
+
+static const char *define_overload(const char *cursor) {
+    /* Syntax:
+       Binary: pamei (lhs: <type>) <op> (rhs: <type>) <ret_type> gasnu
+       Unary:  pamei <op> (lhs: <type>) <ret_type> gasnu */
+    if (noverloads == MAX_OVERLOADS) return "too many operator overloads";
+    const char *s = cursor;
+    while (isspace((unsigned char)*s)) ++s;
+    OpOverload *ov = &overloads[noverloads];
+    memset(ov, 0, sizeof *ov);
+    if (*s == '(') {
+        ov->is_unary = 0;
+        ++s;
+        while (isspace((unsigned char)*s)) ++s;
+        size_t nl = 0;
+        while (word_char((unsigned char)s[nl])) ++nl;
+        if (!nl || nl >= 64) return "expected parameter name in pamei header";
+        memcpy(ov->lhs_name, s, nl); ov->lhs_name[nl] = 0; s += nl;
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ':') return "expected ':' after parameter name in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        char tbuf[128];
+        size_t tl = read_type_tok(s, tbuf, sizeof tbuf);
+        if (!tl) return "expected lhs type in pamei header";
+        s += tl;
+        ov->lhs_type = parse_any_type(tbuf);
+        if (ov->lhs_type < 0) return "unknown lhs type in pamei header";
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ')') return "expected ')' after lhs parameter in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        size_t ol = 0;
+        while (s[ol] && !isspace((unsigned char)s[ol]) && s[ol] != '(') ++ol;
+        if (!ol || ol >= sizeof ov->op) return "expected operator symbol in pamei header";
+        memcpy(ov->op, s, ol); ov->op[ol] = 0; s += ol;
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != '(') return "expected '(' for rhs parameter in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        nl = 0;
+        while (word_char((unsigned char)s[nl])) ++nl;
+        if (!nl || nl >= 64) return "expected rhs parameter name in pamei header";
+        memcpy(ov->rhs_name, s, nl); ov->rhs_name[nl] = 0; s += nl;
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ':') return "expected ':' after rhs parameter name in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        tl = read_type_tok(s, tbuf, sizeof tbuf);
+        if (!tl) return "expected rhs type in pamei header";
+        s += tl;
+        ov->rhs_type = parse_any_type(tbuf);
+        if (ov->rhs_type < 0) return "unknown rhs type in pamei header";
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ')') return "expected ')' after rhs parameter in pamei header";
+        ++s;
+    } else {
+        ov->is_unary = 1;
+        size_t ol = 0;
+        while (s[ol] && !isspace((unsigned char)s[ol]) && s[ol] != '(') ++ol;
+        if (!ol || ol >= sizeof ov->op) return "expected operator symbol in pamei header";
+        memcpy(ov->op, s, ol); ov->op[ol] = 0; s += ol;
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != '(') return "expected '(' for operand in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        size_t nl = 0;
+        while (word_char((unsigned char)s[nl])) ++nl;
+        if (!nl || nl >= 64) return "expected operand name in pamei header";
+        memcpy(ov->lhs_name, s, nl); ov->lhs_name[nl] = 0; s += nl;
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ':') return "expected ':' after operand name in pamei header";
+        ++s; while (isspace((unsigned char)*s)) ++s;
+        char tbuf[128];
+        size_t tl = read_type_tok(s, tbuf, sizeof tbuf);
+        if (!tl) return "expected operand type in pamei header";
+        s += tl;
+        ov->lhs_type = parse_any_type(tbuf);
+        if (ov->lhs_type < 0) return "unknown operand type in pamei header";
+        while (isspace((unsigned char)*s)) ++s;
+        if (*s != ')') return "expected ')' after operand in pamei header";
+        ++s;
+    }
+    while (isspace((unsigned char)*s)) ++s;
+    char tbuf[128];
+    size_t tl = read_type_tok(s, tbuf, sizeof tbuf);
+    if (!tl) return "expected return type before gasnu in pamei header";
+    s += tl;
+    ov->ret_type = parse_any_type(tbuf);
+    if (ov->ret_type < 0 || ov->ret_type == TY_VOID) return "invalid return type in pamei header";
+    while (isspace((unsigned char)*s)) ++s;
+    if (strcmp(s, "gasnu")) return "expected gasnu at end of pamei header";
+    ov->start = nlines;
+    ov->lines = 0;
+    ov->has_return = 0;
+    pending_op = ov;
+    ++noverloads;
+    return NULL;
 }
 
 static const char *define_function(Parser *p) {
@@ -710,12 +984,12 @@ static const char *define_function(Parser *p) {
     }
     if (p->token.op != CLOSE) return "expected ')' after parameters";
     next(p);
-    if (p->token.op == CLOSE) return "expected return type (namcu, jetnu, lerfu or noda) before gasnu";
+    if (p->token.op == CLOSE) return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
     int rtype = -1;
     if (p->token.op == NAME) rtype = parse_ret_type(p->name);
-    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) rtype = RET_BOOL;
+    else if (p->token.op == TRUE_LIT && p->token.text && !strcmp(p->token.text, "jetnu")) rtype = TY_BOOL;
     if (rtype < 0)
-        return "expected return type (namcu, jetnu, lerfu or noda) before gasnu";
+        return "expected return type (i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu or noda) before gasnu";
     f->ret_type = rtype;
     f->has_return = 0;
     next(p);
@@ -731,19 +1005,36 @@ static const char *define_function(Parser *p) {
 }
 
 const char *function_line(const char *line) {
+    if (!strcmp(line,"fanmo pamei")) {
+        if (!pending_op) return "unmatched fanmo pamei";
+        if (!pending_op->has_return) return "operator overload requires an xruti return statement";
+        pending_op = NULL;
+        return NULL;
+    }
     if (!strcmp(line,"fanmo fancu")) {
         if (!pending) return "unmatched fanmo fancu";
-        if (pending->ret_type != RET_VOID && !pending->has_return)
+        if (pending->ret_type != TY_VOID && !pending->has_return)
             return "function with return type requires an xruti return statement";
         pending = NULL;
         return NULL;
     }
-    if (nlines == MAX_CODE) return "too many function body lines";
+    if (nlines == MAX_CODE) return "too many function/overload body lines";
     int is_ret = !strncmp(line, "xruti", 5) && (!line[5] || isspace((unsigned char)line[5]));
+    if (pending_op) {
+        if (is_ret) {
+            const char *expr = line + 5;
+            while (isspace((unsigned char)*expr)) ++expr;
+            if (!*expr) return "expected return expression after xruti";
+            pending_op->has_return = 1;
+        }
+        strcpy(body_lines[nlines++], line);
+        ++pending_op->lines;
+        return NULL;
+    }
     if (is_ret) {
         const char *expr = line + 5;
         while (isspace((unsigned char)*expr)) ++expr;
-        if (pending->ret_type == RET_VOID) {
+        if (pending->ret_type == TY_VOID) {
             if (*expr) return "noda function cannot return a value";
         } else {
             if (!*expr) return "expected return expression after xruti";
@@ -781,6 +1072,26 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         left = call_function(p,active,depth);
     } else if (first.op == NAME) {
         strcpy(name,p->name);
+        if (p->cursor[0] == '.' && (isalpha((unsigned char)p->cursor[1]) || p->cursor[1] == '_')) {
+            const char *fp = p->cursor + 1;
+            size_t fl = 0;
+            while (word_char((unsigned char)fp[fl])) ++fl;
+            char fname[64];
+            if (fl >= sizeof fname) return fail(p, "struct field name too long");
+            memcpy(fname, fp, fl); fname[fl] = 0;
+            p->cursor = fp + fl;
+            next(p);
+            if (active) {
+                int kind = 0;
+                double num = 0;
+                const char *str = NULL;
+                const char *err = struct_get_field(name, fname, &kind, &num, &str);
+                if (err) return fail(p, err);
+                if (kind == TY_STR) return fail(p, "cannot use string struct field in numeric/boolean expression");
+                left = typed_val(num, kind);
+            }
+            *name = 0;
+        } else {
         const char *after = p->cursor;
         while (isspace((unsigned char)*after)) ++after;
         if (*after == '[') {
@@ -805,9 +1116,12 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
             *name = 0;
         } else {
             next(p);
+            int sdef = struct_inst_def(name);
             Binding *b = find_name(p,name);
-            if (active && !b && p->token.op != SET) return fail(p,"undefined variable");
-            if (b) left = b->value;
+            if (sdef >= 0) left = struct_val(sdef, name);
+            else if (active && !b && p->token.op != SET) return fail(p,"undefined variable");
+            else if (b) left = b->value;
+        }
         }
     } else if (first.op == NUM || first.op == TRUE_LIT || first.op == FALSE_LIT) {
         left = first.op == NUM ? number(p->literal) : boolean(first.op == TRUE_LIT);
@@ -831,7 +1145,9 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         next(p);
         Value v = parse(p,14,active,depth+1,&nested);
         if (active) {
-            if (first.op == NEGATE) left = boolean(!truthy(v.n));
+            OpOverload *uov = find_overload(op_symbol(first.op), 1, v.kind, -1);
+            if (uov) left = exec_overload(p, uov, v, v, depth + 1);
+            else if (first.op == NEGATE) left = boolean(!truthy(v.n));
             else if (first.op == BNOT) left = apply(p,BNOT,v.n,0);
             else left = number(first.op == SUB ? -v.n : v.n);
         }
@@ -854,8 +1170,13 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
                 || (truthy(left.n) && (t.op == EITHER || t.op == NOR));
         Value right = parse(p,t.precedence + !right_assoc,active && !skip,depth+1,&nested);
         if (active && !p->error) {
-            left = t.op == SET ? right : apply(p,t.op,left.n,right.n);
-            if (*assignment && !p->error) store(p,name,left);
+            OpOverload *bov = (t.op == SET) ? NULL : find_overload(op_symbol(t.op), 0, left.kind, right.kind);
+            if (bov) left = exec_overload(p, bov, left, right, depth + 1);
+            else if (t.op == SET && left.kind >= TY_STRUCT_BASE && right.kind >= TY_STRUCT_BASE) {
+                const char *err = struct_copy_inst(left.inst, right.inst);
+                if (err) return fail(p, err);
+            } else left = t.op == SET ? right : apply(p,t.op,left.n,right.n);
+            if (*assignment && left.kind < TY_STRUCT_BASE && !p->error) store(p,name,left);
         }
         *name = 0;
     }
@@ -867,6 +1188,7 @@ int math_line(const char *line) {
     if (!strncmp(line,".i",2) && isspace((unsigned char)line[2]) && !strchr(line,'('))
         return 0;
     if (!strncmp(line,"fancu",5) && isspace((unsigned char)line[5])) return 1;
+    if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) return 1;
     if (strpbrk(line,"+-*/^%=!<>&|~()") || isdigit((unsigned char)*line) || *line == '.') return 1;
     const char *s = line;
@@ -916,6 +1238,48 @@ const char *eval_cond(const char *expr, size_t depth, int *result) {
 const char *compile_math(const char *line, size_t depth) {
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) line += 4;
     if (++statements > 1048576 || !reserve_instruction()) return "too many statements";
+    if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5]))
+        return define_overload(line + 5);
+    /* Fixed bit-sized typed variable declaration: <type> <name> = <expr> */
+    {
+        const char *s = line;
+        while (isspace((unsigned char)*s)) ++s;
+        size_t tl = 0;
+        while (word_char((unsigned char)s[tl])) ++tl;
+        if (tl > 0 && tl < 32 && isspace((unsigned char)s[tl])) {
+            char tbuf[32];
+            memcpy(tbuf, s, tl); tbuf[tl] = 0;
+            int kind = type_parse(tbuf);
+            if (kind >= 0 && kind != TY_VOID && kind != TY_STR) {
+                const char *np = s + tl;
+                while (isspace((unsigned char)*np)) ++np;
+                size_t nl = 0;
+                while (word_char((unsigned char)np[nl])) ++nl;
+                if (nl > 0 && nl < 64) {
+                    const char *eq = np + nl;
+                    while (isspace((unsigned char)*eq)) ++eq;
+                    if (*eq == '=' && eq[1] != '=') {
+                        char vname[64];
+                        memcpy(vname, np, nl); vname[nl] = 0;
+                        Parser vp = {.cursor=eq+1,.level=depth,.function_limit=nfunctions};
+                        next(&vp);
+                        int assign2;
+                        Value v = parse(&vp, 1, 1, 1, &assign2);
+                        if (vp.error) return vp.error;
+                        if (vp.token.op != END) return "unexpected token after typed initializer";
+                        double cast = 0;
+                        const char *err = type_check_and_cast(kind, v.n, v.boolean, &cast);
+                        if (err) return err;
+                        Value tv = typed_val(cast, kind);
+                        store(&vp, vname, tv);
+                        Binding *b = find_name(&vp, vname);
+                        if (b) { b->fixed_type = 1; b->value = tv; }
+                        return vp.error;
+                    }
+                }
+            }
+        }
+    }
     int defining = !strncmp(line,"fancu",5) && isspace((unsigned char)line[5]);
     Parser p = {.cursor=line + (defining ? 5 : 0),.level=depth,.function_limit=nfunctions};
     next(&p);
