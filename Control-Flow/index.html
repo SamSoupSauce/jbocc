@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/jbo-highlight.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -974,7 +976,7 @@
 <h1 id="control-flow">Control Flow<a class="headerlink" href="#control-flow" title="Permanent link">&para;</a></h1>
 <p><code>jbocc</code> supports compile-time conditionals and loops following the <code>... gasnu ... fanmo &lt;keyword&gt;</code> block convention. All control flow works uniformly across <code>--run</code>, <code>--emit</code>, WebAssembly, and all 78 native/embedded targets.</p>
 <h2 id="conditionals-if">Conditionals (<code>if</code>)<a class="headerlink" href="#conditionals-if" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-if">Example-if</a>.</p>
+<p>See <a href="../examples/if/">Example-if</a>.</p>
 <ul>
 <li><code>ganai &lt;condition&gt; gi</code> — start conditional (<strong>if</strong> <code>&lt;condition&gt;</code> <strong>then</strong>)</li>
 <li><code>fanmo ganai</code> — close conditional (<strong>end if</strong>)</li>
@@ -990,7 +992,7 @@
 <li>Up to <strong>64</strong> nested <code>ganai</code> blocks are supported.</li>
 </ul>
 <h2 id="while-loops-while">While Loops (<code>while</code>)<a class="headerlink" href="#while-loops-while" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-while">Example-while</a>.</p>
+<p>See <a href="../examples/while/">Example-while</a>.</p>
 <ul>
 <li><code>cabna &lt;condition&gt; gasnu</code> — start loop (<strong>while</strong> <code>&lt;condition&gt;</code> <strong>do</strong>)</li>
 <li><code>fanmo cabna</code> — close loop (<strong>end while</strong>)</li>
@@ -1005,7 +1007,7 @@
 </code></pre></div>
 <p>The condition is re-evaluated before each iteration with <code>eval_cond()</code>.</p>
 <h2 id="for-loops-for">For Loops (<code>for</code>)<a class="headerlink" href="#for-loops-for" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-for">Example-for</a>.</p>
+<p>See <a href="../examples/for/">Example-for</a>.</p>
 <ul>
 <li><code>ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu</code> — start loop (<strong>for</strong> <code>&lt;init&gt;; &lt;condition&gt;; &lt;step&gt;</code> <strong>do</strong>)</li>
 <li><code>fanmo ro</code> — close loop (<strong>end for</strong>)</li>
@@ -1029,7 +1031,7 @@
 </code></pre></div>
 <p>Lojban form: <code>ro .elem vi .arr gasnu ... fanmo ro.</code>.</p>
 <h2 id="do-while-loops-do-while">Do-While Loops (<code>do-while</code>)<a class="headerlink" href="#do-while-loops-do-while" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-do-while">Example-do-while</a>.</p>
+<p>See <a href="../examples/do-while/">Example-do-while</a>.</p>
 <ul>
 <li><code>gasnu</code> — start loop (<strong>do</strong>)</li>
 <li><code>cabna &lt;condition&gt;</code> — loop condition (<strong>while</strong> <code>&lt;condition&gt;</code>)</li>
@@ -1067,7 +1069,7 @@
 </tr>
 </tbody>
 </table>
-<p>For infinite bare-metal hardware loops on microcontrollers, see <code>rapli ... fanmo rapli</code> in <a href="Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a>.</p>
+<p>For infinite bare-metal hardware loops on microcontrollers, see <code>rapli ... fanmo rapli</code> in <a href="../Hardware-and-Embedded-Built-ins/">Hardware and Embedded Built-ins</a>.</p>
 
 
 
@@ -1127,6 +1129,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/jbo-highlight.js"></script>
       
     
   </body>

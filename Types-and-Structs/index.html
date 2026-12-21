@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/jbo-highlight.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -972,7 +974,7 @@
 
 
 <h1 id="types-and-structs">Types and Structs<a class="headerlink" href="#types-and-structs" title="Permanent link">&para;</a></h1>
-<p><code>jbocc</code> enforces a formal static type system with fixed bit-sized numeric types, checked conversions, and named structs with template composition. See <a href="Example-overloading">Example-overloading</a> and <a href="Example-struct">Example-struct</a>.</p>
+<p><code>jbocc</code> enforces a formal static type system with fixed bit-sized numeric types, checked conversions, and named structs with template composition. See <a href="../examples/overloading/">Example-overloading</a> and <a href="../examples/struct/">Example-struct</a>.</p>
 <h2 id="formal-type-system">Formal Type System<a class="headerlink" href="#formal-type-system" title="Permanent link">&para;</a></h2>
 <p>Defined in <code>include/types.h</code> and <code>src/types.c</code>:</p>
 <table>
@@ -1052,7 +1054,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>v0.6.0 Redesign:</strong> Only numbers (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives. Strings are represented by the <strong>predefined struct <code>.lerfu</code></strong> (<code>ptr: u64</code>, <code>len: u64</code>, <code>cap: u64</code>), backed by a compile-time managed memory arena (<code>src/arena.c</code>, base address <code>0x10000</code>). See <a href="Example-types">Example-types</a>.</p>
+<p><strong>v0.6.0 Redesign:</strong> Only numbers (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives. Strings are represented by the <strong>predefined struct <code>.lerfu</code></strong> (<code>ptr: u64</code>, <code>len: u64</code>, <code>cap: u64</code>), backed by a compile-time managed memory arena (<code>src/arena.c</code>, base address <code>0x10000</code>). See <a href="../examples/types/">Example-types</a>.</p>
 </blockquote>
 <h2 id="resizing-methods-on-sized-types-v060">Resizing Methods on Sized Types <em>(v0.6.0)</em><a class="headerlink" href="#resizing-methods-on-sized-types-v060" title="Permanent link">&para;</a></h2>
 <p>Every sized type (<code>.lerfu</code> strings and <code>cnino liste</code> arrays) exposes bolted-on arena resizing methods callable via <code>gasnu ... fi &lt;obj&gt;</code>:</p>
@@ -1136,7 +1138,7 @@
 <li>Fields default to <code>0</code> (numeric), <code>false</code> (<code>jetnu</code>), or <code>""</code> (<code>lerfu</code>).</li>
 <li>Field assignments (<code>p.x = 1.5.</code>) are statically type- and range-checked.</li>
 <li>Fields accept any formal type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>, <code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>).</li>
-<li>Structs fully support <code>pamei</code> operator overloading (binary and unary, taking and returning structs or primitives) and <code>pe</code> / <code>gasnu ... fi</code> methods with <code>vasru</code> template inheritance (v0.5.1). See <a href="Functions-and-Operator-Overloading">Functions and Operator Overloading</a>.</li>
+<li>Structs fully support <code>pamei</code> operator overloading (binary and unary, taking and returning structs or primitives) and <code>pe</code> / <code>gasnu ... fi</code> methods with <code>vasru</code> template inheritance (v0.5.1). See <a href="../Functions-and-Operator-Overloading/">Functions and Operator Overloading</a>.</li>
 </ul>
 <h3 id="limits">Limits<a class="headerlink" href="#limits" title="Permanent link">&para;</a></h3>
 <table>
@@ -1220,6 +1222,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/jbo-highlight.js"></script>
       
     
   </body>

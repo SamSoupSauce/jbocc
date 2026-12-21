@@ -1,0 +1,18 @@
+/* Syntax highlighting for jbocc / Lojban (.jbo) code blocks */
+.jbo-comment { color: #6a737d; font-style: italic; }
+.jbo-string  { color: #22863a; }
+.jbo-keyword { color: #d73a49; font-weight: 600; }
+.jbo-type    { color: #6f42c1; font-weight: 500; }
+.jbo-dotted  { color: #005cc5; }
+.jbo-number  { color: #e36209; }
+.jbo-bool    { color: #005cc5; font-weight: 600; }
+.jbo-op      { color: #b31d28; }
+
+[data-md-color-scheme="slate"] .jbo-comment { color: #8b949e; }
+[data-md-color-scheme="slate"] .jbo-string  { color: #7ee787; }
+[data-md-color-scheme="slate"] .jbo-keyword { color: #ff7b72; }
+[data-md-color-scheme="slate"] .jbo-type    { color: #d2a8ff; }
+[data-md-color-scheme="slate"] .jbo-dotted  { color: #79c0ff; }
+[data-md-color-scheme="slate"] .jbo-number  { color: #ffa657; }
+[data-md-color-scheme="slate"] .jbo-bool    { color: #79c0ff; }
+[data-md-color-scheme="slate"] .jbo-op      { color: #ff7b72; }

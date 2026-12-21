@@ -51,6 +51,8 @@
       
     
     
+      <link rel="stylesheet" href="assets/jbo-highlight.css">
+    
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -903,26 +905,26 @@
 </code></pre></div>
 <h2 id="language-specification">Language Specification<a class="headerlink" href="#language-specification" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="Language-Specification">Language Specification Overview</a> — compilation model, sentence separation, lexical rules, and limits</li>
-<li><a href="Basic-Syntax-and-Natural-Fragment">Basic Syntax and Natural Fragment</a> — bridi, sumti, selbri, cmavo (<code>SE</code>, <code>NAhE</code>, <code>NA</code>), tanru, <code>be</code>/<code>be'o</code>, <code>xu</code>/<code>ma</code>, and quoted printing</li>
-<li><a href="Boolean-Logic-and-Testing">Boolean Logic and Testing</a> — prefix <code>test</code> expressions (<code>na</code>, <code>je</code>, <code>ja</code>)</li>
-<li><a href="Lexical-Scopes">Lexical Scopes</a> — <code>tu'e</code> / <code>tu'u</code> blocks for facts, math bindings, and functions</li>
-<li><a href="Math-and-Expressions">Math and Expressions</a> — operators, precedence, associativity, short-circuit logic, and truth-value literals</li>
-<li><a href="Functions-and-Operator-Overloading">Functions and Operator Overloading</a> — dotted names, <code>fancu</code>, <code>xruti</code>, closures, and <code>pamei</code> overloads</li>
-<li><a href="Control-Flow">Control Flow</a> — <code>ganai</code> (<code>if</code>), <code>cabna</code> (<code>while</code>), <code>ro</code> (<code>for</code>), and <code>gasnu ... cabna</code> (<code>do-while</code>)</li>
-<li><a href="Types-and-Structs">Types and Structs</a> — fixed-width numeric types (<code>i8..u64</code>, <code>f32</code>, <code>f64</code>), <code>stura</code>, and <code>vasru</code> composition</li>
-<li><a href="Packages">Packages</a> — <code>girzu</code> namespaces, <code>girzu .</code> global reset, and <code>pilno</code> imports</li>
-<li><a href="Collections">Collections</a> — arrays (<code>cnino liste</code>), lists (<code>cnino porsi</code>), and maps (<code>cnino mapti</code>)</li>
-<li><a href="Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a> — GPIO, delay, <code>rapli</code>, display, camera, LED matrix, RF, LoRa, servo/motor, and pin rules</li>
-<li><a href="Input-Languages">Input Languages</a> — <code>-il</code> / <code>--input-language</code>, JSON Schema, <code>en</code> built-in, and custom token files</li>
-<li><a href="Targets-and-CLI-Reference">Targets and CLI Reference</a> — all 78 targets, flags, toolchains, cross-compilation, and WebAssembly</li>
+<li><a href="Language-Specification/">Language Specification Overview</a> — compilation model, sentence separation, lexical rules, and limits</li>
+<li><a href="Basic-Syntax-and-Natural-Fragment/">Basic Syntax and Natural Fragment</a> — bridi, sumti, selbri, cmavo (<code>SE</code>, <code>NAhE</code>, <code>NA</code>), tanru, <code>be</code>/<code>be'o</code>, <code>xu</code>/<code>ma</code>, and quoted printing</li>
+<li><a href="Boolean-Logic-and-Testing/">Boolean Logic and Testing</a> — prefix <code>test</code> expressions (<code>na</code>, <code>je</code>, <code>ja</code>)</li>
+<li><a href="Lexical-Scopes/">Lexical Scopes</a> — <code>tu'e</code> / <code>tu'u</code> blocks for facts, math bindings, and functions</li>
+<li><a href="Math-and-Expressions/">Math and Expressions</a> — operators, precedence, associativity, short-circuit logic, and truth-value literals</li>
+<li><a href="Functions-and-Operator-Overloading/">Functions and Operator Overloading</a> — dotted names, <code>fancu</code>, <code>xruti</code>, closures, and <code>pamei</code> overloads</li>
+<li><a href="Control-Flow/">Control Flow</a> — <code>ganai</code> (<code>if</code>), <code>cabna</code> (<code>while</code>), <code>ro</code> (<code>for</code>), and <code>gasnu ... cabna</code> (<code>do-while</code>)</li>
+<li><a href="Types-and-Structs/">Types and Structs</a> — fixed-width numeric types (<code>i8..u64</code>, <code>f32</code>, <code>f64</code>), <code>stura</code>, and <code>vasru</code> composition</li>
+<li><a href="Packages/">Packages</a> — <code>girzu</code> namespaces, <code>girzu .</code> global reset, and <code>pilno</code> imports</li>
+<li><a href="Collections/">Collections</a> — arrays (<code>cnino liste</code>), lists (<code>cnino porsi</code>), and maps (<code>cnino mapti</code>)</li>
+<li><a href="Hardware-and-Embedded-Built-ins/">Hardware and Embedded Built-ins</a> — GPIO, delay, <code>rapli</code>, display, camera, LED matrix, RF, LoRa, servo/motor, and pin rules</li>
+<li><a href="Input-Languages/">Input Languages</a> — <code>-il</code> / <code>--input-language</code>, JSON Schema, <code>en</code> built-in, and custom token files</li>
+<li><a href="Targets-and-CLI-Reference/">Targets and CLI Reference</a> — all 78 targets, flags, toolchains, cross-compilation, and WebAssembly</li>
 </ul>
 <h2 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="Examples">All Examples Index</a> — wiki pages for all <strong>108 examples</strong> (language features, peripheral demos, and all 78 target boards)</li>
-<li>Start with: <a href="Example-example">example</a>, <a href="Example-natural">natural</a>, <a href="Example-print">print</a>, <a href="Example-logic">logic</a>, <a href="Example-scope">scope</a>, <a href="Example-math">math</a>, <a href="Example-functions">functions</a></li>
-<li>Control flow &amp; types: <a href="Example-if">if</a>, <a href="Example-while">while</a>, <a href="Example-for">for</a>, <a href="Example-do-while">do-while</a>, <a href="Example-array">array</a>, <a href="Example-list">list</a>, <a href="Example-map">map</a>, <a href="Example-overloading">overloading</a>, <a href="Example-struct">struct</a>, <a href="Example-methods">methods</a>, <a href="Example-package">package</a>, <a href="Example-types">types</a>, <a href="Example-english">english</a></li>
-<li>Hardware highlights: <a href="Example-blink">blink</a>, <a href="Example-display">display</a>, <a href="Example-cam">cam</a>, <a href="Example-cam-ov3660">cam-ov3660</a>, <a href="Example-uno-r4-matrix">uno-r4-matrix</a>, <a href="Example-sdr-ad9363">sdr-ad9363</a>, <a href="Example-heltec-lora-v4">heltec-lora-v4</a>, <a href="Example-wukong">wukong</a></li>
+<li><a href="Examples/">All Examples Index</a> — wiki pages for all <strong>108 examples</strong> (language features, peripheral demos, and all 78 target boards)</li>
+<li>Start with: <a href="examples/example/">example</a>, <a href="examples/natural/">natural</a>, <a href="examples/print/">print</a>, <a href="examples/logic/">logic</a>, <a href="examples/scope/">scope</a>, <a href="examples/math/">math</a>, <a href="examples/functions/">functions</a></li>
+<li>Control flow &amp; types: <a href="examples/if/">if</a>, <a href="examples/while/">while</a>, <a href="examples/for/">for</a>, <a href="examples/do-while/">do-while</a>, <a href="examples/array/">array</a>, <a href="examples/list/">list</a>, <a href="examples/map/">map</a>, <a href="examples/overloading/">overloading</a>, <a href="examples/struct/">struct</a>, <a href="examples/methods/">methods</a>, <a href="examples/package/">package</a>, <a href="examples/types/">types</a>, <a href="examples/english/">english</a></li>
+<li>Hardware highlights: <a href="examples/blink/">blink</a>, <a href="examples/display/">display</a>, <a href="examples/cam/">cam</a>, <a href="examples/cam-ov3660/">cam-ov3660</a>, <a href="examples/uno-r4-matrix/">uno-r4-matrix</a>, <a href="examples/sdr-ad9363/">sdr-ad9363</a>, <a href="examples/heltec-lora-v4/">heltec-lora-v4</a>, <a href="examples/wukong/">wukong</a></li>
 </ul>
 
 
@@ -983,6 +985,8 @@
     
     
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="assets/jbo-highlight.js"></script>
       
     
   </body>

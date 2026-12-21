@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../assets/jbo-highlight.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -954,7 +956,7 @@
 </table>
 <p>All three support <code>klani &lt;name&gt;.</code> to print the length / entry count.</p>
 <h2 id="arrays-cnino-liste">Arrays (<code>cnino liste</code>)<a class="headerlink" href="#arrays-cnino-liste" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-array">Example-array</a>.</p>
+<p>See <a href="../examples/array/">Example-array</a>.</p>
 <ul>
 <li><code>cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt;.</code> — declare a homogeneous array</li>
 <li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign element <code>i</code> (type- and bounds-checked at compile time)</li>
@@ -973,9 +975,9 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>foo[0].
 </code></pre></div>
 <p>Limits: size <code>&lt;n&gt;</code> in <code>0..4096</code>; up to <strong>128</strong> arrays per program. Out-of-bounds indices or type mismatches are compile errors.</p>
-<p>Since <strong>v0.6.0</strong>, <code>cnino liste</code> arrays also accept struct element types (<code>cnino liste swarm vasru 3 .entity.</code>), are backed by a real compile-time arena pointer, and support resizing via <code>gasnu .grow(d) fi arr.</code>, <code>gasnu .resize(n) fi arr.</code>, <code>gasnu .reserve(n) fi arr.</code>, <code>gasnu .extend(other) fi arr.</code> (or <code>do .extend(other) to arr.</code> — matching element types enforced), <code>gasnu .len() fi arr.</code>, <code>gasnu .cap() fi arr.</code>, and <code>gasnu .ptr() fi arr.</code>. See <a href="Types-and-Structs">Types and Structs</a> and <a href="Example-types">Example-types</a>.</p>
+<p>Since <strong>v0.6.0</strong>, <code>cnino liste</code> arrays also accept struct element types (<code>cnino liste swarm vasru 3 .entity.</code>), are backed by a real compile-time arena pointer, and support resizing via <code>gasnu .grow(d) fi arr.</code>, <code>gasnu .resize(n) fi arr.</code>, <code>gasnu .reserve(n) fi arr.</code>, <code>gasnu .extend(other) fi arr.</code> (or <code>do .extend(other) to arr.</code> — matching element types enforced), <code>gasnu .len() fi arr.</code>, <code>gasnu .cap() fi arr.</code>, and <code>gasnu .ptr() fi arr.</code>. See <a href="../Types-and-Structs/">Types and Structs</a> and <a href="../examples/types/">Example-types</a>.</p>
 <h2 id="lists-cnino-porsi">Lists (<code>cnino porsi</code>)<a class="headerlink" href="#lists-cnino-porsi" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-list">Example-list</a>.</p>
+<p>See <a href="../examples/list/">Example-list</a>.</p>
 <ul>
 <li><code>cnino porsi &lt;name&gt;.</code> (optional <code>vasru &lt;n&gt;</code>) — declare a heterogeneous dynamic list</li>
 <li><code>jmina &lt;name&gt; &lt;value&gt;.</code> — append a value of any type</li>
@@ -985,7 +987,7 @@
 </ul>
 <p>Strings, numbers, and Booleans may be freely mixed across numeric indices.</p>
 <h2 id="maps-cnino-mapti">Maps (<code>cnino mapti</code>)<a class="headerlink" href="#maps-cnino-mapti" title="Permanent link">&para;</a></h2>
-<p>See <a href="Example-map">Example-map</a>.</p>
+<p>See <a href="../examples/map/">Example-map</a>.</p>
 <ul>
 <li><code>cnino mapti &lt;name&gt;.</code> — declare a new empty heterogeneous key-value map</li>
 <li><code>&lt;name&gt;[&lt;key&gt;] = &lt;value&gt;.</code> — insert or update an entry (up to 4,096 entries)</li>
@@ -1052,6 +1054,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../assets/jbo-highlight.js"></script>
       
     
   </body>
