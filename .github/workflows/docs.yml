@@ -1,16 +1,10 @@
-name: Build MkDocs to repo root
+name: Build MkDocs into wiki/
 
 on:
   push:
     branches: ["main"]
     paths-ignore:
-      - "index.html"
-      - "404.html"
-      - "sitemap.xml"
-      - "sitemap.xml.gz"
-      - "assets/**"
-      - "search/**"
-      - "examples/*/index.html"
+      - "wiki/**"
       - "lang/index.json"
   workflow_dispatch:
 
@@ -18,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: mkdocs-root
+  group: mkdocs-wiki
   cancel-in-progress: false
 
 jobs:
@@ -47,10 +41,10 @@ jobs:
       - name: Install MkDocs Material
         run: pip install --upgrade pip mkdocs-material
 
-      - name: Build static MkDocs site to repo root
+      - name: Build static MkDocs site into wiki/
         run: |
           set -euo pipefail
-          rm -rf _site_tmp
+          rm -rf wiki
           python3 -c '
           p = "mkdocs.yml"
           txt = open(p, encoding="utf-8").read()
@@ -58,21 +52,20 @@ jobs:
               txt = "docs_dir: docs_build\n" + txt
           open(p, "w", encoding="utf-8").write(txt)
           '
-          mkdocs build -d _site_tmp
-          cp -r _site_tmp/* .
+          mkdocs build -d wiki
           git checkout -- mkdocs.yml
-          rm -rf _wiki docs_build _site_tmp
+          rm -rf _wiki docs_build
 
-      - name: Commit and push generated site if changed
+      - name: Commit and push wiki/ if changed
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add wiki
           if git diff --cached --quiet; then
-            echo "No site changes"
+            echo "No changes in wiki/"
             exit 0
           fi
-          git commit -m "Update static MkDocs site at repo root [skip ci]"
+          git commit -m "Update static MkDocs site in wiki/ [skip ci]"
           git push origin main
