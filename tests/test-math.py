@@ -403,4 +403,29 @@ r = subprocess.run([compiler, "-il", "en", "--run", "--eval", "a = new array of 
 if not r.returncode or r.stdout:
     sys.exit("Expected element type mismatch error in .extend()")
 checks += 1
+# --bind-c: generate .jbo wrapper and .a static archive from a C library
+import tempfile
+with tempfile.TemporaryDirectory() as td:
+    hdr = os.path.join(td, "mylib.h")
+    src = os.path.join(td, "mylib.c")
+    prefix = os.path.join(td, "mylib_bind")
+    with open(hdr, "w") as f:
+        f.write("int add_nums(int a, int b);\ndouble scale(double x, double k);\nvoid reset(void);\n")
+    with open(src, "w") as f:
+        f.write("int add_nums(int a, int b) { return a + b; }\ndouble scale(double x, double k) { return x * k; }\nvoid reset(void) {}\n")
+    r = subprocess.run([compiler, "--bind-c", hdr, src, "-o", prefix], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"--bind-c failed: rc={r.returncode} err={r.stderr!r}")
+    jbo_out = prefix + ".jbo"
+    a_out = prefix + ".a"
+    if not os.path.exists(jbo_out) or not os.path.exists(a_out):
+        sys.exit("--bind-c did not produce both .jbo and .a")
+    jbo_txt = open(jbo_out).read()
+    for needle in ("girzu .c .mylib.", "fancu .add_nums(", ".a du i32", "jalge i32", "fancu .scale(", "fancu .reset()"):
+        if needle not in jbo_txt:
+            sys.exit(f"Missing {needle!r} in generated wrapper:\n{jbo_txt}")
+    r2 = subprocess.run([compiler, "--emit", jbo_out], capture_output=True, text=True)
+    if r2.returncode:
+        sys.exit(f"Generated .jbo wrapper failed --emit: {r2.stderr!r}")
+    checks += 1
 print(f"{checks} math and function checks passed")

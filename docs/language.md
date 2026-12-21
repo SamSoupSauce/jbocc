@@ -398,6 +398,15 @@ function .cut .forest(
 end function.
 ```
 
+## C Library Binding (`--bind-c`)
+
+Use `jbocc --bind-c header.h [impl.c ...] -o prefix` to parse a C header and emit:
+
+- **`prefix.jbo`** — a Lojban package wrapper (`girzu .c .<name>.`) with typed `fancu` declarations (and `stura` definitions when `libclang` is enabled).
+- **`prefix.a`** — a linkable static archive compiled from the supplied `.c` sources via `JBOCC_CC` (`cc` default) and `ar`.
+
+CMake automatically detects `libclang` (`clang-c/Index.h` + `libclang`) and enables `JBOCC_HAS_LIBCLANG=1` for full AST parsing; when `libclang` is absent, a built-in C prototype parser handles standard declarations.
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.

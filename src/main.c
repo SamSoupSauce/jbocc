@@ -9,6 +9,7 @@
 #include "struct.h"
 #include "package.h"
 #include "lang.h"
+#include "cimport.h"
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka",
     [DUNDA]="dunda", [ZVATI]="zvati", [PONSE]="ponse",
@@ -501,13 +502,14 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
 }
 
 int main(int argc, char **argv) {
-    int run = 0, object = 0, asm_mode = 0, list_targets = 0;
+    int run = 0, object = 0, asm_mode = 0, list_targets = 0, bind_c = 0;
     const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL, *output = NULL, *input_lang = NULL;
     const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
     struct argparse_option options[] = {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "bind-c", &bind_c, "parse C header (+ optional .c sources) into <out>.jbo and <out>.a", NULL, 0, OPT_NONEG),
         OPT_STRING(0, "input-language", &input_lang, "input token language: jbo (default), en, or .json path (-il)", NULL, 0, 0),
         OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN('S', "asm", &asm_mode, "stop after emitting assembly (.S)", NULL, 0, OPT_NONEG),
@@ -528,6 +530,18 @@ int main(int argc, char **argv) {
     for (int i = 0; i < argc; i++)
         args[i] = !strcmp(argv[i], "-il") ? "--input-language" : argv[i];
     int files = argparse_parse(&parser, argc, args);
+    if (bind_c) {
+        if (files < 1) {
+            free(args);
+            fputs("Error: --bind-c requires a C header file\n", stderr);
+            return 2;
+        }
+        const char *hdr = args[0];
+        const char *prefix = output ? output : "cbind";
+        int rc = cimport_bind(hdr, args + 1, files - 1, prefix);
+        free(args);
+        return rc;
+    }
     const char *path = files == 1 ? args[0] : NULL;
     free(args);
     if (list_targets) { print_targets(); return 0; }
