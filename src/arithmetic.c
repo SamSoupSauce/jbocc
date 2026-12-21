@@ -10,7 +10,7 @@
 #include <string.h>
 
 /* Expressions have no runtime inputs. Parse and fold them in source order. */
-typedef struct { double n; int boolean; int kind; char inst[64]; } Value;
+typedef struct { double n; int boolean; int kind; char inst[256]; } Value;
 typedef struct { char name[64]; Value value; size_t level; int fixed_type; } Binding;
 static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
@@ -800,11 +800,8 @@ static Value exec_overload(Parser *p, OpOverload *ov, Value a, Value b, int dept
 }
 
 static void param_key(const char *raw, char *out, size_t cap) {
-    if (raw[0] == '.' && !strchr(raw, ' '))
-        strncpy(out, raw + 1, cap - 1);
-    else
-        strncpy(out, raw, cap - 1);
-    out[cap - 1] = 0;
+    const char *src = (raw[0] == '.' && !strchr(raw, ' ')) ? raw + 1 : raw;
+    snprintf(out, cap, "%s", src);
 }
 
 static Value parse_array_ctor(Parser *p, int active, int depth) {
@@ -916,7 +913,7 @@ static Value call_function(Parser *p, int active, int depth) {
                 body.cursor = elem_raw;
                 next(&body);
                 if (body.token.op == DOTTED) param_key(body.dotted, elem_k, sizeof elem_k);
-                else if (body.token.op == NAME) strncpy(elem_k, body.name, sizeof elem_k - 1);
+                else if (body.token.op == NAME) snprintf(elem_k, sizeof elem_k, "%s", body.name);
                 else { body.error = "expected element name in for-in loop"; break; }
                 body.cursor = arr_expr;
                 next(&body);

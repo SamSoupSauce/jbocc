@@ -1,0 +1,54 @@
+site_name: jbocc — The Lojban Compiler
+site_description: Language specification, CLI reference, and examples for jbocc.
+site_url: https://samsoupsauce.github.io/jbocc/
+repo_url: https://github.com/SamSoupSauce/jbocc
+repo_name: SamSoupSauce/jbocc
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Language Specification:
+      - Overview & Limits: Language-Specification.md
+      - Basic Syntax & Natural: Basic-Syntax-and-Natural-Fragment.md
+      - Boolean Logic & Testing: Boolean-Logic-and-Testing.md
+      - Lexical Scopes: Lexical-Scopes.md
+      - Math & Expressions: Math-and-Expressions.md
+      - Functions & Overloading: Functions-and-Operator-Overloading.md
+      - Control Flow: Control-Flow.md
+      - Types & Structs: Types-and-Structs.md
+      - Packages: Packages.md
+      - Collections: Collections.md
+      - Hardware Built-ins: Hardware-and-Embedded-Built-ins.md
+      - Input Languages: Input-Languages.md
+      - Targets & CLI: Targets-and-CLI-Reference.md
+  - Examples: Examples.md
