@@ -848,19 +848,19 @@
 </code></pre></div>
 <p>Each segment of a function name starts with a dot and is case insensitive. Definitions must appear before use and are folded at compile time. See <a href="../../Language-Specification/">Math and functions</a>.</p>
 <h2 id="source-functionsjbo">Source (<code>functions.jbo</code>)<a class="headerlink" href="#source-functionsjbo" title="Permanent link">&para;</a></h2>
-<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu
-    xruti x ** 2.
-fanmo fancu.
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(.x du namcu) jalge namcu gasnu
+    xruti .x ** 2.
+fanmo fancu
 
-fancu .area .of .rectangle(width, height) namcu gasnu
-    xruti width * height.
-fanmo fancu.
+fancu .area .of .rectangle(.width du namcu, .height du namcu) jalge namcu gasnu
+    xruti .width * .height.
+fanmo fancu
 
-fancu .sum .of .squares(a, b) namcu gasnu
-    first = .square(a).
-    second = .square(b).
-    xruti first + second.
-fanmo fancu.
+fancu .sum .of .squares(.a du namcu, .b du namcu) jalge namcu gasnu
+    .first du .square(.a).
+    .second du .square(.b).
+    xruti .first + .second.
+fanmo fancu
 
 .area .of .rectangle(6, 7).
 .sum .of .squares(3, 4).
