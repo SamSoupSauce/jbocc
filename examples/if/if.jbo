@@ -4,7 +4,7 @@ x = 10.
 ganai x > 5 gi
     mi cusku lu x is greater than five li'u.
     ganai x == 10 gi
-        x * 2.
+        x pilji 2.
     fanmo ganai.
 fanmo ganai.
 

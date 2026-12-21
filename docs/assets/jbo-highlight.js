@@ -1,17 +1,19 @@
 (function () {
   const BASE_KEYWORDS = new Set([
     // Lojban
-    "fancu", "minde", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
+    "fancu", "minde", "cmima", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
     "rapli", "stura", "pamei", "cnino", "vasru", "liste", "porsi", "mapti",
     "jmina", "klani", "girzu", "pilno", "pe", "fi", "du", "jalge", "sevzi",
     "tu'e", "tu'u", "cusku", "lu", "li'u", "xu", "ma", "mi", "do", "ti", "ta",
     "tu", "prami", "pendo", "nelci", "citka", "na", "je", "ja", "se", "te",
     "ve", "xe", "be", "be'o", "ja'a", "je'a", "na'e", "no'e", "to'e", "test", "math",
+    "sepi", "sumji", "vimcu", "pilji", "dilcu", "tenfa", "e",
     // English (-il en)
-    "function", "func", "call", "does", "end", "return", "returns", "if", "then",
+    "function", "func", "call", "element", "does", "end", "return", "returns", "if", "then",
     "while", "for", "in", "loop", "struct", "operator", "new", "contains",
     "size", "array", "list", "map", "append", "len", "package", "use", "of",
-    "on", "to", "is", "self", "print", "say", "nothing", "void"
+    "on", "to", "is", "self", "print", "say", "nothing", "void",
+    "expects", "plus", "minus", "times", "divided", "by", "exponent", "and", "or", "not", "with"
   ]);
 
   const BASE_TYPES = new Set([

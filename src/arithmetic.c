@@ -1055,11 +1055,23 @@ static Value call_method(Parser *p, int active, int depth) {
     char mname[128];
     strcpy(mname, p->dotted);
     next(p);
-    if (p->token.op != OPEN) return fail(p, "expected '(' after method name");
-    next(p);
     Value args[MAX_ARGS];
     size_t n = 0;
-    if (p->token.op != CLOSE) {
+    if (p->token.op == OPEN) {
+        next(p);
+        if (p->token.op != CLOSE) {
+            for (;;) {
+                if (n >= MAX_ARGS) return fail(p, "too many method arguments");
+                int nested;
+                args[n++] = parse(p, 1, active, depth + 1, &nested);
+                if (p->error || p->token.op != COMMA) break;
+                next(p);
+            }
+        }
+        if (p->token.op != CLOSE) return fail(p, "expected ')' after method arguments");
+        next(p);
+    } else if (p->token.op == NAME && !strcmp(p->name, "be")) {
+        next(p);
         for (;;) {
             if (n >= MAX_ARGS) return fail(p, "too many method arguments");
             int nested;
@@ -1067,9 +1079,9 @@ static Value call_method(Parser *p, int active, int depth) {
             if (p->error || p->token.op != COMMA) break;
             next(p);
         }
+    } else if (!(p->token.op == NAME && !strcmp(p->name, "fi"))) {
+        return fail(p, "expected '(', 'be', or 'fi' after method name");
     }
-    if (p->token.op != CLOSE) return fail(p, "expected ')' after method arguments");
-    next(p);
     if (p->token.op != NAME || strcmp(p->name, "fi"))
         return fail(p, "expected fi followed by receiver after method call");
     next(p);
@@ -1679,6 +1691,39 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         } else {
             left = call_function(p,active,depth,0);
         }
+    } else if (first.op == NAME && !strcmp(p->name, "cmima")) {
+        /* Verbal array element read: cmima <idx> pe [.]<name> */
+        const char *ip = p->cursor;
+        while (isspace((unsigned char)*ip)) ++ip;
+        const char *pe = strstr(ip, " pe ");
+        if (!pe) return fail(p, "expected 'pe' (of) in array element expression");
+        size_t il = (size_t)(pe - ip);
+        while (il && isspace((unsigned char)ip[il - 1])) --il;
+        char idx_buf[1025];
+        if (!il || il >= sizeof idx_buf) return fail(p, "invalid array index");
+        memcpy(idx_buf, ip, il);
+        idx_buf[il] = 0;
+        const char *np = pe + 4;
+        while (isspace((unsigned char)*np)) ++np;
+        if (*np == '.') ++np;
+        const char *ne = np;
+        while (word_char((unsigned char)*ne)) ++ne;
+        size_t nl = (size_t)(ne - np);
+        if (!nl || nl >= sizeof name) return fail(p, "invalid array name after pe/of");
+        memcpy(name, np, nl);
+        name[nl] = 0;
+        p->cursor = ne;
+        next(p);
+        if (active) {
+            int type = 0;
+            double num = 0;
+            const char *str = NULL;
+            const char *err = array_read(name, idx_buf, p->level, &type, &num, &str);
+            if (err) return fail(p, err);
+            if (type == ARR_STR) return fail(p, "cannot use string array element in numeric/boolean expression");
+            left = type == ARR_BOOL ? boolean(num > 0) : number(num);
+        }
+        *name = 0;
     } else if (first.op == NAME && !strcmp(p->name, "minde")) {
         next(p);
         if (p->token.op != DOTTED) return fail(p,"expected function name after minde/call");
@@ -1804,6 +1849,7 @@ int math_line(const char *line) {
         return 0;
     if (!strncmp(line,"fancu",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"minde",5) && isspace((unsigned char)line[5])) return 1;
+    if (!strncmp(line,"cmima",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"gasnu",5) && isspace((unsigned char)line[5])) return 1;
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) return 1;

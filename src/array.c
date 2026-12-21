@@ -650,6 +650,30 @@ static int emit_print(const char *text) {
 }
 
 static int split_index(const char *s, char *name, size_t ncap, char *idx, size_t icap, const char **rest) {
+    /* Verbal array indexing: cmima <idx> pe <name> (English: element <idx> of <name>) */
+    if (!strncmp(s, "cmima", 5) && isspace((unsigned char)s[5])) {
+        const char *ip = s + 5;
+        while (isspace((unsigned char)*ip)) ++ip;
+        const char *pe = strstr(ip, " pe ");
+        if (!pe) return 0;
+        size_t il = (size_t)(pe - ip);
+        while (il && isspace((unsigned char)ip[il - 1])) --il;
+        if (!il || il >= icap) return 0;
+        memcpy(idx, ip, il);
+        idx[il] = 0;
+        const char *np = pe + 4;
+        while (isspace((unsigned char)*np)) ++np;
+        if (*np == '.') ++np;
+        const char *ne = np;
+        while (*ne && (isalnum((unsigned char)*ne) || *ne == '_')) ++ne;
+        size_t nl = (size_t)(ne - np);
+        if (!nl || nl >= ncap) return 0;
+        memcpy(name, np, nl);
+        name[nl] = 0;
+        if (!is_ident(name)) return 0;
+        *rest = ne;
+        return 1;
+    }
     const char *lb = strchr(s, '[');
     if (!lb) return 0;
     const char *rb = strchr(lb + 1, ']');

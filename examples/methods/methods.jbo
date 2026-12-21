@@ -6,27 +6,27 @@ stura .oak .tree vasru .tree
     hardness: f64.
 fanmo stura.
 
-fancu .chop .wood(n) pe .tree f64 gasnu
+fancu .chop .wood sepi n pe .tree f64 gasnu
     sevzi.wood -= n.
     xruti sevzi.wood.
 fanmo fancu.
 
-fancu .is .standing() pe .tree jetnu gasnu
+fancu .is .standing sepi pe .tree jetnu gasnu
     xruti sevzi.wood > 0.
 fanmo fancu.
 
-fancu .double() pe f64 f64 gasnu
-    xruti sevzi * 2.
+fancu .double sepi pe f64 f64 gasnu
+    xruti sevzi pilji 2.
 fanmo fancu.
 
 cnino .oak .tree myOak.
 myOak.wood = 10.
 myOak.hardness = 3.
 
-remaining = gasnu .chop .wood(4) fi myOak.
+remaining = gasnu .chop .wood be 4 fi myOak.
 remaining.
 myOak.wood.
-gasnu .is .standing() fi myOak.
-gasnu .chop .wood(6) fi myOak.
-gasnu .is .standing() fi myOak.
-gasnu .double() fi 21.
+gasnu .is .standing fi myOak.
+gasnu .chop .wood be 6 fi myOak.
+gasnu .is .standing fi myOak.
+gasnu .double fi 21.

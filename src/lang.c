@@ -98,6 +98,7 @@ static const TokenPair builtin_en[] = {
     {"exponent", "tenfa"},
     {"expects", "sepi"},
     {"call", "minde"},
+    {"element", "cmima"},
     {"zero", "0"},
     {"one", "1"},
     {"two", "2"},
