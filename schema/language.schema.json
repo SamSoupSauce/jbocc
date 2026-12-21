@@ -109,6 +109,25 @@
         "sepi": { "type": "string" },
         "e": { "type": "string" }
       }
+    },
+    "numbers": {
+      "type": "object",
+      "description": "Optional verbal number substitution rules for this input language.",
+      "additionalProperties": false,
+      "properties": {
+        "digits": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 10,
+          "maxItems": 10
+        },
+        "decimal": { "type": "string" },
+        "negative": { "type": "string" },
+        "words": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
     }
   }
 }

@@ -157,6 +157,42 @@ static void next(Parser *p) {
             return;
         }
     }
+    /* Verbal Lojban integer/decimal literals: no(0), pa(1), re(2), ci(3), vo(4),
+       mu(5), xa(6), ze(7), bi(8), so(9), pi(.), e.g. pano=10, papi xa=1.6 */
+    if (isalpha((unsigned char)*s)) {
+        static const char *const jdigs[10] = {"no","pa","re","ci","vo","mu","xa","ze","bi","so"};
+        size_t wlen = 0;
+        while (word_char((unsigned char)s[wlen])) ++wlen;
+        if (wlen >= 2 && !(wlen == 2 && !memcmp(s, "no", 2)) && (wlen % 2 == 0 || (wlen >= 4 && !memcmp(s, "pi", 2)))) {
+            char dbuf[64];
+            size_t di = 0, si = 0;
+            int has_pi = 0, ok = 1;
+            while (si < wlen && di + 1 < sizeof dbuf) {
+                if (!memcmp(s + si, "pi", 2) && !has_pi && di > 0 && si + 2 < wlen) {
+                    dbuf[di++] = '.';
+                    has_pi = 1;
+                    si += 2;
+                    continue;
+                }
+                int found = -1;
+                if (si + 2 <= wlen) {
+                    for (int d = 0; d < 10; ++d) {
+                        if (!memcmp(s + si, jdigs[d], 2)) { found = d; break; }
+                    }
+                }
+                if (found < 0) { ok = 0; break; }
+                dbuf[di++] = (char)('0' + found);
+                si += 2;
+            }
+            if (ok && si == wlen && di > 0) {
+                dbuf[di] = 0;
+                p->literal = strtod(dbuf, NULL);
+                p->cursor = s + wlen;
+                p->token.op = NUM;
+                return;
+            }
+        }
+    }
     size_t length = 0;
     while (word_char((unsigned char)s[length])) ++length;
     for (size_t i = 0; i < sizeof operators / sizeof *operators; ++i) {
@@ -1758,6 +1794,18 @@ int math_line(const char *line) {
     word[n] = 0;
     while (isspace((unsigned char)*s)) ++s;
     if (*s && (lookup(word,terms,MA+1) >= 0 || !strcmp(word,"xu"))) return 0;
+    /* Standalone Lojban verbal number (e.g. pa, re, pano, papixa) */
+    if (!*s && n >= 2 && !(n == 2 && !strcmp(word, "no")) && n % 2 == 0) {
+        static const char *const jdigs[10] = {"no","pa","re","ci","vo","mu","xa","ze","bi","so"};
+        int ok = 1;
+        for (size_t si = 0; si < n; si += 2) {
+            int found = 0;
+            for (int d = 0; d < 10; ++d)
+                if (!memcmp(word + si, jdigs[d], 2)) { found = 1; break; }
+            if (!found && !(!memcmp(word + si, "pi", 2) && si > 0 && si + 2 < n)) { ok = 0; break; }
+        }
+        if (ok) return 1;
+    }
     Parser p = {0};
     return find_name(&p,word) || !strcmp(word,"true") || !strcmp(word,"false") ||
            !strcmp(word,"yes") || !strcmp(word,"no") ||

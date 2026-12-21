@@ -458,4 +458,13 @@ r = subprocess.run(
 if r.returncode or r.stdout != "13\n7\n5\n8\n42\n":
     sys.exit(f"Expected 13/7/5/8/42 for English word ops + expects, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
 checks += 1
+# Verbal number substitution (Lojban digits & English number words)
+check("pa sumji re", "3\n")
+check("xa pilji ze", "42\n")
+check("pano sumji reno", "30\n")
+check("papixa", "1.6\n")
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", "six times seven.\nten plus twenty.\n"], capture_output=True, text=True)
+if r.returncode or r.stdout != "42\n30\n":
+    sys.exit(f"Expected 42/30 for English verbal numbers, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")
