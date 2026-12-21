@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamSoupSauce/jbocc/schema/language.schema.json",
+  "title": "jbocc Input Token Language",
+  "description": "Maps canonical jbocc Lojban keywords to tokens of an alternate input language selected with -il / --input-language.",
+  "type": "object",
+  "required": ["code", "name", "tokens"],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z]{2,8}(-[a-z0-9]{2,8})*$",
+      "description": "Short BCP-47-style language code (e.g. 'jbo', 'en')."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable name of the input language."
+    },
+    "version": {
+      "type": "string",
+      "description": "Optional schema/table version string."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional description of the token mapping."
+    },
+    "tokens": {
+      "type": "object",
+      "description": "Object mapping canonical Lojban keyword -> input language token. Tokens are matched case-insensitively as whole words outside comments, strings, and dotted identifiers.",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "properties": {
+        "fancu": { "type": "string" },
+        "gasnu": { "type": "string" },
+        "fanmo": { "type": "string" },
+        "xruti": { "type": "string" },
+        "ganai": { "type": "string" },
+        "gi": { "type": "string" },
+        "cabna": { "type": "string" },
+        "ro": { "type": "string" },
+        "rapli": { "type": "string" },
+        "stura": { "type": "string" },
+        "pamei": { "type": "string" },
+        "cnino": { "type": "string" },
+        "vasru": { "type": "string" },
+        "liste": { "type": "string" },
+        "porsi": { "type": "string" },
+        "mapti": { "type": "string" },
+        "jmina": { "type": "string" },
+        "klani": { "type": "string" },
+        "girzu": { "type": "string" },
+        "pilno": { "type": "string" },
+        "pe": { "type": "string" },
+        "fi": { "type": "string" },
+        "sevzi": { "type": "string" },
+        "namcu": { "type": "string" },
+        "jetnu": { "type": "string" },
+        "jitfa": { "type": "string" },
+        "lerfu": { "type": "string" },
+        "noda": { "type": "string" },
+        "tu'e": { "type": "string" },
+        "tu'u": { "type": "string" },
+        "cusku": { "type": "string" },
+        "lu": { "type": "string" },
+        "li'u": { "type": "string" },
+        "mi": { "type": "string" },
+        "do": { "type": "string" },
+        "ti": { "type": "string" },
+        "ta": { "type": "string" },
+        "tu": { "type": "string" },
+        "ma": { "type": "string" },
+        "xu": { "type": "string" },
+        "prami": { "type": "string" },
+        "pendo": { "type": "string" },
+        "nelci": { "type": "string" },
+        "citka": { "type": "string" }
+      }
+    }
+  }
+}

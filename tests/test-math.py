@@ -1,5 +1,6 @@
 """Regression tests for compile-time arithmetic and logical operators."""
 from itertools import product
+import os
 import subprocess
 import sys
 
@@ -289,5 +290,31 @@ check(
 result = subprocess.run([compiler, "--run", "--eval", "stura .bad s: lerfu. fanmo stura."], capture_output=True)
 if not result.returncode or result.stdout:
     sys.exit("Expected error for scalar lerfu field in stura")
+checks += 1
+# v0.7.0: -il / --input-language (en built-in and JSON file)
+en_hello = 'function main() void does\nprint "Hello, world!"\nreturn nothing\nend function\n'
+for flag in (["-il", "en"], ["--input-language", "en"]):
+    r = subprocess.run([compiler, *flag, "--run", "--eval", en_hello], capture_output=True, text=True)
+    if r.returncode or r.stdout != "Hello, world!\n":
+        sys.exit(f"Expected Hello, world! with {flag}, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+    checks += 1
+en_json = os.path.join(os.path.dirname(__file__), "..", "lang", "en.json")
+r = subprocess.run([compiler, "-il", en_json, "--run", "--eval", en_hello], capture_output=True, text=True)
+if r.returncode or r.stdout != "Hello, world!\n":
+    sys.exit(f"Expected Hello, world! with -il lang/en.json, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
+checks += 1
+en_prog = (
+    "package .demo.\n"
+    "struct .box\n  v: f64.\nend struct.\n"
+    "function .add(k) of .box f64 does\n  self.v += k.\n  return self.v.\nend function.\n"
+    "package .\n"
+    "use .demo.\n"
+    "new .box b.\n"
+    "b.v = 10.\n"
+    "do .add(5) on b.\n"
+)
+r = subprocess.run([compiler, "-il", "en", "--run", "--eval", en_prog], capture_output=True, text=True)
+if r.returncode or r.stdout != "15\n":
+    sys.exit(f"Expected 15 with -il en struct/method/package, got rc={r.returncode} out={r.stdout!r} err={r.stderr!r}")
 checks += 1
 print(f"{checks} math and function checks passed")

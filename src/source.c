@@ -1,4 +1,5 @@
 #include "compiler.h"
+#include "lang.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -168,27 +169,38 @@ too_long:
 int compile_source(FILE *in, const char *source) {
     size_t used = 0, cap = 4096;
     char *text = malloc(cap);
-    int comment = 0, delimited = 0;
+    int comment = 0, delimited = 0, in_dquote = 0;
     if (!text) { perror("source"); return 1; }
     for (;;) {
         int c = in ? fgetc(in) : (*source ? (unsigned char)*source++ : EOF);
         if (c == EOF) break;
         if (!c) { free(text); fputs("Error: NUL in source\n",stderr); return 1; }
-        if (c == '#') comment = 1;
+        if (!in_dquote && c == '#') comment = 1;
         if (c == '\n') comment = 0;
         if (comment) continue;
+        if (c == '"') in_dquote = !in_dquote;
         if (used+1 == cap) {
             char *next = cap > (size_t)-1 / 2 ? NULL : realloc(text,cap*2);
             if (!next) { free(text); fputs("Error: source too large\n",stderr); return 1; }
             text = next;
             cap *= 2;
         }
-        text[used++] = (char)tolower((unsigned char)c);
+        text[used++] = in_dquote || c == '"' ? (char)c : (char)tolower((unsigned char)c);
     }
     if (in && ferror(in)) { free(text); perror("read"); return 1; }
     text[used] = 0;
-    for (size_t i = 0; i < used; ++i)
-        if (stop(text,i)) { delimited = 1; break; }
+    if (!lang_is_default()) {
+        char *rewritten = lang_rewrite_source(text);
+        if (!rewritten) { free(text); fputs("Error: out of memory rewriting source\n",stderr); return 1; }
+        free(text);
+        text = rewritten;
+        used = strlen(text);
+    }
+    in_dquote = 0;
+    for (size_t i = 0; i < used; ++i) {
+        if (text[i] == '"') { in_dquote = !in_dquote; continue; }
+        if (!in_dquote && stop(text,i)) { delimited = 1; break; }
+    }
     int result = scan(text,delimited);
     free(text);
     return result;

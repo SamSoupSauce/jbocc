@@ -1125,15 +1125,22 @@ static const char *define_overload(const char *cursor) {
 }
 
 static const char *define_function(Parser *p) {
-    if (p->token.op != DOTTED) return "expected a dotted function name after fancu";
-    if (find_builtin(p->dotted)) return "reserved hardware built-in";
+    char raw_name[256];
+    if (p->token.op == DOTTED) {
+        strcpy(raw_name, p->dotted);
+    } else if (p->token.op == NAME) {
+        snprintf(raw_name, sizeof raw_name, ".%s", p->name);
+    } else {
+        return "expected a function name after fancu";
+    }
+    if (find_builtin(raw_name)) return "reserved hardware built-in";
     if (nfunctions == MAX_FUNCTIONS) return "too many function definitions";
     Function *f = &functions[nfunctions];
     f->arity = 0;
     f->visible = nbindings;
     f->level = p->level;
     f->owner_type = -1;
-    strcpy(f->name,p->dotted);
+    strcpy(f->name, raw_name);
     next(p);
     if (p->token.op != OPEN) return "expected '(' before parameters";
     next(p);
@@ -1236,7 +1243,7 @@ const char *function_line(const char *line) {
         const char *expr = line + 5;
         while (isspace((unsigned char)*expr)) ++expr;
         if (pending->ret_type == TY_VOID) {
-            if (*expr) return "noda function cannot return a value";
+            if (*expr && strcmp(expr, "noda")) return "noda function cannot return a value";
         } else {
             if (!*expr) return "expected return expression after xruti";
             Parser p = {.cursor=expr,.function_limit=nfunctions};
@@ -1250,6 +1257,21 @@ const char *function_line(const char *line) {
         strcpy(body_lines[nlines++],line);
         ++pending->lines;
         return NULL;
+    }
+    if (!is_ret && !strncmp(line, "cusku ", 6)) {
+        const char *q = line + 6;
+        while (isspace((unsigned char)*q)) ++q;
+        size_t ql = strlen(q);
+        if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
+            if (ql - 2 >= sizeof messages[0]) return "quoted text exceeds 127 characters";
+            if (!reserve_instruction()) return "instruction storage exhausted";
+            memcpy(messages[count], q + 1, ql - 2);
+            messages[count][ql - 2] = 0;
+            code[count++] = (Instruction){PRINT, 0, 0, 0};
+            strcpy(body_lines[nlines++], line);
+            ++pending->lines;
+            return NULL;
+        }
     }
     Parser p = {.cursor=line,.function_limit=nfunctions};
     next(&p);

@@ -8,6 +8,7 @@
 #include "array.h"
 #include "struct.h"
 #include "package.h"
+#include "lang.h"
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka"
 };
@@ -323,6 +324,19 @@ const char *compile_sentence(char *line, size_t start) {
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
         return listing ? "test expressions cannot be listed with --emit" : compile_test(line + 4);
+    if (!strncmp(line, "cusku ", 6)) {
+        const char *q = line + 6;
+        while (isspace((unsigned char)*q)) ++q;
+        size_t ql = strlen(q);
+        if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
+            if (ql - 2 >= sizeof messages[0]) return "quoted text exceeds 127 characters";
+            if (!reserve_instruction()) return "instruction storage exhausted";
+            memcpy(messages[count], q + 1, ql - 2);
+            messages[count][ql - 2] = 0;
+            code[count++] = (Instruction){PRINT, 0, 0, 0};
+            return NULL;
+        }
+    }
     if (package_is_stmt(line)) return package_stmt(line);
     if (struct_is_stmt(line)) return struct_stmt(line, depth);
     if (array_is_stmt(line)) return array_stmt(line, depth);
@@ -460,11 +474,12 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
 int main(int argc, char **argv) {
     int run = 0, object = 0, asm_mode = 0, list_targets = 0;
     const char *source = NULL, *wasm_path = NULL;
-    const char *target = NULL, *output = NULL;
+    const char *target = NULL, *output = NULL, *input_lang = NULL;
     const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
     struct argparse_option options[] = {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
+        OPT_STRING(0, "input-language", &input_lang, "input token language: jbo (default), en, or .json path (-il)", NULL, 0, 0),
         OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN('S', "asm", &asm_mode, "stop after emitting assembly (.S)", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN('c', "compile", &object, "assemble without linking (.o)", NULL, 0, OPT_NONEG),
@@ -481,11 +496,19 @@ int main(int argc, char **argv) {
     argparse_describe(&parser, "Use - for stdin. By default, link a host executable.", NULL);
     const char **args = calloc((size_t)argc + 1, sizeof *args);
     if (!args) { perror("arguments"); return 1; }
-    for (int i = 0; i < argc; i++) args[i] = argv[i];
+    for (int i = 0; i < argc; i++)
+        args[i] = !strcmp(argv[i], "-il") ? "--input-language" : argv[i];
     int files = argparse_parse(&parser, argc, args);
     const char *path = files == 1 ? args[0] : NULL;
     free(args);
     if (list_targets) { print_targets(); return 0; }
+    if (input_lang) {
+        const char *lerr = lang_select(input_lang);
+        if (lerr) {
+            fprintf(stderr, "Error: %s\n", lerr);
+            return 2;
+        }
+    }
     if (!files && !source) {
         fputs("Error: no input files\n", stderr);
         return 2;

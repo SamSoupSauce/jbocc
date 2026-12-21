@@ -1,0 +1,240 @@
+#include "lang.h"
+#include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { MAX_LANG_TOKENS = 128 };
+
+typedef struct {
+    char from[32]; /* input language token (lowercased) */
+    char to[32];   /* canonical Lojban token */
+} TokenPair;
+
+static TokenPair table[MAX_LANG_TOKENS];
+static size_t ntable;
+static int active_custom;
+
+static const TokenPair builtin_en[] = {
+    {"function", "fancu"},
+    {"func", "fancu"},
+    {"does", "gasnu"},
+    {"do", "gasnu"},
+    {"end", "fanmo"},
+    {"return", "xruti"},
+    {"if", "ganai"},
+    {"then", "gi"},
+    {"while", "cabna"},
+    {"for", "ro"},
+    {"loop", "rapli"},
+    {"struct", "stura"},
+    {"operator", "pamei"},
+    {"new", "cnino"},
+    {"contains", "vasru"},
+    {"array", "liste"},
+    {"list", "porsi"},
+    {"map", "mapti"},
+    {"append", "jmina"},
+    {"len", "klani"},
+    {"package", "girzu"},
+    {"use", "pilno"},
+    {"of", "pe"},
+    {"on", "fi"},
+    {"self", "sevzi"},
+    {"num", "namcu"},
+    {"bool", "jetnu"},
+    {"false", "jitfa"},
+    {"str", "lerfu"},
+    {"nothing", "noda"},
+    {"void", "noda"},
+    {"begin", "tu'e"},
+    {"finish", "tu'u"},
+    {"print", "cusku"},
+    {"say", "cusku"},
+    {"quote", "lu"},
+    {"endquote", "li'u"},
+    {"me", "mi"},
+    {"you", "do"},
+    {"this", "ti"},
+    {"that", "ta"},
+    {"yonder", "tu"},
+    {"what", "ma"},
+    {"ask", "xu"},
+    {"loves", "prami"},
+    {"friend", "pendo"},
+    {"likes", "nelci"},
+    {"eats", "citka"},
+};
+
+int lang_is_default(void) { return !active_custom; }
+
+static void skip_ws(const char **p) {
+    while (**p && isspace((unsigned char)**p)) ++(*p);
+}
+
+static int parse_json_str(const char **p, char *out, size_t cap) {
+    skip_ws(p);
+    if (**p != '"') return 0;
+    ++(*p);
+    size_t n = 0;
+    while (**p && **p != '"') {
+        char c = **p;
+        if (c == '\\') {
+            ++(*p);
+            if (!**p) return 0;
+            c = **p;
+        }
+        if (n + 1 >= cap) return 0;
+        out[n++] = (char)tolower((unsigned char)c);
+        ++(*p);
+    }
+    if (**p != '"') return 0;
+    ++(*p);
+    out[n] = 0;
+    return 1;
+}
+
+static const char *load_json_file(const char *path) {
+    FILE *f = fopen(path, "r");
+    if (!f) return "cannot open input language JSON file";
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    if (sz < 0 || sz > 1024 * 1024) { fclose(f); return "input language JSON file too large or unreadable"; }
+    fseek(f, 0, SEEK_SET);
+    char *buf = malloc((size_t)sz + 1);
+    if (!buf) { fclose(f); return "out of memory reading input language JSON file"; }
+    size_t got = fread(buf, 1, (size_t)sz, f);
+    fclose(f);
+    buf[got] = 0;
+
+    const char *tokens_key = strstr(buf, "\"tokens\"");
+    if (!tokens_key) { free(buf); return "input language JSON missing required \"tokens\" object"; }
+    const char *p = tokens_key + 8;
+    skip_ws(&p);
+    if (*p != ':') { free(buf); return "malformed \"tokens\" field in input language JSON"; }
+    ++p;
+    skip_ws(&p);
+    if (*p != '{') { free(buf); return "expected '{' after \"tokens\" in input language JSON"; }
+    ++p;
+
+    ntable = 0;
+    for (;;) {
+        skip_ws(&p);
+        if (*p == '}') break;
+        char lojban[32], foreign[32];
+        if (!parse_json_str(&p, lojban, sizeof lojban)) {
+            free(buf);
+            return "expected token key string in \"tokens\" object";
+        }
+        skip_ws(&p);
+        if (*p != ':') { free(buf); return "expected ':' after token key in \"tokens\" object"; }
+        ++p;
+        if (!parse_json_str(&p, foreign, sizeof foreign)) {
+            free(buf);
+            return "expected token value string in \"tokens\" object";
+        }
+        if (foreign[0] && lojban[0] && ntable < MAX_LANG_TOKENS) {
+            strcpy(table[ntable].from, foreign);
+            strcpy(table[ntable].to, lojban);
+            ++ntable;
+        }
+        skip_ws(&p);
+        if (*p == ',') { ++p; continue; }
+        if (*p == '}') break;
+        free(buf);
+        return "expected ',' or '}' in \"tokens\" object";
+    }
+    free(buf);
+    active_custom = 1;
+    return NULL;
+}
+
+const char *lang_select(const char *spec) {
+    if (!spec || !*spec || !strcmp(spec, "jbo")) {
+        active_custom = 0;
+        ntable = 0;
+        return NULL;
+    }
+    if (!strcmp(spec, "en")) {
+        size_t cnt = sizeof builtin_en / sizeof builtin_en[0];
+        if (cnt > MAX_LANG_TOKENS) cnt = MAX_LANG_TOKENS;
+        memcpy(table, builtin_en, cnt * sizeof(TokenPair));
+        ntable = cnt;
+        active_custom = 1;
+        return NULL;
+    }
+    size_t len = strlen(spec);
+    if ((len >= 5 && !strcmp(spec + len - 5, ".json")) || strchr(spec, '/') || strchr(spec, '\\'))
+        return load_json_file(spec);
+    return "unknown input language (use jbo, en, or a path to a .json token file)";
+}
+
+static const char *lookup_token(const char *word, size_t wlen) {
+    for (size_t i = 0; i < ntable; ++i) {
+        if (strlen(table[i].from) == wlen && !strncmp(table[i].from, word, wlen))
+            return table[i].to;
+    }
+    return NULL;
+}
+
+char *lang_rewrite_source(const char *input) {
+    size_t len = strlen(input);
+    size_t cap = len * 2 + 64;
+    char *out = malloc(cap);
+    if (!out) return NULL;
+    size_t used = 0;
+    int in_dquote = 0;
+    int in_lu = 0;
+
+    for (size_t i = 0; i < len; ) {
+        if (used + 64 >= cap) {
+            cap *= 2;
+            char *next = realloc(out, cap);
+            if (!next) { free(out); return NULL; }
+            out = next;
+        }
+        char c = input[i];
+        if (in_dquote) {
+            out[used++] = c;
+            if (c == '"') in_dquote = 0;
+            ++i;
+            continue;
+        }
+        if (c == '"') {
+            in_dquote = 1;
+            out[used++] = c;
+            ++i;
+            continue;
+        }
+        if (isalpha((unsigned char)c) || c == '_') {
+            int preceded_by_dot = (i > 0 && input[i - 1] == '.');
+            size_t start = i;
+            while (isalnum((unsigned char)input[i]) || input[i] == '_' || input[i] == '\'') ++i;
+            size_t wlen = i - start;
+            const char *mapped = preceded_by_dot ? NULL : lookup_token(input + start, wlen);
+            if (in_lu) {
+                if (mapped && !strcmp(mapped, "li'u")) {
+                    strcpy(out + used, "li'u");
+                    used += 4;
+                    in_lu = 0;
+                } else {
+                    memcpy(out + used, input + start, wlen);
+                    used += wlen;
+                }
+            } else if (mapped) {
+                size_t mlen = strlen(mapped);
+                memcpy(out + used, mapped, mlen);
+                used += mlen;
+                if (!strcmp(mapped, "lu")) in_lu = 1;
+            } else {
+                memcpy(out + used, input + start, wlen);
+                used += wlen;
+            }
+            continue;
+        }
+        out[used++] = c;
+        ++i;
+    }
+    out[used] = 0;
+    return out;
+}

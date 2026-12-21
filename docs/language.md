@@ -336,6 +336,30 @@ In **v0.6.0**, the type system was redesigned so that **only numbers** (`i8..i64
 
 Structs are now first-class types in nested struct fields (`pos: .pos`, `name: .lerfu`), array element types (`cnino liste pts vasru 4 .point.`), and all `fancu` return types. See [examples/types](../examples/types/README.md).
 
+## Input Token Languages (`-il` / `--input-language`) *(v0.7.0)*
+
+Use `-il LANG` or `--input-language LANG` to write jbocc programs using an alternate keyword token table instead of Lojban:
+
+- `jbo` (default) — canonical Lojban keywords ([lang/jbo.json](../lang/jbo.json))
+- `en` — built-in English keyword mapping ([lang/en.json](../lang/en.json))
+- `path/to/lang.json` — any custom JSON file conforming to [schema/language.schema.json](../schema/language.schema.json)
+
+The token mapper rewrites whole words outside `#` comments, quoted strings (`"..."`, `lu ... li'u`), and dotted identifiers (`.name`, `obj.field`) before parsing, so every feature and all 78 targets work identically.
+
+```text
+function main() void does
+print "Hello, world!"
+return nothing
+end function
+```
+
+```sh
+jbocc --run -il en examples/english/english.jbo
+# Hello, world!
+```
+
+See [examples/english](../examples/english/README.md).
+
 ## Lexical fact scopes
 
 Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
