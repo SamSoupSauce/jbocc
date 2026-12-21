@@ -79,7 +79,10 @@
         "prami": { "type": "string" },
         "pendo": { "type": "string" },
         "nelci": { "type": "string" },
-        "citka": { "type": "string" }
+        "citka": { "type": "string" },
+        "na": { "type": "string" },
+        "je": { "type": "string" },
+        "ja": { "type": "string" }
       }
     }
   }

@@ -71,9 +71,20 @@
 
   function remapSource(source, langData) {
     if (!langData || !langData.tokens || langData.code === "jbo") return source;
-    const map = {};
-    for (const [jbo, target] of Object.entries(langData.tokens)) {
-      if (jbo && target) map[jbo.toLowerCase()] = target;
+    const entries = Object.entries(langData.tokens)
+      .filter(([jbo, target]) => jbo && target)
+      .map(([jbo, target]) => [jbo.toLowerCase(), target])
+      .sort((a, b) => b[0].length - a[0].length);
+
+    function matchPhrase(line, pos) {
+      const rest = line.slice(pos).toLowerCase();
+      for (const [from, to] of entries) {
+        if (!rest.startsWith(from)) continue;
+        const after = line[pos + from.length];
+        if (after && /[A-Za-z0-9_']/.test(after)) continue;
+        return { len: from.length, to };
+      }
+      return null;
     }
 
     return source.split("\n").map((line) => {
@@ -99,24 +110,29 @@
         }
         if (/[A-Za-z_]/.test(ch)) {
           const precededByDot = i > 0 && line[i - 1] === ".";
-          let j = i + 1;
-          while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
-          const word = line.slice(i, j);
-          const low = word.toLowerCase();
+          const hit = precededByDot ? null : matchPhrase(line, i);
           if (inLu) {
-            if (low === "li'u" && map[low]) {
-              out += map[low];
+            if (hit && line.slice(i, i + hit.len).toLowerCase() === "li'u") {
+              out += hit.to;
+              i += hit.len;
               inLu = false;
             } else {
-              out += word;
+              let j = i + 1;
+              while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
+              out += line.slice(i, j);
+              i = j;
             }
-          } else if (!precededByDot && map[low]) {
-            out += map[low];
-            if (low === "lu") inLu = true;
+          } else if (hit) {
+            const matchedLow = line.slice(i, i + hit.len).toLowerCase();
+            out += hit.to;
+            i += hit.len;
+            if (matchedLow === "lu") inLu = true;
           } else {
-            out += word;
+            let j = i + 1;
+            while (j < line.length && /[A-Za-z0-9_']/.test(line[j])) j++;
+            out += line.slice(i, j);
+            i = j;
           }
-          i = j;
           continue;
         }
         out += ch;
@@ -131,9 +147,11 @@
     const types = new Set(BASE_TYPES);
     if (langData && langData.tokens) {
       for (const [jbo, target] of Object.entries(langData.tokens)) {
-        const t = String(target).toLowerCase();
-        if (TYPE_JBO_KEYS.has(jbo.toLowerCase())) types.add(t);
-        else keywords.add(t);
+        const parts = String(target).toLowerCase().split(/\s+/).filter(Boolean);
+        for (const t of parts) {
+          if (TYPE_JBO_KEYS.has(jbo.toLowerCase())) types.add(t);
+          else keywords.add(t);
+        }
       }
     }
     return { keywords, types };

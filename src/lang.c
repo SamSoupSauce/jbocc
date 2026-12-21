@@ -7,8 +7,8 @@
 enum { MAX_LANG_TOKENS = 128 };
 
 typedef struct {
-    char from[32]; /* input language token (lowercased) */
-    char to[32];   /* canonical Lojban token */
+    char from[64]; /* input language token or multi-word phrase (lowercased) */
+    char to[64];   /* canonical Lojban token or multi-word phrase */
 } TokenPair;
 
 static TokenPair table[MAX_LANG_TOKENS];
@@ -70,6 +70,9 @@ static const TokenPair builtin_en[] = {
     {"friend", "pendo"},
     {"likes", "nelci"},
     {"eats", "citka"},
+    {"not", "na"},
+    {"and", "je"},
+    {"or", "ja"},
 };
 
 int lang_is_default(void) { return !active_custom; }
@@ -127,7 +130,7 @@ static const char *load_json_file(const char *path) {
     for (;;) {
         skip_ws(&p);
         if (*p == '}') break;
-        char lojban[32], foreign[32];
+        char lojban[64], foreign[64];
         if (!parse_json_str(&p, lojban, sizeof lojban)) {
             free(buf);
             return "expected token key string in \"tokens\" object";
@@ -175,12 +178,31 @@ const char *lang_select(const char *spec) {
     return "unknown input language (use jbo, en, or a path to a .json token file)";
 }
 
-static const char *lookup_token(const char *word, size_t wlen) {
-    for (size_t i = 0; i < ntable; ++i) {
-        if (strlen(table[i].from) == wlen && !strncmp(table[i].from, word, wlen))
-            return table[i].to;
+static int is_tok_char(unsigned char c) {
+    return isalnum(c) || c == '_' || c == '\'';
+}
+
+static int ci_starts_with(const char *s, const char *prefix, size_t len) {
+    for (size_t i = 0; i < len; ++i) {
+        if (!s[i]) return 0;
+        if (tolower((unsigned char)s[i]) != tolower((unsigned char)prefix[i])) return 0;
     }
-    return NULL;
+    return 1;
+}
+
+static const TokenPair *lookup_phrase(const char *s, size_t *match_len) {
+    const TokenPair *best = NULL;
+    size_t best_len = 0;
+    for (size_t i = 0; i < ntable; ++i) {
+        size_t flen = strlen(table[i].from);
+        if (!flen || flen <= best_len) continue;
+        if (!ci_starts_with(s, table[i].from, flen)) continue;
+        if (is_tok_char((unsigned char)s[flen])) continue;
+        best = &table[i];
+        best_len = flen;
+    }
+    if (best && match_len) *match_len = best_len;
+    return best;
 }
 
 char *lang_rewrite_source(const char *input) {
@@ -214,25 +236,31 @@ char *lang_rewrite_source(const char *input) {
         }
         if (isalpha((unsigned char)c) || c == '_') {
             int preceded_by_dot = (i > 0 && input[i - 1] == '.');
-            size_t start = i;
-            while (isalnum((unsigned char)input[i]) || input[i] == '_' || input[i] == '\'') ++i;
-            size_t wlen = i - start;
-            const char *mapped = preceded_by_dot ? NULL : lookup_token(input + start, wlen);
+            size_t mlen = 0;
+            const TokenPair *pair = preceded_by_dot ? NULL : lookup_phrase(input + i, &mlen);
             if (in_lu) {
-                if (mapped && !strcmp(mapped, "li'u")) {
+                if (pair && !strcmp(pair->to, "li'u")) {
                     strcpy(out + used, "li'u");
                     used += 4;
+                    i += mlen;
                     in_lu = 0;
                 } else {
+                    size_t start = i;
+                    while (isalnum((unsigned char)input[i]) || input[i] == '_' || input[i] == '\'') ++i;
+                    size_t wlen = i - start;
                     memcpy(out + used, input + start, wlen);
                     used += wlen;
                 }
-            } else if (mapped) {
-                size_t mlen = strlen(mapped);
-                memcpy(out + used, mapped, mlen);
-                used += mlen;
-                if (!strcmp(mapped, "lu")) in_lu = 1;
+            } else if (pair) {
+                size_t tlen = strlen(pair->to);
+                memcpy(out + used, pair->to, tlen);
+                used += tlen;
+                i += mlen;
+                if (!strcmp(pair->to, "lu")) in_lu = 1;
             } else {
+                size_t start = i;
+                while (isalnum((unsigned char)input[i]) || input[i] == '_' || input[i] == '\'') ++i;
+                size_t wlen = i - start;
                 memcpy(out + used, input + start, wlen);
                 used += wlen;
             }
