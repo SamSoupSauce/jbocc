@@ -108,6 +108,14 @@
           i = j;
           continue;
         }
+        if (ch === "." && line[i + 1] === "i" && (!line[i + 2] || !/[A-Za-z0-9_']/.test(line[i + 2]))) {
+          const hit = matchPhrase(line, i);
+          if (hit) {
+            out += hit.to;
+            i += hit.len;
+            continue;
+          }
+        }
         if (/[A-Za-z_]/.test(ch)) {
           const precededByDot = i > 0 && line[i - 1] === ".";
           const hit = precededByDot ? null : matchPhrase(line, i);
