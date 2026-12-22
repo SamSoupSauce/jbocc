@@ -77,16 +77,20 @@
   /* ---------- Persistent Alpine Linux console dock ---------- */
 
   function cdToExampleInVm(exampleName) {
-    if (!exampleName) return;
-    const safe = String(exampleName).replace(/[^A-Za-z0-9_.-]/g, "");
-    if (!safe) return;
+    const safe = exampleName ? String(exampleName).replace(/[^A-Za-z0-9_.-]/g, "") : "";
+    const targetDir = safe ? `/workspace/examples/${safe}` : "/workspace";
     if (!vmSession || !vmSession.isReady()) {
-      pendingExampleCd = safe;
+      pendingExampleCd = safe || "__workspace__";
       return;
     }
     pendingExampleCd = null;
-    vmSession.sendSerial(`cd /workspace/examples/${safe} 2>/dev/null || cd /workspace\n`);
+    vmSession.sendSerial(`cd ${targetDir} 2>/dev/null || cd /workspace\n`);
   }
+
+  window.JboSpa = {
+    cdToActiveExample: () => cdToExampleInVm(activeExample),
+    getActiveExample: () => activeExample,
+  };
 
   function initPersistentVm() {
     if (!window.JboVM) {
@@ -112,10 +116,9 @@
       dockSync.disabled = !ready;
       dockSave.disabled = !ready;
       if (ready && pendingExampleCd) {
-        const target = pendingExampleCd;
+        const target = pendingExampleCd === "__workspace__" ? null : pendingExampleCd;
         pendingExampleCd = null;
-        // Brief pause lets /init finish spawning the interactive bash prompt
-        setTimeout(() => cdToExampleInVm(target), 800);
+        cdToExampleInVm(target);
       }
     });
 
