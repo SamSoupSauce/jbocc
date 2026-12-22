@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(jbocc
-    VERSION 0.7.1
+    VERSION 0.8.0
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
     HOMEPAGE_URL "https://github.com/SamSoupSauce/jbocc"
     LANGUAGES C)

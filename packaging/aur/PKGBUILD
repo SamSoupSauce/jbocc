@@ -1,6 +1,6 @@
 # Maintainer: SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues>
 pkgname=jbocc
-pkgver=0.7.1
+pkgver=0.8.0
 pkgrel=1
 pkgdesc='Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware'
 arch=('x86_64' 'aarch64')

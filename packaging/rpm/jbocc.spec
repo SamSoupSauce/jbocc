@@ -1,5 +1,5 @@
 Name:           jbocc
-Version:        0.7.1
+Version:        0.8.0
 Release:        1%{?dist}
 Summary:        Lojban-inspired compiler targeting native assembly, WebAssembly, and firmware
 
@@ -37,5 +37,5 @@ DESTDIR=%{buildroot} cmake --install build
 %{_docdir}/jbocc/
 
 %changelog
-* Tue Dec 22 2026 SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues> - 0.7.1-1
-- Initial RPM package for jbocc
+* Tue Dec 22 2026 SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues> - 0.8.0-1
+- Release v0.8.0
