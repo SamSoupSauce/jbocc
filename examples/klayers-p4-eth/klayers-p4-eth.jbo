@@ -1,9 +1,0 @@
-# KLAYERS ESP32-P4 Ethernet — KLAYERS P4 100 Mbps RJ45 status GPIO 32 blink
-eth_led = 32.
-minde .gpio .output be eth_led fanmo minde.
-rapli.
-minde .gpio .high be eth_led fanmo minde.
-minde .delay be 300 fanmo minde.
-minde .gpio .low be eth_led fanmo minde.
-minde .delay be 300 fanmo minde.
-fanmo rapli.

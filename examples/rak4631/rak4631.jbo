@@ -1,4 +1,0 @@
-# RAKwireless RAK4631 — nRF52840 + SX1262 915 MHz LoRa init & TX
-minde .lora .spi be 43, 44, 45, 42, 38, 46, 47 fanmo minde.
-minde .lora .init be 915 fanmo minde.
-minde .lora .tx be 131, 0 fanmo minde.

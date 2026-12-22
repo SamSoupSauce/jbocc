@@ -1,9 +1,0 @@
-# Waveshare RP2350B-Plus-W — RP2350B-Plus-W Wi-Fi/BT GPIO 25 blink
-led = 25.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 250 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 750 fanmo minde.
-fanmo rapli.

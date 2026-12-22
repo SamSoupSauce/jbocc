@@ -1,9 +1,0 @@
-# Waveshare RP2350 GEEK — RP2350 GEEK 1.14" LCD backlight GPIO 25 pulse
-bl = 25.
-minde .gpio .output be bl fanmo minde.
-rapli.
-minde .gpio .high be bl fanmo minde.
-minde .delay be 600 fanmo minde.
-minde .gpio .low be bl fanmo minde.
-minde .delay be 200 fanmo minde.
-fanmo rapli.

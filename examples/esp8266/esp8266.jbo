@@ -1,9 +1,0 @@
-# Freenove ESP8266 — ESP8266 onboard LED (GPIO 2) blink @ 160 MHz
-led = 2.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 400 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 400 fanmo minde.
-fanmo rapli.

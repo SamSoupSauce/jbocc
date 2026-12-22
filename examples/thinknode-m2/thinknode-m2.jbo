@@ -1,7 +1,0 @@
-# ThinkNode M2 LoRa — ThinkNode M2 SX1262 915 MHz LoRa init + I2C OLED
-minde .lora .spi be 9, 10, 11, 8, 12, 13, 14 fanmo minde.
-minde .lora .init be 915 fanmo minde.
-minde .lora .tx be 131, 0 fanmo minde.
-minde .display .i2c be 17, 18 fanmo minde.
-minde .display .init be 0 fanmo minde.
-minde .display .clear be 0 fanmo minde.

@@ -1,9 +1,0 @@
-# Seeed XIAO SAMD21 — ATSAMD21G18A Cortex-M0+ pin 10 blink
-led = 10.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 300 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 300 fanmo minde.
-fanmo rapli.

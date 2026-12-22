@@ -1,8 +1,0 @@
-# ESP32-S3-N16R8 — S3-N16R8 external antenna switch + OV3660 16-bit SCCB capture
-minde .antenna .mode be 3, 1 fanmo minde.
-minde .cam .sensor be 3660 fanmo minde.
-minde .cam .sccb be 4, 5 fanmo minde.
-minde .cam .sync be 15, 13, 6, 7 fanmo minde.
-minde .cam .data be 11, 9, 8, 10, 12, 18, 17, 16 fanmo minde.
-minde .cam .init be 10 fanmo minde.
-minde .cam .capture fanmo minde.

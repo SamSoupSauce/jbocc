@@ -1,9 +1,0 @@
-# Seeed XIAO MG24 — EFR32MG24 Cortex-M33 LED pin 0 blink
-led = 0.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 500 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 500 fanmo minde.
-fanmo rapli.

@@ -1,9 +1,0 @@
-# ESP32-P4-NANO — ESP32-P4-NANO 32MB PSRAM GPIO 26 status pulse
-led = 26.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 200 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 800 fanmo minde.
-fanmo rapli.

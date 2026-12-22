@@ -1,7 +1,0 @@
-# Arduino UNO R4 WiFi — RA4M1 12x8 LED matrix corner frame
-minde .matrix .clear fanmo minde.
-minde .matrix .set be 0, 0, 1 fanmo minde.
-minde .matrix .set be 0, 11, 1 fanmo minde.
-minde .matrix .set be 7, 0, 1 fanmo minde.
-minde .matrix .set be 7, 11, 1 fanmo minde.
-minde .matrix .show fanmo minde.

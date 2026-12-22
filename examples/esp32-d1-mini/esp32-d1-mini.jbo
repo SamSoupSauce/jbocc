@@ -1,9 +1,0 @@
-# Type-C D1 Mini ESP32 — D1 Mini ESP32 GPIO 2 fast pulse
-led = 2.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 100 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 400 fanmo minde.
-fanmo rapli.

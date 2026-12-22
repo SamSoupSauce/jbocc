@@ -1,9 +1,0 @@
-# ESP32-C5 — ESP32-C5 dual-band 2.4/5 GHz Wi-Fi 6 GPIO 6 blink
-led = 6.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 350 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 350 fanmo minde.
-fanmo rapli.

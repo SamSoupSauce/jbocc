@@ -1,9 +1,0 @@
-# Raytac AN54LQ-UAT — nRF54L15 BLE 6.0 u.FL AT module P1.07 pulse
-led = 7.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 150 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 600 fanmo minde.
-fanmo rapli.

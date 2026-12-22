@@ -1,9 +1,0 @@
-# ESP32-WROOM-32 — ESP32-WROOM-32 GPIO 2 onboard LED blink
-led = 2.
-minde .gpio .output be led fanmo minde.
-rapli.
-minde .gpio .high be led fanmo minde.
-minde .delay be 500 fanmo minde.
-minde .gpio .low be led fanmo minde.
-minde .delay be 500 fanmo minde.
-fanmo rapli.
