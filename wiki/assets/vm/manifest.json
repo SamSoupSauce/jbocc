@@ -1,9 +1,9 @@
 {
-  "version": "debian-bookworm-slim-v1",
+  "version": "debian-bookworm-slim-v2",
   "distro": "Debian GNU/Linux (bookworm-slim, i386)",
   "shell": "GNU Bash",
   "mode": "initrd",
-  "memory_size": 268435456,
+  "memory_size": 536870912,
   "vga_memory_size": 8388608,
   "libv86": "libv86.js",
   "wasm": "v86.wasm",
