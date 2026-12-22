@@ -104,7 +104,7 @@
     const env = getEnv(envName);
 
     let editorDirty = false;
-    let editing = false;
+    const editing = true;
     let outMode = "run";
     let activeIlCode = window.JboIL ? window.JboIL.getLanguage() : "jbo";
     let activeIlData = null;
@@ -115,22 +115,24 @@
     let acBlurTimer = null;
 
     const wrap = document.createElement("div");
-    wrap.className = "jbo-pg jbo-pg-readonly";
+    wrap.className = "jbo-pg jbo-pg-editing";
     wrap.setAttribute("role", "region");
     wrap.setAttribute("aria-label", `Interactive jbocc example ${index + 1} (env: ${envName})`);
 
+    const hasDock = Boolean(document.getElementById("spa-vm-dock"));
     const toolbar = document.createElement("div");
     toolbar.className = "jbo-pg-bar";
     toolbar.innerHTML =
       `<span class="jbo-pg-badge">env: ${envName}</span>` +
       `<span class="jbo-pg-il-badge" aria-live="polite">IL: ${activeIlCode}</span>` +
-      `<button type="button" class="jbo-pg-edit" aria-label="Edit example" aria-pressed="false">Edit</button>` +
       `<button type="button" class="jbo-pg-run" aria-label="Run example">Run</button>` +
       `<button type="button" class="jbo-pg-stop" aria-label="Stop running example" disabled>Stop</button>` +
       `<button type="button" class="jbo-pg-reset-ex" aria-label="Reset this example editor">Reset</button>` +
-      `<button type="button" class="jbo-pg-reset-env" aria-label="Reset shared environment and VFS">Reset VFS</button>` +
-      `<button type="button" class="jbo-pg-shell-toggle" aria-label="Toggle shell">Shell</button>` +
-      `<button type="button" class="jbo-pg-vm-toggle" aria-label="Toggle Alpine Linux GNU Bash VM" aria-pressed="false">Alpine Bash</button>`;
+      (hasDock
+        ? ""
+        : `<button type="button" class="jbo-pg-reset-env" aria-label="Reset shared environment and VFS">Reset VFS</button>` +
+          `<button type="button" class="jbo-pg-shell-toggle" aria-label="Toggle shell">Shell</button>` +
+          `<button type="button" class="jbo-pg-vm-toggle" aria-label="Toggle Alpine Linux GNU Bash VM" aria-pressed="false">Alpine Bash</button>`);
 
     const codeWrap = document.createElement("div");
     codeWrap.className = "jbo-pg-codewrap";
@@ -153,8 +155,8 @@
     editor.value = originalSource;
     editor.rows = Math.min(20, Math.max(3, originalSource.split("\n").length));
     editor.spellcheck = false;
-    editor.readOnly = true;
-    editor.setAttribute("aria-label", "jbocc source code");
+    editor.readOnly = false;
+    editor.setAttribute("aria-label", "Editable jbocc source code");
 
     const acPopup = document.createElement("div");
     acPopup.className = "jbo-pg-ac";
@@ -195,7 +197,6 @@
       `<div class="jbo-vm-term" aria-label="Debian Slim GNU Bash terminal"></div>`;
 
     const ilBadge = toolbar.querySelector(".jbo-pg-il-badge");
-    const btnEdit = toolbar.querySelector(".jbo-pg-edit");
     const btnRun = toolbar.querySelector(".jbo-pg-run");
     const btnStop = toolbar.querySelector(".jbo-pg-stop");
     const btnResetEx = toolbar.querySelector(".jbo-pg-reset-ex");
@@ -214,21 +215,6 @@
     const vmTerm = vmPanel.querySelector(".jbo-vm-term");
     let vmSession = null;
     let vmUnsub = null;
-
-    function setEditing(next) {
-      editing = Boolean(next);
-      editor.readOnly = !editing;
-      btnEdit.setAttribute("aria-pressed", editing ? "true" : "false");
-      btnEdit.textContent = editing ? "Done" : "Edit";
-      btnEdit.setAttribute("aria-label", editing ? "Finish editing example" : "Edit example");
-      wrap.classList.toggle("jbo-pg-readonly", !editing);
-      wrap.classList.toggle("jbo-pg-editing", editing);
-      if (editing) {
-        editor.focus();
-      } else {
-        hideAutocomplete();
-      }
-    }
 
     function syncGutter(text) {
       const count = Math.max(1, String(text || "").split("\n").length);
@@ -453,6 +439,10 @@
     async function doRun() {
       btnRun.disabled = true;
       btnStop.disabled = false;
+      // Navigate the persistent Alpine console to this code sample's directory
+      if (window.JboSpa && typeof window.JboSpa.cdToActiveExample === "function") {
+        window.JboSpa.cdToActiveExample();
+      }
       try {
         await env.vfs.enqueue(async () => {
           const res = await runInWorker(env, {
@@ -500,7 +490,6 @@
       });
     }
 
-    btnEdit.addEventListener("click", () => setEditing(!editing));
     btnRun.addEventListener("click", doRun);
     btnStop.addEventListener("click", () => { if (env.activeCancel) env.activeCancel(); });
     btnResetEx.addEventListener("click", () => {
@@ -508,14 +497,18 @@
       out.hidden = true;
       outMode = "run";
     });
-    btnResetEnv.addEventListener("click", () => {
-      if (env.activeCancel) env.activeCancel();
-      env.vfs.reset();
-      out.hidden = false;
-      outMode = "run";
-      out.textContent = `[environment '${envName}' reset to initial snapshot]`;
-    });
-    btnShell.addEventListener("click", () => { shellRow.hidden = !shellRow.hidden; });
+    if (btnResetEnv) {
+      btnResetEnv.addEventListener("click", () => {
+        if (env.activeCancel) env.activeCancel();
+        env.vfs.reset();
+        out.hidden = false;
+        outMode = "run";
+        out.textContent = `[environment '${envName}' reset to initial snapshot]`;
+      });
+    }
+    if (btnShell) {
+      btnShell.addEventListener("click", () => { shellRow.hidden = !shellRow.hidden; });
+    }
     shellRun.addEventListener("click", doShell);
     shellInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doShell(); });
     editor.addEventListener("keydown", (e) => {
@@ -591,19 +584,21 @@
       return vmSession;
     }
 
-    btnVm.addEventListener("click", () => {
-      const opening = vmPanel.hidden;
-      vmPanel.hidden = !opening;
-      btnVm.setAttribute("aria-pressed", opening ? "true" : "false");
-      if (opening) {
-        const s = attachVmSession();
-        if (s && s.getState().state === "idle") {
-          s.boot(vmTerm).catch(() => {});
-        } else if (s) {
-          s.ensureTerminal(vmTerm).catch(() => {});
+    if (btnVm) {
+      btnVm.addEventListener("click", () => {
+        const opening = vmPanel.hidden;
+        vmPanel.hidden = !opening;
+        btnVm.setAttribute("aria-pressed", opening ? "true" : "false");
+        if (opening) {
+          const s = attachVmSession();
+          if (s && s.getState().state === "idle") {
+            s.boot(vmTerm).catch(() => {});
+          } else if (s) {
+            s.ensureTerminal(vmTerm).catch(() => {});
+          }
         }
-      }
-    });
+      });
+    }
     vmSyncBtn.addEventListener("click", () => {
       const s = attachVmSession();
       if (!s) return;
@@ -628,9 +623,13 @@
 
     wrap.appendChild(toolbar);
     wrap.appendChild(codeWrap);
-    wrap.appendChild(shellRow);
+    if (!hasDock) {
+      wrap.appendChild(shellRow);
+    }
     wrap.appendChild(out);
-    wrap.appendChild(vmPanel);
+    if (!hasDock) {
+      wrap.appendChild(vmPanel);
+    }
     preEl.classList.add("jbo-pg-replaced");
     preEl.insertAdjacentElement("afterend", wrap);
   }

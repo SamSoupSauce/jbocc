@@ -331,6 +331,8 @@
     let lastError = null;
     let serialOutputListeners = new Set();
     let rawSerialHistory = "";
+    let bashReady = false;
+    let bashWaitTail = "";
     const MAX_SERIAL_HISTORY = 64 * 1024;
 
     function stateKey() {
@@ -354,6 +356,17 @@
       emit();
     }
 
+    function markBashReadyIfPrompt(ch) {
+      if (bashReady || state !== "booting") return;
+      bashWaitTail += ch;
+      if (bashWaitTail.length > 512) bashWaitTail = bashWaitTail.slice(-256);
+      const plain = stripAnsi(bashWaitTail);
+      if (/(?:jbocc-alpine:|jbocc-debian:)[^\n]*#\s*$/.test(plain) || /\/workspace[^\n]*#\s*$/.test(plain)) {
+        bashReady = true;
+        setStatus("ready", "Alpine Linux ready (GNU Bash)", { progress: 100 });
+      }
+    }
+
     function handleSerialByte(byte) {
       const ch = String.fromCharCode(byte);
       rawSerialHistory += ch;
@@ -368,6 +381,7 @@
         fallbackPre.textContent = stripAnsi(fallbackBuf);
         fallbackPre.scrollTop = fallbackPre.scrollHeight;
       }
+      markBashReadyIfPrompt(ch);
       serialOutputListeners.forEach((cb) => {
         try { cb(byte, ch); } catch (_) {}
       });
@@ -616,15 +630,25 @@
             });
           });
 
+          bashReady = false;
+          bashWaitTail = "";
           await emulator.run();
           bindAutoSave();
           setStatus(
-            "ready",
+            "booting",
             savedState
-              ? "Alpine Linux ready (restored from browser cache)"
-              : "Alpine Linux ready (GNU Bash)",
-            { progress: 100 }
+              ? "Restoring snapshot… waiting for GNU Bash"
+              : "Booting Alpine Linux… waiting for GNU Bash",
+            { progress: 96 }
           );
+          // For restored snapshots, nudge the running shell so it re-emits its prompt.
+          if (savedState) {
+            setTimeout(() => {
+              if (!bashReady && emulator && state === "booting") {
+                try { emulator.serial0_send("\n"); } catch (_) {}
+              }
+            }, 350);
+          }
           return emulator;
         } catch (err) {
           const msg = err && err.message ? err.message : String(err);
@@ -673,6 +697,8 @@
       }
       fallbackBuf = "";
       rawSerialHistory = "";
+      bashReady = false;
+      bashWaitTail = "";
       if (term) term.clear();
       if (fallbackPre) fallbackPre.textContent = "";
       setStatus("idle", "Cleared cached snapshot; rebooting fresh…", { cacheLabel: "Fresh", progress: 0 });
