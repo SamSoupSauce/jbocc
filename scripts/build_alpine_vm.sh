@@ -19,7 +19,7 @@ OUT_DIR="$REPO_ROOT/docs/assets/vm"
 FETCH_ONLY=0
 V86_VERSION="0.5.494"
 ALPINE_BRANCH="v3.21"
-VM_VERSION="alpine-${ALPINE_BRANCH}-v4"
+VM_VERSION="alpine-${ALPINE_BRANCH}-v5"
 
 for arg in "$@"; do
   case "$arg" in

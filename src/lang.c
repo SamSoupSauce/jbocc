@@ -294,6 +294,7 @@ char *lang_rewrite_source(const char *input) {
     size_t used = 0;
     int in_dquote = 0;
     int in_lu = 0;
+    int in_ro_header = 0;
     int last_was_digit = 0;
     size_t last_digit_end = 0;
 
@@ -330,7 +331,7 @@ char *lang_rewrite_source(const char *input) {
             }
             continue;
         }
-        if (c == ';' && !in_lu) {
+        if (c == ';' && !in_lu && !in_ro_header) {
             last_was_digit = 0;
             size_t mlen = 0;
             const TokenPair *pair = lookup_phrase(input + i, &mlen);
@@ -397,6 +398,8 @@ char *lang_rewrite_source(const char *input) {
                     last_was_digit = 0;
                 }
                 if (!strcmp(pair->to, "lu")) in_lu = 1;
+                if (!strcmp(pair->to, "ro")) in_ro_header = 1;
+                if (!strcmp(pair->to, "gasnu")) in_ro_header = 0;
             } else {
                 last_was_digit = 0;
                 size_t start = i;
@@ -407,6 +410,7 @@ char *lang_rewrite_source(const char *input) {
             }
             continue;
         }
+        if (c == '\n') in_ro_header = 0;
         if (c != ' ' && c != '\t') last_was_digit = 0;
         out[used++] = c;
         ++i;
