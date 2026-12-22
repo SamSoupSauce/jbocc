@@ -15,6 +15,8 @@ typedef enum {
     TY_BOOL,
     TY_STR,
     TY_VOID,
+    TY_ANY,
+    TY_TYPE,
     TY_COUNT
 } TypeKind;
 

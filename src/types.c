@@ -18,6 +18,8 @@ int type_parse(const char *w) {
     if (!strcmp(w, "jetnu") || !strcmp(w, "bool") || !strcmp(w, "bools") || !strcmp(w, "boolean") || !strcmp(w, "booleans")) return TY_BOOL;
     if (!strcmp(w, "lerfu") || !strcmp(w, "string") || !strcmp(w, "strings") || !strcmp(w, "text")) return TY_STR;
     if (!strcmp(w, "noda") || !strcmp(w, "void") || !strcmp(w, "none")) return TY_VOID;
+    if (!strcmp(w, "kampu") || !strcmp(w, "any")) return TY_ANY;
+    if (!strcmp(w, "klesi") || !strcmp(w, "type")) return TY_TYPE;
     return -1;
 }
 
@@ -25,7 +27,8 @@ const char *type_name(int kind) {
     static const char *names[TY_COUNT] = {
         "i8", "i16", "i32", "i64",
         "u8", "u16", "u32", "u64",
-        "f32", "f64", "jetnu", "lerfu", "noda"
+        "f32", "f64", "jetnu", "lerfu", "noda",
+        "kampu", "klesi"
     };
     return (kind >= 0 && kind < TY_COUNT) ? names[kind] : "unknown";
 }

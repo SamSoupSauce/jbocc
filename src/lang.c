@@ -113,6 +113,7 @@ static const TokenPair builtin_en[] = {
     {"close", "ganlo"},
     {"segment", "pagbu"},
     {"any", "kampu"},
+    {"type", "klesi"},
     {"zero", "0"},
     {"one", "1"},
     {"two", "2"},
