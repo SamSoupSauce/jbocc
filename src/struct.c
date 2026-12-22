@@ -1,5 +1,6 @@
 #include "struct.h"
 #include "arena.h"
+#include "intrinsic.h"
 #include "mempool.h"
 #include "package.h"
 #include "compiler.h"
@@ -21,7 +22,17 @@ enum {
 
 typedef struct {
     char name[64];
-    int kind; /* TypeKind */
+    int kind;              /* concrete TypeKind for simple fields, or -1 for deferred */
+    JboTypeDesc desc;      /* RFC-012 full declared type descriptor (simple/union/optional) */
+    int has_type;
+    int has_default;
+    int has_mutable;
+    int has_observable;
+    int is_mutable;        /* default true (1) */
+    int is_observable;     /* default true (1) */
+    int default_kind;      /* concrete TypeKind of default value */
+    double default_num;
+    char default_str[MAX_FIELD_STR];
 } StructField;
 
 typedef struct {
@@ -44,6 +55,9 @@ typedef struct {
     MemEntry *mem;    /* real heap MemEntry in def's TypeMemTable */
     double nums[MAX_FIELDS];
     char strs[MAX_FIELDS][MAX_FIELD_STR];
+    int field_resolved[MAX_FIELDS];       /* RFC-012: 1 once type is permanently resolved */
+    int field_assigned_kind[MAX_FIELDS];  /* RFC-012: resolved concrete TypeKind, or -1/TY_VOID */
+    int field_init_written[MAX_FIELDS];   /* RFC-012: 1 after default or initial write */
 } StructInst;
 
 typedef struct {
@@ -54,6 +68,7 @@ typedef struct {
 static StructDef defs[MAX_STRUCTS];
 static size_t ndefs;
 static StructDef *pending_struct;
+static int pending_field_idx = -1;
 
 static StructInst insts[MAX_INSTANCES];
 static size_t ninsts;
@@ -75,10 +90,22 @@ void struct_init(void) {
         d->ntemplates = 0;
         strcpy(d->fields[0].name, "ptr");
         d->fields[0].kind = TY_U64;
+        jbo_type_desc_simple(&d->fields[0].desc, TY_U64);
+        d->fields[0].has_type = 1;
+        d->fields[0].is_mutable = 1;
+        d->fields[0].is_observable = 1;
         strcpy(d->fields[1].name, "len");
         d->fields[1].kind = TY_U64;
+        jbo_type_desc_simple(&d->fields[1].desc, TY_U64);
+        d->fields[1].has_type = 1;
+        d->fields[1].is_mutable = 1;
+        d->fields[1].is_observable = 1;
         strcpy(d->fields[2].name, "cap");
         d->fields[2].kind = TY_U64;
+        jbo_type_desc_simple(&d->fields[2].desc, TY_U64);
+        d->fields[2].has_type = 1;
+        d->fields[2].is_mutable = 1;
+        d->fields[2].is_observable = 1;
     }
 }
 
@@ -577,14 +604,20 @@ const char *struct_copy_inst(const char *dst_name, const char *src_name) {
 
 const char *struct_get_field(const char *inst_name, const char *field_name,
                              int *out_kind, double *out_num, const char **out_str) {
+    int is_self = !strcmp(inst_name, "sevzi");
     int iid = find_inst(inst_name);
     if (iid < 0) return "undefined struct instance";
     StructInst *si = &insts[iid];
     StructDef *d = &defs[si->def_id];
     int fid = find_field(d, field_name);
     if (fid < 0) return "unknown struct field";
-    *out_kind = d->fields[fid].kind;
-    if (d->fields[fid].kind == TY_STR) *out_str = si->strs[fid];
+    const StructField *f = &d->fields[fid];
+    if (!f->is_observable && !is_self)
+        return "cannot access non-observable struct field outside struct methods";
+    int eff_kind = si->field_resolved[fid] ? si->field_assigned_kind[fid] : f->kind;
+    if (eff_kind < 0) eff_kind = TY_VOID;
+    *out_kind = eff_kind;
+    if (eff_kind == TY_STR) *out_str = si->strs[fid];
     else *out_num = si->nums[fid];
     return NULL;
 }
@@ -621,9 +654,314 @@ int struct_is_stmt(const char *line) {
     if (split_member(line, inst, sizeof inst, field, sizeof field, &rest)) {
         while (isspace((unsigned char)*rest)) ++rest;
         if (!*rest || (*rest == '=' && rest[1] != '=')) return 1;
+        if (!strcmp(rest, ".assigned.type") || !strcmp(rest, ".assigned .type")) return 1;
         if ((rest[0] == '+' || rest[0] == '-' || rest[0] == '*' || rest[0] == '/') && rest[1] == '=') return 1;
     }
     return 0;
+}
+
+static int parse_bool_literal(const char *s, int *out) {
+    if (!strcmp(s, "true") || !strcmp(s, "jetnu") || !strcmp(s, "go'i") || !strcmp(s, "yes") || !strcmp(s, "1")) {
+        *out = 1;
+        return 1;
+    }
+    if (!strcmp(s, "false") || !strcmp(s, "jitfa") || !strcmp(s, "no") || !strcmp(s, "0")) {
+        *out = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static const char *parse_type_desc(const char *raw, JboTypeDesc *out) {
+    char buf[512];
+    if (!raw) return "missing type descriptor";
+    size_t rlen = strlen(raw);
+    if (rlen >= sizeof buf) return "type descriptor too long";
+    strcpy(buf, raw);
+    trim_inplace(buf);
+    if (!buf[0]) return "missing type descriptor";
+
+    /* union(T1, T2, ...) -> gunma(T1, T2, ...) */
+    if (!strncmp(buf, "gunma", 5) && (buf[5] == '(' || isspace((unsigned char)buf[5]))) {
+        const char *p = buf + 5;
+        while (isspace((unsigned char)*p)) ++p;
+        if (*p != '(') return "expected '(' after gunma/union";
+        size_t bl = strlen(p);
+        if (bl < 2 || p[bl - 1] != ')') return "expected closing ')' in gunma/union";
+        char inner[512];
+        size_t il = bl - 2;
+        memcpy(inner, p + 1, il);
+        inner[il] = 0;
+        trim_inplace(inner);
+        if (!inner[0]) return "empty union is not allowed";
+        JboTypeDesc items[JBO_TYPE_MAX_ALTS];
+        size_t nitems = 0;
+        int depth = 0;
+        char *start = inner;
+        for (char *c = inner; ; ++c) {
+            if (*c == '(') ++depth;
+            else if (*c == ')') --depth;
+            if ((*c == ',' && depth == 0) || *c == 0) {
+                char saved = *c;
+                *c = 0;
+                trim_inplace(start);
+                if (!start[0]) return "empty alternative in union";
+                if (nitems >= JBO_TYPE_MAX_ALTS) return "union exceeds maximum of 16 alternatives";
+                const char *err = parse_type_desc(start, &items[nitems++]);
+                if (err) return err;
+                *c = saved;
+                if (!saved) break;
+                start = c + 1;
+            }
+        }
+        return jbo_type_desc_make_union(out, items, nitems);
+    }
+
+    /* optional of T1 or T2 ... -> fanta pe T1 ja T2 ... */
+    if (!strncmp(buf, "fanta", 5) && isspace((unsigned char)buf[5])) {
+        const char *p = buf + 5;
+        while (isspace((unsigned char)*p)) ++p;
+        if (!strncmp(p, "pe", 2) && isspace((unsigned char)p[2])) {
+            p += 2;
+            while (isspace((unsigned char)*p)) ++p;
+        }
+        if (!*p) return "empty optional is not allowed";
+        char inner[512];
+        strncpy(inner, p, sizeof inner - 1);
+        inner[sizeof inner - 1] = 0;
+        JboTypeDesc items[JBO_TYPE_MAX_ALTS];
+        size_t nitems = 0;
+        char *cur = inner;
+        while (*cur) {
+            while (isspace((unsigned char)*cur)) ++cur;
+            if (!*cur) break;
+            /* Split on top-level ' ja ' (or) */
+            char *sep = NULL;
+            int depth = 0;
+            for (char *c = cur; *c; ++c) {
+                if (*c == '(') ++depth;
+                else if (*c == ')') --depth;
+                else if (depth == 0 && !strncmp(c, " ja ", 4)) {
+                    sep = c;
+                    break;
+                }
+            }
+            char saved = 0;
+            if (sep) { saved = *sep; *sep = 0; }
+            trim_inplace(cur);
+            if (!cur[0]) return "empty alternative in optional";
+            if (nitems >= JBO_TYPE_MAX_ALTS) return "optional exceeds maximum of 16 alternatives";
+            const char *err = parse_type_desc(cur, &items[nitems++]);
+            if (err) return err;
+            if (!sep) break;
+            *sep = saved;
+            cur = sep + 4;
+        }
+        return jbo_type_desc_make_optional(out, items, nitems);
+    }
+
+    /* Simple concrete type */
+    int kind = -1;
+    if (buf[0] == '.') {
+        if (!strcmp(buf, ".lerfu")) {
+            kind = TY_STR;
+        } else {
+            int sdef = struct_find_def_by_raw(buf);
+            if (sdef < 0) return "undefined struct field type";
+            kind = TY_STRUCT_BASE + sdef;
+        }
+    } else {
+        kind = type_parse(buf);
+        if (kind < 0)
+            return "invalid struct field type (use i8..i64, u8..u64, f32, f64, namcu, jetnu, lerfu, noda, .struct, gunma(...), or fanta pe ...)";
+    }
+    return jbo_type_desc_simple(out, kind);
+}
+
+static const char *parse_typed_value(const char *raw, size_t depth, int expected_kind,
+                                     int strict_cast, int *out_kind,
+                                     double *out_num, char *out_str, size_t scap) {
+    char vbuf[1025];
+    if (strlen(raw) >= sizeof vbuf) return "value too long";
+    strcpy(vbuf, raw);
+    trim_inplace(vbuf);
+    if (!vbuf[0]) return "missing value";
+
+    /* Explicit cast: <expr> mei <type>  (English: <expr> as <type>) */
+    int explicit_kind = -1;
+    char *mei = NULL;
+    int in_q = 0;
+    for (char *c = vbuf; *c; ++c) {
+        if (*c == '"') in_q = !in_q;
+        else if (!in_q && !strncmp(c, " mei ", 5)) mei = c;
+    }
+    if (mei) {
+        *mei = 0;
+        char tbuf[64];
+        strncpy(tbuf, mei + 5, sizeof tbuf - 1);
+        tbuf[sizeof tbuf - 1] = 0;
+        trim_inplace(tbuf);
+        trim_inplace(vbuf);
+        explicit_kind = type_parse(tbuf);
+        if (explicit_kind < 0) return "invalid type after mei/as";
+    }
+
+    if (!strcmp(vbuf, "noda") || !strcmp(vbuf, "nothing") || !strcmp(vbuf, "void")) {
+        *out_kind = explicit_kind >= 0 ? explicit_kind : TY_VOID;
+        *out_num = 0;
+        if (out_str && scap) out_str[0] = 0;
+        return NULL;
+    }
+
+    char sbuf[MAX_FIELD_STR];
+    int quoted = parse_quoted(vbuf, sbuf, sizeof sbuf);
+    if (quoted < 0) return "string value exceeds 127 characters";
+    if (quoted) {
+        if (explicit_kind >= 0 && explicit_kind != TY_STR)
+            return "type mismatch: cannot cast string to non-string type";
+        *out_kind = TY_STR;
+        *out_num = 0;
+        if (out_str && scap) {
+            strncpy(out_str, sbuf, scap - 1);
+            out_str[scap - 1] = 0;
+        }
+        return NULL;
+    }
+
+    int bval = 0;
+    if (parse_bool_literal(vbuf, &bval) && explicit_kind < 0 &&
+        (!strcmp(vbuf, "true") || !strcmp(vbuf, "false") || !strcmp(vbuf, "jetnu") || !strcmp(vbuf, "jitfa"))) {
+        *out_kind = TY_BOOL;
+        *out_num = bval ? 1.0 : 0.0;
+        if (out_str && scap) out_str[0] = 0;
+        return NULL;
+    }
+
+    double num = 0;
+    int is_bool = 0;
+    const char *err = eval_expr(vbuf, depth, &num, &is_bool);
+    if (err) return err;
+    if (is_bool) {
+        if (explicit_kind >= 0 && explicit_kind != TY_BOOL)
+            return "type mismatch: cannot assign boolean to numeric type";
+        *out_kind = TY_BOOL;
+        *out_num = num > 0 ? 1.0 : 0.0;
+        return NULL;
+    }
+
+    if (explicit_kind >= 0) {
+        double cast = 0;
+        err = type_check_and_cast(explicit_kind, num, 0, &cast);
+        if (err) return err;
+        *out_kind = explicit_kind;
+        *out_num = cast;
+        return NULL;
+    }
+
+    if (strict_cast) {
+        /* Deferred union/optional: do NOT implicitly convert numeric literals; require `as`/`mei` */
+        return "numeric value for union/optional field requires explicit type cast (e.g. '0 as i32' / '0 mei i32')";
+    }
+
+    if (expected_kind >= 0 && (type_is_numeric(expected_kind) || expected_kind == TY_BOOL)) {
+        double cast = 0;
+        err = type_check_and_cast(expected_kind, num, 0, &cast);
+        if (err) return err;
+        *out_kind = expected_kind;
+        *out_num = cast;
+        return NULL;
+    }
+
+    *out_kind = TY_F64;
+    *out_num = num;
+    return NULL;
+}
+
+static const char *finalize_pending_field(void) {
+    if (!pending_struct || pending_field_idx < 0) return NULL;
+    StructField *f = &pending_struct->fields[pending_field_idx];
+    pending_field_idx = -1;
+    if (!f->has_type)
+        return "field declaration is missing required 'type is <type>' ('klesi du <type>') attribute";
+    if (f->has_default) {
+        if (f->desc.form == JBO_TYPE_SIMPLE) {
+            if (f->default_kind != f->desc.kind)
+                return "default value type does not match declared field type";
+        } else {
+            if (!jbo_type_desc_allows(&f->desc, f->default_kind)) {
+                if (!(f->desc.form == JBO_TYPE_OPTIONAL && f->default_kind == TY_VOID))
+                    return "default value type is not permitted by declared union/optional";
+            }
+        }
+    }
+    return NULL;
+}
+
+static const char *apply_field_attr(StructField *f, const char *line, size_t depth) {
+    const char *du = strstr(line, " du ");
+    if (!du) return "expected '<attribute> du <value>' ('<attribute> is <value>') inside field declaration";
+    char attr[64];
+    size_t al = (size_t)(du - line);
+    if (al >= sizeof attr) return "field attribute name too long";
+    memcpy(attr, line, al);
+    attr[al] = 0;
+    trim_inplace(attr);
+    const char *val = du + 4;
+    while (isspace((unsigned char)*val)) ++val;
+
+    if (!strcmp(attr, "klesi") || !strcmp(attr, "type")) {
+        if (f->has_type) return "duplicate 'type' ('klesi') attribute in field declaration";
+        const char *err = parse_type_desc(val, &f->desc);
+        if (err) return err;
+        f->kind = (f->desc.form == JBO_TYPE_SIMPLE) ? f->desc.kind : -1;
+        f->has_type = 1;
+        return NULL;
+    }
+    if (!strcmp(attr, "censa") || !strcmp(attr, "default")) {
+        if (f->has_default) return "duplicate 'default' ('censa') attribute in field declaration";
+        /* Note: if type appears after default, parse loosely and validate in finalize_pending_field */
+        int expected = (f->has_type && f->desc.form == JBO_TYPE_SIMPLE) ? f->desc.kind : -1;
+        int strict = (f->has_type && f->desc.form != JBO_TYPE_SIMPLE) ? 1 : 0;
+        const char *err = parse_typed_value(val, depth, expected, strict,
+                                            &f->default_kind, &f->default_num,
+                                            f->default_str, sizeof f->default_str);
+        if (err) return err;
+        f->has_default = 1;
+        return NULL;
+    }
+    if (!strcmp(attr, "binxo") || !strcmp(attr, "mutable")) {
+        if (f->has_mutable) return "duplicate 'mutable' ('binxo') attribute in field declaration";
+        int bv = 1;
+        if (!parse_bool_literal(val, &bv))
+            return "expected boolean (true/false) for 'mutable' ('binxo')";
+        f->is_mutable = bv;
+        f->has_mutable = 1;
+        return NULL;
+    }
+    if (!strcmp(attr, "facki") || !strcmp(attr, "observable")) {
+        if (f->has_observable) return "duplicate 'observable' ('facki') attribute in field declaration";
+        int bv = 1;
+        if (!parse_bool_literal(val, &bv))
+            return "expected boolean (true/false) for 'observable' ('facki')";
+        f->is_observable = bv;
+        f->has_observable = 1;
+        return NULL;
+    }
+    return "unknown field attribute (expected type/klesi, default/censa, mutable/binxo, or observable/facki)";
+}
+
+static const char *split_attr_start(const char *s, const char **out_rest) {
+    /* Locate inline attribute right after `ckaji .name ...`, e.g. `ckaji .breed klesi du ...` */
+    static const char *const kws[] = {"klesi du ", "censa du ", "binxo du ", "facki du ",
+                                      "type is ", "default is ", "mutable is ", "observable is ", NULL};
+    for (int i = 0; kws[i]; ++i) {
+        size_t kl = strlen(kws[i]);
+        if (!strncmp(s, kws[i], kl)) {
+            if (out_rest) *out_rest = s;
+            return NULL;
+        }
+    }
+    return NULL;
 }
 
 const char *struct_stmt(const char *line, size_t depth) {
@@ -690,42 +1028,49 @@ const char *struct_stmt(const char *line, size_t depth) {
     }
     if (!strncmp(line, "fanmo stura", 11) && !line[11]) {
         if (!pending_struct) return "unmatched fanmo stura";
+        const char *ferr = finalize_pending_field();
         pending_struct = NULL;
-        return NULL;
+        return ferr;
     }
     if (pending_struct) {
-        /* Field declaration: <field>: <type> */
-        const char *colon = strchr(line, ':');
-        if (!colon) return "expected '<field>: <type>' inside stura body";
-        char fname[64], tname[64];
-        size_t fl = (size_t)(colon - line);
-        if (fl >= sizeof fname) return "field name too long";
-        memcpy(fname, line, fl);
-        fname[fl] = 0;
-        trim_inplace(fname);
-        if (!is_ident(fname)) return "invalid struct field name";
-        if (find_field(pending_struct, fname) >= 0) return "duplicate struct field";
-        if (pending_struct->nfields == MAX_FIELDS) return "struct exceeds 32 fields";
-        size_t tl = strlen(colon + 1);
-        if (tl >= sizeof tname) return "field type name too long";
-        strcpy(tname, colon + 1);
-        trim_inplace(tname);
-        int kind = -1;
-        if (tname[0] == '.') {
-            int sdef = struct_find_def_by_raw(tname);
-            if (sdef < 0) return "undefined struct field type";
-            kind = TY_STRUCT_BASE + sdef;
-        } else {
-            kind = type_parse(tname);
-            if (kind == TY_STR)
-                return "lerfu is now the predefined struct .lerfu (use .lerfu instead of scalar lerfu)";
-            if (kind < 0 || kind == TY_VOID)
-                return "invalid struct field type (use i8..i64, u8..u64, f32, f64, namcu, jetnu or .struct)";
+        while (isspace((unsigned char)*line)) ++line;
+        if (!strncmp(line, "ckaji ", 6) || !strncmp(line, "field ", 6)) {
+            const char *ferr = finalize_pending_field();
+            if (ferr) return ferr;
+            const char *p = line + 6;
+            while (isspace((unsigned char)*p)) ++p;
+            if (*p == '.') ++p;
+            const char *ne = p;
+            while (*ne && (isalnum((unsigned char)*ne) || *ne == '_')) ++ne;
+            size_t nl = (size_t)(ne - p);
+            char fname[64];
+            if (!nl || nl >= sizeof fname) return "invalid field name after ckaji/field";
+            memcpy(fname, p, nl);
+            fname[nl] = 0;
+            if (!is_ident(fname)) return "invalid struct field name";
+            if (find_field(pending_struct, fname) >= 0) return "duplicate struct field";
+            if (pending_struct->nfields == MAX_FIELDS) return "struct exceeds 32 fields";
+            StructField *f = &pending_struct->fields[pending_struct->nfields];
+            memset(f, 0, sizeof *f);
+            strcpy(f->name, fname);
+            f->kind = -1;
+            f->is_mutable = 1;
+            f->is_observable = 1;
+            pending_field_idx = (int)pending_struct->nfields++;
+            const char *rest = ne;
+            while (isspace((unsigned char)*rest)) ++rest;
+            if (*rest) {
+                (void)split_attr_start(rest, NULL);
+                return apply_field_attr(f, rest, depth);
+            }
+            return NULL;
         }
-        StructField *f = &pending_struct->fields[pending_struct->nfields++];
-        strcpy(f->name, fname);
-        f->kind = kind;
-        return NULL;
+        if (pending_field_idx >= 0) {
+            return apply_field_attr(&pending_struct->fields[pending_field_idx], line, depth);
+        }
+        if (strchr(line, ':'))
+            return "legacy '<field>: <type>' syntax is deprecated; use 'ckaji .<name> klesi du <type>.'";
+        return "expected 'ckaji .<name>' ('field .<name>') declaration inside stura body";
     }
     if (!strncmp(line, "stura", 5) && (!line[5] || isspace((unsigned char)line[5]))) {
         if (ndefs == MAX_STRUCTS) return "too many struct definitions";
@@ -733,22 +1078,32 @@ const char *struct_stmt(const char *line, size_t depth) {
         while (isspace((unsigned char)*hdr)) ++hdr;
         char hdr_buf[256];
         const char *first_field = NULL;
-        const char *colon = strchr(hdr, ':');
-        if (colon) {
-            /* Split 'stura .point x: f64' into header '.point' + first field 'x: f64'. */
-            const char *fstart = colon;
-            while (fstart > hdr && isspace((unsigned char)fstart[-1])) --fstart;
-            while (fstart > hdr && !isspace((unsigned char)fstart[-1])) --fstart;
-            if (fstart == hdr) return "expected dotted struct name after stura (e.g. stura .point)";
-            size_t hl = (size_t)(fstart - hdr);
+        const char *ck = strstr(hdr, " ckaji ");
+        if (!ck) ck = strstr(hdr, " field ");
+        if (ck) {
+            size_t hl = (size_t)(ck - hdr);
             if (hl >= sizeof hdr_buf) return "struct name too long";
-            memcpy(hdr_buf, hdr, hl); hdr_buf[hl] = 0;
+            memcpy(hdr_buf, hdr, hl);
+            hdr_buf[hl] = 0;
             trim_inplace(hdr_buf);
-            first_field = fstart;
+            /* Strip optional trailing 'has' */
+            size_t bl = strlen(hdr_buf);
+            if (bl > 4 && !strcmp(hdr_buf + bl - 4, " has")) {
+                hdr_buf[bl - 4] = 0;
+                trim_inplace(hdr_buf);
+            }
+            first_field = ck + 1;
+        } else if (strchr(hdr, ':')) {
+            return "legacy '<field>: <type>' syntax is deprecated; use 'ckaji .<name> klesi du <type>.'";
         } else {
             if (strlen(hdr) >= sizeof hdr_buf) return "struct name too long";
             strcpy(hdr_buf, hdr);
             trim_inplace(hdr_buf);
+            size_t bl = strlen(hdr_buf);
+            if (bl > 4 && !strcmp(hdr_buf + bl - 4, " has")) {
+                hdr_buf[bl - 4] = 0;
+                trim_inplace(hdr_buf);
+            }
         }
         char dname[256], qname[256];
         char templates_buf[256] = {0};
@@ -877,6 +1232,34 @@ const char *struct_stmt(const char *line, size_t depth) {
         si->mem = jbo_calloc(TY_STRUCT_BASE + did, 1, sizeof si->nums);
         if (!si->mem) return "out of memory allocating struct in global memory pool";
         jbo_set_gc_flags(si->mem, 0, gc_enabled);
+        /* RFC-012: initialize per-instance field defaults & deferred resolution state */
+        const StructDef *sd = &defs[did];
+        for (size_t fi = 0; fi < sd->nfields; ++fi) {
+            const StructField *f = &sd->fields[fi];
+            if (f->has_default) {
+                if (f->default_kind == TY_STR)
+                    strcpy(si->strs[fi], f->default_str);
+                else
+                    si->nums[fi] = f->default_num;
+                if (f->desc.form == JBO_TYPE_OPTIONAL && f->default_kind == TY_VOID) {
+                    si->field_resolved[fi] = 0;
+                    si->field_assigned_kind[fi] = TY_VOID;
+                } else {
+                    si->field_resolved[fi] = 1;
+                    si->field_assigned_kind[fi] = f->default_kind;
+                }
+                si->field_init_written[fi] = 1;
+            } else if (f->desc.form == JBO_TYPE_OPTIONAL) {
+                si->field_resolved[fi] = 0;
+                si->field_assigned_kind[fi] = TY_VOID;
+            } else if (f->desc.form == JBO_TYPE_UNION) {
+                si->field_resolved[fi] = 0;
+                si->field_assigned_kind[fi] = -1;
+            } else {
+                si->field_resolved[fi] = 1;
+                si->field_assigned_kind[fi] = f->kind;
+            }
+        }
         if (did == lerfu_def_id) {
             uint64_t ptr = arena_alloc(0, 16);
             if (!ptr) return "out of memory allocating .lerfu buffer";
@@ -938,42 +1321,91 @@ const char *struct_stmt(const char *line, size_t depth) {
     if (!split_member(line, inst, sizeof inst, field, sizeof field, &rest))
         return "invalid struct statement";
     while (isspace((unsigned char)*rest)) ++rest;
+    int is_self = !strcmp(inst, "sevzi");
     int iid = find_inst(inst);
     StructInst *si = &insts[iid];
     StructDef *d = &defs[si->def_id];
     int fid = find_field(d, field);
     if (fid < 0) return "unknown struct field";
-    int kind = d->fields[fid].kind;
+    const StructField *f = &d->fields[fid];
+
+    /* RFC-012 introspection: <inst>.<field>.assigned.type */
+    if (!strcmp(rest, ".assigned.type") || !strcmp(rest, ".assigned .type")) {
+        if (!f->is_observable && !is_self)
+            return "cannot access non-observable struct field outside struct methods";
+        char tbuf[128];
+        if (!si->field_resolved[fid]) {
+            if (f->desc.form == JBO_TYPE_OPTIONAL)
+                strcpy(tbuf, type_name(TY_VOID));
+            else
+                jbo_type_desc_format(&f->desc, tbuf, sizeof tbuf);
+        } else {
+            strncpy(tbuf, type_name(si->field_assigned_kind[fid]), sizeof tbuf - 1);
+            tbuf[sizeof tbuf - 1] = 0;
+        }
+        return emit_print(tbuf) ? NULL : "too many statements";
+    }
+
+    if (!f->is_observable && !is_self)
+        return "cannot access non-observable struct field outside struct methods";
+
+    int eff_kind = si->field_resolved[fid] ? si->field_assigned_kind[fid] : f->kind;
 
     if (*rest == '=' && rest[1] != '=') {
-        char vbuf[1025];
-        if (strlen(rest + 1) >= sizeof vbuf) return "struct field value too long";
-        strcpy(vbuf, rest + 1);
-        trim_inplace(vbuf);
-        char sbuf[MAX_FIELD_STR];
-        int quoted = parse_quoted(vbuf, sbuf, sizeof sbuf);
-        if (quoted < 0) return "struct string field exceeds 127 characters";
-        if (kind == TY_STR) {
-            if (!quoted) return "type mismatch: string field requires a quoted string";
-            strcpy(si->strs[fid], sbuf);
-            return NULL;
+        if (!f->is_mutable && si->field_init_written[fid])
+            return "cannot modify immutable struct field after initialization";
+        int is_deferred = (f->desc.form != JBO_TYPE_SIMPLE);
+        int expected = is_deferred ? -1 : f->desc.kind;
+        int val_kind = -1;
+        double val_num = 0;
+        char val_str[MAX_FIELD_STR] = {0};
+        const char *err = parse_typed_value(rest + 1, depth, expected, is_deferred,
+                                            &val_kind, &val_num, val_str, sizeof val_str);
+        if (err) return err;
+
+        if (f->desc.form == JBO_TYPE_UNION) {
+            if (!si->field_resolved[fid]) {
+                if (!jbo_type_desc_allows(&f->desc, val_kind))
+                    return "type mismatch: value type is not permitted by union";
+                si->field_resolved[fid] = 1;
+                si->field_assigned_kind[fid] = val_kind;
+            } else if (val_kind != si->field_assigned_kind[fid]) {
+                return "type mismatch: cannot change resolved union field type";
+            }
+        } else if (f->desc.form == JBO_TYPE_OPTIONAL) {
+            if (!si->field_resolved[fid]) {
+                if (val_kind == TY_VOID) {
+                    /* Assigning nothing before resolution leaves optional unresolved */
+                    si->field_assigned_kind[fid] = TY_VOID;
+                } else {
+                    if (!jbo_type_desc_allows(&f->desc, val_kind))
+                        return "type mismatch: value type is not permitted by optional";
+                    si->field_resolved[fid] = 1;
+                    si->field_assigned_kind[fid] = val_kind;
+                }
+            } else {
+                if (val_kind == TY_VOID)
+                    return "cannot assign nothing to resolved optional field";
+                if (val_kind != si->field_assigned_kind[fid])
+                    return "type mismatch: cannot change resolved optional field type";
+            }
+        } else {
+            if (val_kind != f->desc.kind)
+                return "type mismatch: value type does not match field type";
         }
-        if (quoted) return "type mismatch: cannot assign string to numeric/boolean field";
-        double num = 0;
-        int is_bool = 0;
-        const char *err = eval_expr(vbuf, depth, &num, &is_bool);
-        if (err) return err;
-        double cast = 0;
-        err = type_check_and_cast(kind, num, is_bool, &cast);
-        if (err) return err;
-        si->nums[fid] = cast;
+
+        if (val_kind == TY_STR) strcpy(si->strs[fid], val_str);
+        else si->nums[fid] = val_num;
+        si->field_init_written[fid] = 1;
         return NULL;
     }
 
     if ((rest[0] == '+' || rest[0] == '-' || rest[0] == '*' || rest[0] == '/') && rest[1] == '=') {
+        if (!f->is_mutable && si->field_init_written[fid])
+            return "cannot modify immutable struct field after initialization";
         char op = rest[0];
-        if (kind == TY_STR || kind == TY_BOOL)
-            return "type mismatch: compound arithmetic requires a numeric field";
+        if (eff_kind < 0 || eff_kind == TY_STR || eff_kind == TY_BOOL || eff_kind == TY_VOID)
+            return "type mismatch: compound arithmetic requires a resolved numeric field";
         char vbuf[1025];
         if (strlen(rest + 2) >= sizeof vbuf) return "struct field value too long";
         strcpy(vbuf, rest + 2);
@@ -993,14 +1425,21 @@ const char *struct_stmt(const char *line, size_t depth) {
             res = cur / rhs;
         }
         double cast = 0;
-        err = type_check_and_cast(kind, res, 0, &cast);
+        err = type_check_and_cast(eff_kind, res, 0, &cast);
         if (err) return err;
         si->nums[fid] = cast;
         return NULL;
     }
 
-    if (kind == TY_STR) return emit_print(si->strs[fid]) ? NULL : "too many statements";
-    if (kind == TY_BOOL) return emit_print(si->nums[fid] > 0 ? "true" : "false") ? NULL : "too many statements";
+    if (!si->field_resolved[fid]) {
+        char tbuf[128];
+        if (f->desc.form == JBO_TYPE_OPTIONAL) strcpy(tbuf, type_name(TY_VOID));
+        else jbo_type_desc_format(&f->desc, tbuf, sizeof tbuf);
+        return emit_print(tbuf) ? NULL : "too many statements";
+    }
+    if (eff_kind == TY_VOID) return emit_print(type_name(TY_VOID)) ? NULL : "too many statements";
+    if (eff_kind == TY_STR) return emit_print(si->strs[fid]) ? NULL : "too many statements";
+    if (eff_kind == TY_BOOL) return emit_print(si->nums[fid] > 0 ? "true" : "false") ? NULL : "too many statements";
     char buf[64];
     double num = si->nums[fid];
     if (trunc(num) == num && fabs(num) <= 9007199254740991.0)

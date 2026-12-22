@@ -165,8 +165,8 @@ check("i32 a = 3. pamei -(v: i32) i32 gasnu xruti 0 - v * 2. fanmo pamei. -a.", 
 check("u8 a = 10. u8 b = 20. pamei (x: u8) * (y: u8) u8 gasnu xruti x + y. fanmo pamei. a * b.", "30\n")
 # v0.5.1: Type methods (pe <type>, gasnu .m(...) fi <receiver>, sevzi, vasru inheritance)
 check(
-    "stura .tree wood: f64. fanmo stura. "
-    "stura .oak .tree vasru .tree hardness: f64. fanmo stura. "
+    "stura .tree ckaji .wood klesi du f64. fanmo stura. "
+    "stura .oak .tree vasru .tree ckaji .hardness klesi du f64. fanmo stura. "
     "fancu .chop .wood(n) pe .tree f64 gasnu sevzi.wood -= n. xruti sevzi.wood. fanmo fancu. "
     "fancu .is .standing() pe .tree jetnu gasnu xruti sevzi.wood > 0. fanmo fancu. "
     "cnino .oak .tree myOak. myOak.wood = 10. "
@@ -176,7 +176,7 @@ check(
 )
 # Override inherited template method
 check(
-    "stura .base v: f64. fanmo stura. "
+    "stura .base ckaji .v klesi du f64. fanmo stura. "
     "stura .child vasru .base. fanmo stura. "
     "fancu .val() pe .base f64 gasnu xruti sevzi.v. fanmo fancu. "
     "fancu .val() pe .child f64 gasnu xruti sevzi.v * 10. fanmo fancu. "
@@ -191,7 +191,7 @@ check(
     "42\n20\n",
 )
 check(
-    "stura .ctr n: f64. fanmo stura. "
+    "stura .ctr ckaji .n klesi du f64. fanmo stura. "
     "fancu .inc() pe .ctr noda gasnu sevzi.n += 1. fanmo fancu. "
     "cnino .ctr c. gasnu .inc() fi c. gasnu .inc() fi c. c.n.",
     "2\n",
@@ -199,9 +199,9 @@ check(
 # Error cases for methods
 for bad in [
     "fancu .foo() pe .missing f64 gasnu xruti 1. fanmo fancu.",
-    "stura .a x: f64. fanmo stura. cnino .a obj. gasnu .nope() fi obj.",
-    "stura .a x: f64. fanmo stura. fancu .f(x) pe .a f64 gasnu xruti x. fanmo fancu. cnino .a obj. gasnu .f() fi obj.",
-    "stura .a x: f64. fanmo stura. fancu .f() pe .a f64 gasnu xruti 1. fanmo fancu. cnino .a obj. gasnu .f() obj.",
+    "stura .a ckaji .x klesi du f64. fanmo stura. cnino .a obj. gasnu .nope() fi obj.",
+    "stura .a ckaji .x klesi du f64. fanmo stura. fancu .f(x) pe .a f64 gasnu xruti x. fanmo fancu. cnino .a obj. gasnu .f() fi obj.",
+    "stura .a ckaji .x klesi du f64. fanmo stura. fancu .f() pe .a f64 gasnu xruti 1. fanmo fancu. cnino .a obj. gasnu .f() obj.",
 ]:
     result = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
     if not result.returncode or result.stdout:
@@ -210,7 +210,7 @@ for bad in [
 # Package namespaces (girzu, girzu ., pilno)
 check(
     "girzu .my .cool .shit. "
-    "stura .apple w: f64. fanmo stura. "
+    "stura .apple ckaji .w klesi du f64. fanmo stura. "
     "fancu .dbl(x) f64 gasnu xruti x * 2. fanmo fancu. "
     "girzu .my .cool. "
     "cnino .shit .apple a. a.w = 10. a.w. "
@@ -225,7 +225,7 @@ check(
 check(
     "girzu .a .b. "
     "girzu .c. "
-    "stura .item v: f64. fanmo stura. "
+    "stura .item ckaji .v klesi du f64. fanmo stura. "
     "girzu . "
     "cnino .c .item x. x.v = 7. x.v.",
     "7\n",
@@ -233,7 +233,7 @@ check(
 # Packaged struct with pe method
 check(
     "girzu .orchard. "
-    "stura .pear n: f64. fanmo stura. "
+    "stura .pear ckaji .n klesi du f64. fanmo stura. "
     "fancu .grow(k) pe .pear f64 gasnu sevzi.n += k. xruti sevzi.n. fanmo fancu. "
     "girzu . "
     "pilno .orchard. "
@@ -243,7 +243,7 @@ check(
 # URL-style package path
 check(
     "girzu .github.com/user/repo. "
-    "stura .cfg v: f64. fanmo stura. "
+    "stura .cfg ckaji .v klesi du f64. fanmo stura. "
     "girzu . "
     "pilno .github.com/user/repo. "
     "cnino .cfg k. k.v = 99. k.v.",
@@ -251,9 +251,9 @@ check(
 )
 # Error cases: unqualified access without pilno, pilno with no path, pilno relative
 for bad in [
-    "girzu .my .cool .shit. stura .apple w: f64. fanmo stura. girzu . cnino .apple a.",
-    "girzu .my .cool .shit. stura .apple w: f64. fanmo stura. girzu .my .cool. cnino .apple a.",
-    "girzu .a .b. girzu .c. stura .item v: f64. fanmo stura. girzu . cnino .a .b .c .item x.",
+    "girzu .my .cool .shit. stura .apple ckaji .w klesi du f64. fanmo stura. girzu . cnino .apple a.",
+    "girzu .my .cool .shit. stura .apple ckaji .w klesi du f64. fanmo stura. girzu .my .cool. cnino .apple a.",
+    "girzu .a .b. girzu .c. stura .item ckaji .v klesi du f64. fanmo stura. girzu . cnino .a .b .c .item x.",
     "pilno .",
 ]:
     result = subprocess.run([compiler, "--run", "--eval", bad], capture_output=True)
@@ -280,16 +280,16 @@ check(
     "4\n6\n10\n32\ntrue\n",
 )
 check(
-    "stura .pos x: f64. y: f64. fanmo stura. "
-    "stura .ent p: .pos. name: .lerfu. fanmo stura. "
+    "stura .pos ckaji .x klesi du f64. ckaji .y klesi du f64. fanmo stura. "
+    "stura .ent ckaji .p klesi du .pos. ckaji .name klesi du .lerfu. fanmo stura. "
     "cnino liste swarm vasru 3 .ent. "
     "gasnu .len() fi swarm. gasnu .grow(5) fi swarm.",
     "3\n8\n",
 )
-# Breaking change: scalar lerfu rejected in stura fields
+# Breaking change: legacy '<field>: <type>' syntax is hard-deprecated
 result = subprocess.run([compiler, "--run", "--eval", "stura .bad s: lerfu. fanmo stura."], capture_output=True)
 if not result.returncode or result.stdout:
-    sys.exit("Expected error for scalar lerfu field in stura")
+    sys.exit("Expected error for legacy struct field syntax")
 checks += 1
 # v0.7.0: -il / --input-language (en built-in and JSON file)
 en_hello = 'function .main() returns void does print "Hello, world!". return nothing. end function'
@@ -305,7 +305,7 @@ if r.returncode or r.stdout != "Hello, world!\n":
 checks += 1
 en_prog = (
     "package .demo.\n"
-    "struct .box\n  v: f64.\nend struct.\n"
+    "struct .box\n  field .v type is f64.\nend struct.\n"
     "function .add(k) of .box f64 does\n  self.v += k.\n  return self.v.\nend function.\n"
     "package .\n"
     "use .demo.\n"
@@ -366,8 +366,8 @@ check(
 )
 # Higher-order function parameter, for-in loop, multi-word dotted locals, .extend(...) to/on
 cut_forest_en = (
-    "struct .plank\n  len: f64.\nend struct.\n"
-    "struct .tree\n  wood: i32.\nend struct.\n"
+    "struct .plank\n  field .len type is f64.\nend struct.\n"
+    "struct .tree\n  field .wood type is i32.\nend struct.\n"
     "function .make .planks(.times is i32) returns array of .plank does\n"
     "return new array of .plank size .times\n"
     "end function.\n"
@@ -523,7 +523,7 @@ checks += 1
 # Reference counting, address-of rebinding, scope exit sweep, and static .clean method
 check(
     "stura .box\n"
-    "v: f64.\n"
+    "ckaji .v klesi du f64.\n"
     "fanmo stura.\n"
     "cnino .box foo.\n"
     "foo.v = 1.\n"
@@ -541,7 +541,7 @@ check(
 # Scope exit keeps inner instance alive while outer handle references it
 check(
     "stura .box\n"
-    "v: f64.\n"
+    "ckaji .v klesi du f64.\n"
     "fanmo stura.\n"
     "cnino .box hold.\n"
     "hold.v = 5.\n"
@@ -560,7 +560,7 @@ r_addr = subprocess.run(
     [
         compiler, "-il", "en", "--run", "--eval",
         "struct .box\n"
-        "v: f64.\n"
+        "field .v type is f64.\n"
         "end struct.\n"
         "new .box foo.\n"
         "foo.v = 10.\n"
@@ -607,7 +607,7 @@ check(
 # Global memory pool, per-type memory table, real C pointers, malloc/free, recursive GC
 check(
     "stura .node\n"
-    "v: f64.\n"
+    "ckaji .v klesi du f64.\n"
     "fanmo stura.\n"
     "gasnu .pool_live fi .node.\n"
     "cnino .node n1.\n"
@@ -646,7 +646,7 @@ checks += 1
 # .garbage .collectible bool constructor flag & hidden from_c protection
 check(
     "stura .item\n"
-    "v: f64.\n"
+    "ckaji .v klesi du f64.\n"
     "fanmo stura.\n"
     "cnino .item pinned .garbage .collectible false.\n"
     "cnino .item auto_gc .garbage .collectible true.\n"
@@ -782,4 +782,125 @@ r_seg_en = subprocess.run(
 if r_seg_en.returncode or r_seg_en.stdout != "one\ntwo\n":
     sys.exit(f"Expected one/two for English segment, got rc={r_seg_en.returncode} out={r_seg_en.stdout!r} err={r_seg_en.stderr!r}")
 checks += 1
+# RFC-012: Deferred type resolution, unions, optionals, and explicit field declarations
+# 1. Union: unresolved reports union(...), first assignment locks type, same-type reassign allowed
+check(
+    "stura .holder\n"
+    "ckaji .val klesi du gunma(lerfu, noda).\n"
+    "fanmo stura.\n"
+    "cnino .holder h.\n"
+    "h.val.assigned.type.\n"
+    'h.val = "hello".\n'
+    "h.val.assigned.type.\n"
+    'h.val = "world".\n'
+    "h.val.\n",
+    "union(lerfu, noda)\nlerfu\nworld\n",
+)
+# 2. Union: explicit initial nothing resolves union to noda
+check(
+    "stura .holder\n"
+    "ckaji .val klesi du gunma(lerfu, noda).\n"
+    "fanmo stura.\n"
+    "cnino .holder h.\n"
+    "h.val = noda.\n"
+    "h.val.assigned.type.\n",
+    "noda\n",
+)
+# 3. Optional: without default starts as noda (unresolved), accepts permitted concrete type,
+#    two instances resolve independently, explicit default resolves at construction
+check(
+    "stura .dog\n"
+    "ckaji .breed klesi du fanta pe i32 ja i64.\n"
+    "censa du 0 mei i32.\n"
+    "binxo du true.\n"
+    "facki du true.\n"
+    "ckaji .tag klesi du fanta pe i32 ja i64.\n"
+    "ckaji .name klesi du lerfu.\n"
+    'censa du "Unnamed".\n'
+    "ckaji .id klesi du i64.\n"
+    "binxo du false.\n"
+    "facki du false.\n"
+    "fanmo stura.\n"
+    "cnino .dog d1.\n"
+    "cnino .dog d2.\n"
+    "d1.breed.assigned.type.\n"
+    "d1.tag.assigned.type.\n"
+    "d1.tag = noda.\n"
+    "d1.tag.assigned.type.\n"
+    "d1.tag = 7 mei i32.\n"
+    "d2.tag = 99 mei i64.\n"
+    "d1.tag.assigned.type.\n"
+    "d2.tag.assigned.type.\n"
+    "d1.name.\n",
+    "i32\nnoda\nnoda\ni32\ni64\nUnnamed\n",
+)
+# 4. English IL equivalence for RFC-012 struct .dog
+r_rfc12_en = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "struct .dog has\n"
+        "  field .breed\n"
+        "    type is optional of i32 or i64.\n"
+        "    default is 0 as i32.\n"
+        "    mutable is true.\n"
+        "    observable is true.\n"
+        "  field .name\n"
+        "    type is string.\n"
+        '    default is "Unnamed".\n'
+        "  field .secret\n"
+        "    type is i64.\n"
+        "    mutable is false.\n"
+        "    observable is false.\n"
+        "end struct.\n"
+        "new .dog d.\n"
+        "d.breed.assigned.type.\n"
+        "d.name.\n",
+    ],
+    capture_output=True, text=True,
+)
+if r_rfc12_en.returncode or r_rfc12_en.stdout != "i32\nUnnamed\n":
+    sys.exit(f"RFC-012 English IL failed: rc={r_rfc12_en.returncode} out={r_rfc12_en.stdout!r} err={r_rfc12_en.stderr!r}")
+checks += 1
+# 5. Negative RFC-012 checks: switching resolved type, disallowed alternative, implicit cast,
+#    nothing after optional resolution, immutable modify, non-observable access, duplicate attr,
+#    missing type, legacy field syntax, empty union
+for bad_rfc12 in (
+    'stura .h ckaji .v klesi du gunma(lerfu, noda). fanmo stura. cnino .h h. h.v = "a". h.v = noda.',
+    "stura .h ckaji .v klesi du gunma(lerfu, noda). fanmo stura. cnino .h h. h.v = 123 mei i32.",
+    "stura .h ckaji .v klesi du fanta pe i32 ja i64. fanmo stura. cnino .h h. h.v = 5.",
+    "stura .h ckaji .v klesi du fanta pe i32 ja i64. fanmo stura. cnino .h h. h.v = 5 mei i32. h.v = noda.",
+    "stura .h ckaji .v klesi du i32. censa du 1 mei i32. binxo du false. fanmo stura. cnino .h h. h.v = 2 mei i32.",
+    "stura .h ckaji .v klesi du i32. facki du false. fanmo stura. cnino .h h. h.v.",
+    "stura .h ckaji .v klesi du i32. klesi du i64. fanmo stura.",
+    "stura .h ckaji .v binxo du true. fanmo stura.",
+    "stura .h v: i32. fanmo stura.",
+    "stura .h ckaji .v klesi du gunma(). fanmo stura.",
+):
+    rb = subprocess.run([compiler, "--run", "--eval", bad_rfc12], capture_output=True, text=True)
+    if rb.returncode == 0:
+        sys.exit(f"Expected RFC-012 error for: {bad_rfc12!r}")
+    checks += 1
+# 6. Immutable field without default allows exactly one init write
+check(
+    "stura .once\n"
+    "ckaji .id klesi du i64.\n"
+    "binxo du false.\n"
+    "fanmo stura.\n"
+    "cnino .once o.\n"
+    "o.id = 42 mei i64.\n"
+    "o.id.\n",
+    "42\n",
+)
+rb_imm = subprocess.run(
+    [
+        compiler, "--run", "--eval",
+        "stura .once ckaji .id klesi du i64. binxo du false. fanmo stura. "
+        "cnino .once o. o.id = 42 mei i64. o.id = 99 mei i64.",
+    ],
+    capture_output=True, text=True,
+)
+if rb_imm.returncode == 0:
+    sys.exit("Expected error on second write to immutable field")
+checks += 1
+
 print(f"{checks} math and function checks passed")

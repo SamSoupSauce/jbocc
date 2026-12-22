@@ -1,4 +1,5 @@
 #include "intrinsic.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -166,4 +167,100 @@ void jbo_any_scope_exit(JboAny *a) {
     }
     a->bit_len = 0;
     a->alive = 0;
+}
+
+/* ---- RFC-012: Composite type descriptors (union / optional) ---- */
+
+static const char *add_alt_unique(JboTypeDesc *out, int kind) {
+    if (kind < 0) return "invalid type alternative in union/optional";
+    for (int i = 0; i < out->alt_count; ++i)
+        if (out->alts[i] == kind) return NULL; /* deduplicate preserving first-seen order */
+    if (out->alt_count >= JBO_TYPE_MAX_ALTS)
+        return "union/optional exceeds maximum of 16 alternatives";
+    out->alts[out->alt_count++] = kind;
+    return NULL;
+}
+
+const char *jbo_type_desc_simple(JboTypeDesc *out, int kind) {
+    if (!out) return "null type descriptor";
+    if (kind < 0) return "invalid type kind";
+    memset(out, 0, sizeof *out);
+    out->form = JBO_TYPE_SIMPLE;
+    out->kind = kind;
+    out->alt_count = 1;
+    out->alts[0] = kind;
+    return NULL;
+}
+
+static const char *build_composite(JboTypeDesc *out, int form, const JboTypeDesc *items, size_t n) {
+    if (!out) return "null type descriptor";
+    if (!items || n == 0) return "empty union/optional is not allowed";
+    memset(out, 0, sizeof *out);
+    out->form = form;
+    out->kind = -1;
+    for (size_t i = 0; i < n; ++i) {
+        if (items[i].form == JBO_TYPE_SIMPLE) {
+            const char *err = add_alt_unique(out, items[i].kind);
+            if (err) return err;
+        } else {
+            /* Flatten nested unions/optionals preserving first-seen order */
+            for (int j = 0; j < items[i].alt_count; ++j) {
+                const char *err = add_alt_unique(out, items[i].alts[j]);
+                if (err) return err;
+            }
+        }
+    }
+    if (out->alt_count == 0) return "empty union/optional is not allowed";
+    return NULL;
+}
+
+const char *jbo_type_desc_make_union(JboTypeDesc *out, const JboTypeDesc *items, size_t n) {
+    return build_composite(out, JBO_TYPE_UNION, items, n);
+}
+
+const char *jbo_type_desc_make_optional(JboTypeDesc *out, const JboTypeDesc *items, size_t n) {
+    return build_composite(out, JBO_TYPE_OPTIONAL, items, n);
+}
+
+int jbo_type_desc_allows(const JboTypeDesc *d, int kind) {
+    if (!d || kind < 0) return 0;
+    if (d->form == JBO_TYPE_SIMPLE) return d->kind == kind;
+    for (int i = 0; i < d->alt_count; ++i)
+        if (d->alts[i] == kind) return 1;
+    return 0;
+}
+
+int jbo_type_desc_eq(const JboTypeDesc *a, const JboTypeDesc *b) {
+    if (!a || !b || a->form != b->form) return 0;
+    if (a->form == JBO_TYPE_SIMPLE) return a->kind == b->kind;
+    if (a->alt_count != b->alt_count) return 0;
+    for (int i = 0; i < a->alt_count; ++i)
+        if (a->alts[i] != b->alts[i]) return 0;
+    return 1;
+}
+
+void jbo_type_desc_format(const JboTypeDesc *d, char *out, size_t cap) {
+    if (!out || !cap) return;
+    out[0] = 0;
+    if (!d) return;
+    if (d->form == JBO_TYPE_SIMPLE) {
+        strncpy(out, type_name(d->kind), cap - 1);
+        out[cap - 1] = 0;
+        return;
+    }
+    size_t used = 0;
+    if (d->form == JBO_TYPE_UNION) {
+        used = (size_t)snprintf(out, cap, "union(");
+        for (int i = 0; i < d->alt_count && used < cap; ++i) {
+            used += (size_t)snprintf(out + used, cap - used, "%s%s",
+                                     i ? ", " : "", type_name(d->alts[i]));
+        }
+        if (used < cap) snprintf(out + used, cap - used, ")");
+    } else {
+        used = (size_t)snprintf(out, cap, "optional of ");
+        for (int i = 0; i < d->alt_count && used < cap; ++i) {
+            used += (size_t)snprintf(out + used, cap - used, "%s%s",
+                                     i ? " or " : "", type_name(d->alts[i]));
+        }
+    }
 }

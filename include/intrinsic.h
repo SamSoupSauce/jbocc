@@ -68,4 +68,38 @@ const char *jbo_any_set_protected(JboAny *a, int flag);
 /* Deterministic scope exit (frees unprotected payload blindly; never frees protected) */
 void jbo_any_scope_exit(JboAny *a);
 
+/*
+ * RFC-012: Deferred Type Resolution, Unions and Optional Fields.
+ *
+ * A JboTypeDesc describes either:
+ *   - JBO_TYPE_SIMPLE: a single concrete type (or `nothing` / TY_VOID)
+ *   - JBO_TYPE_UNION:  a constrained choice `union(T1, T2, ...)`
+ *   - JBO_TYPE_OPTIONAL: an initially absent `optional of T1 or T2 ...`
+ *
+ * Normalization:
+ *   - Empty unions/optionals are rejected.
+ *   - Nested unions/optionals are flattened into the outer descriptor.
+ *   - Duplicate alternatives are removed preserving first-seen order.
+ */
+enum {
+    JBO_TYPE_MAX_ALTS = 16,
+    JBO_TYPE_SIMPLE = 0,
+    JBO_TYPE_UNION = 1,
+    JBO_TYPE_OPTIONAL = 2
+};
+
+typedef struct JboTypeDesc {
+    int form;                        /* JBO_TYPE_SIMPLE / UNION / OPTIONAL */
+    int kind;                        /* concrete TypeKind when form == SIMPLE */
+    int alt_count;                   /* number of normalized alternatives */
+    int alts[JBO_TYPE_MAX_ALTS];     /* permitted alternative TypeKinds */
+} JboTypeDesc;
+
+const char *jbo_type_desc_simple(JboTypeDesc *out, int kind);
+const char *jbo_type_desc_make_union(JboTypeDesc *out, const JboTypeDesc *items, size_t n);
+const char *jbo_type_desc_make_optional(JboTypeDesc *out, const JboTypeDesc *items, size_t n);
+int jbo_type_desc_allows(const JboTypeDesc *d, int kind);
+int jbo_type_desc_eq(const JboTypeDesc *a, const JboTypeDesc *b);
+void jbo_type_desc_format(const JboTypeDesc *d, char *out, size_t cap);
+
 #endif

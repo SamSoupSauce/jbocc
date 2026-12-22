@@ -27,13 +27,13 @@ gasnu .ptr fi nums > 0.
 
 # Structs as nested fields and arrays of structs
 stura .pos
-    x: f64.
-    y: f64.
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
 fanmo stura.
 
 stura .entity
-    pos: .pos.
-    name: .lerfu.
+    ckaji .pos klesi du .pos.
+    ckaji .name klesi du .lerfu.
 fanmo stura.
 
 cnino liste swarm vasru 3 .entity.
