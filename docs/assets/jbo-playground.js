@@ -130,7 +130,7 @@
       `<button type="button" class="jbo-pg-reset-ex" aria-label="Reset this example editor">Reset</button>` +
       `<button type="button" class="jbo-pg-reset-env" aria-label="Reset shared environment and VFS">Reset VFS</button>` +
       `<button type="button" class="jbo-pg-shell-toggle" aria-label="Toggle shell">Shell</button>` +
-      `<button type="button" class="jbo-pg-vm-toggle" aria-label="Toggle Debian Slim GNU Bash VM" aria-pressed="false">Debian Bash</button>`;
+      `<button type="button" class="jbo-pg-vm-toggle" aria-label="Toggle Alpine Linux GNU Bash VM" aria-pressed="false">Alpine Bash</button>`;
 
     const codeWrap = document.createElement("div");
     codeWrap.className = "jbo-pg-codewrap";
@@ -185,7 +185,7 @@
     vmPanel.hidden = true;
     vmPanel.innerHTML =
       `<div class="jbo-vm-bar">` +
-        `<span class="jbo-vm-status" data-state="idle">Debian Slim (GNU Bash) not started</span>` +
+        `<span class="jbo-vm-status" data-state="idle">Alpine Linux (GNU Bash) not started</span>` +
         `<span class="jbo-vm-cache-badge" hidden></span>` +
         `<button type="button" class="jbo-vm-sync" disabled>Sync Code</button>` +
         `<button type="button" class="jbo-vm-save" disabled>Save State</button>` +

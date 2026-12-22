@@ -38,20 +38,20 @@ jobs:
       - name: Build jbocc.js and jbocc.wasm for live docs playground
         run: bash scripts/build_wasm.sh docs/assets
 
-      - name: Restore cached Debian Slim (v86) VM assets
+      - name: Restore cached Alpine Linux (v86) VM assets
         id: vm-cache
         uses: actions/cache@v4
         with:
           path: docs_build_vm
-          key: debian-slim-vm-v6-${{ hashFiles('scripts/build_debian_vm.sh', 'CMakeLists.txt', 'src/**', 'include/**', 'vendor/**', 'lang/**', 'schema/**', 'examples/**') }}
+          key: alpine-vm-v1-${{ hashFiles('scripts/build_alpine_vm.sh', 'CMakeLists.txt', 'src/**', 'include/**', 'vendor/**', 'lang/**', 'schema/**', 'examples/**') }}
 
-      - name: Build stripped-down Debian Slim + GNU Bash VM (v86)
+      - name: Build stripped-down Alpine Linux + GNU Bash + gcc + make + jbocc VM (v86)
         if: steps.vm-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends debootstrap cpio gzip
-          bash scripts/build_debian_vm.sh docs_build_vm
+          sudo apt-get install -y --no-install-recommends curl tar cpio gzip
+          bash scripts/build_alpine_vm.sh docs_build_vm
 
       - name: Prepare docs_build with examples/ and jbo syntax highlighting
         run: |

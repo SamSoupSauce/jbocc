@@ -17,7 +17,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_CACHE_NAME = "jbocc-debian-vm-assets-v6";
+  const DEFAULT_CACHE_NAME = "jbocc-alpine-vm-assets-v1";
   const DEFAULT_DB_NAME = "jbocc-debian-vm-db";
   const DEFAULT_DB_STORE = "states";
   const DEFAULT_MEMORY_SIZE = 512 * 1024 * 1024;
@@ -247,7 +247,7 @@
       storeName: cfg.storeName || DEFAULT_DB_STORE,
       memorySize: cfg.memorySize || DEFAULT_MEMORY_SIZE,
       vgaMemorySize: cfg.vgaMemorySize || DEFAULT_VGA_MEMORY_SIZE,
-      vmVersion: cfg.vmVersion || "debian-bookworm-slim-v6",
+      vmVersion: cfg.vmVersion || "alpine-v3.21-v1",
       mode: cfg.mode || "auto",
       xtermJsUrl: cfg.xtermJsUrl || XTERM_JS_URL,
       xtermCssUrl: cfg.xtermCssUrl || XTERM_CSS_URL,
@@ -318,7 +318,7 @@
 
     let emulator = null;
     let state = "idle"; // idle | loading | booting | ready | error
-    let statusText = "Debian Slim (GNU Bash) not started";
+    let statusText = "Alpine Linux (GNU Bash) not started";
     let cacheLabel = "";
     let progress = 0; // 0..100
     let manifest = null;
@@ -598,8 +598,8 @@
           setStatus(
             "ready",
             savedState
-              ? "Debian Slim ready (restored from browser cache)"
-              : "Debian Slim ready (GNU Bash)",
+              ? "Alpine Linux ready (restored from browser cache)"
+              : "Alpine Linux ready (GNU Bash)",
             { progress: 100 }
           );
           return emulator;
