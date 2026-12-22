@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: docs_build_vm
-          key: debian-slim-vm-v5-${{ hashFiles('scripts/build_debian_vm.sh', 'CMakeLists.txt', 'src/**', 'include/**', 'vendor/**', 'lang/**', 'schema/**', 'examples/**') }}
+          key: debian-slim-vm-v6-${{ hashFiles('scripts/build_debian_vm.sh', 'CMakeLists.txt', 'src/**', 'include/**', 'vendor/**', 'lang/**', 'schema/**', 'examples/**') }}
 
       - name: Build stripped-down Debian Slim + GNU Bash VM (v86)
         if: steps.vm-cache.outputs.cache-hit != 'true'

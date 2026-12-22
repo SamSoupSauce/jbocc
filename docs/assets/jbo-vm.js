@@ -17,7 +17,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_CACHE_NAME = "jbocc-debian-vm-assets-v5";
+  const DEFAULT_CACHE_NAME = "jbocc-debian-vm-assets-v6";
   const DEFAULT_DB_NAME = "jbocc-debian-vm-db";
   const DEFAULT_DB_STORE = "states";
   const DEFAULT_MEMORY_SIZE = 512 * 1024 * 1024;
@@ -247,7 +247,7 @@
       storeName: cfg.storeName || DEFAULT_DB_STORE,
       memorySize: cfg.memorySize || DEFAULT_MEMORY_SIZE,
       vgaMemorySize: cfg.vgaMemorySize || DEFAULT_VGA_MEMORY_SIZE,
-      vmVersion: cfg.vmVersion || "debian-bookworm-slim-v5",
+      vmVersion: cfg.vmVersion || "debian-bookworm-slim-v6",
       mode: cfg.mode || "auto",
       xtermJsUrl: cfg.xtermJsUrl || XTERM_JS_URL,
       xtermCssUrl: cfg.xtermCssUrl || XTERM_CSS_URL,
