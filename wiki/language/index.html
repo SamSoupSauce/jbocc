@@ -1270,22 +1270,59 @@ fanmo pamei.</code></pre></div>
 <h2 id="structs">Structs<a class="headerlink" href="#structs" title="Permanent link">&para;</a></h2>
 <p><code>jbocc</code> supports named structs using Lojban <strong><code>stura</code></strong> (<em>struct</em>) followed by the same multi-word dotted naming convention as <code>fancu</code> (with no parameter list or function body), closed by <strong><code>fanmo stura</code></strong> (<em>end struct</em>). Structs may use <strong>zero, one, or multiple</strong> template structs via <code>vasru</code>:</p>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .pos
-    x: f64.
-    y: f64.
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
 fanmo stura.
 
 stura .named
-    label: .lerfu.
+    ckaji .label klesi du .lerfu.
 fanmo stura.
 
 stura .point vasru .pos
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.
 
 stura .vec vasru .pos, .named
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.</code></pre></div>
 
+<p>Legacy <code>&lt;field&gt;: &lt;type&gt;.</code> declarations are <strong>hard-deprecated</strong> (compile error). Every field uses <code>ckaji .&lt;name&gt;</code> (<code>field .&lt;name&gt;</code>) with attributes in any order:</p>
+<table>
+<thead>
+<tr>
+<th>Lojban</th>
+<th>English</th>
+<th>Meaning</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>klesi du &lt;T&gt;</code></td>
+<td><code>type is &lt;T&gt;</code></td>
+<td>Declared type descriptor (<code>gunma(...)</code>, <code>fanta pe ... ja ...</code>, or concrete type)</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>censa du &lt;val&gt;</code></td>
+<td><code>default is &lt;val&gt;</code></td>
+<td>Initial value (permanently resolves deferred types at construction)</td>
+<td>Unspecified</td>
+</tr>
+<tr>
+<td><code>binxo du &lt;bool&gt;</code></td>
+<td><code>mutable is &lt;bool&gt;</code></td>
+<td>Whether modifications are allowed after initialization</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>facki du &lt;bool&gt;</code></td>
+<td><code>observable is &lt;bool&gt;</code></td>
+<td>Whether external reads/writes are allowed outside <code>sevzi</code>/<code>self</code> methods</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
 <p>Fields accept any formal type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>, <code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>). Instances are created with <code>cnino .dotted .name &lt;instance&gt;.</code> (defaulting to <code>0</code>, <code>false</code>, or <code>""</code>), and field assignments are statically type- and range-checked.</p>
 <p>Structs <strong>fully support <code>pamei</code> operator overloading</strong> (binary and unary, taking and returning structs or primitive types):</p>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (a: .vec) + (b: .vec) .vec gasnu
@@ -1311,7 +1348,7 @@ fanmo pamei.</code></pre></div>
 <li><strong>Usage</strong>: <code>gasnu .method(...) fi &lt;receiver&gt;</code> works both as a standalone statement (prints non-<code>noda</code> return values; silent for <code>noda</code>) and inside expressions, assignments, conditions, and <code>xruti</code>.</li>
 </ul>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
-    wood: f64.
+    ckaji .wood klesi du f64.
 fanmo stura.
 
 fancu .chop .wood(n) pe .tree f64 gasnu
@@ -1341,7 +1378,7 @@ myTree.wood.</code></pre></div>
 </ol>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
 stura .apple
-    weight: f64.
+    ckaji .weight klesi du f64.
 fanmo stura.
 
 girzu .my .cool.
@@ -1406,7 +1443,7 @@ cnino .apple c.   # resolved via pilno</code></pre></div>
 </tr>
 </tbody>
 </table>
-<p>Structs are now first-class types in nested struct fields (<code>pos: .pos</code>, <code>name: .lerfu</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types. See <a href="../examples/types/README.md">examples/types</a>.</p>
+<p>Structs are now first-class types in nested struct fields (<code>ckaji .pos klesi du .pos.</code>, <code>ckaji .name klesi du .lerfu.</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types. See <a href="../examples/types/README.md">examples/types</a>.</p>
 <h2 id="input-token-languages-il-input-language-v070">Input Token Languages (<code>-il</code> / <code>--input-language</code>) <em>(v0.7.0)</em><a class="headerlink" href="#input-token-languages-il-input-language-v070" title="Permanent link">&para;</a></h2>
 <p>Use <code>-il LANG</code> or <code>--input-language LANG</code> to write jbocc programs using an alternate keyword token table instead of Lojban:</p>
 <ul>

@@ -119,10 +119,21 @@ self.onmessage = async function (ev) {
         before[dst] = v;
       }
     }
-    const runArgs = Array.isArray(args) && args.length ? args.slice() : ["--run", "--eval", String(source || "")];
-    if (!runArgs.includes("--run") && !runArgs.includes("--eval") && !runArgs.includes("--emit") && !runArgs.includes("--wasm")) {
-      runArgs.unshift("--run", "--eval", String(source || ""));
+    const ilArgs = [];
+    if (msg.ilCode && msg.ilCode !== "jbo") {
+      if (msg.ilCode === "en") {
+        ilArgs.push("-il", "en");
+      } else if (msg.ilJson) {
+        const ilPath = workRoot + "/.jbocc-il.json";
+        FS.writeFile(ilPath, JSON.stringify(msg.ilJson));
+        ilArgs.push("-il", ilPath);
+      }
     }
+    const baseArgs = Array.isArray(args) && args.length ? args.slice() : ["--run", "--eval", String(source || "")];
+    if (!baseArgs.includes("--run") && !baseArgs.includes("--eval") && !baseArgs.includes("--emit") && !baseArgs.includes("--wasm")) {
+      baseArgs.unshift("--run", "--eval", String(source || ""));
+    }
+    const runArgs = ilArgs.concat(baseArgs);
     FS.chdir(workRoot);
     let exitCode = 0;
     try {

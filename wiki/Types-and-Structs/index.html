@@ -637,6 +637,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#explicit-field-declarations-deferred-types-rfc-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explicit Field Declarations &amp; Deferred Types (RFC-012)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#template-composition-vasru" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -918,6 +929,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#explicit-field-declarations-deferred-types-rfc-012" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Explicit Field Declarations &amp; Deferred Types (RFC-012)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#template-composition-vasru" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1106,7 +1128,7 @@
 </tr>
 </tbody>
 </table>
-<p>Structs are first-class types in nested struct fields (<code>pos: .pos</code>, <code>name: .lerfu</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types.</p>
+<p>Structs are first-class types in nested struct fields (<code>ckaji .pos klesi du .pos.</code>, <code>ckaji .name klesi du .lerfu.</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types.</p>
 <ul>
 <li>Typed variable declarations: <code>u8 b = 200.</code></li>
 <li>Assigning a boolean to a numeric type is a compile error (<code>type mismatch: cannot assign boolean to numeric type</code>).</li>
@@ -1116,22 +1138,31 @@
 <h2 id="structs-stura">Structs (<code>stura</code>)<a class="headerlink" href="#structs-stura" title="Permanent link">&para;</a></h2>
 <p>Named structs use Lojban <strong><code>stura</code></strong> (<em>struct</em>) with the same multi-word dotted naming convention as <code>fancu</code> (no parameter list or function body), closed by <strong><code>fanmo stura</code></strong>.</p>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .pos
-    x: f64.
-    y: f64.
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
 fanmo stura.
 
 stura .named
-    label: .lerfu.
+    ckaji .label klesi du .lerfu.
 fanmo stura.</code></pre></div>
 
+<h3 id="explicit-field-declarations-deferred-types-rfc-012">Explicit Field Declarations &amp; Deferred Types <em>(RFC-012)</em><a class="headerlink" href="#explicit-field-declarations-deferred-types-rfc-012" title="Permanent link">&para;</a></h3>
+<p>Legacy <code>&lt;field&gt;: &lt;type&gt;.</code> declarations are <strong>hard-deprecated</strong> (compile error). Every field uses <code>ckaji .&lt;name&gt;</code> (<code>field .&lt;name&gt;</code>) with attributes in any order:</p>
+<ul>
+<li><strong><code>klesi du &lt;type&gt;</code></strong> (<code>type is &lt;type&gt;</code>) — <strong>required</strong>. Accepts concrete types, <code>gunma(T1, T2)</code> (<code>union(T1, T2)</code>), or <code>fanta pe T1 ja T2</code> (<code>optional of T1 or T2</code>).</li>
+<li><strong><code>censa du &lt;value&gt;</code></strong> (<code>default is &lt;value&gt;</code>) — optional. Counts as initialization and permanently resolves deferred types at construction (e.g. <code>0 mei i32</code> / <code>0 as i32</code>).</li>
+<li><strong><code>binxo du &lt;bool&gt;</code></strong> (<code>mutable is &lt;bool&gt;</code>) — defaults to <code>true</code>. If <code>false</code> and no default is given, allows one initialization write then rejects all further writes.</li>
+<li><strong><code>facki du &lt;bool&gt;</code></strong> (<code>observable is &lt;bool&gt;</code>) — defaults to <code>true</code>. If <code>false</code>, blocks both external reads and external writes outside struct methods using <code>sevzi</code>/<code>self</code>.</li>
+<li><strong><code>.assigned.type</code></strong> introspection reports the unresolved union descriptor, <code>noda</code>/<code>nothing</code> for an unresolved optional, or the permanently locked concrete type.</li>
+</ul>
 <h3 id="template-composition-vasru">Template Composition (<code>vasru</code>)<a class="headerlink" href="#template-composition-vasru" title="Permanent link">&para;</a></h3>
 <p>Structs may include fields from <strong>zero, one, or multiple</strong> template structs via <code>vasru</code>:</p>
 <div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .point vasru .pos
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.
 
 stura .vec vasru .pos, .named
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.</code></pre></div>
 
 <h3 id="instantiation-field-access">Instantiation &amp; Field Access<a class="headerlink" href="#instantiation-field-access" title="Permanent link">&para;</a></h3>
