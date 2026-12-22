@@ -412,6 +412,15 @@ a:hover {
   display: none;
 }
 
+.spa-vm-dock.is-collapsed .spa-vm-bar {
+  justify-content: flex-end;
+  padding: 0.2rem 0.5rem;
+}
+
+.spa-vm-dock.is-collapsed .spa-vm-bar > :not(#dock-vm-toggle) {
+  display: none !important;
+}
+
 /* Dim console & editors while VM or run operations are in progress */
 .spa-vm-dock.is-busy .spa-vm-term {
   opacity: 0.45;
