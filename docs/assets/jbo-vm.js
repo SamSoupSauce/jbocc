@@ -17,10 +17,10 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_CACHE_NAME = "jbocc-debian-vm-assets-v1";
+  const DEFAULT_CACHE_NAME = "jbocc-debian-vm-assets-v2";
   const DEFAULT_DB_NAME = "jbocc-debian-vm-db";
   const DEFAULT_DB_STORE = "states";
-  const DEFAULT_MEMORY_SIZE = 256 * 1024 * 1024;
+  const DEFAULT_MEMORY_SIZE = 512 * 1024 * 1024;
   const DEFAULT_VGA_MEMORY_SIZE = 8 * 1024 * 1024;
   const XTERM_JS_URL = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js";
   const XTERM_CSS_URL = "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css";
@@ -247,7 +247,7 @@
       storeName: cfg.storeName || DEFAULT_DB_STORE,
       memorySize: cfg.memorySize || DEFAULT_MEMORY_SIZE,
       vgaMemorySize: cfg.vgaMemorySize || DEFAULT_VGA_MEMORY_SIZE,
-      vmVersion: cfg.vmVersion || "debian-slim-v1",
+      vmVersion: cfg.vmVersion || "debian-bookworm-slim-v2",
       mode: cfg.mode || "auto",
       xtermJsUrl: cfg.xtermJsUrl || XTERM_JS_URL,
       xtermCssUrl: cfg.xtermCssUrl || XTERM_CSS_URL,

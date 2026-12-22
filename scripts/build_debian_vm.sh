@@ -23,7 +23,7 @@ OUT_DIR="$REPO_ROOT/docs/assets/vm"
 FETCH_ONLY=0
 V86_VERSION="0.5.494"
 DEBIAN_SUITE="bookworm"
-VM_VERSION="debian-${DEBIAN_SUITE}-slim-v1"
+VM_VERSION="debian-${DEBIAN_SUITE}-slim-v2"
 
 for arg in "$@"; do
   case "$arg" in
@@ -138,7 +138,9 @@ strip_rootfs() {
     "$rootfs/var/log"/* \
     "$rootfs/tmp"/* \
     "$rootfs/lib/firmware" \
-    "$rootfs/usr/lib/modules"/*
+    "$rootfs/usr/lib/modules"/* \
+    "$rootfs/usr/lib/udev/hwdb.bin" \
+    "$rootfs/usr/lib/udev/hwdb.d"/*
   if [ -d "$rootfs/usr/share/locale" ]; then
     find "$rootfs/usr/share/locale" -mindepth 1 -maxdepth 1 \
       ! -name 'C' ! -name 'en' ! -name 'en_US*' -exec rm -rf {} +
@@ -218,7 +220,7 @@ write_manifest() {
   "distro": "Debian GNU/Linux (${DEBIAN_SUITE}-slim, i386)",
   "shell": "GNU Bash",
   "mode": "initrd",
-  "memory_size": 268435456,
+  "memory_size": 536870912,
   "vga_memory_size": 8388608,
   "libv86": "libv86.js",
   "wasm": "v86.wasm",
