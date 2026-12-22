@@ -23,7 +23,7 @@ OUT_DIR="$REPO_ROOT/docs/assets/vm"
 FETCH_ONLY=0
 V86_VERSION="0.5.494"
 DEBIAN_SUITE="bookworm"
-VM_VERSION="debian-${DEBIAN_SUITE}-slim-v4"
+VM_VERSION="debian-${DEBIAN_SUITE}-slim-v5"
 
 for arg in "$@"; do
   case "$arg" in
@@ -186,7 +186,7 @@ install_jbocc_in_rootfs() {
     export DEBIAN_FRONTEND=noninteractive
     export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     apt-get update
-    apt-get install -y --no-install-recommends cmake gcc libc6-dev make
+    apt-get install -y --no-install-recommends cmake build-essential
     cmake -B /tmp/jbocc-build -S /tmp/jbocc-src \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX=/usr \
@@ -195,7 +195,8 @@ install_jbocc_in_rootfs() {
     cmake --install /tmp/jbocc-build
     test -x /usr/bin/jbocc
     ls -lh /usr/bin/jbocc /usr/share/jbocc/lang/
-    apt-get purge -y --auto-remove cmake gcc libc6-dev make
+    # Keep build-essential (make, gcc, g++, ld, libc6-dev) for Makefiles; purge cmake only
+    apt-get purge -y --auto-remove cmake
     rm -rf /tmp/jbocc-src /tmp/jbocc-build /var/lib/apt/lists/* /var/cache/apt/*
   ' || rc=$?
 
