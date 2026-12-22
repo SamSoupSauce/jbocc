@@ -635,17 +635,20 @@
     preEl.insertAdjacentElement("afterend", wrap);
   }
 
-  function init() {
+  function init(root) {
     if (!window.JboVfs || !window.JboShell) return;
-    const blocks = document.querySelectorAll(".language-jbo pre, pre.jbo");
+    const scope = root && typeof root.querySelectorAll === "function" ? root : document;
+    const blocks = scope.querySelectorAll(".language-jbo pre, pre.jbo");
     blocks.forEach((pre, idx) => attachPlayground(pre, idx));
   }
 
+  window.JboPlayground = { init };
+
   if (typeof document$ !== "undefined") {
-    document$.subscribe(init);
+    document$.subscribe(() => init(document));
   } else if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", () => init(document));
   } else {
-    init();
+    init(document);
   }
 })();

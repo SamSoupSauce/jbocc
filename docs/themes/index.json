@@ -1,0 +1,6 @@
+[
+  { "id": "slate", "name": "Slate (Dark)", "css": "themes/slate.css", "html": "themes/slate.html" },
+  { "id": "light", "name": "Light", "css": "themes/light.css", "html": "themes/light.html" },
+  { "id": "solarized-dark", "name": "Solarized Dark", "css": "themes/solarized-dark.css", "html": "themes/solarized-dark.html" },
+  { "id": "nord", "name": "Nord", "css": "themes/nord.css", "html": "themes/nord.html" }
+]

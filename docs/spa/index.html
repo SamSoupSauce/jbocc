@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jbocc — The Lojban Compiler</title>
+  <link id="spa-theme-css" rel="stylesheet" href="themes/slate.css">
+  <link rel="stylesheet" href="spa/spa.css">
+  <link rel="stylesheet" href="assets/jbo-highlight.css">
+  <link rel="stylesheet" href="assets/jbo-playground.css">
+</head>
+<body>
+  <header class="spa-header">
+    <button type="button" id="spa-menu-btn" class="spa-icon-btn" aria-label="Toggle navigation" aria-expanded="true">☰</button>
+    <a class="spa-brand" href="#/index" data-spa-link>jbocc</a>
+    <span id="spa-page-title" class="spa-page-title">Home</span>
+
+    <div class="spa-controls">
+      <label class="spa-ctrl" for="spa-theme-select">
+        <span>Theme:</span>
+        <select id="spa-theme-select" aria-label="Select theme"></select>
+      </label>
+
+      <label class="spa-ctrl" for="jbo-global-il-select">
+        <span>IL:</span>
+        <select id="jbo-global-il-select" class="jbo-il-select" aria-label="Select input language"></select>
+      </label>
+
+      <input id="spa-search" type="search" placeholder="Search docs…" aria-label="Search documentation">
+
+      <a class="spa-repo-link" href="https://github.com/jbo-org/jbocc" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <div class="spa-workspace">
+    <aside id="spa-sidebar" class="spa-sidebar" aria-label="Documentation navigation">
+      <nav id="spa-nav"></nav>
+    </aside>
+
+    <div class="spa-right">
+      <main id="spa-main" class="spa-main" tabindex="-1">
+        <article id="spa-content" class="spa-content">
+          <p class="spa-loading">Loading documentation…</p>
+        </article>
+      </main>
+
+      <!-- Persistent Alpine Linux (GNU Bash) console dock: stays alive across all SPA routes -->
+      <section id="spa-vm-dock" class="spa-vm-dock" aria-label="Persistent Alpine Linux GNU Bash console">
+        <div class="spa-vm-bar">
+          <span class="spa-vm-title">Alpine Linux · GNU Bash</span>
+          <span id="dock-vm-status" class="jbo-vm-status" data-state="idle">Starting Alpine Linux…</span>
+          <span id="dock-vm-cache" class="jbo-vm-cache-badge" hidden></span>
+          <button type="button" id="dock-vm-sync" disabled>Sync Example</button>
+          <button type="button" id="dock-vm-save" disabled>Save State</button>
+          <button type="button" id="dock-vm-reset">Reset VM</button>
+          <button type="button" id="dock-vm-toggle" aria-expanded="true" aria-label="Collapse console">Hide</button>
+        </div>
+        <div id="dock-vm-progress" class="jbo-vm-progress" hidden>
+          <div id="dock-vm-progress-fill" class="jbo-vm-progress-fill"></div>
+        </div>
+        <div id="dock-vm-term" class="spa-vm-term"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="assets/jbo-highlight.js"></script>
+  <script src="assets/jbo-vfs.js"></script>
+  <script src="assets/jbo-shell.js"></script>
+  <script src="assets/jbo-vm.js"></script>
+  <script src="assets/jbo-playground.js"></script>
+  <script src="spa/spa.js"></script>
+</body>
+</html>

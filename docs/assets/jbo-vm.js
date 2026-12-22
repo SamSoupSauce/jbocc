@@ -330,6 +330,8 @@
     let autoSaveBound = false;
     let lastError = null;
     let serialOutputListeners = new Set();
+    let rawSerialHistory = "";
+    const MAX_SERIAL_HISTORY = 64 * 1024;
 
     function stateKey() {
       const ver = (manifest && manifest.version) || cfg.vmVersion;
@@ -354,6 +356,10 @@
 
     function handleSerialByte(byte) {
       const ch = String.fromCharCode(byte);
+      rawSerialHistory += ch;
+      if (rawSerialHistory.length > MAX_SERIAL_HISTORY) {
+        rawSerialHistory = rawSerialHistory.slice(-Math.floor(MAX_SERIAL_HISTORY * 0.75));
+      }
       if (term) {
         term.write(ch);
       } else if (fallbackPre) {
@@ -365,6 +371,23 @@
       serialOutputListeners.forEach((cb) => {
         try { cb(byte, ch); } catch (_) {}
       });
+    }
+
+    function rewriteScreenForIL(langCode, langData) {
+      if (!rawSerialHistory) return;
+      const remap = (window.JboIL && typeof window.JboIL.remapSource === "function")
+        ? window.JboIL.remapSource
+        : (s) => s;
+      const rewritten = (langCode && langCode !== "jbo" && langData)
+        ? remap(rawSerialHistory, langData)
+        : rawSerialHistory;
+      if (term) {
+        term.reset();
+        term.write(rewritten);
+      } else if (fallbackPre) {
+        fallbackPre.textContent = stripAnsi(rewritten);
+        fallbackPre.scrollTop = fallbackPre.scrollHeight;
+      }
     }
 
     function sendSerial(data) {
@@ -649,6 +672,7 @@
         emulator = null;
       }
       fallbackBuf = "";
+      rawSerialHistory = "";
       if (term) term.clear();
       if (fallbackPre) fallbackPre.textContent = "";
       setStatus("idle", "Cleared cached snapshot; rebooting fresh…", { cacheLabel: "Fresh", progress: 0 });
@@ -700,6 +724,7 @@
       resetVm,
       syncFile,
       sendSerial,
+      rewriteScreenForIL,
       ensureTerminal,
       onStatus,
       onSerialOutput,

@@ -393,31 +393,39 @@
   };
 
   function ensureGlobalDropdown(selectedCode) {
-    const header = document.querySelector(".md-header__inner");
-    if (!header) return;
-    let wrap = header.querySelector(".jbo-global-il");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.className = "jbo-global-il";
+    let sel = document.getElementById("jbo-global-il-select");
+    if (!sel) {
+      const header = document.querySelector(".md-header__inner");
+      if (!header) return;
+      let wrap = header.querySelector(".jbo-global-il");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.className = "jbo-global-il";
 
-      const label = document.createElement("label");
-      label.textContent = "IL:";
-      label.setAttribute("for", "jbo-global-il-select");
+        const label = document.createElement("label");
+        label.textContent = "IL:";
+        label.setAttribute("for", "jbo-global-il-select");
 
-      const sel = document.createElement("select");
-      sel.id = "jbo-global-il-select";
-      sel.className = "jbo-il-select";
-      sel.addEventListener("change", () => applyLanguage(sel.value));
+        sel = document.createElement("select");
+        sel.id = "jbo-global-il-select";
+        sel.className = "jbo-il-select";
 
-      wrap.appendChild(label);
-      wrap.appendChild(sel);
+        wrap.appendChild(label);
+        wrap.appendChild(sel);
 
-      const search = header.querySelector(".md-search");
-      if (search) header.insertBefore(wrap, search);
-      else header.appendChild(wrap);
+        const search = header.querySelector(".md-search");
+        if (search) header.insertBefore(wrap, search);
+        else header.appendChild(wrap);
+      } else {
+        sel = wrap.querySelector("select");
+      }
     }
 
-    const sel = wrap.querySelector("select");
+    if (!sel.dataset.jboIlBound) {
+      sel.dataset.jboIlBound = "1";
+      sel.addEventListener("change", () => applyLanguage(sel.value));
+    }
+
     sel.innerHTML = "";
     for (const lang of langList) {
       const opt = document.createElement("option");

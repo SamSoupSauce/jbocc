@@ -53,36 +53,22 @@ jobs:
           sudo apt-get install -y --no-install-recommends curl tar cpio gzip
           bash scripts/build_alpine_vm.sh docs_build_vm
 
-      - name: Prepare docs_build with examples/ and jbo syntax highlighting
-        run: |
-          set -euo pipefail
-          python3 scripts/prepare_mkdocs.py
-          if [ -d docs_build_vm ]; then
-            mkdir -p docs_build/assets/vm
-            cp -a docs_build_vm/. docs_build/assets/vm/
-          fi
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install MkDocs Material
-        run: pip install --upgrade pip mkdocs-material
+      - name: Install Python Markdown parser
+        run: pip install --upgrade pip markdown
 
-      - name: Build static MkDocs site into wiki/
+      - name: Build plain HTML/CSS/JS SPA wiki into wiki/
         run: |
           set -euo pipefail
-          rm -rf wiki
-          python3 -c '
-          p = "mkdocs.yml"
-          txt = open(p, encoding="utf-8").read()
-          if "docs_dir:" not in txt:
-              txt = "docs_dir: docs_build\n" + txt
-          open(p, "w", encoding="utf-8").write(txt)
-          '
-          mkdocs build -d wiki
-          git checkout -- mkdocs.yml
+          python3 scripts/build_spa.py wiki
+          if [ -d docs_build_vm ]; then
+            mkdir -p wiki/assets/vm
+            cp -a docs_build_vm/. wiki/assets/vm/
+          fi
           rm -rf _wiki docs_build
 
       - name: Commit and push wiki/ if changed
