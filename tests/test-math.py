@@ -755,4 +755,31 @@ r_th_en = subprocess.run(
 if r_th_en.returncode or r_th_en.stdout != "true\n7\n0\nfalse\n":
     sys.exit(f"Expected true/7/0/false for English threads, got rc={r_th_en.returncode} out={r_th_en.stdout!r} err={r_th_en.stderr!r}")
 checks += 1
+# Declarative platform segmentation (RFC-010 §6): pagbu/segment & kampu/any
+check(
+    "pagbu kampu.\n"
+    'cusku "always".\n'
+    "pagbu nonexistent_arch.\n"
+    'cusku "skipped".\n'
+    "pagbu [nonexistent_a, nonexistent_b].\n"
+    'cusku "also_skipped".\n'
+    "pagbu [nonexistent_a, kampu].\n"
+    'cusku "matched_array".\n',
+    "always\nmatched_array\n",
+)
+r_seg_en = subprocess.run(
+    [
+        compiler, "-il", "en", "--run", "--eval",
+        "segment any.\n"
+        'print "one".\n'
+        "segment bogus_target.\n"
+        'print "skip".\n'
+        "segment any.\n"
+        'print "two".\n',
+    ],
+    capture_output=True, text=True,
+)
+if r_seg_en.returncode or r_seg_en.stdout != "one\ntwo\n":
+    sys.exit(f"Expected one/two for English segment, got rc={r_seg_en.returncode} out={r_seg_en.stdout!r} err={r_seg_en.stderr!r}")
+checks += 1
 print(f"{checks} math and function checks passed")

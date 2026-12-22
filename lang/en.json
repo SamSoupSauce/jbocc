@@ -92,6 +92,8 @@
     "ciska": "write",
     "penmi": "join",
     "ganlo": "close",
+    "pagbu": "segment",
+    "kampu": "any",
     "e": "and"
   },
   "numbers": {

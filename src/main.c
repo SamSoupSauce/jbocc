@@ -8,6 +8,7 @@
 #include "mempool.h"
 #include "events.h"
 #include "threads.h"
+#include "segment.h"
 #include "array.h"
 #include "struct.h"
 #include "package.h"
@@ -330,6 +331,8 @@ const char *compile_sentence(char *line, size_t start) {
         has_device_ops = 1;
         return NULL;
     }
+    if (segment_is_stmt(line)) return segment_stmt(line, selected_target);
+    if (!segment_is_active()) return NULL;
     if (!strcmp(line, "tu'e")) return scope_marker(ENTER);
     if (!strcmp(line, "tu'u")) return scope_marker(LEAVE);
     if (!strncmp(line, "test", 4) && (!line[4] || isspace((unsigned char)line[4])))
