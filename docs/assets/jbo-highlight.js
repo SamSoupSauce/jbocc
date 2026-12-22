@@ -2,7 +2,7 @@
   const BASE_KEYWORDS = new Set([
     // Lojban
     "fancu", "minde", "cmima", "judri", "fasnu", "ca", "mrilu", "cpacu", "denpa",
-    "kansa", "lanli", "tcidu", "ciska", "penmi", "ganlo", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
+    "kansa", "lanli", "tcidu", "ciska", "penmi", "ganlo", "pagbu", "kampu", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
     "rapli", "stura", "pamei", "cnino", "vasru", "liste", "porsi", "mapti",
     "jmina", "klani", "girzu", "pilno", "pe", "fi", "du", "jalge", "sevzi",
     "tu'e", "tu'u", "cusku", "lu", "li'u", "xu", "ma", "mi", "do", "ti", "ta",
@@ -16,7 +16,7 @@
     "on", "to", "is", "self", "print", "say", "nothing", "void",
     "expects", "plus", "minus", "times", "divided", "by", "exponent", "and", "or", "not", "with", "address",
     "event", "when", "emit", "receives", "deferred",
-    "thread", "poll", "read", "write", "join", "close"
+    "thread", "poll", "read", "write", "join", "close", "segment", "any"
   ]);
 
   const BASE_TYPES = new Set([
