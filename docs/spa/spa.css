@@ -357,6 +357,49 @@ a:hover {
   cursor: not-allowed;
 }
 
+.spa-vm-settings {
+  position: relative;
+}
+
+.spa-vm-gear {
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.2rem 0.45rem;
+}
+
+.spa-vm-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.3rem);
+  min-width: 8.5rem;
+  padding: 0.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+}
+
+.spa-vm-menu[hidden] {
+  display: none;
+}
+
+.spa-vm-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.55rem;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.76rem;
+}
+
+.spa-vm-menu button:hover {
+  background: var(--bg-hover);
+}
+
 .spa-vm-term {
   height: 14rem;
   padding: 0.3rem 0.45rem;

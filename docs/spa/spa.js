@@ -34,6 +34,8 @@
   const dockEl = document.getElementById("spa-vm-dock");
   const dockStatus = document.getElementById("dock-vm-status");
   const dockCache = document.getElementById("dock-vm-cache");
+  const dockSettingsBtn = document.getElementById("dock-vm-settings-btn");
+  const dockSettingsMenu = document.getElementById("dock-vm-settings-menu");
   const dockReset = document.getElementById("dock-vm-reset");
   const dockToggle = document.getElementById("dock-vm-toggle");
   const dockProgress = document.getElementById("dock-vm-progress");
@@ -181,7 +183,30 @@
     // Load and auto-start the Alpine Linux console by default
     vmSession.boot(dockTerm).catch(() => {});
 
+    function setSettingsOpen(open) {
+      dockSettingsMenu.hidden = !open;
+      dockSettingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    dockSettingsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setSettingsOpen(dockSettingsMenu.hidden);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!dockSettingsMenu.hidden && !e.target.closest(".spa-vm-settings")) {
+        setSettingsOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !dockSettingsMenu.hidden) {
+        setSettingsOpen(false);
+      }
+    });
+
     dockReset.addEventListener("click", () => {
+      setSettingsOpen(false);
       vmSession.resetVm(dockTerm).catch(() => {});
     });
 
