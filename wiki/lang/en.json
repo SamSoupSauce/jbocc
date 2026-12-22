@@ -95,6 +95,13 @@
     "pagbu": "segment",
     "kampu": "any",
     "klesi": "type",
+    "gunma": "union",
+    "fanta": "optional",
+    "ckaji": "field",
+    "censa": "default",
+    "binxo": "mutable",
+    "facki": "observable",
+    "mei": "as",
     "e": "and"
   },
   "numbers": {
