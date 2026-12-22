@@ -118,6 +118,7 @@ static const TokenPair builtin_en[] = {
     {"optional", "fanta"},
     {"field", "ckaji"},
     {"default", "censa"},
+    {";", ".i"},
     {"mutable", "binxo"},
     {"observable", "facki"},
     {"as", "mei"},
@@ -289,6 +290,8 @@ char *lang_rewrite_source(const char *input) {
     size_t used = 0;
     int in_dquote = 0;
     int in_lu = 0;
+    int last_was_digit = 0;
+    size_t last_digit_end = 0;
 
     for (size_t i = 0; i < len; ) {
         if (used + 64 >= cap) {
@@ -310,6 +313,31 @@ char *lang_rewrite_source(const char *input) {
             ++i;
             continue;
         }
+        if (c == '#') {
+            last_was_digit = 0;
+            while (i < len && input[i] != '\n') {
+                if (used + 4 >= cap) {
+                    cap *= 2;
+                    char *next = realloc(out, cap);
+                    if (!next) { free(out); return NULL; }
+                    out = next;
+                }
+                out[used++] = input[i++];
+            }
+            continue;
+        }
+        if (c == ';' && !in_lu) {
+            last_was_digit = 0;
+            size_t mlen = 0;
+            const TokenPair *pair = lookup_phrase(input + i, &mlen);
+            if (pair) {
+                size_t tlen = strlen(pair->to);
+                memcpy(out + used, pair->to, tlen);
+                used += tlen;
+                i += mlen;
+                continue;
+            }
+        }
         if (isalpha((unsigned char)c) || c == '_') {
             int preceded_by_dot = (i > 0 && input[i - 1] == '.');
             size_t mlen = 0;
@@ -329,11 +357,27 @@ char *lang_rewrite_source(const char *input) {
                 }
             } else if (pair) {
                 size_t tlen = strlen(pair->to);
+                int is_digit = (tlen == 1 && isdigit((unsigned char)pair->to[0]));
+                if (is_digit && last_was_digit) {
+                    /* Collapse space-separated digit words (e.g. "one five zero" -> "150") */
+                    int only_spaces = (used > last_digit_end);
+                    for (size_t k = last_digit_end; k < used; ++k) {
+                        if (out[k] != ' ' && out[k] != '\t') { only_spaces = 0; break; }
+                    }
+                    if (only_spaces) used = last_digit_end;
+                }
                 memcpy(out + used, pair->to, tlen);
                 used += tlen;
                 i += mlen;
+                if (is_digit) {
+                    last_was_digit = 1;
+                    last_digit_end = used;
+                } else {
+                    last_was_digit = 0;
+                }
                 if (!strcmp(pair->to, "lu")) in_lu = 1;
             } else {
+                last_was_digit = 0;
                 size_t start = i;
                 while (isalnum((unsigned char)input[i]) || input[i] == '_' || input[i] == '\'') ++i;
                 size_t wlen = i - start;
@@ -342,6 +386,7 @@ char *lang_rewrite_source(const char *input) {
             }
             continue;
         }
+        if (c != ' ' && c != '\t') last_was_digit = 0;
         out[used++] = c;
         ++i;
     }
