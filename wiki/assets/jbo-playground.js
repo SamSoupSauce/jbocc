@@ -691,12 +691,30 @@
     if (!hasDock) {
       wrap.appendChild(shellRow);
     }
-    wrap.appendChild(expectedWrap);
     if (!hasDock) {
       wrap.appendChild(vmPanel);
     }
     preEl.classList.add("jbo-pg-replaced");
     preEl.insertAdjacentElement("afterend", wrap);
+
+    // If a run-command <pre> box immediately follows this code block, dock
+    // "Expected output" directly onto the bottom of that command box.
+    const anchor = (preEl.parentElement && preEl.parentElement.classList.contains("language-jbo"))
+      ? preEl.parentElement
+      : preEl;
+    const nextEl = anchor.nextElementSibling;
+    const isCmdBox = nextEl && (
+      nextEl.tagName === "PRE" || Boolean(nextEl.querySelector && nextEl.querySelector("pre"))
+    ) && /\bjbocc\b/.test(nextEl.textContent || "");
+
+    if (hasDock && isCmdBox) {
+      const cmdPre = nextEl.tagName === "PRE" ? nextEl : nextEl.querySelector("pre");
+      cmdPre.classList.add("jbo-pg-cmd-attached");
+      expectedWrap.classList.add("jbo-pg-expected-detached");
+      nextEl.insertAdjacentElement("afterend", expectedWrap);
+    } else {
+      wrap.appendChild(expectedWrap);
+    }
   }
 
   function init(root) {
