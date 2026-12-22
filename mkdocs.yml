@@ -43,6 +43,7 @@ extra_javascript:
   - assets/jbo-highlight.js
   - assets/jbo-vfs.js
   - assets/jbo-shell.js
+  - assets/jbo-vm.js
   - assets/jbo-playground.js
 
 nav:

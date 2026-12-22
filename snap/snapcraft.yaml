@@ -1,0 +1,35 @@
+name: jbocc
+base: core24
+version: "0.7.1"
+summary: Lojban-inspired compiler targeting native, WASM, and bare-metal firmware
+description: |
+  jbocc is a compiler for a small subset of Lojban with compile-time math,
+  typed functions, structs, collections, operator overloading, and bare-metal
+  hardware built-ins. It compiles to native assembly, WebAssembly, or
+  bare-metal firmware without generating C.
+license: MPL-2.0
+source-code: https://github.com/SamSoupSauce/jbocc
+issues: https://github.com/SamSoupSauce/jbocc/issues
+website: https://samsoupsauce.github.io/jbocc/wiki/
+
+grade: stable
+confinement: strict
+
+apps:
+  jbocc:
+    command: usr/bin/jbocc
+    plugs:
+      - home
+
+parts:
+  jbocc:
+    plugin: cmake
+    source: .
+    cmake-parameters:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/usr
+      - -DBUILD_TESTING=OFF
+    build-packages:
+      - gcc
+      - cmake
+      - libc6-dev

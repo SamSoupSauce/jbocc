@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
-project(jbocc LANGUAGES C)
+project(jbocc
+    VERSION 0.7.1
+    DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
+    HOMEPAGE_URL "https://github.com/SamSoupSauce/jbocc"
+    LANGUAGES C)
 
 add_library(argparse STATIC vendor/argparse/argparse.c)
 target_include_directories(argparse PUBLIC vendor/argparse)
@@ -109,3 +113,35 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
         set_tests_properties(esp32s3 PROPERTIES ENVIRONMENT "JBOCC_XTENSA_CC=${XTENSA_S3_GCC}")
     endif()
 endif()
+
+include(GNUInstallDirs)
+install(TARGETS jbocc RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lang/"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/jbocc/lang"
+    FILES_MATCHING PATTERN "*.json")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/schema/language.schema.json"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/jbocc/schema")
+install(FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+    "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
+    DESTINATION "${CMAKE_INSTALL_DOCDIR}")
+
+set(CPACK_PACKAGE_NAME "jbocc")
+set(CPACK_PACKAGE_VENDOR "SamSoupSauce")
+set(CPACK_PACKAGE_CONTACT "SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
+set(CPACK_PACKAGE_HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")
+set(CPACK_PACKAGE_VERSION_MINOR "${PROJECT_VERSION_MINOR}")
+set(CPACK_PACKAGE_VERSION_PATCH "${PROJECT_VERSION_PATCH}")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${CPACK_PACKAGE_CONTACT}")
+set(CPACK_DEBIAN_PACKAGE_SECTION "devel")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_RPM_PACKAGE_LICENSE "MPL-2.0")
+set(CPACK_RPM_PACKAGE_GROUP "Development/Compilers")
+set(CPACK_RPM_PACKAGE_URL "${PROJECT_HOMEPAGE_URL}")
+set(CPACK_RPM_FILE_NAME RPM-DEFAULT)
+include(CPack)

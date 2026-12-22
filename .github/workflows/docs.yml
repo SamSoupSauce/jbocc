@@ -38,8 +38,29 @@ jobs:
       - name: Build jbocc.js and jbocc.wasm for live docs playground
         run: bash scripts/build_wasm.sh docs/assets
 
+      - name: Restore cached Debian Slim (v86) VM assets
+        id: vm-cache
+        uses: actions/cache@v4
+        with:
+          path: docs_build_vm
+          key: debian-slim-vm-v1-${{ hashFiles('scripts/build_debian_vm.sh') }}
+
+      - name: Build stripped-down Debian Slim + GNU Bash VM (v86)
+        if: steps.vm-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debootstrap cpio gzip
+          bash scripts/build_debian_vm.sh docs_build_vm
+
       - name: Prepare docs_build with examples/ and jbo syntax highlighting
-        run: python3 scripts/prepare_mkdocs.py
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare_mkdocs.py
+          if [ -d docs_build_vm ]; then
+            mkdir -p docs_build/assets/vm
+            cp -a docs_build_vm/. docs_build/assets/vm/
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5

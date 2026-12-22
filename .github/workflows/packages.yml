@@ -1,0 +1,90 @@
+name: Build Linux Packages (.deb, .rpm, .aur, snap, .flatpak)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build jbocc
+        run: |
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build --parallel
+      - name: Package .deb via CPack
+        run: cpack --config build/CPackConfig.cmake -G DEB -B dist/deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbocc-deb
+          path: dist/deb/*.deb
+
+  rpm:
+    runs-on: ubuntu-24.04
+    container: fedora:41
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: dnf install -y cmake gcc rpm-build
+      - name: Configure and build jbocc
+        run: |
+          cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build --parallel
+      - name: Package .rpm via CPack
+        run: cpack --config build/CPackConfig.cmake -G RPM -B dist/rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbocc-rpm
+          path: dist/rpm/*.rpm
+
+  aur:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle AUR package files
+        run: |
+          mkdir -p dist/aur
+          cp packaging/aur/PKGBUILD packaging/aur/.SRCINFO dist/aur/
+          tar -czf dist/aur/jbocc-aur.tar.gz -C packaging/aur PKGBUILD .SRCINFO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbocc-aur
+          path: dist/aur/*
+
+  snap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: snap-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbocc-snap
+          path: ${{ steps.snap-build.outputs.snap }}
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flatpak builder and runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Build .flatpak bundle
+        run: |
+          mkdir -p dist/flatpak
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build \
+            packaging/flatpak/io.github.samsoupsauce.jbocc.yml
+          flatpak build-bundle flatpak-repo dist/flatpak/jbocc.flatpak io.github.samsoupsauce.jbocc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbocc-flatpak
+          path: dist/flatpak/jbocc.flatpak

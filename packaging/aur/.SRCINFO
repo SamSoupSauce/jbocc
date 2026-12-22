@@ -1,0 +1,15 @@
+pkgbase = jbocc
+	pkgdesc = Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware
+	pkgver = 0.7.1
+	pkgrel = 1
+	url = https://github.com/SamSoupSauce/jbocc
+	arch = x86_64
+	arch = aarch64
+	license = MPL-2.0
+	makedepends = cmake
+	makedepends = gcc
+	depends = glibc
+	source = jbocc-0.7.1.tar.gz::https://github.com/SamSoupSauce/jbocc/archive/refs/tags/v0.7.1.tar.gz
+	sha256sums = SKIP
+
+pkgname = jbocc

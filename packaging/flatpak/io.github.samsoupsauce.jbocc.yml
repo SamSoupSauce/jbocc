@@ -1,0 +1,19 @@
+app-id: io.github.samsoupsauce.jbocc
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: jbocc
+finish-args:
+  - --filesystem=home
+
+modules:
+  - name: jbocc
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_TESTING=OFF
+    sources:
+      - type: dir
+        path: ../..
+    post-install:
+      - install -Dm644 packaging/flatpak/io.github.samsoupsauce.jbocc.metainfo.xml /app/share/metainfo/io.github.samsoupsauce.jbocc.metainfo.xml
