@@ -1,0 +1,48 @@
+<h1 id="packages-girzu-and-pilno">Packages (<code>girzu</code> and <code>pilno</code>)</h1>
+<p><code>jbocc</code> supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone. See <a href="#/examples/package">Example-package</a>.</p>
+<h2 id="syntax">Syntax</h2>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>girzu .my .cool .shit.</code></td>
+<td>Sets the active package prefix for following definitions (<code>stura</code>, <code>fancu</code>). <strong>Always overrides</strong> any previous <code>girzu</code> completely (never appends or nests).</td>
+</tr>
+<tr>
+<td><code>girzu .</code></td>
+<td>Resets the active package prefix back to <strong>global</strong>.</td>
+</tr>
+<tr>
+<td><code>pilno .my .cool .shit.</code></td>
+<td>Imports a package by its <strong>fully qualified</strong> path so its structs and functions can be referenced without repeating the prefix.</td>
+</tr>
+</tbody>
+</table>
+<p>URL-style package paths (such as <code>girzu .github.com/user/repo.</code>) are also accepted and normalized to dotted segments.</p>
+<h2 id="name-resolution-order">Name Resolution Order</h2>
+<p>When referencing a dotted name <code>N</code> (struct types in <code>cnino</code>, <code>vasru</code>, <code>pe</code>, <code>pamei</code>, or function calls):</p>
+<ol>
+<li><strong>Exact match</strong> (fully qualified or global): <code>N</code></li>
+<li><strong>Current package relative</strong>: <code>&lt;current girzu&gt; N</code> (e.g., inside <code>girzu .my .cool</code>, <code>.shit .apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
+<li><strong>Active <code>pilno</code> imports</strong> (most recent first): <code>&lt;pilno path&gt; N</code> (e.g., after <code>pilno .my .cool .shit</code>, <code>.apple</code> resolves to <code>.my .cool .shit .apple</code>)</li>
+</ol>
+<p>Method names declared with <code>pe</code> are attached directly to their receiver type and are not prefixed by <code>girzu</code> (the receiver type itself is resolved using the rules above).</p>
+<h2 id="example">Example</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
+stura .apple
+    ckaji .weight klesi du f64.
+fanmo stura.
+
+girzu .my .cool.
+cnino .shit .apple relApple.      # relative to .my .cool
+
+girzu .
+cnino .my .cool .shit .apple fq.  # fully qualified from global
+
+pilno .my .cool .shit.
+cnino .apple imported.            # resolved via pilno</code></pre></div>

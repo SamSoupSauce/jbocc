@@ -1,0 +1,511 @@
+{
+  "pages": [
+    {
+      "slug": "Basic-Syntax-and-Natural-Fragment",
+      "title": "Basic Syntax and Natural Fragment",
+      "search": "Basic Syntax and Natural Fragment jbocc models a closed-world fact base of binary predicates over five concrete symbols. See Example-example , Example-natural , and Example-print . Core Vocabulary Arguments (sumti) Word Meaning mi me / I do you ti this (pointed-out thing) ta that (nearby pointed-out thing) tu yonder (distant pointed-out thing) ma query placeholder (\"what/who?\") Predicates (brivla "
+    },
+    {
+      "slug": "Boolean-Logic-and-Testing",
+      "title": "Boolean Logic and Testing",
+      "search": "Boolean Logic and Testing jbocc includes a custom prefix Boolean language for querying asserted facts with the test directive. This is a compiler convention, not standard Lojban grammar. See Example-logic . Example mi prami do test je (mi prami do) (na (do prami mi)) test ja false (mi prami do) test na true Output: true true false Grammar statement = &quot;test&quot; expr expr = &quot;true&quot; |"
+    },
+    {
+      "slug": "Collections",
+      "title": "Collections",
+      "search": "Collections jbocc provides three compile-time collection types: homogeneous arrays , heterogeneous lists , and heterogeneous maps . Summary Comparison Collection Keyword Element Types Indexing Max Size Array cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt; Single (homogeneous) Integer 0..n-1 4,096 List cnino porsi &lt;name&gt; [vasru &lt;n&gt;] Mixed (heterogeneous) Integer (auto-grows) 4,0"
+    },
+    {
+      "slug": "Control-Flow",
+      "title": "Control Flow",
+      "search": "Control Flow jbocc supports compile-time conditionals and loops following the ... gasnu ... fanmo &lt;keyword&gt; block convention. All control flow works uniformly across --run , --emit , WebAssembly, and all 78 native/embedded targets. Conditionals ( if ) See Example-if . ganai &lt;condition&gt; gi \u2014 start conditional ( if &lt;condition&gt; then ) fanmo ganai \u2014 close conditional ( end if ) x = 1"
+    },
+    {
+      "slug": "Examples",
+      "title": "Examples Index",
+      "search": "Examples Index Every example in jbocc/examples/ has its own wiki page ( 33 total: 22 language/feature examples + 11 distinct hardware/peripheral demos). Duplicate per-board blink clones and 3-line target stubs were pruned so every remaining example teaches a distinct language feature or hardware subsystem and passes verification. Language &amp; Feature Examples (22) Example Description example Bas"
+    },
+    {
+      "slug": "Functions-and-Operator-Overloading",
+      "title": "Functions and Operator Overloading",
+      "search": "Functions and Operator Overloading jbocc supports user-defined compile-time functions with fancu ... gasnu ... fanmo fancu and operator overloading with pamei ... gasnu ... fanmo pamei . See Example-functions and Example-overloading . Function Definitions ( fancu ) fancu .square(x) namcu gasnu xruti x ** 2. fanmo fancu. fancu .sum .of .squares(a, b) namcu gasnu first = .square(a). second = .square"
+    },
+    {
+      "slug": "Hardware-and-Embedded-Built-ins",
+      "title": "Hardware and Embedded Built-ins",
+      "search": "Hardware and Embedded Built-ins jbocc provides compile-time-folded hardware built-ins that emit bare-metal runtime operations for microcontroller targets. Use --emit to inspect the lowered operation listing without a target device. Direct execution ( --run ), desktop binaries, and WebAssembly reject these operations. See Example-blink , Example-display , Example-cam , Example-cam-ov3660 , Example-"
+    },
+    {
+      "slug": "index",
+      "title": "Welcome to the jbocc Wiki",
+      "search": "Welcome to the jbocc Wiki jbocc is a compiler for a small subset of Lojban extended with compile-time math, typed functions, structs, collections, operator overloading, and bare-metal hardware built-ins. It compiles to native assembly, WebAssembly, or bare-metal firmware across 78 build targets without generating C. Quick Example fancu .area .of .rectangle(width, height) namcu gasnu xruti width * "
+    },
+    {
+      "slug": "Input-Languages",
+      "title": "Input Token Languages (-il / --input-language)",
+      "search": "Input Token Languages ( -il / --input-language ) (v0.7.0) Use -il LANG or --input-language LANG to write jbocc programs using an alternate keyword token table instead of canonical Lojban. See Example-english . Supported Values Value Description jbo (default) Canonical Lojban tokens ( lang/jbo.json ). en Built-in English keyword mapping ( lang/en.json ). Works standalone with no external files. pat"
+    },
+    {
+      "slug": "Language-Specification",
+      "title": "Language Specification Overview",
+      "search": "Language Specification Overview jbocc compiles a small subset of Lojban extended with compile-time computation, static typing, structs, collections, and bare-metal hardware operations. All facts, queries, math expressions, control flow, functions, collections, and structs are validated and folded at compile time . Compilation Model Read &amp; normalize the entire source file (or --eval string / st"
+    },
+    {
+      "slug": "Lexical-Scopes",
+      "title": "Lexical Scopes",
+      "search": "Lexical Scopes jbocc supports lexical blocks using standalone tu'e (open) and tu'u (close) statements. Indentation is optional. See Example-scope . Syntax mi citka ti tu'e mi citka ta tu'e mi citka tu mi citka ma tu'u mi citka ma tu'u mi citka ma Output: ma = ti, ta, tu ma = ti, ta ma = ti Scoping Rules Nesting : Up to 64 nested tu'e / tu'u blocks are allowed. Unmatched tu'u or unclosed tu'e is a "
+    },
+    {
+      "slug": "Math-and-Expressions",
+      "title": "Math and Expressions",
+      "search": "Math and Expressions jbocc supports compile-time numeric, bitwise, comparison, and Boolean expressions. All inputs are known at compile time and folded into precomputed output with no runtime math interpreter. See Example-math . Usage Write one expression per sentence: Top-level assignments ( x = 10. ) store a value silently. Other expressions (including calls and ++ / -- updates) print their resu"
+    },
+    {
+      "slug": "Packages",
+      "title": "Packages (girzu and pilno)",
+      "search": "Packages ( girzu and pilno ) jbocc supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone. See Example-package . Syntax Statement Meaning girzu .my .cool .shit. Sets the active package prefix for following definitions ( stura , fancu ). Always overrides any previous girzu completely (never appends or nests). girzu . Resets the active package prefix"
+    },
+    {
+      "slug": "Targets-and-CLI-Reference",
+      "title": "Targets and CLI Reference",
+      "search": "Targets and CLI Reference Command-Line Usage jbocc [options] (FILE | - | --eval STR) Supply exactly one input ( FILE , - for stdin, or --eval STR ). With no input, jbocc writes Error: no input files to stderr and exits with status 2 . Option Behavior --eval \"STR\" Compile a quoted source string (supports multiple lines). -t NAME , --target NAME Select a build target (defaults to the compiler host)."
+    },
+    {
+      "slug": "Types-and-Structs",
+      "title": "Types and Structs",
+      "search": "Types and Structs jbocc enforces a formal static type system with fixed bit-sized numeric types, checked conversions, and named structs with template composition. See Example-overloading and Example-struct . Formal Type System Defined in include/types.h and src/types.c : Canonical Type Aliases Range / Notes i8 \u2014 Signed integer, -128..127 i16 \u2014 Signed integer, -32768..32767 i32 \u2014 Signed 32-bit inte"
+    },
+    {
+      "slug": "examples/array",
+      "title": "Arrays (cnino liste ... [vasru n] <type>)",
+      "search": "Examples Index \u00b7 Collections Arrays ( cnino liste ... [vasru n] &lt;type&gt; ) Compile-time homogeneous (single-type) arrays using Lojban keywords: cnino liste &lt;name&gt; vasru &lt;n&gt; &lt;type&gt;. \u2014 declare array with &lt;n&gt; default-initialized elements cnino liste &lt;name&gt; &lt;type&gt;. \u2014 declare empty array (length 0 ) klani &lt;name&gt;. \u2014 print array length &lt;name&gt;[i] = &lt;v"
+    },
+    {
+      "slug": "examples/blink",
+      "title": "ESP32-C3 / ESP32-C6 / ESP32-S3 LED Blink Firmware",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-C3 / ESP32-C6 / ESP32-S3 LED Blink Firmware blink.jbo is a bare-metal firmware example for ESP32-C3 ( rv32imc ), ESP32-C6 ( rv32imac ), and ESP32-S3 ( Xtensa LX7 ) that drives an external active-high LED on GPIO3 high for 500 ms and low for 500 ms in an infinite rapli ... fanmo rapli loop. Only the function arguments and arithmetic are folded "
+    },
+    {
+      "slug": "examples/cam",
+      "title": "ESP32-S3 Camera Capture (OV2640 + LCD_CAM + GDMA)",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-S3 Camera Capture (OV2640 + LCD_CAM + GDMA) cam.jbo is a bare-metal ESP32-S3 ( Xtensa LX7 ) firmware example that initializes an OV2640 camera module using configurable GPIO pins, captures a QQVGA ( 160x120 ) YUV422 frame into internal SRAM via LCD_CAM DVP + GDMA RX channel 0, and streams the luminance channel over UART0 as a standard binary P"
+    },
+    {
+      "slug": "examples/cam-ov3660",
+      "title": "ESP32-S3-N16R8 OV3660 Camera + External Antenna",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-S3-N16R8 OV3660 Camera + External Antenna cam-ov3660.jbo targets the ESP32-S3-N16R8 (16 MB Flash, 8 MB Octal PSRAM) camera board with an OV3660 sensor (16-bit SCCB register addressing, 7-bit address 0x3c / write 0x78 ) and an external antenna RF switch. Build make emit make asm make # builds cam-ov3660.bin with --flash-size 16MB make clean Edi"
+    },
+    {
+      "slug": "examples/display",
+      "title": "ESP32-C6 / C5 / C3 Display Example",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-C6 / C5 / C3 Display Example display.jbo drives standard ST7789 ( 240x240 SPI), ILI9341 ( 240x320 SPI), or SSD1306 ( 128x64 I2C OLED) displays using configurable GPIO pins. Supported display types Type ID Controller Interface Resolution 0 SSD1306 I2C ( .display .i2c(sda, scl). ) 128 \u00d7 64 (1-bit) 1 ST7789 SPI ( .display .spi(sclk, mosi, cs, dc,"
+    },
+    {
+      "slug": "examples/do-while",
+      "title": "Do-While Loops (gasnu ... cabna <cond> fanmo gasnu)",
+      "search": "Examples Index \u00b7 Control Flow Do-While Loops ( gasnu ... cabna &lt;cond&gt; fanmo gasnu ) Uses Lojban keywords for compile-time do ... while loops: - gasnu \u2014 start loop ( do ) - cabna &lt;condition&gt; \u2014 loop condition ( while &lt;condition&gt; ) - fanmo gasnu \u2014 close loop ( end do ) The body always executes at least once before &lt;condition&gt; is evaluated. jbocc --run examples/do-while/do-whil"
+    },
+    {
+      "slug": "examples/english",
+      "title": "English Input Language (-il en)",
+      "search": "Examples Index \u00b7 Input Languages \u00b7 Targets and CLI Reference English Input Language ( -il en ) Demonstrates selecting an alternate input token language with -il / --input-language using the formal JSON Schema ( schema/language.schema.json ) and built-in/external English token table ( lang/en.json ). Run jbocc --run -il en english.jbo jbocc --run --input-language en english.jbo jbocc --run -il ../."
+    },
+    {
+      "slug": "examples/epm240",
+      "title": "Altera / Intel MAX II EPM240 CPLD Board",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Altera / Intel MAX II EPM240 CPLD Board The EPM240T100C5 is a CPLD (Complex Programmable Logic Device, 240 logic elements, 50 MHz onboard oscillator, 10-pin JTAG header, 5V power input), not a general-purpose microcontroller. It does not execute CPU assembly directly. This subfolder provides a synthesizable Verilog starter design ( epm240.v ) that i"
+    },
+    {
+      "slug": "examples/events",
+      "title": "Events",
+      "search": "Examples Index \u00b7 Language Specification Events Source ( events.jbo ) # Native typed events (JB-OCC-EVENT-001) fasnu .temperature .changed sepi .sensor du i32 e .temp du f64. ca .temperature .changed cpacu .sensor e .temp gasnu cusku .temp. fanmo ca. mrilu .temperature .changed be 1 e 36. mrilu .temperature .changed be 2 e 40 denpa. mrilu .drain. Run jbocc --run examples/events/events.jbo Expected "
+    },
+    {
+      "slug": "examples/example",
+      "title": "Basic Assertions and Queries",
+      "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment Basic Assertions and Queries example.jbo demonstrates the core bridi syntax: asserting binary facts, asking yes/no questions with xu , querying missing arguments with ma , and writing # comments. Run From the repository root: jbocc --run examples/example/example.jbo Or compile to a native executable: jbocc examples/example/example.jbo -o example-d"
+    },
+    {
+      "slug": "examples/for",
+      "title": "For Loops (ro ... gasnu ... fanmo ro)",
+      "search": "Examples Index \u00b7 Control Flow For Loops ( ro ... gasnu ... fanmo ro ) Uses Lojban keywords for compile-time for loops: - ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu \u2014 start loop ( for &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; do ) - fanmo ro \u2014 close loop ( end for ) &lt;init&gt; can be an assignment (e.g. i = 1 ) or a bare iterator name (defaults to 0 if undefined, or reuses an exis"
+    },
+    {
+      "slug": "examples/functions",
+      "title": "Functions",
+      "search": "Examples Index \u00b7 Functions and Operator Overloading Functions functions.jbo demonstrates period-delimited function definitions with fancu ... gasnu ... fanmo fancu : Single-segment ( .square ) and multi-word dotted names ( .area .of .rectangle , .sum .of .squares ) Local assignments inside a function body, returning the final expression Nested function calls folded at compile time Run From the rep"
+    },
+    {
+      "slug": "examples/heltec-lora-v4",
+      "title": "Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 + OLED)",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 + OLED) heltec-lora-v4.jbo targets the Heltec WiFi LoRa 32 V4 ( --target heltec-lora-v4 , ESP32-S3 Xtensa LX7, 16 MB Flash, 2 MB PSRAM, SX1262 915 MHz LoRa radio, 0.96\" SSD1306/SSD1315 I2C OLED, GPS &amp; solar power connectors). Onboard pinout Function GPIO LoRa SX1262 SCLK / MOSI / MISO 9 / 10 / 11 LoRa SX12"
+    },
+    {
+      "slug": "examples/if",
+      "title": "Conditionals (ganai ... gi ... fanmo ganai)",
+      "search": "Examples Index \u00b7 Control Flow Conditionals ( ganai ... gi ... fanmo ganai ) Uses Lojban keywords for compile-time conditional blocks: - ganai &lt;condition&gt; gi \u2014 start conditional ( if ... then ) - fanmo ganai \u2014 close conditional ( end if ) jbocc --run examples/if/if.jbo # x is greater than five # 20 Supports nesting up to 64 levels, all math/Boolean expressions as conditions, and works across "
+    },
+    {
+      "slug": "examples/list",
+      "title": "Lists (cnino porsi <name>)",
+      "search": "Examples Index \u00b7 Collections Lists ( cnino porsi &lt;name&gt; ) Compile-time heterogeneous (any-type) dynamic lists using Lojban keywords: cnino porsi &lt;name&gt;. \u2014 declare a new empty list ( new list &lt;name&gt; ) cnino porsi &lt;name&gt; vasru &lt;n&gt;. \u2014 optionally pre-size with &lt;n&gt; empty elements jmina &lt;name&gt; &lt;value&gt;. \u2014 append a value of any type ( namcu , lerfu , jetnu )"
+    },
+    {
+      "slug": "examples/logic",
+      "title": "Prefix Boolean Logic",
+      "search": "Examples Index \u00b7 Boolean Logic and Testing Prefix Boolean Logic logic.jbo demonstrates Boolean test expressions combining fact membership with prefix operators: na (NOT), je (AND), and ja (inclusive OR). Note: logic.jbo uses jbocc's custom prefix language , not standard Lojban grammar. Run From the repository root: jbocc --run examples/logic/logic.jbo Or compile to a native executable: jbocc examp"
+    },
+    {
+      "slug": "examples/map",
+      "title": "Maps (cnino mapti <name>)",
+      "search": "Examples Index \u00b7 Collections Maps ( cnino mapti &lt;name&gt; ) Compile-time heterogeneous key-value maps using Lojban keywords \u2014 both keys and values can be any type (strings, numbers, or Booleans): cnino mapti &lt;name&gt;. \u2014 declare a new empty map ( new map &lt;name&gt; ) &lt;name&gt;[&lt;key&gt;] = &lt;value&gt;. \u2014 insert or update an entry ( &lt;key&gt; and &lt;value&gt; may be strings, numbe"
+    },
+    {
+      "slug": "examples/math",
+      "title": "Compile-Time Math and Scoped Variables",
+      "search": "Examples Index \u00b7 Math and Expressions Compile-Time Math and Scoped Variables math.jbo demonstrates jbocc's compile-time expression evaluator: Arithmetic and power operators ( **= , + , * , / , // , % ) Bitwise XOR ( ^ ) and comparisons ( == , &lt; ) Short-circuit logical evaluation ( &amp;&amp; , ! ) where skipped right-hand side effects ( ++x ) do not run Scoped variable updates inside tu'e / tu'"
+    },
+    {
+      "slug": "examples/methods",
+      "title": "Methods (pe and gasnu ... fi)",
+      "search": "Examples Index \u00b7 Functions and Operator Overloading \u00b7 Types and Structs Methods ( pe and gasnu ... fi ) Demonstrates natural-language method definitions and calls introduced in v0.5.1 : Define methods on any struct or formal primitive type with fancu .name(args) pe &lt;type&gt; &lt;ret_type&gt; gasnu ... fanmo fancu. Call methods on an instance or value with gasnu .name(args) fi &lt;receiver&gt;. "
+    },
+    {
+      "slug": "examples/microsd",
+      "title": "Adafruit MicroSD Card Breakout Board+ [ADA254]",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Adafruit MicroSD Card Breakout Board+ [ADA254] This example targets the Adafruit MicroSD Card Breakout Board+ [ADA254] (5V-ready SPI microSD breakout with onboard 74HC4050 level shifter and 3.3V regulator). Pinout ADA254 Pin Function Typical esp32-d1-mini / esp32 (VSPI) Typical esp32-s3 Typical rp2040 Typical uno-r3 5V 5V power input (onboard 3.3V r"
+    },
+    {
+      "slug": "examples/natural",
+      "title": "Natural Fragment",
+      "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment Natural Fragment natural.jbo demonstrates the extended natural bridi syntax: .i sentence separators se argument place conversion ( do se prami mi matches mi prami do ) Two-word tanru predicates ( nelci pendo ) as distinct opaque binary relations Linked second arguments with be ... be'o Explicit na negation stored independently of positive facts Ru"
+    },
+    {
+      "slug": "examples/overloading",
+      "title": "Fixed-Width Types & Operator Overloading (pamei)",
+      "search": "Examples Index \u00b7 Types and Structs \u00b7 Functions and Operator Overloading Fixed-Width Types &amp; Operator Overloading ( pamei ) jbocc includes a formal static type system with fixed bit-sized numeric types ( i8 , i16 , i32 , i64 , u8 , u16 , u32 , u64 , f32 , f64 , plus jetnu , lerfu , noda ) and operator overloading for all binary and unary operators across all types : i32 a = 3. i32 b = 4. pamei "
+    },
+    {
+      "slug": "examples/package",
+      "title": "Packages (girzu and pilno)",
+      "search": "Examples Index \u00b7 Packages \u00b7 Types and Structs Packages ( girzu and pilno ) Demonstrates package namespaces and imports using official Lojban gismu: girzu &lt;path&gt; ( group / package ) \u2014 sets the package prefix for all following definitions ( stura , fancu ). Always overrides any previous girzu completely (never appends). girzu . \u2014 resets the current package prefix back to global. pilno &lt;full"
+    },
+    {
+      "slug": "examples/print",
+      "title": "Print",
+      "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment \u00b7 Targets and CLI Reference Print Source ( print.jbo ) mi cusku lu mi citka ti li&#x27;u Run jbocc --run examples/print/print.jbo # mi citka ti jbocc --run -e examples/print/print.jbo # I eat this. Compile to a native executable or WebAssembly: jbocc -e examples/print/print.jbo -o print-demo &amp;&amp; ./print-demo jbocc --wasm print.wasm -e examp"
+    },
+    {
+      "slug": "examples/scope",
+      "title": "Lexical Fact Scopes",
+      "search": "Examples Index \u00b7 Lexical Scopes Lexical Fact Scopes scope.jbo demonstrates nested lexical scopes opened with tu'e and closed with tu'u . Each block inherits facts from enclosing scopes and drops only facts introduced locally upon exit. Run From the repository root: jbocc --run examples/scope/scope.jbo Native compiler driver stopping points: jbocc -S examples/scope/scope.jbo # scope.S jbocc -c exam"
+    },
+    {
+      "slug": "examples/sdr-ad9363",
+      "title": "7010 AD9363 SDR Development Board",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins 7010 AD9363 SDR Development Board sdr-ad9363.jbo targets the XC7Z010CLG400 + AD9363ABCZ SDR board (Zynq-7010 dual ARM Cortex-A9 + FPGA fabric, 512 MB DDR3, 32 MB QSPI). It initializes PS7 UART0, XGPIOPS, and PS7 SPI0 to configure the AD9363 RF transceiver ( 70..6000 MHz). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly em"
+    },
+    {
+      "slug": "examples/struct",
+      "title": "Structs (stura ... [vasru .t1, .t2] ... fanmo stura)",
+      "search": "Examples Index \u00b7 Types and Structs \u00b7 Functions and Operator Overloading Structs ( stura ... [vasru .t1, .t2] ... fanmo stura ) Named struct types using Lojban stura ( struct ) with multi-word dotted names, closed by fanmo stura ( end struct ): No template: stura .pos Single template: stura .point vasru .pos Multiple templates: stura .vec vasru .pos, .named Instantiation: cnino .vec v1. (default 0 "
+    },
+    {
+      "slug": "examples/t-radar",
+      "title": "LILYGO T-Radar V1.0 (Acconeer A121 PCR)",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins LILYGO T-Radar V1.0 (Acconeer A121 PCR) This example targets the LILYGO T-Radar Pulsed Coherent Radar (PCR) Expansion Board (Acconeer A121 60 GHz chip) wired over SPI to an ESP32 development board such as esp32-devkitc-32 . Pinout (from T-Radar V1.0 PCB) T-Radar Pin Function Typical esp32-devkitc-32 / esp32 (VSPI) Typical esp32-s3 3V3 3.3V power inp"
+    },
+    {
+      "slug": "examples/threads",
+      "title": "Threads & Raw Mailboxes (Unsafe)",
+      "search": "Examples Index \u00b7 Language Specification Threads &amp; Raw Mailboxes (Unsafe) Source ( threads.jbo ) # UNSAFE raw threads and bidirectional mailboxes (JB-OCC-THREAD-002) # Payloads are raw void* values; no implicit copy or pointee synchronization. kansa .worker. lanli .worker. ciska .worker 10. ciska .worker 0. ciska .worker 42. lanli .worker. tcidu .worker. tcidu .worker. tcidu .worker. lanli .wor"
+    },
+    {
+      "slug": "examples/types",
+      "title": "Arena-Backed Types & Resizing (v0.6.0)",
+      "search": "Examples Index \u00b7 Types and Structs \u00b7 Collections Arena-Backed Types &amp; Resizing ( v0.6.0 ) Demonstrates the redesigned v0.6.0 type system: Only numbers ( i8..i64 , u8..u64 , f32 , f64 / namcu , plus u8 -backed jetnu ) are primitives. Strings are the predefined struct .lerfu backed by a compile-time arena pointer ( ptr , len , cap ). Sized types ( .lerfu strings and cnino liste arrays) expose bu"
+    },
+    {
+      "slug": "examples/uno-r4-matrix",
+      "title": "Arduino UNO R4 WiFi 12x8 LED Matrix",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Arduino UNO R4 WiFi 12x8 LED Matrix uno-r4-matrix.jbo drives the onboard 12\u00d78 LED matrix on the Arduino UNO R4 WiFi [ABX00087] (Renesas RA4M1 ARM Cortex-M4F, 48 MHz). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly emission works with jbocc alone. make emit make asm make make clean Other onboard UNO R4 WiFi hardware (ESP3"
+    },
+    {
+      "slug": "examples/while",
+      "title": "While Loops (cabna ... gasnu ... fanmo cabna)",
+      "search": "Examples Index \u00b7 Control Flow While Loops ( cabna ... gasnu ... fanmo cabna ) Uses Lojban keywords for compile-time while loops: - cabna &lt;condition&gt; gasnu \u2014 start loop ( while &lt;condition&gt; do ) - fanmo cabna \u2014 close loop ( end while ) jbocc --run examples/while/while.jbo # 1 # 2 # 3 # 4 # 5 # 15 Supports nesting (up to 16 levels), ganai ... gi ... fanmo ganai inside loop bodies, all mat"
+    },
+    {
+      "slug": "examples/wukong",
+      "title": "ELECFREAKS micro:bit Wukong Expansion Board",
+      "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ELECFREAKS micro:bit Wukong Expansion Board wukong.jbo drives the onboard servo ( S0..S7 ) and DC motor ( M1..M2 ) controller over I2C ( 0x10 ) on the ELECFREAKS Wukong Expansion Board with BBC micro:bit (nRF52833 ARM Cortex-M4). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly emission and --emit work with jbocc alone. ma"
+    },
+    {
+      "slug": "language",
+      "title": "jbocc language reference",
+      "search": "jbocc language reference A bridi is a predication. Its sumti supply arguments. Its selbri is a predicate expression. A brivla is a predicate word, which can be a gismu (root), lujvo (compound word), or fu'ivla (borrowing). A tanru combines predicate units into a phrase. See The Basic Components . include/brivla.h enumerates the four implemented roots and the three word classes. The language has an"
+    }
+  ],
+  "nav": [
+    {
+      "title": "jbocc",
+      "items": [
+        {
+          "slug": "index",
+          "title": "Home",
+          "search": "Welcome to the jbocc Wiki jbocc is a compiler for a small subset of Lojban extended with compile-time math, typed functions, structs, collections, operator overloading, and bare-metal hardware built-ins. It compiles to native assembly, WebAssembly, or bare-metal firmware across 78 build targets without generating C. Quick Example fancu .area .of .rectangle(width, height) namcu gasnu xruti width * "
+        }
+      ]
+    },
+    {
+      "title": "Language Specification",
+      "items": [
+        {
+          "slug": "Language-Specification",
+          "title": "Overview & Limits",
+          "search": "Language Specification Overview jbocc compiles a small subset of Lojban extended with compile-time computation, static typing, structs, collections, and bare-metal hardware operations. All facts, queries, math expressions, control flow, functions, collections, and structs are validated and folded at compile time . Compilation Model Read &amp; normalize the entire source file (or --eval string / st"
+        },
+        {
+          "slug": "Basic-Syntax-and-Natural-Fragment",
+          "title": "Basic Syntax & Natural",
+          "search": "Basic Syntax and Natural Fragment jbocc models a closed-world fact base of binary predicates over five concrete symbols. See Example-example , Example-natural , and Example-print . Core Vocabulary Arguments (sumti) Word Meaning mi me / I do you ti this (pointed-out thing) ta that (nearby pointed-out thing) tu yonder (distant pointed-out thing) ma query placeholder (\"what/who?\") Predicates (brivla "
+        },
+        {
+          "slug": "Boolean-Logic-and-Testing",
+          "title": "Boolean Logic & Testing",
+          "search": "Boolean Logic and Testing jbocc includes a custom prefix Boolean language for querying asserted facts with the test directive. This is a compiler convention, not standard Lojban grammar. See Example-logic . Example mi prami do test je (mi prami do) (na (do prami mi)) test ja false (mi prami do) test na true Output: true true false Grammar statement = &quot;test&quot; expr expr = &quot;true&quot; |"
+        },
+        {
+          "slug": "Lexical-Scopes",
+          "title": "Lexical Scopes",
+          "search": "Lexical Scopes jbocc supports lexical blocks using standalone tu'e (open) and tu'u (close) statements. Indentation is optional. See Example-scope . Syntax mi citka ti tu'e mi citka ta tu'e mi citka tu mi citka ma tu'u mi citka ma tu'u mi citka ma Output: ma = ti, ta, tu ma = ti, ta ma = ti Scoping Rules Nesting : Up to 64 nested tu'e / tu'u blocks are allowed. Unmatched tu'u or unclosed tu'e is a "
+        },
+        {
+          "slug": "Math-and-Expressions",
+          "title": "Math & Expressions",
+          "search": "Math and Expressions jbocc supports compile-time numeric, bitwise, comparison, and Boolean expressions. All inputs are known at compile time and folded into precomputed output with no runtime math interpreter. See Example-math . Usage Write one expression per sentence: Top-level assignments ( x = 10. ) store a value silently. Other expressions (including calls and ++ / -- updates) print their resu"
+        },
+        {
+          "slug": "Functions-and-Operator-Overloading",
+          "title": "Functions & Overloading",
+          "search": "Functions and Operator Overloading jbocc supports user-defined compile-time functions with fancu ... gasnu ... fanmo fancu and operator overloading with pamei ... gasnu ... fanmo pamei . See Example-functions and Example-overloading . Function Definitions ( fancu ) fancu .square(x) namcu gasnu xruti x ** 2. fanmo fancu. fancu .sum .of .squares(a, b) namcu gasnu first = .square(a). second = .square"
+        },
+        {
+          "slug": "Control-Flow",
+          "title": "Control Flow",
+          "search": "Control Flow jbocc supports compile-time conditionals and loops following the ... gasnu ... fanmo &lt;keyword&gt; block convention. All control flow works uniformly across --run , --emit , WebAssembly, and all 78 native/embedded targets. Conditionals ( if ) See Example-if . ganai &lt;condition&gt; gi \u2014 start conditional ( if &lt;condition&gt; then ) fanmo ganai \u2014 close conditional ( end if ) x = 1"
+        },
+        {
+          "slug": "Types-and-Structs",
+          "title": "Types & Structs",
+          "search": "Types and Structs jbocc enforces a formal static type system with fixed bit-sized numeric types, checked conversions, and named structs with template composition. See Example-overloading and Example-struct . Formal Type System Defined in include/types.h and src/types.c : Canonical Type Aliases Range / Notes i8 \u2014 Signed integer, -128..127 i16 \u2014 Signed integer, -32768..32767 i32 \u2014 Signed 32-bit inte"
+        },
+        {
+          "slug": "Packages",
+          "title": "Packages",
+          "search": "Packages ( girzu and pilno ) jbocc supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone. See Example-package . Syntax Statement Meaning girzu .my .cool .shit. Sets the active package prefix for following definitions ( stura , fancu ). Always overrides any previous girzu completely (never appends or nests). girzu . Resets the active package prefix"
+        },
+        {
+          "slug": "Collections",
+          "title": "Collections",
+          "search": "Collections jbocc provides three compile-time collection types: homogeneous arrays , heterogeneous lists , and heterogeneous maps . Summary Comparison Collection Keyword Element Types Indexing Max Size Array cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt; Single (homogeneous) Integer 0..n-1 4,096 List cnino porsi &lt;name&gt; [vasru &lt;n&gt;] Mixed (heterogeneous) Integer (auto-grows) 4,0"
+        },
+        {
+          "slug": "Hardware-and-Embedded-Built-ins",
+          "title": "Hardware Built-ins",
+          "search": "Hardware and Embedded Built-ins jbocc provides compile-time-folded hardware built-ins that emit bare-metal runtime operations for microcontroller targets. Use --emit to inspect the lowered operation listing without a target device. Direct execution ( --run ), desktop binaries, and WebAssembly reject these operations. See Example-blink , Example-display , Example-cam , Example-cam-ov3660 , Example-"
+        },
+        {
+          "slug": "Input-Languages",
+          "title": "Input Languages",
+          "search": "Input Token Languages ( -il / --input-language ) (v0.7.0) Use -il LANG or --input-language LANG to write jbocc programs using an alternate keyword token table instead of canonical Lojban. See Example-english . Supported Values Value Description jbo (default) Canonical Lojban tokens ( lang/jbo.json ). en Built-in English keyword mapping ( lang/en.json ). Works standalone with no external files. pat"
+        },
+        {
+          "slug": "Targets-and-CLI-Reference",
+          "title": "Targets & CLI",
+          "search": "Targets and CLI Reference Command-Line Usage jbocc [options] (FILE | - | --eval STR) Supply exactly one input ( FILE , - for stdin, or --eval STR ). With no input, jbocc writes Error: no input files to stderr and exits with status 2 . Option Behavior --eval \"STR\" Compile a quoted source string (supports multiple lines). -t NAME , --target NAME Select a build target (defaults to the compiler host)."
+        },
+        {
+          "slug": "language",
+          "title": "Language Reference",
+          "search": "jbocc language reference A bridi is a predication. Its sumti supply arguments. Its selbri is a predicate expression. A brivla is a predicate word, which can be a gismu (root), lujvo (compound word), or fu'ivla (borrowing). A tanru combines predicate units into a phrase. See The Basic Components . include/brivla.h enumerates the four implemented roots and the three word classes. The language has an"
+        }
+      ]
+    },
+    {
+      "title": "Examples",
+      "items": [
+        {
+          "slug": "Examples",
+          "title": "All Examples",
+          "search": "Examples Index Every example in jbocc/examples/ has its own wiki page ( 33 total: 22 language/feature examples + 11 distinct hardware/peripheral demos). Duplicate per-board blink clones and 3-line target stubs were pruned so every remaining example teaches a distinct language feature or hardware subsystem and passes verification. Language &amp; Feature Examples (22) Example Description example Bas"
+        },
+        {
+          "slug": "examples/array",
+          "title": "array",
+          "search": "Examples Index \u00b7 Collections Arrays ( cnino liste ... [vasru n] &lt;type&gt; ) Compile-time homogeneous (single-type) arrays using Lojban keywords: cnino liste &lt;name&gt; vasru &lt;n&gt; &lt;type&gt;. \u2014 declare array with &lt;n&gt; default-initialized elements cnino liste &lt;name&gt; &lt;type&gt;. \u2014 declare empty array (length 0 ) klani &lt;name&gt;. \u2014 print array length &lt;name&gt;[i] = &lt;v"
+        },
+        {
+          "slug": "examples/blink",
+          "title": "blink",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-C3 / ESP32-C6 / ESP32-S3 LED Blink Firmware blink.jbo is a bare-metal firmware example for ESP32-C3 ( rv32imc ), ESP32-C6 ( rv32imac ), and ESP32-S3 ( Xtensa LX7 ) that drives an external active-high LED on GPIO3 high for 500 ms and low for 500 ms in an infinite rapli ... fanmo rapli loop. Only the function arguments and arithmetic are folded "
+        },
+        {
+          "slug": "examples/cam",
+          "title": "cam",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-S3 Camera Capture (OV2640 + LCD_CAM + GDMA) cam.jbo is a bare-metal ESP32-S3 ( Xtensa LX7 ) firmware example that initializes an OV2640 camera module using configurable GPIO pins, captures a QQVGA ( 160x120 ) YUV422 frame into internal SRAM via LCD_CAM DVP + GDMA RX channel 0, and streams the luminance channel over UART0 as a standard binary P"
+        },
+        {
+          "slug": "examples/cam-ov3660",
+          "title": "cam-ov3660",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-S3-N16R8 OV3660 Camera + External Antenna cam-ov3660.jbo targets the ESP32-S3-N16R8 (16 MB Flash, 8 MB Octal PSRAM) camera board with an OV3660 sensor (16-bit SCCB register addressing, 7-bit address 0x3c / write 0x78 ) and an external antenna RF switch. Build make emit make asm make # builds cam-ov3660.bin with --flash-size 16MB make clean Edi"
+        },
+        {
+          "slug": "examples/display",
+          "title": "display",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ESP32-C6 / C5 / C3 Display Example display.jbo drives standard ST7789 ( 240x240 SPI), ILI9341 ( 240x320 SPI), or SSD1306 ( 128x64 I2C OLED) displays using configurable GPIO pins. Supported display types Type ID Controller Interface Resolution 0 SSD1306 I2C ( .display .i2c(sda, scl). ) 128 \u00d7 64 (1-bit) 1 ST7789 SPI ( .display .spi(sclk, mosi, cs, dc,"
+        },
+        {
+          "slug": "examples/do-while",
+          "title": "do-while",
+          "search": "Examples Index \u00b7 Control Flow Do-While Loops ( gasnu ... cabna &lt;cond&gt; fanmo gasnu ) Uses Lojban keywords for compile-time do ... while loops: - gasnu \u2014 start loop ( do ) - cabna &lt;condition&gt; \u2014 loop condition ( while &lt;condition&gt; ) - fanmo gasnu \u2014 close loop ( end do ) The body always executes at least once before &lt;condition&gt; is evaluated. jbocc --run examples/do-while/do-whil"
+        },
+        {
+          "slug": "examples/english",
+          "title": "english",
+          "search": "Examples Index \u00b7 Input Languages \u00b7 Targets and CLI Reference English Input Language ( -il en ) Demonstrates selecting an alternate input token language with -il / --input-language using the formal JSON Schema ( schema/language.schema.json ) and built-in/external English token table ( lang/en.json ). Run jbocc --run -il en english.jbo jbocc --run --input-language en english.jbo jbocc --run -il ../."
+        },
+        {
+          "slug": "examples/epm240",
+          "title": "epm240",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Altera / Intel MAX II EPM240 CPLD Board The EPM240T100C5 is a CPLD (Complex Programmable Logic Device, 240 logic elements, 50 MHz onboard oscillator, 10-pin JTAG header, 5V power input), not a general-purpose microcontroller. It does not execute CPU assembly directly. This subfolder provides a synthesizable Verilog starter design ( epm240.v ) that i"
+        },
+        {
+          "slug": "examples/events",
+          "title": "events",
+          "search": "Examples Index \u00b7 Language Specification Events Source ( events.jbo ) # Native typed events (JB-OCC-EVENT-001) fasnu .temperature .changed sepi .sensor du i32 e .temp du f64. ca .temperature .changed cpacu .sensor e .temp gasnu cusku .temp. fanmo ca. mrilu .temperature .changed be 1 e 36. mrilu .temperature .changed be 2 e 40 denpa. mrilu .drain. Run jbocc --run examples/events/events.jbo Expected "
+        },
+        {
+          "slug": "examples/example",
+          "title": "example",
+          "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment Basic Assertions and Queries example.jbo demonstrates the core bridi syntax: asserting binary facts, asking yes/no questions with xu , querying missing arguments with ma , and writing # comments. Run From the repository root: jbocc --run examples/example/example.jbo Or compile to a native executable: jbocc examples/example/example.jbo -o example-d"
+        },
+        {
+          "slug": "examples/for",
+          "title": "for",
+          "search": "Examples Index \u00b7 Control Flow For Loops ( ro ... gasnu ... fanmo ro ) Uses Lojban keywords for compile-time for loops: - ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu \u2014 start loop ( for &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; do ) - fanmo ro \u2014 close loop ( end for ) &lt;init&gt; can be an assignment (e.g. i = 1 ) or a bare iterator name (defaults to 0 if undefined, or reuses an exis"
+        },
+        {
+          "slug": "examples/functions",
+          "title": "functions",
+          "search": "Examples Index \u00b7 Functions and Operator Overloading Functions functions.jbo demonstrates period-delimited function definitions with fancu ... gasnu ... fanmo fancu : Single-segment ( .square ) and multi-word dotted names ( .area .of .rectangle , .sum .of .squares ) Local assignments inside a function body, returning the final expression Nested function calls folded at compile time Run From the rep"
+        },
+        {
+          "slug": "examples/heltec-lora-v4",
+          "title": "heltec-lora-v4",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 + OLED) heltec-lora-v4.jbo targets the Heltec WiFi LoRa 32 V4 ( --target heltec-lora-v4 , ESP32-S3 Xtensa LX7, 16 MB Flash, 2 MB PSRAM, SX1262 915 MHz LoRa radio, 0.96\" SSD1306/SSD1315 I2C OLED, GPS &amp; solar power connectors). Onboard pinout Function GPIO LoRa SX1262 SCLK / MOSI / MISO 9 / 10 / 11 LoRa SX12"
+        },
+        {
+          "slug": "examples/if",
+          "title": "if",
+          "search": "Examples Index \u00b7 Control Flow Conditionals ( ganai ... gi ... fanmo ganai ) Uses Lojban keywords for compile-time conditional blocks: - ganai &lt;condition&gt; gi \u2014 start conditional ( if ... then ) - fanmo ganai \u2014 close conditional ( end if ) jbocc --run examples/if/if.jbo # x is greater than five # 20 Supports nesting up to 64 levels, all math/Boolean expressions as conditions, and works across "
+        },
+        {
+          "slug": "examples/list",
+          "title": "list",
+          "search": "Examples Index \u00b7 Collections Lists ( cnino porsi &lt;name&gt; ) Compile-time heterogeneous (any-type) dynamic lists using Lojban keywords: cnino porsi &lt;name&gt;. \u2014 declare a new empty list ( new list &lt;name&gt; ) cnino porsi &lt;name&gt; vasru &lt;n&gt;. \u2014 optionally pre-size with &lt;n&gt; empty elements jmina &lt;name&gt; &lt;value&gt;. \u2014 append a value of any type ( namcu , lerfu , jetnu )"
+        },
+        {
+          "slug": "examples/logic",
+          "title": "logic",
+          "search": "Examples Index \u00b7 Boolean Logic and Testing Prefix Boolean Logic logic.jbo demonstrates Boolean test expressions combining fact membership with prefix operators: na (NOT), je (AND), and ja (inclusive OR). Note: logic.jbo uses jbocc's custom prefix language , not standard Lojban grammar. Run From the repository root: jbocc --run examples/logic/logic.jbo Or compile to a native executable: jbocc examp"
+        },
+        {
+          "slug": "examples/map",
+          "title": "map",
+          "search": "Examples Index \u00b7 Collections Maps ( cnino mapti &lt;name&gt; ) Compile-time heterogeneous key-value maps using Lojban keywords \u2014 both keys and values can be any type (strings, numbers, or Booleans): cnino mapti &lt;name&gt;. \u2014 declare a new empty map ( new map &lt;name&gt; ) &lt;name&gt;[&lt;key&gt;] = &lt;value&gt;. \u2014 insert or update an entry ( &lt;key&gt; and &lt;value&gt; may be strings, numbe"
+        },
+        {
+          "slug": "examples/math",
+          "title": "math",
+          "search": "Examples Index \u00b7 Math and Expressions Compile-Time Math and Scoped Variables math.jbo demonstrates jbocc's compile-time expression evaluator: Arithmetic and power operators ( **= , + , * , / , // , % ) Bitwise XOR ( ^ ) and comparisons ( == , &lt; ) Short-circuit logical evaluation ( &amp;&amp; , ! ) where skipped right-hand side effects ( ++x ) do not run Scoped variable updates inside tu'e / tu'"
+        },
+        {
+          "slug": "examples/methods",
+          "title": "methods",
+          "search": "Examples Index \u00b7 Functions and Operator Overloading \u00b7 Types and Structs Methods ( pe and gasnu ... fi ) Demonstrates natural-language method definitions and calls introduced in v0.5.1 : Define methods on any struct or formal primitive type with fancu .name(args) pe &lt;type&gt; &lt;ret_type&gt; gasnu ... fanmo fancu. Call methods on an instance or value with gasnu .name(args) fi &lt;receiver&gt;. "
+        },
+        {
+          "slug": "examples/microsd",
+          "title": "microsd",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Adafruit MicroSD Card Breakout Board+ [ADA254] This example targets the Adafruit MicroSD Card Breakout Board+ [ADA254] (5V-ready SPI microSD breakout with onboard 74HC4050 level shifter and 3.3V regulator). Pinout ADA254 Pin Function Typical esp32-d1-mini / esp32 (VSPI) Typical esp32-s3 Typical rp2040 Typical uno-r3 5V 5V power input (onboard 3.3V r"
+        },
+        {
+          "slug": "examples/natural",
+          "title": "natural",
+          "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment Natural Fragment natural.jbo demonstrates the extended natural bridi syntax: .i sentence separators se argument place conversion ( do se prami mi matches mi prami do ) Two-word tanru predicates ( nelci pendo ) as distinct opaque binary relations Linked second arguments with be ... be'o Explicit na negation stored independently of positive facts Ru"
+        },
+        {
+          "slug": "examples/overloading",
+          "title": "overloading",
+          "search": "Examples Index \u00b7 Types and Structs \u00b7 Functions and Operator Overloading Fixed-Width Types &amp; Operator Overloading ( pamei ) jbocc includes a formal static type system with fixed bit-sized numeric types ( i8 , i16 , i32 , i64 , u8 , u16 , u32 , u64 , f32 , f64 , plus jetnu , lerfu , noda ) and operator overloading for all binary and unary operators across all types : i32 a = 3. i32 b = 4. pamei "
+        },
+        {
+          "slug": "examples/package",
+          "title": "package",
+          "search": "Examples Index \u00b7 Packages \u00b7 Types and Structs Packages ( girzu and pilno ) Demonstrates package namespaces and imports using official Lojban gismu: girzu &lt;path&gt; ( group / package ) \u2014 sets the package prefix for all following definitions ( stura , fancu ). Always overrides any previous girzu completely (never appends). girzu . \u2014 resets the current package prefix back to global. pilno &lt;full"
+        },
+        {
+          "slug": "examples/print",
+          "title": "print",
+          "search": "Examples Index \u00b7 Basic Syntax and Natural Fragment \u00b7 Targets and CLI Reference Print Source ( print.jbo ) mi cusku lu mi citka ti li&#x27;u Run jbocc --run examples/print/print.jbo # mi citka ti jbocc --run -e examples/print/print.jbo # I eat this. Compile to a native executable or WebAssembly: jbocc -e examples/print/print.jbo -o print-demo &amp;&amp; ./print-demo jbocc --wasm print.wasm -e examp"
+        },
+        {
+          "slug": "examples/scope",
+          "title": "scope",
+          "search": "Examples Index \u00b7 Lexical Scopes Lexical Fact Scopes scope.jbo demonstrates nested lexical scopes opened with tu'e and closed with tu'u . Each block inherits facts from enclosing scopes and drops only facts introduced locally upon exit. Run From the repository root: jbocc --run examples/scope/scope.jbo Native compiler driver stopping points: jbocc -S examples/scope/scope.jbo # scope.S jbocc -c exam"
+        },
+        {
+          "slug": "examples/sdr-ad9363",
+          "title": "sdr-ad9363",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins 7010 AD9363 SDR Development Board sdr-ad9363.jbo targets the XC7Z010CLG400 + AD9363ABCZ SDR board (Zynq-7010 dual ARM Cortex-A9 + FPGA fabric, 512 MB DDR3, 32 MB QSPI). It initializes PS7 UART0, XGPIOPS, and PS7 SPI0 to configure the AD9363 RF transceiver ( 70..6000 MHz). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly em"
+        },
+        {
+          "slug": "examples/struct",
+          "title": "struct",
+          "search": "Examples Index \u00b7 Types and Structs \u00b7 Functions and Operator Overloading Structs ( stura ... [vasru .t1, .t2] ... fanmo stura ) Named struct types using Lojban stura ( struct ) with multi-word dotted names, closed by fanmo stura ( end struct ): No template: stura .pos Single template: stura .point vasru .pos Multiple templates: stura .vec vasru .pos, .named Instantiation: cnino .vec v1. (default 0 "
+        },
+        {
+          "slug": "examples/t-radar",
+          "title": "t-radar",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins LILYGO T-Radar V1.0 (Acconeer A121 PCR) This example targets the LILYGO T-Radar Pulsed Coherent Radar (PCR) Expansion Board (Acconeer A121 60 GHz chip) wired over SPI to an ESP32 development board such as esp32-devkitc-32 . Pinout (from T-Radar V1.0 PCB) T-Radar Pin Function Typical esp32-devkitc-32 / esp32 (VSPI) Typical esp32-s3 3V3 3.3V power inp"
+        },
+        {
+          "slug": "examples/threads",
+          "title": "threads",
+          "search": "Examples Index \u00b7 Language Specification Threads &amp; Raw Mailboxes (Unsafe) Source ( threads.jbo ) # UNSAFE raw threads and bidirectional mailboxes (JB-OCC-THREAD-002) # Payloads are raw void* values; no implicit copy or pointee synchronization. kansa .worker. lanli .worker. ciska .worker 10. ciska .worker 0. ciska .worker 42. lanli .worker. tcidu .worker. tcidu .worker. tcidu .worker. lanli .wor"
+        },
+        {
+          "slug": "examples/types",
+          "title": "types",
+          "search": "Examples Index \u00b7 Types and Structs \u00b7 Collections Arena-Backed Types &amp; Resizing ( v0.6.0 ) Demonstrates the redesigned v0.6.0 type system: Only numbers ( i8..i64 , u8..u64 , f32 , f64 / namcu , plus u8 -backed jetnu ) are primitives. Strings are the predefined struct .lerfu backed by a compile-time arena pointer ( ptr , len , cap ). Sized types ( .lerfu strings and cnino liste arrays) expose bu"
+        },
+        {
+          "slug": "examples/uno-r4-matrix",
+          "title": "uno-r4-matrix",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins Arduino UNO R4 WiFi 12x8 LED Matrix uno-r4-matrix.jbo drives the onboard 12\u00d78 LED matrix on the Arduino UNO R4 WiFi [ABX00087] (Renesas RA4M1 ARM Cortex-M4F, 48 MHz). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly emission works with jbocc alone. make emit make asm make make clean Other onboard UNO R4 WiFi hardware (ESP3"
+        },
+        {
+          "slug": "examples/while",
+          "title": "while",
+          "search": "Examples Index \u00b7 Control Flow While Loops ( cabna ... gasnu ... fanmo cabna ) Uses Lojban keywords for compile-time while loops: - cabna &lt;condition&gt; gasnu \u2014 start loop ( while &lt;condition&gt; do ) - fanmo cabna \u2014 close loop ( end while ) jbocc --run examples/while/while.jbo # 1 # 2 # 3 # 4 # 5 # 15 Supports nesting (up to 16 levels), ganai ... gi ... fanmo ganai inside loop bodies, all mat"
+        },
+        {
+          "slug": "examples/wukong",
+          "title": "wukong",
+          "search": "Examples Index \u00b7 Hardware and Embedded Built-ins ELECFREAKS micro:bit Wukong Expansion Board wukong.jbo drives the onboard servo ( S0..S7 ) and DC motor ( M1..M2 ) controller over I2C ( 0x10 ) on the ELECFREAKS Wukong Expansion Board with BBC micro:bit (nRF52833 ARM Cortex-M4). Build Requires arm-none-eabi-gcc ( JBOCC_ARM_CC ) for ELF linking; assembly emission and --emit work with jbocc alone. ma"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Input-Languages">Input Languages</a> · <a href="#/Targets-and-CLI-Reference">Targets and CLI Reference</a></p>
+</blockquote>
+<h1 id="english-input-language-il-en">English Input Language (<code>-il en</code>)</h1>
+<p>Demonstrates selecting an alternate input token language with <code>-il</code> / <code>--input-language</code> using the formal JSON Schema (<a href="https://github.com/SamSoupSauce/jbocc/blob/main/schema/language.schema.json">schema/language.schema.json</a>) and built-in/external English token table (<a href="https://github.com/SamSoupSauce/jbocc/blob/main/lang/en.json">lang/en.json</a>).</p>
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run -il en english.jbo
+jbocc --run --input-language en english.jbo
+jbocc --run -il ../../lang/en.json english.jbo
+</code></pre>
+<p>Expected output:</p>
+<pre><code class="language-text">Hello, world!
+</code></pre>
+<h2 id="source-englishjbo">Source (<code>english.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .main() returns void does
+print &quot;Hello, world!&quot;.
+return nothing.
+end function</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= ../../build/jbocc
+
+all:
+    $(JBOCC) -il en english.jbo -o english
+
+run:
+    $(JBOCC) --run -il en english.jbo
+
+asm:
+    $(JBOCC) -S -il en english.jbo -o english.S
+
+run-wasm:
+    $(JBOCC) --wasm english.wasm -il en english.jbo
+    node ../run.mjs english.wasm
+
+clean:
+    rm -f english english.S english.o english.wasm
+</code></pre>

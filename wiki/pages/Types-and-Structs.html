@@ -1,0 +1,199 @@
+<h1 id="types-and-structs">Types and Structs</h1>
+<p><code>jbocc</code> enforces a formal static type system with fixed bit-sized numeric types, checked conversions, and named structs with template composition. See <a href="#/examples/overloading">Example-overloading</a> and <a href="#/examples/struct">Example-struct</a>.</p>
+<h2 id="formal-type-system">Formal Type System</h2>
+<p>Defined in <code>include/types.h</code> and <code>src/types.c</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Canonical Type</th>
+<th>Aliases</th>
+<th>Range / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i8</code></td>
+<td>—</td>
+<td>Signed integer, <code>-128..127</code></td>
+</tr>
+<tr>
+<td><code>i16</code></td>
+<td>—</td>
+<td>Signed integer, <code>-32768..32767</code></td>
+</tr>
+<tr>
+<td><code>i32</code></td>
+<td>—</td>
+<td>Signed 32-bit integer</td>
+</tr>
+<tr>
+<td><code>i64</code></td>
+<td><code>int</code></td>
+<td>Signed integer (<code>trunc(in) == in</code>)</td>
+</tr>
+<tr>
+<td><code>u8</code></td>
+<td>—</td>
+<td>Unsigned integer, <code>0..255</code></td>
+</tr>
+<tr>
+<td><code>u16</code></td>
+<td>—</td>
+<td>Unsigned integer, <code>0..65535</code></td>
+</tr>
+<tr>
+<td><code>u32</code></td>
+<td>—</td>
+<td>Unsigned 32-bit integer</td>
+</tr>
+<tr>
+<td><code>u64</code></td>
+<td><code>uint</code></td>
+<td>Non-negative integer</td>
+</tr>
+<tr>
+<td><code>f32</code></td>
+<td><code>float</code></td>
+<td>Single-precision float (cast via <code>(float)in</code>)</td>
+</tr>
+<tr>
+<td><code>f64</code></td>
+<td><code>double</code>, <code>namcu</code>, <code>number</code>, <code>numbers</code></td>
+<td>Double-precision float</td>
+</tr>
+<tr>
+<td><code>jetnu</code></td>
+<td><code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code></td>
+<td>Boolean (<code>&gt; 0</code> is true)</td>
+</tr>
+<tr>
+<td><code>lerfu</code></td>
+<td><code>string</code>, <code>strings</code>, <code>text</code></td>
+<td><em>(v0.6.0)</em> Predefined struct <code>.lerfu</code> backed by a compile-time arena pointer (<code>ptr</code>, <code>len</code>, <code>cap</code>). Bare scalar <code>lerfu</code> is rejected in <code>stura</code> fields.</td>
+</tr>
+<tr>
+<td><code>noda</code></td>
+<td><code>void</code>, <code>none</code></td>
+<td>Void / no return value</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>v0.6.0 Redesign:</strong> Only numbers (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives. Strings are represented by the <strong>predefined struct <code>.lerfu</code></strong> (<code>ptr: u64</code>, <code>len: u64</code>, <code>cap: u64</code>), backed by a compile-time managed memory arena (<code>src/arena.c</code>, base address <code>0x10000</code>). See <a href="#/examples/types">Example-types</a>.</p>
+</blockquote>
+<h2 id="resizing-methods-on-sized-types-v060">Resizing Methods on Sized Types <em>(v0.6.0)</em></h2>
+<p>Every sized type (<code>.lerfu</code> strings and <code>cnino liste</code> arrays) exposes bolted-on arena resizing methods callable via <code>gasnu ... fi &lt;obj&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Kind</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.grow(delta)</code> / <code>.jmina(delta)</code></td>
+<td>Incremental</td>
+<td>Add/subtract <code>delta</code> elements/bytes from <code>len</code> (clamped at <code>0</code>).</td>
+</tr>
+<tr>
+<td><code>.resize(new_len)</code> / <code>.zmadu(new_len)</code></td>
+<td>Bulk length</td>
+<td>Set <code>len</code> directly to <code>new_len</code>, reallocating arena capacity as needed.</td>
+</tr>
+<tr>
+<td><code>.reserve(new_cap)</code></td>
+<td>Bulk capacity</td>
+<td>Pre-allocate arena capacity without changing <code>len</code>.</td>
+</tr>
+<tr>
+<td><code>.len()</code></td>
+<td>Getter</td>
+<td>Returns current <code>len</code> (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.cap()</code></td>
+<td>Getter</td>
+<td>Returns current allocated <code>cap</code> (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.ptr()</code></td>
+<td>Getter</td>
+<td>Returns real arena byte address (<code>u64</code>).</td>
+</tr>
+<tr>
+<td><code>.at(idx)</code></td>
+<td>Getter (<code>.lerfu</code>)</td>
+<td>Returns the <code>u8</code> byte at index <code>idx</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Structs are first-class types in nested struct fields (<code>ckaji .pos klesi du .pos.</code>, <code>ckaji .name klesi du .lerfu.</code>), array element types (<code>cnino liste pts vasru 4 .point.</code>), and all <code>fancu</code> return types.</p>
+<ul>
+<li>Typed variable declarations: <code>u8 b = 200.</code></li>
+<li>Assigning a boolean to a numeric type is a compile error (<code>type mismatch: cannot assign boolean to numeric type</code>).</li>
+<li>Out-of-range values, non-integers for integer types, and non-finite floats are static compile errors.</li>
+<li>Formal types also apply to function return types, typed <code>cnino liste</code> arrays, struct fields, and <code>pamei</code> operator overloads.</li>
+</ul>
+<h2 id="structs-stura">Structs (<code>stura</code>)</h2>
+<p>Named structs use Lojban <strong><code>stura</code></strong> (<em>struct</em>) with the same multi-word dotted naming convention as <code>fancu</code> (no parameter list or function body), closed by <strong><code>fanmo stura</code></strong>.</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .pos
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
+fanmo stura.
+
+stura .named
+    ckaji .label klesi du .lerfu.
+fanmo stura.</code></pre></div>
+
+<h3 id="explicit-field-declarations-deferred-types-rfc-012">Explicit Field Declarations &amp; Deferred Types <em>(RFC-012)</em></h3>
+<p>Legacy <code>&lt;field&gt;: &lt;type&gt;.</code> declarations are <strong>hard-deprecated</strong> (compile error). Every field uses <code>ckaji .&lt;name&gt;</code> (<code>field .&lt;name&gt;</code>) with attributes in any order:</p>
+<ul>
+<li><strong><code>klesi du &lt;type&gt;</code></strong> (<code>type is &lt;type&gt;</code>) — <strong>required</strong>. Accepts concrete types, <code>gunma(T1, T2)</code> (<code>union(T1, T2)</code>), or <code>fanta pe T1 ja T2</code> (<code>optional of T1 or T2</code>).</li>
+<li><strong><code>censa du &lt;value&gt;</code></strong> (<code>default is &lt;value&gt;</code>) — optional. Counts as initialization and permanently resolves deferred types at construction (e.g. <code>0 mei i32</code> / <code>0 as i32</code>).</li>
+<li><strong><code>binxo du &lt;bool&gt;</code></strong> (<code>mutable is &lt;bool&gt;</code>) — defaults to <code>true</code>. If <code>false</code> and no default is given, allows one initialization write then rejects all further writes.</li>
+<li><strong><code>facki du &lt;bool&gt;</code></strong> (<code>observable is &lt;bool&gt;</code>) — defaults to <code>true</code>. If <code>false</code>, blocks both external reads and external writes outside struct methods using <code>sevzi</code>/<code>self</code>.</li>
+<li><strong><code>.assigned.type</code></strong> introspection reports the unresolved union descriptor, <code>noda</code>/<code>nothing</code> for an unresolved optional, or the permanently locked concrete type.</li>
+</ul>
+<h3 id="template-composition-vasru">Template Composition (<code>vasru</code>)</h3>
+<p>Structs may include fields from <strong>zero, one, or multiple</strong> template structs via <code>vasru</code>:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .point vasru .pos
+    ckaji .z klesi du f64.
+fanmo stura.
+
+stura .vec vasru .pos, .named
+    ckaji .z klesi du f64.
+fanmo stura.</code></pre></div>
+
+<h3 id="instantiation-field-access">Instantiation &amp; Field Access</h3>
+<ul>
+<li>Create an instance with <code>cnino .dotted .name &lt;instance&gt;.</code></li>
+<li>Fields default to <code>0</code> (numeric), <code>false</code> (<code>jetnu</code>), or <code>""</code> (<code>lerfu</code>).</li>
+<li>Field assignments (<code>p.x = 1.5.</code>) are statically type- and range-checked.</li>
+<li>Fields accept any formal type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>, <code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>).</li>
+<li>Structs fully support <code>pamei</code> operator overloading (binary and unary, taking and returning structs or primitives) and <code>pe</code> / <code>gasnu ... fi</code> methods with <code>vasru</code> template inheritance (v0.5.1). See <a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a>.</li>
+</ul>
+<h3 id="limits">Limits</h3>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Struct definitions</td>
+<td>Up to 64</td>
+</tr>
+<tr>
+<td>Fields per struct</td>
+<td>Up to 32</td>
+</tr>
+<tr>
+<td>Struct instances</td>
+<td>Up to 128</td>
+</tr>
+</tbody>
+</table>

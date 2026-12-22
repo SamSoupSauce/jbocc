@@ -1,0 +1,43 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="altera-intel-max-ii-epm240-cpld-board">Altera / Intel MAX II EPM240 CPLD Board</h1>
+<p>The <strong>EPM240T100C5</strong> is a <strong>CPLD</strong> (Complex Programmable Logic Device, 240 logic elements, 50 MHz onboard oscillator, 10-pin JTAG header, 5V power input), not a general-purpose microcontroller. It does not execute CPU assembly directly.</p>
+<p>This subfolder provides a synthesizable Verilog starter design (<a href="#source-epm240v">epm240.v</a>) that implements:
+- Combinational Boolean gates (<code>logic_and</code> / <code>logic_or</code>) corresponding to <code>jbocc</code>'s <code>je</code> and <code>ja</code> operators
+- A 50 MHz clock divider driving an LED blink output (~1 Hz)</p>
+<h2 id="synthesis-programming">Synthesis &amp; Programming</h2>
+<ol>
+<li>Open Intel Quartus Prime Lite (or Quartus II 13.0sp1 for legacy MAX II devices).</li>
+<li>Create a project targeting <strong><code>EPM240T100C5</code></strong>.</li>
+<li>Add <a href="#source-epm240v">epm240.v</a> as the top-level entity <code>epm240_top</code>.</li>
+<li>Assign pins to match your board's 50 MHz oscillator, inputs, and LED headers.</li>
+<li>Compile and flash via the onboard 10-pin JTAG header using USB-Blaster.</li>
+</ol>
+<p>See the <a href="#/Examples">examples index</a> and the <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-epm240v">Source (<code>epm240.v</code>)</h2>
+<pre><code class="language-verilog">// Altera / Intel MAX II EPM240T100C5 CPLD starter module (50 MHz oscillator)
+module epm240_top (
+    input  wire clk_50m,
+    input  wire in_a,
+    input  wire in_b,
+    output wire logic_and,
+    output wire logic_or,
+    output reg  led
+);
+    // Combinational logic matching jbocc Boolean predicates (je / ja)
+    assign logic_and = in_a &amp; in_b;
+    assign logic_or  = in_a | in_b;
+
+    // 50 MHz -&gt; ~1 Hz LED blink divider
+    reg [24:0] cnt = 25'd0;
+    always @(posedge clk_50m) begin
+        if (cnt == 25'd24_999_999) begin
+            cnt &lt;= 25'd0;
+            led &lt;= ~led;
+        end else begin
+            cnt &lt;= cnt + 25'd1;
+        end
+    end
+endmodule
+</code></pre>

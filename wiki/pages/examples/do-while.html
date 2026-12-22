@@ -1,0 +1,56 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Control-Flow">Control Flow</a></p>
+</blockquote>
+<h1 id="do-while-loops-gasnu-cabna-cond-fanmo-gasnu">Do-While Loops (<code>gasnu ... cabna &lt;cond&gt; fanmo gasnu</code>)</h1>
+<p>Uses Lojban keywords for compile-time <code>do ... while</code> loops:
+- <code>gasnu</code> — start loop (<strong>do</strong>)
+- <code>cabna &lt;condition&gt;</code> — loop condition (<strong>while</strong> <code>&lt;condition&gt;</code>)
+- <code>fanmo gasnu</code> — close loop (<strong>end do</strong>)</p>
+<p>The body always executes <strong>at least once</strong> before <code>&lt;condition&gt;</code> is evaluated.</p>
+<pre><code class="language-sh">jbocc --run examples/do-while/do-while.jbo
+# 1
+# 2
+# 3
+# 99
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-do-whilejbo">Source (<code>do-while.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Compile-time do-while loop using Lojban gasnu (do), cabna (while), fanmo gasnu (end do).
+i = 1.
+
+gasnu
+    i.
+    i += 1.
+cabna i &lt;= 3.
+fanmo gasnu.
+
+# Always executes body at least once even when condition starts false.
+gasnu
+    99.
+cabna false.
+fanmo gasnu.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: do-while-demo
+
+do-while-demo: do-while.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: do-while.jbo
+    $(JBOCC) --run $&lt;
+
+asm: do-while.S
+
+do-while.S: do-while.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: do-while.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f do-while-demo do-while.S do-while.o
+</code></pre>

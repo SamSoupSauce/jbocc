@@ -1,0 +1,62 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Basic-Syntax-and-Natural-Fragment">Basic Syntax and Natural Fragment</a></p>
+</blockquote>
+<h1 id="basic-assertions-and-queries">Basic Assertions and Queries</h1>
+<p><a href="#source-examplejbo">example.jbo</a> demonstrates the core bridi syntax: asserting binary facts, asking yes/no questions with <code>xu</code>, querying missing arguments with <code>ma</code>, and writing <code>#</code> comments.</p>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --run examples/example/example.jbo
+</code></pre>
+<p>Or compile to a native executable:</p>
+<pre><code class="language-sh">jbocc examples/example/example.jbo -o example-demo
+./example-demo
+</code></pre>
+<p>Inspect the emitted instructions:</p>
+<pre><code class="language-sh">jbocc --emit examples/example/example.jbo
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/example</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<pre><code class="language-text">yes
+ma = mi
+unknown
+ma = ti
+</code></pre>
+<p>Queries only see earlier assertions in the same run. Unmatched queries print <code>unknown</code>, and lookup results follow the fixed argument order (<code>mi</code>, <code>do</code>, <code>ti</code>, <code>ta</code>, <code>tu</code>). See <a href="#/Language-Specification">Basic syntax</a>.</p>
+<h2 id="source-examplejbo">Source (<code>example.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">mi prami do    # I love you
+xu mi prami do # Do I love you?
+ma prami do    # Who loves you?
+xu do prami mi # Do you love me?
+do prami ti
+do prami ma    # Whom do you love?</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: example
+
+example: example.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: example.jbo
+    $(JBOCC) --run $&lt;
+
+asm: example.S
+
+example.S: example.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: example.wasm
+
+example.wasm: example.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: example.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f example example.S example.o example.wasm
+</code></pre>

@@ -1,0 +1,46 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="arduino-uno-r4-wifi-12x8-led-matrix">Arduino UNO R4 WiFi 12x8 LED Matrix</h1>
+<p><a href="#source-unor4matrixjbo">uno-r4-matrix.jbo</a> drives the onboard 12×8 LED matrix on the <strong>Arduino UNO R4 WiFi [ABX00087]</strong> (Renesas RA4M1 ARM Cortex-M4F, 48 MHz).</p>
+<h2 id="build">Build</h2>
+<p>Requires <code>arm-none-eabi-gcc</code> (<code>JBOCC_ARM_CC</code>) for ELF linking; assembly emission works with <code>jbocc</code> alone.</p>
+<pre><code class="language-sh">make emit
+make asm
+make
+make clean
+</code></pre>
+<p>Other onboard UNO R4 WiFi hardware (ESP32-S3 Wi-Fi/BLE bridge, CAN, 12-bit DAC, OPAMP, Qwiic) is documented in the <a href="#/Language-Specification">hardware reference</a>.</p>
+<h2 id="source-uno-r4-matrixjbo">Source (<code>uno-r4-matrix.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Arduino UNO R4 WiFi (Renesas RA4M1) 12x8 LED Matrix demo.
+
+minde .matrix .clear fanmo minde.
+minde .matrix .set be 0, 0, 1 fanmo minde.
+minde .matrix .set be 3, 5, 1 fanmo minde.
+minde .matrix .set be 3, 6, 1 fanmo minde.
+minde .matrix .set be 4, 5, 1 fanmo minde.
+minde .matrix .set be 4, 6, 1 fanmo minde.
+minde .matrix .set be 7, 11, 1 fanmo minde.
+minde .matrix .show fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all asm emit clean
+
+all: uno-r4-matrix.elf
+
+uno-r4-matrix.elf: uno-r4-matrix.jbo
+    $(JBOCC) --target uno-r4-wifi $&lt; -o $@
+
+asm: uno-r4-matrix.S
+
+uno-r4-matrix.S: uno-r4-matrix.jbo
+    $(JBOCC) --target uno-r4-wifi -S $&lt; -o $@
+
+emit: uno-r4-matrix.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f uno-r4-matrix.S uno-r4-matrix.o uno-r4-matrix.elf
+</code></pre>

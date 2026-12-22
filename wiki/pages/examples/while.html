@@ -1,0 +1,53 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Control-Flow">Control Flow</a></p>
+</blockquote>
+<h1 id="while-loops-cabna-gasnu-fanmo-cabna">While Loops (<code>cabna ... gasnu ... fanmo cabna</code>)</h1>
+<p>Uses Lojban keywords for compile-time while loops:
+- <code>cabna &lt;condition&gt; gasnu</code> — start loop (<code>while &lt;condition&gt; do</code>)
+- <code>fanmo cabna</code> — close loop (<code>end while</code>)</p>
+<pre><code class="language-sh">jbocc --run examples/while/while.jbo
+# 1
+# 2
+# 3
+# 4
+# 5
+# 15
+</code></pre>
+<p>Supports nesting (up to 16 levels), <code>ganai ... gi ... fanmo ganai</code> inside loop bodies, all math/Boolean/Lojban conditions (<code>&gt; 0</code> is true, <code>&lt;= 0</code> is false), and works across every target backend. See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-whilejbo">Source (<code>while.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Compile-time while loop using Lojban cabna (while), gasnu (do), fanmo cabna (end while).
+i = 1.
+sum = 0.
+
+cabna i &lt;= 5 gasnu
+    sum += i.
+    i.
+    i += 1.
+fanmo cabna.
+
+sum.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: while-demo
+
+while-demo: while.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: while.jbo
+    $(JBOCC) --run $&lt;
+
+asm: while.S
+
+while.S: while.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: while.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f while-demo while.S while.o
+</code></pre>

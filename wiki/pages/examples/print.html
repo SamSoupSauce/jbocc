@@ -1,0 +1,88 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Basic-Syntax-and-Natural-Fragment">Basic Syntax and Natural Fragment</a> · <a href="#/Targets-and-CLI-Reference">Targets and CLI Reference</a></p>
+</blockquote>
+<h1 id="print">Print</h1>
+<h2 id="source-printjbo">Source (<code>print.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">mi cusku lu mi citka ti li&#x27;u</code></pre></div>
+
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run examples/print/print.jbo
+# mi citka ti
+
+jbocc --run -e examples/print/print.jbo
+# I eat this.
+</code></pre>
+<p>Compile to a native executable or WebAssembly:</p>
+<pre><code class="language-sh">jbocc -e examples/print/print.jbo -o print-demo &amp;&amp; ./print-demo
+jbocc --wasm print.wasm -e examples/print/print.jbo &amp;&amp; node examples/run.mjs print.wasm
+</code></pre>
+<h2 id="esp32-c3-c6-s3">ESP32-C3 / C6 / S3</h2>
+<pre><code class="language-sh">jbocc --target esp32-c3 examples/print/print.jbo -o print.bin
+jbocc --target esp32-c6 examples/print/print.jbo -o print-c6.bin
+jbocc --target esp32-s3 examples/print/print.jbo -o print-s3.bin
+</code></pre>
+<p>Flash at offset <code>0x0</code> (replaces the bootloader — back up first) and open UART0 at <code>115200</code> baud, 8N1.</p>
+<details>
+<summary>Makefile</summary>
+
+
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+TARGET ?= esp32-c3
+CHIP := $(subst -,,$(TARGET))
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all run run-english asm wasm run-wasm esp32-c3 esp32-c6 esp32-s3 flash clean
+
+all: print
+
+print: print.jbo
+    $(JBOCC) $&lt; -o $@
+
+print-english: print.jbo
+    $(JBOCC) -e $&lt; -o $@
+
+run: print.jbo
+    $(JBOCC) --run $&lt;
+
+run-english: print.jbo
+    $(JBOCC) --run -e $&lt;
+
+asm: print.S
+
+print.S: print.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: print.wasm
+
+print.wasm: print.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: print.wasm
+    $(NODE) ../run.mjs $&lt;
+
+esp32-c3: print.bin
+
+print.bin: print.jbo
+    $(JBOCC) --target esp32-c3 $&lt; -o $@
+
+esp32-c6: print-c6.bin
+
+print-c6.bin: print.jbo
+    $(JBOCC) --target esp32-c6 $&lt; -o $@
+
+esp32-s3: print-s3.bin
+
+print-s3.bin: print.jbo
+    $(JBOCC) --target esp32-s3 $&lt; -o $@
+
+flash: $(if $(filter esp32-s3,$(TARGET)),print-s3.bin,$(if $(filter esp32-c6,$(TARGET)),print-c6.bin,print.bin))
+    $(ESPTOOL) --chip $(CHIP) --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f print print-english print.S print.o print.wasm print.elf print.bin print-c6.bin print-s3.bin
+</code></pre>
+
+
+</details>

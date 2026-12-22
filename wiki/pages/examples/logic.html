@@ -1,0 +1,59 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Boolean-Logic-and-Testing">Boolean Logic and Testing</a></p>
+</blockquote>
+<h1 id="prefix-boolean-logic">Prefix Boolean Logic</h1>
+<p><a href="#source-logicjbo">logic.jbo</a> demonstrates Boolean <code>test</code> expressions combining fact membership with prefix operators: <code>na</code> (NOT), <code>je</code> (AND), and <code>ja</code> (inclusive OR).</p>
+<blockquote>
+<p>Note: <code>logic.jbo</code> uses jbocc's <strong>custom prefix language</strong>, not standard Lojban grammar.</p>
+</blockquote>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --run examples/logic/logic.jbo
+</code></pre>
+<p>Or compile to a native executable:</p>
+<pre><code class="language-sh">jbocc examples/logic/logic.jbo -o logic-demo
+./logic-demo
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/logic</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<pre><code class="language-text">true
+true
+false
+</code></pre>
+<p>In <code>test</code> expressions, an absent fact evaluates to <code>false</code> (unlike <code>xu</code> queries, which report <code>unknown</code>). Expressions are folded at compile time during assembly and WebAssembly generation; <code>--emit</code> does not accept <code>test</code> statements. See <a href="#/Language-Specification">Boolean expressions</a>.</p>
+<h2 id="source-logicjbo">Source (<code>logic.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">mi prami do
+test je (mi prami do) (na (do prami mi))
+test ja false (mi prami do)
+test na true</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: logic
+
+logic: logic.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: logic.jbo
+    $(JBOCC) --run $&lt;
+
+asm: logic.S
+
+logic.S: logic.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: logic.wasm
+
+logic.wasm: logic.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: logic.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f logic logic.S logic.o logic.wasm
+</code></pre>

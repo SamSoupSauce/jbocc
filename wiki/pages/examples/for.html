@@ -1,0 +1,52 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Control-Flow">Control Flow</a></p>
+</blockquote>
+<h1 id="for-loops-ro-gasnu-fanmo-ro">For Loops (<code>ro ... gasnu ... fanmo ro</code>)</h1>
+<p>Uses Lojban keywords for compile-time <code>for</code> loops:
+- <code>ro &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; gasnu</code> — start loop (<code>for &lt;init&gt;; &lt;condition&gt;; &lt;step&gt; do</code>)
+- <code>fanmo ro</code> — close loop (<code>end for</code>)</p>
+<p><code>&lt;init&gt;</code> can be an assignment (e.g. <code>i = 1</code>) or a bare iterator name (defaults to <code>0</code> if undefined, or reuses an existing binding).</p>
+<pre><code class="language-sh">jbocc --run examples/for/for.jbo
+# 1
+# 2
+# 3
+# 4
+# 5
+# 15
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-forjbo">Source (<code>for.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Compile-time for loop using Lojban ro (for), gasnu (do), fanmo ro (end for).
+sum = 0.
+
+ro i = 1; i &lt;= 5; i += 1 gasnu
+    sum += i.
+    i.
+fanmo ro.
+
+sum.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: for-demo
+
+for-demo: for.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: for.jbo
+    $(JBOCC) --run $&lt;
+
+asm: for.S
+
+for.S: for.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: for.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f for-demo for.S for.o
+</code></pre>

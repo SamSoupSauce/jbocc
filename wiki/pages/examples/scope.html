@@ -1,0 +1,77 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Lexical-Scopes">Lexical Scopes</a></p>
+</blockquote>
+<h1 id="lexical-fact-scopes">Lexical Fact Scopes</h1>
+<p><a href="#source-scopejbo">scope.jbo</a> demonstrates nested lexical scopes opened with <code>tu'e</code> and closed with <code>tu'u</code>. Each block inherits facts from enclosing scopes and drops only facts introduced locally upon exit.</p>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --run examples/scope/scope.jbo
+</code></pre>
+<p>Native compiler driver stopping points:</p>
+<pre><code class="language-sh">jbocc -S examples/scope/scope.jbo        # scope.S
+jbocc -c examples/scope/scope.jbo        # scope.o
+jbocc scope.o -o scope                   # link the saved object
+./scope
+jbocc examples/scope/scope.jbo -o demo   # compile and link in one command
+jbocc -S -o - examples/scope/scope.jbo   # inspect assembly on stdout
+</code></pre>
+<p>Cross-compilation examples:</p>
+<pre><code class="language-sh">jbocc -S --target macos-arm64 examples/scope/scope.jbo -o apple.S
+jbocc -c --target windows-x64 examples/scope/scope.jbo -o win.o
+jbocc --target linux-riscv examples/scope/scope.jbo -o scope-rv
+qemu-riscv64 ./scope-rv
+</code></pre>
+<p>WebAssembly:</p>
+<pre><code class="language-sh">jbocc --wasm scope.wasm examples/scope/scope.jbo
+node examples/run.mjs scope.wasm
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/scope</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<p>The program prints visible objects from the innermost scope outwards:</p>
+<pre><code class="language-text">ma = ti, ta, tu
+ma = ti, ta
+ma = ti
+</code></pre>
+<p>Up to 64 scopes can nest. See <a href="#/Language-Specification">Lexical fact scopes</a>.</p>
+<h2 id="source-scopejbo">Source (<code>scope.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">mi citka ti
+tu&#x27;e
+    mi citka ta
+    tu&#x27;e
+        mi citka tu
+        mi citka ma
+    tu&#x27;u
+    mi citka ma
+tu&#x27;u
+mi citka ma</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: scope
+
+scope: scope.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: scope.jbo
+    $(JBOCC) --run $&lt;
+
+asm: scope.S
+
+scope.S: scope.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: scope.wasm
+
+scope.wasm: scope.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: scope.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f scope scope.S scope.o scope.wasm
+</code></pre>

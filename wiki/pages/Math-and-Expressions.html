@@ -1,0 +1,123 @@
+<h1 id="math-and-expressions">Math and Expressions</h1>
+<p><code>jbocc</code> supports compile-time numeric, bitwise, comparison, and Boolean expressions. All inputs are known at compile time and folded into precomputed output with no runtime math interpreter. See <a href="#/examples/math">Example-math</a>.</p>
+<h2 id="usage">Usage</h2>
+<p>Write one expression per sentence:</p>
+<ul>
+<li>Top-level assignments (<code>x = 10.</code>) store a value silently.</li>
+<li>Other expressions (including calls and <code>++</code>/<code>--</code> updates) print their result <strong>only when the global <code>EVAL</code> flag is true</strong> (<code>--run</code>). When compiling (<code>-S</code>, <code>-c</code>, <code>--wasm</code>, or linking), <code>EVAL</code> is false and output requires an explicit <code>cusku</code> / <code>print</code> statement.</li>
+<li>The optional prefix <code>math</code> explicitly selects the expression parser.</li>
+<li>Use parentheses <code>(...)</code> to group operands.</li>
+</ul>
+<pre><code class="language-text">x = 6.
+y = 7.
+x * y.
+# 42
+</code></pre>
+<h2 id="operator-precedence">Operator Precedence</h2>
+<p>Listed from highest to lowest precedence:</p>
+<table>
+<thead>
+<tr>
+<th>Operators</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.name(...)</code>, <code>x++</code>, <code>x--</code></td>
+<td>Function call, postfix increment/decrement (yields old value)</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>Power (right-associative)</td>
+</tr>
+<tr>
+<td><code>+x</code>, <code>-x</code>, <code>!</code>, <code>not</code>, <code>~</code>, <code>++x</code>, <code>--x</code></td>
+<td>Unary sign, logical NOT, bitwise complement, prefix update (yields new value)</td>
+</tr>
+<tr>
+<td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td>
+<td>Multiply, divide, floor divide, modulo with divisor sign</td>
+</tr>
+<tr>
+<td><code>+</code>, <code>-</code></td>
+<td>Add, subtract</td>
+</tr>
+<tr>
+<td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td>
+<td>Left shift, arithmetic right shift</td>
+</tr>
+<tr>
+<td><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td>
+<td>Comparisons</td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td>Bitwise AND</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td>Bitwise XOR</td>
+</tr>
+<tr>
+<td><code>\|</code></td>
+<td>Bitwise OR</td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code>, <code>and</code>, <code>!&amp;</code>, <code>nand</code></td>
+<td>Logical AND, NAND</td>
+</tr>
+<tr>
+<td><code>^^</code>, <code>xor</code>, <code>!^</code>, <code>xnor</code></td>
+<td>Logical XOR, XNOR</td>
+</tr>
+<tr>
+<td><code>\|\|</code>, <code>or</code>, <code>!\|</code>, <code>nor</code></td>
+<td>Logical OR, NOR</td>
+</tr>
+<tr>
+<td><code>=&gt;</code>, <code>implies</code></td>
+<td>Implication (right-associative)</td>
+</tr>
+<tr>
+<td><code>&lt;=&gt;</code>, <code>iff</code></td>
+<td>Equivalence</td>
+</tr>
+<tr>
+<td><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code>, <code>%=</code>, <code>**=</code></td>
+<td>Assignment and arithmetic compound updates (right-associative)</td>
+</tr>
+<tr>
+<td><code>&amp;=</code>, <code>^=</code>, <code>\|=</code>, <code>&lt;&lt;=</code>, <code>&gt;&gt;=</code>, <code>&amp;&amp;=</code>, <code>^^=</code>, <code>\|\|=</code></td>
+<td>Bitwise and logical compound updates (same precedence as assignment)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="examples-edge-cases">Examples &amp; Edge Cases</h2>
+<ul>
+<li><code>-2 ** 2</code> evaluates to <code>-4</code>.</li>
+<li><code>2 ** -3</code> evaluates to <code>0.125</code>.</li>
+<li><code>-7 // 3</code> evaluates to <code>-3</code>.</li>
+<li><code>-7 % 3</code> evaluates to <code>2</code>.</li>
+<li>Only <code>=</code> can introduce a new variable; compound assignments require an existing binding.</li>
+</ul>
+<h2 id="truth-value-semantics">Truth-Value Semantics</h2>
+<p>Boolean results print as <code>true</code> or <code>false</code>. Numeric values are coerced in Boolean contexts as:</p>
+<ul>
+<li><code>&gt; 0</code> → <code>true</code></li>
+<li><code>&lt;= 0</code> → <code>false</code></li>
+</ul>
+<p>Accepted truth-value literal words:</p>
+<ul>
+<li><strong>True</strong>: <code>true</code>, <code>yes</code>, <code>positive</code>, <code>go'i</code>, <code>ja'a</code>, <code>je'a</code>, <code>jetnu</code></li>
+<li><strong>False</strong>: <code>false</code>, <code>no</code>, <code>negative</code>, <code>jitfa</code>, <code>na'e</code>, <code>to'e</code>, <code>no'e</code></li>
+</ul>
+<p><strong>Short-circuiting</strong>: <code>&amp;&amp;</code>/<code>and</code>, <code>||</code>/<code>or</code>, <code>!&amp;</code>/<code>nand</code>, <code>!|</code>/<code>nor</code>, and <code>=&gt;</code>/<code>implies</code> skip evaluating the right operand when the left determines the result. Skipped expressions are still parsed for syntax errors.</p>
+<h2 id="number-representation-error-rules">Number Representation &amp; Error Rules</h2>
+<ul>
+<li>Numbers use C double precision (<code>f64</code>) by default. See <a href="#/Types-and-Structs">Types and Structs</a> for fixed-width typed variables.</li>
+<li>Equality (<code>==</code>, <code>!=</code>) compares numeric values directly.</li>
+<li>Bitwise operations convert operands to signed 32-bit integers; shift counts must be in <code>0..31</code>.</li>
+<li>Division by zero, non-finite results (<code>NaN</code>, <code>Inf</code>), invalid powers, and out-of-range shifts are compile-time errors.</li>
+<li>Nesting limit: <strong>64</strong> expression levels (including function calls).</li>
+</ul>

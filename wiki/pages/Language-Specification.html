@@ -1,0 +1,264 @@
+<h1 id="language-specification-overview">Language Specification Overview</h1>
+<p><code>jbocc</code> compiles a small subset of <a href="https://www.lojban.org/">Lojban</a> extended with compile-time computation, static typing, structs, collections, and bare-metal hardware operations. All facts, queries, math expressions, control flow, functions, collections, and structs are validated and folded <strong>at compile time</strong>.</p>
+<h2 id="compilation-model">Compilation Model</h2>
+<ol>
+<li><strong>Read &amp; normalize</strong> the entire source file (or <code>--eval</code> string / stdin) before execution or code generation.</li>
+<li><strong>Parse &amp; compile sentences</strong> into an instruction stream (<code>ASSERT</code>, <code>ASK</code>, <code>FIND</code>, <code>TEST</code>, <code>PRINT</code>, <code>ENTER</code>, <code>LEAVE</code>, and device opcodes).</li>
+<li><strong>Evaluate / emit</strong>:
+   - <code>--run</code>: sets the global <code>EVAL</code> flag to <code>1</code>, evaluates the program, and prints both explicit <code>cusku</code>/<code>print</code> output and bare expression results.
+   - <code>--emit</code>: prints the lowered instruction listing (device ops, scopes, assertions, prints). <code>test</code> expressions are rejected in <code>--emit</code> mode.
+   - <code>--wasm FILE</code>: compiles with <code>EVAL = 0</code> to a portable WebAssembly module exporting <code>memory</code> and <code>run()</code> and importing <code>env.write(ptr, len)</code>.
+   - <code>-S</code> / <code>-c</code> / default: compiles with <code>EVAL = 0</code> to native assembly, optionally invoking the target assembler/linker directly (no intermediate C). Bare expressions do not emit output without an explicit <code>cusku</code> / <code>print</code> statement.</li>
+</ol>
+<p>Hardware operations (GPIO, delay, <code>rapli</code>, camera, display, LED matrix, RF, LoRa, servo/motor) are folded for their arguments once, then emitted to execute at runtime on the selected microcontroller target. Direct execution (<code>--run</code>), desktop binaries, and WebAssembly reject hardware operations.</p>
+<h2 id="sentence-separation-lexical-rules">Sentence Separation &amp; Lexical Rules</h2>
+<ul>
+<li><strong>Case insensitivity</strong>: Language keywords, predicates, terms, and dotted identifiers are case-insensitive.</li>
+<li><strong>Comments</strong>: <code>#</code> starts a comment that runs to the physical end of the line.</li>
+<li><strong>Blank lines</strong>: Ignored.</li>
+<li><strong>Whitespace</strong>: Any uninterrupted run of whitespace (space, tab, newline, or any combination of those) separates keywords and tokens, as long as there is at least one.</li>
+<li><strong>Period-delimited mode</strong>: When a source contains full-stop separators (<code>.</code>), newlines act as whitespace everywhere except inside a token or after <code>#</code>. The final period is optional.</li>
+<li>Decimal points (e.g., <code>3.14</code>), leading dots in names (e.g., <code>.square</code>), and the Lojban separator <code>.i</code> are preserved.</li>
+<li>Separate a number from a following numeric statement with a space after the period: <code>1. 2.</code>.</li>
+<li>Use a separate full stop before a dotted call: <code>x = 2. .square(x).</code>.</li>
+<li><strong>Newline-delimited compatibility mode</strong>: Sources without full-stop separators use the original newline-separated syntax. Natural sentences can still use whitespace-delimited <code>.i</code>.</li>
+</ul>
+<h2 id="key-terminology">Key Terminology</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in jbocc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>bridi</strong></td>
+<td>A predication (statement asserting or querying a relation).</td>
+</tr>
+<tr>
+<td><strong>sumti</strong></td>
+<td>Argument terms of a bridi (<code>mi</code>, <code>do</code>, <code>ti</code>, <code>ta</code>, <code>tu</code>, or <code>ma</code>).</td>
+</tr>
+<tr>
+<td><strong>selbri</strong></td>
+<td>Predicate expression (a single brivla or a two-word tanru, optionally modified by <code>je'a</code>/<code>se</code>).</td>
+</tr>
+<tr>
+<td><strong>brivla</strong></td>
+<td>Predicate word — classified as <code>gismu</code> (root), <code>lujvo</code> (compound), or <code>fu'ivla</code> (borrowing) in <code>include/brivla.h</code>.</td>
+</tr>
+<tr>
+<td><strong>gismu</strong></td>
+<td>Five-letter Lojban root word. <code>include/gismu.h</code> catalogs all 1,342 official headwords (from the 1994-09-26 list, excluding 94 shorter entries) for diagnostics.</td>
+</tr>
+<tr>
+<td><strong>cmavo</strong></td>
+<td>Grammatical structure words (<code>SE</code>, <code>NAhE</code>, <code>NA</code> in <code>include/cmavo.h</code>).</td>
+</tr>
+<tr>
+<td><strong>tanru</strong></td>
+<td>Two-predicate combination forming a distinct opaque binary relation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compiler-limits">Compiler Limits</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sentence length (after normalization)</td>
+<td>1,024 bytes</td>
+</tr>
+<tr>
+<td>Instruction storage</td>
+<td>Up to 1,048,576 instructions</td>
+</tr>
+<tr>
+<td>Quoted print text</td>
+<td>1–11 words, up to 127 characters</td>
+</tr>
+<tr>
+<td>Boolean <code>test</code> expression depth</td>
+<td>64 levels (including parentheses)</td>
+</tr>
+<tr>
+<td>Boolean <code>test</code> expression nodes</td>
+<td>65,536 across the file</td>
+</tr>
+<tr>
+<td>Lexical <code>tu'e</code>/<code>tu'u</code> scope nesting</td>
+<td>64 levels</td>
+</tr>
+<tr>
+<td><code>ganai</code> (<code>if</code>) nesting</td>
+<td>64 levels</td>
+</tr>
+<tr>
+<td>Loop nesting (<code>cabna</code>, <code>ro</code>, <code>gasnu</code>)</td>
+<td>16 levels</td>
+</tr>
+<tr>
+<td>Loop body size</td>
+<td>256 statements</td>
+</tr>
+<tr>
+<td>Total loop iterations per compilation</td>
+<td>100,000</td>
+</tr>
+<tr>
+<td>Parameters per <code>fancu</code> function</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Visible functions</td>
+<td>256</td>
+</tr>
+<tr>
+<td>Function body expressions</td>
+<td>4,096</td>
+</tr>
+<tr>
+<td>Expression depth (including calls)</td>
+<td>64 levels</td>
+</tr>
+<tr>
+<td>Evaluated function calls per compilation</td>
+<td>65,536</td>
+</tr>
+<tr>
+<td>Homogeneous arrays (<code>cnino liste</code>)</td>
+<td>128 arrays, max 4,096 elements each</td>
+</tr>
+<tr>
+<td>Dynamic lists (<code>cnino porsi</code>)</td>
+<td>Auto-grows up to 4,096 slots</td>
+</tr>
+<tr>
+<td>Maps (<code>cnino mapti</code>)</td>
+<td>Up to 4,096 entries</td>
+</tr>
+<tr>
+<td>Struct definitions (<code>stura</code>)</td>
+<td>64 definitions, 32 fields per struct</td>
+</tr>
+<tr>
+<td>Struct instances (<code>cnino</code>)</td>
+<td>128 instances</td>
+</tr>
+<tr>
+<td>Display draw operations buffer</td>
+<td>256 operations</td>
+</tr>
+<tr>
+<td>ESP32 UART text output</td>
+<td>64 KiB</td>
+</tr>
+<tr>
+<td>Delay argument <code>.delay(ms)</code></td>
+<td><code>0</code> to <code>60,000</code> ms</td>
+</tr>
+<tr>
+<td>Camera XCLK <code>.cam .init(xclk_mhz)</code></td>
+<td><code>1</code> to <code>20</code> MHz</td>
+</tr>
+</tbody>
+</table>
+<h2 id="specification-sections">Specification Sections</h2>
+<ul>
+<li><a href="#/Basic-Syntax-and-Natural-Fragment">Basic Syntax and Natural Fragment</a></li>
+<li><a href="#/Boolean-Logic-and-Testing">Boolean Logic and Testing</a></li>
+<li><a href="#/Lexical-Scopes">Lexical Scopes</a></li>
+<li><a href="#/Math-and-Expressions">Math and Expressions</a></li>
+<li><a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a></li>
+<li><a href="#/Control-Flow">Control Flow</a></li>
+<li><a href="#/Types-and-Structs">Types and Structs</a></li>
+<li><a href="#/Packages">Packages</a></li>
+<li><a href="#/Collections">Collections</a></li>
+<li><a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></li>
+<li><a href="#/Input-Languages">Input Languages</a></li>
+<li><a href="#/Targets-and-CLI-Reference">Targets and CLI Reference</a></li>
+</ul>
+<h2 id="verbal-syntax-input-language-il">Verbal Syntax &amp; Input Language (IL)</h2>
+<p>All core syntax supports both canonical Lojban tokens and English (<code>-il en</code> / <code>--input-language en</code>). Symbol forms (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>**</code>, <code>(...)</code>, <code>[...]</code>) remain accepted alongside verbal forms:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Lojban</th>
+<th>English (<code>-il en</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arithmetic</td>
+<td><code>sumji</code>, <code>vimcu</code>, <code>pilji</code>, <code>dilcu</code>, <code>tenfa</code></td>
+<td><code>plus</code>, <code>minus</code>, <code>times</code>, <code>divided by</code>, <code>exponent</code></td>
+</tr>
+<tr>
+<td>Parameters</td>
+<td><code>sepi .a du namcu e .b du namcu</code></td>
+<td><code>expects .a is number and .b is number</code></td>
+</tr>
+<tr>
+<td>Function call</td>
+<td><code>minde .fn be .a, .b fanmo minde</code></td>
+<td><code>call .fn with .a, .b end call</code></td>
+</tr>
+<tr>
+<td>Method call</td>
+<td><code>gasnu .m be .a fi obj</code></td>
+<td><code>does .m with .a on obj</code></td>
+</tr>
+<tr>
+<td>Array indexing</td>
+<td><code>cmima 2 pe .items</code></td>
+<td><code>element 2 of .items</code></td>
+</tr>
+<tr>
+<td>Address rebind / C <code>char*</code></td>
+<td><code>judri .a du judri .b</code> / <code>judri .s du .c_fn()</code></td>
+<td><code>address of .a is address of .b</code> / <code>address of .s is .c_fn()</code></td>
+</tr>
+<tr>
+<td>Numbers</td>
+<td><code>no</code>..<code>so</code>, <code>pi</code>, <code>ni'u</code> (e.g. <code>pano</code>, <code>papixa</code>)</td>
+<td><code>zero</code>..<code>nineteen</code>, <code>twenty</code>..<code>ninety</code>, <code>point</code>, <code>minus</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="strings">Strings</h2>
+<ul>
+<li>String literals in <code>cusku</code>/<code>print</code>, structs (<code>.lerfu</code>), and arrays require double quotation marks (<code>"..."</code>).</li>
+<li>Quotation marks cannot be escaped inside strings (<code>\"</code> is rejected).</li>
+<li>Legacy <code>mi cusku lu ... li'u</code> remains accepted for backwards compatibility.</li>
+</ul>
+<h2 id="global-memory-pool-real-c-pointers-recursive-gc">Global Memory Pool, Real C Pointers &amp; Recursive GC</h2>
+<ul>
+<li>Every allocation is backed by a real C heap pointer (<code>MemEntry</code> in <code>include/mempool.h</code>) registered in the per-type <code>TypeMemTable</code> inside <code>GlobalMemPool</code>.</li>
+<li>Allocations are exact-fit and greedily shrink on <code>realloc</code>/<code>resize</code>, with no power-of-two doubling.</li>
+<li>Tracking is unlimited by default (<code>max_bytes = 0</code>). Pass <code>-M &lt;bytes&gt;</code> / <code>--max-memory &lt;bytes&gt;</code> at runtime to enforce a hard byte cap (running greedy GC before failing).</li>
+<li>Built-in methods: <code>gasnu .malloc be n fi .Type</code>, <code>gasnu .free fi inst</code>, <code>gasnu .gc</code>/<code>.clean fi .Type</code>, <code>gasnu .pool_live fi .Type</code>, <code>gasnu .addr fi inst</code>, <code>gasnu .refcount fi inst</code>.</li>
+<li>Hidden <code>from_c</code> flag (set automatically for C-originated pointers such as <code>judri .s du .c_fn()</code>) and optional universal constructor argument <code>.garbage .collectible &lt;bool&gt;</code> (default <code>true</code>) exempt instances from automatic GC.</li>
+</ul>
+<h2 id="native-event-handling-jb-occ-event-001">Native Event Handling (<code>JB-OCC-EVENT-001</code>)</h2>
+<ul>
+<li>Tokens: <code>fasnu</code> (<code>event</code>), <code>ca</code> (<code>when</code>), <code>mrilu</code> (<code>emit</code>), <code>cpacu</code> (<code>receives</code>), <code>denpa</code> (<code>deferred</code>).</li>
+<li>Synchronous dispatch in registration order by default (snapshot-safe, max nested <code>emit</code> depth <code>16</code>).</li>
+<li>Deferred FIFO queue (<code>denpa</code> / <code>deferred</code>): bounded (<code>64</code> host / <code>16</code> MCU), drop-newest error on overflow, retains <code>mempool</code> refcounts until drained via <code>mrilu .drain</code> / program end.</li>
+<li>Local <code>ca</code>/<code>when</code> handlers expire automatically on <code>tu'e.</code>/<code>tu'u.</code> scope exit.</li>
+<li>See <a href="#/examples/events">Example-events</a>.</li>
+</ul>
+<h2 id="unsafe-raw-threads-bidirectional-mailboxes-jb-occ-thread-002">Unsafe Raw Threads &amp; Bidirectional Mailboxes (<code>JB-OCC-THREAD-002</code>)</h2>
+<ul>
+<li>Tokens: <code>kansa</code> (<code>thread</code>), <code>lanli</code> (<code>poll</code>), <code>tcidu</code> (<code>read</code>), <code>ciska</code> (<code>write</code>), <code>penmi</code> (<code>join</code>), <code>ganlo</code> (<code>close</code>).</li>
+<li><strong>Unsafe</strong>: payloads are raw <code>void*</code> values with no implicit copy, ownership transfer, or pointee synchronization.</li>
+<li>Two directional single-slot alternating-bit mailboxes (4 explicit bits total) backed by exact-fit elastic FIFO queues; mailbox slots and consumed queue slots are explicitly zeroed before acknowledgment.</li>
+<li><code>NULL</code> (<code>0</code>) payloads are allowed; <code>poll</code> returns <code>bool</code>, <code>read</code> returns raw <code>void*</code> (<code>u64</code>).</li>
+<li>See <a href="#/examples/threads">Example-threads</a>.</li>
+</ul>

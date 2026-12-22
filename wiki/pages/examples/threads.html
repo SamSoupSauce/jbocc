@@ -1,0 +1,31 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Language-Specification">Language Specification</a></p>
+</blockquote>
+<h1 id="threads-raw-mailboxes-unsafe">Threads &amp; Raw Mailboxes (Unsafe)</h1>
+<h2 id="source-threadsjbo">Source (<code>threads.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># UNSAFE raw threads and bidirectional mailboxes (JB-OCC-THREAD-002)
+# Payloads are raw void* values; no implicit copy or pointee synchronization.
+kansa .worker.
+lanli .worker.
+ciska .worker 10.
+ciska .worker 0.
+ciska .worker 42.
+lanli .worker.
+tcidu .worker.
+tcidu .worker.
+tcidu .worker.
+lanli .worker.
+penmi .worker.
+ganlo .worker.</code></pre></div>
+
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run examples/threads/threads.jbo
+</code></pre>
+<p>Expected output:</p>
+<pre><code class="language-text">false
+true
+10
+0
+42
+false
+</code></pre>

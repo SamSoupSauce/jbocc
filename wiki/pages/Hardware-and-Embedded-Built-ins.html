@@ -1,0 +1,221 @@
+<h1 id="hardware-and-embedded-built-ins">Hardware and Embedded Built-ins</h1>
+<p><code>jbocc</code> provides compile-time-folded hardware built-ins that emit bare-metal runtime operations for microcontroller targets. Use <code>--emit</code> to inspect the lowered operation listing without a target device. Direct execution (<code>--run</code>), desktop binaries, and WebAssembly reject these operations.</p>
+<p>See <a href="#/examples/blink">Example-blink</a>, <a href="#/examples/display">Example-display</a>, <a href="#/examples/cam">Example-cam</a>, <a href="#/examples/cam-ov3660">Example-cam-ov3660</a>, <a href="#/examples/uno-r4-matrix">Example-uno-r4-matrix</a>, <a href="#/examples/sdr-ad9363">Example-sdr-ad9363</a>, <a href="#/examples/heltec-lora-v4">Example-heltec-lora-v4</a>, and <a href="#/examples/wukong">Example-wukong</a>.</p>
+<h2 id="gpio-delay-infinite-loop">GPIO, Delay &amp; Infinite Loop</h2>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.gpio .output(pin).</code></td>
+<td>Configure push-pull output, initially low.</td>
+</tr>
+<tr>
+<td><code>.gpio .high(pin).</code></td>
+<td>Drive configured pin high.</td>
+</tr>
+<tr>
+<td><code>.gpio .low(pin).</code></td>
+<td>Clear configured pin low.</td>
+</tr>
+<tr>
+<td><code>.delay(ms).</code></td>
+<td>Busy-wait integer milliseconds (<code>0</code> to <code>60,000</code>). Not a precise scheduling guarantee.</td>
+</tr>
+<tr>
+<td><code>rapli. ... fanmo rapli.</code></td>
+<td>Repeat the enclosed operations forever (top level only; no nesting; no code after <code>fanmo rapli</code>).</td>
+</tr>
+<tr>
+<td><code>.antenna .mode(pin, ext).</code></td>
+<td>Drive RF antenna switch GPIO (<code>0</code> = internal, <code>1</code> = external).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="displays-display">Displays (<code>.display.*</code>)</h2>
+<p>Available on ESP32-C6 / C5 / C3 / P4 and display-equipped S3 variants (<code>heltec-lora-v4</code>, <code>thinknode-m2</code>, <code>waveshare-s3-epaper</code>, <code>klayers-s3-349</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.display .spi(sclk, mosi, cs, dc, rst).</code></td>
+<td>Configure SPI display pins.</td>
+</tr>
+<tr>
+<td><code>.display .i2c(sda, scl).</code></td>
+<td>Configure I2C OLED pins.</td>
+</tr>
+<tr>
+<td><code>.display .init(type).</code></td>
+<td>Initialize display: <code>0</code> = SSD1306 128×64, <code>1</code> = ST7789 240×240, <code>2</code> = ILI9341 240×320, <code>3</code> = SPI e-paper (E6 / XTEINK), <code>4</code> = 172×640 IPS (<code>klayers-s3-349</code>).</td>
+</tr>
+<tr>
+<td><code>.display .clear(color).</code></td>
+<td>Clear display to 1-bit or RGB565 color.</td>
+</tr>
+<tr>
+<td><code>.display .pixel(x, y, color).</code></td>
+<td>Set a single pixel.</td>
+</tr>
+<tr>
+<td><code>.display .rect(x, y, w, h, color).</code></td>
+<td>Fill a rectangle.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="camera-cam-esp32-s3">Camera (<code>.cam.*</code>, ESP32-S3*)</h2>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.cam .sensor(model).</code></td>
+<td>Select sensor: <code>2640</code> (OV2640 default, 8-bit regs) or <code>3660</code> (OV3660, 16-bit regs).</td>
+</tr>
+<tr>
+<td><code>.cam .sccb(siod, sioc).</code></td>
+<td>Configure open-drain SCCB/I2C SDA and SCL pins.</td>
+</tr>
+<tr>
+<td><code>.cam .sync(xclk, pclk, vsync, href).</code></td>
+<td>Configure DVP XCLK, PCLK, VSYNC, and HREF pins.</td>
+</tr>
+<tr>
+<td><code>.cam .data(d0, d1, d2, d3, d4, d5, d6, d7).</code></td>
+<td>Configure 8-bit parallel DVP data pins (Y2..Y9).</td>
+</tr>
+<tr>
+<td><code>.cam .init(xclk_mhz).</code></td>
+<td>Enable <code>LCD_CAM</code> + <code>GDMA</code>, drive XCLK (<code>1..20</code> MHz), route DVP pins, and configure QQVGA (<code>160x120</code>) YUV422.</td>
+</tr>
+<tr>
+<td><code>.cam .reg(addr, reg, val).</code></td>
+<td>Write an 8-bit SCCB register (<code>addr</code> <code>0..127</code>, <code>reg</code> <code>0..65535</code>, <code>val</code> <code>0..255</code>).</td>
+</tr>
+<tr>
+<td><code>.cam .capture().</code></td>
+<td>Capture one QQVGA frame into internal SRAM (<code>0x3fca0000</code>) and stream binary <code>P5</code> PGM luminance over UART0.</td>
+</tr>
+</tbody>
+</table>
+<p>All 14 camera pins must be distinct.</p>
+<h2 id="target-specific-peripherals">Target-Specific Peripherals</h2>
+<table>
+<thead>
+<tr>
+<th>Target(s)</th>
+<th>Statements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uno-r4-wifi</code></td>
+<td><code>.matrix .clear().</code>, <code>.matrix .set(row, col, on).</code>, <code>.matrix .show().</code> (12×8 LED matrix)</td>
+</tr>
+<tr>
+<td><code>zynq-7010</code></td>
+<td><code>.rf .init(freq_mhz).</code>, <code>.rf .reg(reg, val).</code> (AD9363 via PS7 SPI0)</td>
+</tr>
+<tr>
+<td><code>heltec-lora-v4</code>, <code>thinknode-m2</code>, <code>rak4631</code></td>
+<td><code>.lora .spi(sclk, mosi, miso, cs, rst, busy, dio1).</code>, <code>.lora .init(freq_mhz).</code>, <code>.lora .tx(op, byte).</code> (SX1262 LoRa)</td>
+</tr>
+<tr>
+<td><code>microbit-wukong</code></td>
+<td><code>.servo .set(ch, angle).</code>, <code>.motor .set(ch, speed).</code> (8× servos, 2× DC motors)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="valid-pin-ranges-by-board-family">Valid Pin Ranges by Board Family</h2>
+<table>
+<thead>
+<tr>
+<th>Target Family</th>
+<th>Supported Pins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>esp8266</code>, <code>esp8266-nodemcu</code>, <code>esp8266-d1-mini</code></td>
+<td>GPIO <code>0, 2, 4, 5, 12..16</code></td>
+</tr>
+<tr>
+<td><code>esp32</code>, <code>esp32-devkitc-32</code>, <code>esp32-d1-mini</code>, <code>esp32-st7789-19</code>, <code>esp32-2432s028r</code></td>
+<td>GPIO <code>2, 4, 5, 12..19, 21..23, 25..27, 32, 33</code></td>
+</tr>
+<tr>
+<td><code>esp32-c3</code>, <code>xteink-x3</code></td>
+<td>GPIO <code>0, 1, 3, 4, 5, 6, 7, 10</code></td>
+</tr>
+<tr>
+<td><code>esp32-c5</code></td>
+<td>GPIO <code>0..3, 6..10, 14..17, 22..26</code></td>
+</tr>
+<tr>
+<td><code>esp32-c6</code>, <code>m5stack-nanoc6</code>, <code>esp32-c6-watch</code></td>
+<td>GPIO <code>0, 1, 2, 3, 6, 7, 10, 11, 14, 18..23</code></td>
+</tr>
+<tr>
+<td><code>esp32-p4</code>, <code>esp32-p4-nano</code>, <code>klayers-p4-eth</code></td>
+<td>GPIO <code>0..54</code></td>
+</tr>
+<tr>
+<td><code>esp32-s3*</code> (incl. N8R8, N16R8, Watch, ePaper, IPS, Nano, PoE, CAM, M5StickS3, Heltec, ThinkNode)</td>
+<td>GPIO <code>1..18, 21, 38..42, 47, 48</code></td>
+</tr>
+<tr>
+<td><code>rp2040</code>, <code>rp2350-geek</code>, <code>rp2350b-plus-w</code>, <code>rp2350-matrix</code></td>
+<td>GPIO <code>0..29</code></td>
+</tr>
+<tr>
+<td><code>xiao-mg24</code></td>
+<td>GPIO <code>0..19</code></td>
+</tr>
+<tr>
+<td><code>xiao-samd21</code></td>
+<td>Pins <code>0..10</code></td>
+</tr>
+<tr>
+<td><code>uno-r3</code>, <code>teensy2pp</code></td>
+<td>Pins <code>0..19</code></td>
+</tr>
+<tr>
+<td><code>uno-r4-wifi</code></td>
+<td>Pins <code>0..19</code></td>
+</tr>
+<tr>
+<td><code>uno-q-mcu</code>, <code>nucleo-l010rb</code>, <code>adf4351-rf</code></td>
+<td><code>PA0..PA15</code> (<code>0..15</code>)</td>
+</tr>
+<tr>
+<td><code>microbit-wukong</code>, <code>nrf54l15-dk</code>, <code>an54lq-db-15</code>, <code>an54lq-uat</code></td>
+<td><code>0..31</code></td>
+</tr>
+<tr>
+<td><code>rak4631</code>, <code>artemis-atp</code></td>
+<td><code>0..47</code></td>
+</tr>
+<tr>
+<td><code>teensy41</code></td>
+<td>Pins <code>0..41</code></td>
+</tr>
+<tr>
+<td><code>zynq-7010</code></td>
+<td>MIO <code>0..53</code></td>
+</tr>
+</tbody>
+</table>
+<p>Always check board-specific pin connections (such as JTAG, strapping, flash, PSRAM, USB, and UART0) before wiring hardware.</p>

@@ -1,0 +1,86 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="heltec-esp32-lora-v4-esp32-s3-sx1262-oled">Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 + OLED)</h1>
+<p><a href="#source-helteclorav4jbo">heltec-lora-v4.jbo</a> targets the <strong>Heltec WiFi LoRa 32 V4</strong> (<code>--target heltec-lora-v4</code>, ESP32-S3 Xtensa LX7, 16 MB Flash, 2 MB PSRAM, SX1262 915 MHz LoRa radio, 0.96" SSD1306/SSD1315 I2C OLED, GPS &amp; solar power connectors).</p>
+<h2 id="onboard-pinout">Onboard pinout</h2>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th style="text-align: right;">GPIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoRa SX1262 SCLK / MOSI / MISO</td>
+<td style="text-align: right;">9 / 10 / 11</td>
+</tr>
+<tr>
+<td>LoRa SX1262 CS (NSS) / RST / BUSY / DIO1</td>
+<td style="text-align: right;">8 / 12 / 13 / 14</td>
+</tr>
+<tr>
+<td>RF switch / FEM enable (<code>CSD</code>)</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>OLED I2C SDA / SCL</td>
+<td style="text-align: right;">17 / 18 (override in <code>.jbo</code> if your board differs)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="build">Build</h2>
+<p>Requires <code>xtensa-esp32s3-elf-gcc</code> (<code>JBOCC_XTENSA_CC</code>) and <code>esptool</code> v5 (<code>JBOCC_ESPTOOL</code>) for <code>.bin</code> images; assembly emission and <code>--emit</code> work with <code>jbocc</code> alone.</p>
+<pre><code class="language-sh">make emit
+make asm
+make              # builds heltec-lora-v4.bin with --flash-size 16MB
+make flash PORT=/dev/ttyUSB0
+make clean
+</code></pre>
+<p>See the <a href="#/Language-Specification">hardware reference</a>.</p>
+<h2 id="source-heltec-lora-v4jbo">Source (<code>heltec-lora-v4.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 915 MHz + 0.96&quot; OLED).
+# Enables external RF antenna switch (GPIO 2), initializes SX1262 LoRa
+# at 915 MHz, initializes the onboard SSD1306/SSD1315 I2C OLED, and
+# sends an SX1262 command.
+
+minde .antenna .mode be 2, 1 fanmo minde.
+
+minde .lora .spi be 9, 10, 11, 8, 12, 13, 14 fanmo minde.
+minde .lora .init be 915 fanmo minde.
+minde .lora .tx be 131, 0 fanmo minde.
+
+minde .display .i2c be 17, 18 fanmo minde.
+minde .display .init be 0 fanmo minde.
+minde .display .clear be 0 fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all asm emit info flash clean
+
+all: heltec-lora-v4.bin
+
+heltec-lora-v4.bin: heltec-lora-v4.jbo
+    $(JBOCC) --target heltec-lora-v4 $&lt; -o $@
+
+asm: heltec-lora-v4.S
+
+heltec-lora-v4.S: heltec-lora-v4.jbo
+    $(JBOCC) --target heltec-lora-v4 -S $&lt; -o $@
+
+emit: heltec-lora-v4.jbo
+    $(JBOCC) --emit $&lt;
+
+info: heltec-lora-v4.bin
+    $(ESPTOOL) --chip esp32s3 image-info $&lt;
+
+flash: heltec-lora-v4.bin
+    $(ESPTOOL) --chip esp32s3 --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f heltec-lora-v4.S heltec-lora-v4.o heltec-lora-v4.elf heltec-lora-v4.bin
+</code></pre>

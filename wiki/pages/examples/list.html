@@ -1,0 +1,67 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Collections">Collections</a></p>
+</blockquote>
+<h1 id="lists-cnino-porsi-name">Lists (<code>cnino porsi &lt;name&gt;</code>)</h1>
+<p>Compile-time <strong>heterogeneous</strong> (any-type) dynamic lists using Lojban keywords:</p>
+<ul>
+<li><code>cnino porsi &lt;name&gt;.</code> — declare a new empty list (<strong>new list</strong> <code>&lt;name&gt;</code>)</li>
+<li><code>cnino porsi &lt;name&gt; vasru &lt;n&gt;.</code> — optionally pre-size with <code>&lt;n&gt;</code> empty elements</li>
+<li><code>jmina &lt;name&gt; &lt;value&gt;.</code> — append a value of any type (<code>namcu</code>, <code>lerfu</code>, <code>jetnu</code>)</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign any type to numeric index <code>i</code> (auto-grows up to 4096 elements)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element <code>i</code> (numeric/Boolean elements also work inside expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print list length</li>
+</ul>
+<pre><code class="language-sh">jbocc --run examples/list/list.jbo
+# 5
+# mixed list
+# 42
+# true
+# 3.5
+# true
+# 45.5
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-listjbo">Source (<code>list.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Heterogeneous dynamic list using Lojban cnino (new), porsi (list), jmina (append), klani (length).
+cnino porsi foo.
+
+cmima 0 pe foo = &quot;mixed list&quot;.
+cmima 1 pe foo = 42.
+cmima 2 pe foo = true.
+jmina foo 3.5.
+jmina foo go&#x27;i.
+
+klani foo.
+cmima 0 pe foo.
+cmima 1 pe foo.
+cmima 2 pe foo.
+cmima 3 pe foo.
+cmima 4 pe foo.
+
+# Numeric elements can participate directly in math expressions.
+cmima 1 pe foo sumji cmima 3 pe foo.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: list-demo
+
+list-demo: list.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: list.jbo
+    $(JBOCC) --run $&lt;
+
+asm: list.S
+
+list.S: list.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: list.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f list-demo list.S list.o
+</code></pre>

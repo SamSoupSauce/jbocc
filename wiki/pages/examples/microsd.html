@@ -1,0 +1,144 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="adafruit-microsd-card-breakout-board-ada254">Adafruit MicroSD Card Breakout Board+ [ADA254]</h1>
+<p>This example targets the <strong>Adafruit MicroSD Card Breakout Board+ [ADA254]</strong> (5V-ready SPI microSD breakout with onboard 74HC4050 level shifter and 3.3V regulator).</p>
+<h2 id="pinout">Pinout</h2>
+<table>
+<thead>
+<tr>
+<th>ADA254 Pin</th>
+<th>Function</th>
+<th>Typical <code>esp32-d1-mini</code> / <code>esp32</code> (VSPI)</th>
+<th>Typical <code>esp32-s3</code></th>
+<th>Typical <code>rp2040</code></th>
+<th>Typical <code>uno-r3</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5V</code></td>
+<td>5V power input (onboard 3.3V regulator)</td>
+<td><code>5V</code> (or use <code>3V</code> for 3.3V logic)</td>
+<td><code>5V</code> / <code>3V</code></td>
+<td><code>VBUS</code> / <code>3V3</code></td>
+<td><code>5V</code></td>
+</tr>
+<tr>
+<td><code>3V</code></td>
+<td>3.3V regulator output / input</td>
+<td><code>3V3</code></td>
+<td><code>3V3</code></td>
+<td><code>3V3</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td>Ground</td>
+<td><code>GND</code></td>
+<td><code>GND</code></td>
+<td><code>GND</code></td>
+<td><code>GND</code></td>
+</tr>
+<tr>
+<td><code>CLK</code></td>
+<td>SPI Clock (SCK)</td>
+<td>GPIO <code>18</code></td>
+<td>GPIO <code>12</code></td>
+<td>GPIO <code>2</code></td>
+<td><code>D13</code> (<code>13</code>)</td>
+</tr>
+<tr>
+<td><code>DO</code></td>
+<td>SPI Data Out (MISO)</td>
+<td>GPIO <code>19</code></td>
+<td>GPIO <code>13</code></td>
+<td>GPIO <code>4</code></td>
+<td><code>D12</code> (<code>12</code>)</td>
+</tr>
+<tr>
+<td><code>DI</code></td>
+<td>SPI Data In (MOSI)</td>
+<td>GPIO <code>23</code></td>
+<td>GPIO <code>11</code></td>
+<td>GPIO <code>3</code></td>
+<td><code>D11</code> (<code>11</code>)</td>
+</tr>
+<tr>
+<td><code>CS</code></td>
+<td>SPI Chip Select (active low)</td>
+<td>GPIO <code>5</code></td>
+<td>GPIO <code>10</code></td>
+<td>GPIO <code>5</code></td>
+<td><code>D10</code> (<code>10</code>)</td>
+</tr>
+<tr>
+<td><code>CD</code></td>
+<td>Card Detect (optional)</td>
+<td>Any free GPIO</td>
+<td>Any free GPIO</td>
+<td>Any free GPIO</td>
+<td>Any free GPIO</td>
+</tr>
+</tbody>
+</table>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-sh"># Inspect emitted GPIO operations
+jbocc --emit examples/microsd/microsd.jbo
+
+# Emit assembly for Type-C D1 Mini NodeMCU ESP32
+jbocc --target esp32-d1-mini -S examples/microsd/microsd.jbo -o microsd.S
+
+# Build firmware image
+make
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and the <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-microsdjbo">Source (<code>microsd.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Adafruit MicroSD Card Breakout Board+ [ADA254] SPI CS / bus wiring check
+# Default pinout for esp32-d1-mini (ESP32-WROOM-32 VSPI): CS=5, CLK=18, MOSI/DI=23, MISO/DO=19
+cs = 5.
+clk = 18.
+mosi = 23.
+minde .gpio .output be cs fanmo minde.
+minde .gpio .output be clk fanmo minde.
+minde .gpio .output be mosi fanmo minde.
+minde .gpio .high be cs fanmo minde.
+minde .delay be 10 fanmo minde.
+rapli.
+    minde .gpio .low be cs fanmo minde.
+    minde .delay be 1 fanmo minde.
+    minde .gpio .high be cs fanmo minde.
+    minde .delay be 500 fanmo minde.
+fanmo rapli.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+TARGET ?= esp32-d1-mini
+CHIP ?= esp32
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all asm emit info flash clean
+
+all: microsd.bin
+
+microsd.bin: microsd.jbo
+    $(JBOCC) --target $(TARGET) $&lt; -o $@
+
+asm: microsd.S
+
+microsd.S: microsd.jbo
+    $(JBOCC) --target $(TARGET) -S $&lt; -o $@
+
+emit: microsd.jbo
+    $(JBOCC) --emit $&lt;
+
+info: microsd.bin
+    $(ESPTOOL) --chip $(CHIP) image-info $&lt;
+
+flash: microsd.bin
+    $(ESPTOOL) --chip $(CHIP) --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f microsd.S microsd.o microsd.elf microsd.bin
+</code></pre>

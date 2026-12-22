@@ -1,0 +1,78 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Packages">Packages</a> · <a href="#/Types-and-Structs">Types and Structs</a></p>
+</blockquote>
+<h1 id="packages-girzu-and-pilno">Packages (<code>girzu</code> and <code>pilno</code>)</h1>
+<p>Demonstrates package namespaces and imports using official Lojban gismu:</p>
+<ul>
+<li><strong><code>girzu &lt;path&gt;</code></strong> (<em>group / package</em>) — sets the package prefix for all following definitions (<code>stura</code>, <code>fancu</code>). Always overrides any previous <code>girzu</code> completely (never appends).</li>
+<li><strong><code>girzu .</code></strong> — resets the current package prefix back to global.</li>
+<li><strong><code>pilno &lt;full_path&gt;</code></strong> (<em>use</em>) — imports a package by its <strong>fully qualified</strong> path so its structs and functions can be referenced without repeating the prefix.</li>
+</ul>
+<p>Code in a parent package (e.g. <code>girzu .my .cool</code>) can reference child-package items relatively (<code>.shit .apple</code>), or import them with the full path (<code>pilno .my .cool .shit</code>) to refer to <code>.apple</code> directly.</p>
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run package.jbo
+</code></pre>
+<p>Expected output:</p>
+<pre><code class="language-text">150
+200
+175
+350
+</code></pre>
+<h2 id="source-packagejbo">Source (<code>package.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">girzu .my .cool .shit.
+
+stura .apple
+    ckaji .weight klesi du f64.
+fanmo stura.
+
+fancu .double sepi x jalge f64 gasnu
+    xruti x pilji 2.
+fanmo fancu.
+
+girzu .my .cool.
+
+stura .mango
+    ckaji .sweetness klesi du f64.
+fanmo stura.
+
+# Relative to current package .my .cool
+cnino .shit .apple relApple.
+relApple.weight = 150.
+relApple.weight.
+
+# Reset to global package
+girzu .
+
+# Fully qualified reference works from global
+cnino .my .cool .shit .apple fqApple.
+fqApple.weight = 200.
+fqApple.weight.
+
+# Import with pilno (always fully qualified)
+pilno .my .cool .shit.
+
+cnino .apple importedApple.
+importedApple.weight = 175.
+importedApple.weight.
+
+minde .double be importedApple.weight fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= ../../build/jbocc
+
+all:
+    $(JBOCC) package.jbo -o package
+
+run:
+    $(JBOCC) --run package.jbo
+
+asm:
+    $(JBOCC) -S package.jbo -o package.S
+
+run-wasm:
+    $(JBOCC) --wasm package.wasm package.jbo
+    node ../run.mjs package.wasm
+
+clean:
+    rm -f package package.S package.o package.wasm
+</code></pre>

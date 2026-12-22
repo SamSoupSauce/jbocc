@@ -1,0 +1,122 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Types-and-Structs">Types and Structs</a> · <a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a></p>
+</blockquote>
+<h1 id="structs-stura-vasru-t1-t2-fanmo-stura">Structs (<code>stura ... [vasru .t1, .t2] ... fanmo stura</code>)</h1>
+<p>Named struct types using Lojban <strong><code>stura</code></strong> (<em>struct</em>) with multi-word dotted names, closed by <strong><code>fanmo stura</code></strong> (<em>end struct</em>):</p>
+<ul>
+<li><strong>No template:</strong> <code>stura .pos</code></li>
+<li><strong>Single template:</strong> <code>stura .point vasru .pos</code></li>
+<li><strong>Multiple templates:</strong> <code>stura .vec vasru .pos, .named</code></li>
+<li><strong>Instantiation:</strong> <code>cnino .vec v1.</code> (default <code>0</code>, <code>false</code>, <code>""</code>)</li>
+<li><strong>Operator overloading:</strong> full binary and unary <code>pamei</code> overloads accepting and returning structs or primitive types</li>
+</ul>
+<pre><code class="language-sh">jbocc --run examples/struct/struct.jbo
+# 5
+# 7
+# 9
+# -1
+# -2
+# -3
+# true
+# false
+# 32
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-structjbo">Source (<code>struct.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Structs with zero, one, or multiple templates (vasru) and full operator overloading (pamei).
+
+# No template structs
+stura .pos
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
+fanmo stura.
+
+stura .named
+    ckaji .label klesi du .lerfu.
+fanmo stura.
+
+# Single template struct
+stura .point vasru .pos
+    ckaji .z klesi du f64.
+fanmo stura.
+
+# Multiple template structs
+stura .vec vasru .pos, .named
+    ckaji .z klesi du f64.
+fanmo stura.
+
+# Operator overloading on structs: binary &#x27;+&#x27;, &#x27;==&#x27;, &#x27;*&#x27;, and unary &#x27;-&#x27;
+pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x sumji b.x.
+    res.y = a.y sumji b.y.
+    res.z = a.z sumji b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+fanmo pamei.
+
+pamei (a: .vec) * (b: .vec) f64 gasnu
+    xruti a.x pilji b.x sumji a.y pilji b.y sumji a.z pilji b.z.
+fanmo pamei.
+
+pamei -(a: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = 0 vimcu a.x.
+    res.y = 0 vimcu a.y.
+    res.z = 0 vimcu a.z.
+    xruti res.
+fanmo pamei.
+
+cnino .vec v1.
+v1.x = 1.
+v1.y = 2.
+v1.z = 3.
+
+cnino .vec v2.
+v2.x = 4.
+v2.y = 5.
+v2.z = 6.
+
+cnino .vec sum.
+sum = v1 sumji v2.
+sum.x.
+sum.y.
+sum.z.
+
+cnino .vec neg.
+neg = -v1.
+neg.x.
+neg.y.
+neg.z.
+
+v1 == v1.
+v1 == v2.
+v1 pilji v2.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: struct-demo
+
+struct-demo: struct.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: struct.jbo
+    $(JBOCC) --run $&lt;
+
+asm: struct.S
+
+struct.S: struct.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: struct.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f struct-demo struct.S struct.o
+</code></pre>

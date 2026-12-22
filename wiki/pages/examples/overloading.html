@@ -1,0 +1,77 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Types-and-Structs">Types and Structs</a> · <a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a></p>
+</blockquote>
+<h1 id="fixed-width-types-operator-overloading-pamei">Fixed-Width Types &amp; Operator Overloading (<code>pamei</code>)</h1>
+<p><code>jbocc</code> includes a formal static type system with fixed bit-sized numeric types (<code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code>, <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, <code>f64</code>, plus <code>jetnu</code>, <code>lerfu</code>, <code>noda</code>) and operator overloading for <strong>all binary and unary operators across all types</strong>:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">i32 a = 3.
+i32 b = 4.
+
+pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.
+
+pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.
+
+a + b.   # 34
+-a.      # -6</code></pre></div>
+
+<pre><code class="language-sh">jbocc --run examples/overloading/overloading.jbo
+# -128
+# 255
+# 1.5
+# 34
+# -6
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-overloadingjbo">Source (<code>overloading.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Formal fixed bit-sized numeric types and operator overloading (pamei).
+
+# Fixed bit-sized typed variables
+i8 small = -128.
+u8 byte = 255.
+i32 a = 3.
+i32 b = 4.
+f32 half = 1.5.
+
+# Overload binary &#x27;+&#x27; for (i32, i32) -&gt; i32
+pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x pilji 10 sumji y.
+fanmo pamei.
+
+# Overload unary &#x27;-&#x27; for (i32) -&gt; i32
+pamei -(v: i32) i32 gasnu
+    xruti 0 vimcu v pilji 2.
+fanmo pamei.
+
+small.
+byte.
+half.
+a sumji b.
+-a.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: overloading-demo
+
+overloading-demo: overloading.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: overloading.jbo
+    $(JBOCC) --run $&lt;
+
+asm: overloading.S
+
+overloading.S: overloading.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: overloading.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f overloading-demo overloading.S overloading.o
+</code></pre>

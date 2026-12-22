@@ -1,0 +1,64 @@
+<h1 id="boolean-logic-and-testing">Boolean Logic and Testing</h1>
+<p><code>jbocc</code> includes a <strong>custom prefix Boolean language</strong> for querying asserted facts with the <code>test</code> directive. This is a compiler convention, not standard Lojban grammar. See <a href="#/examples/logic">Example-logic</a>.</p>
+<h2 id="example">Example</h2>
+<pre><code class="language-text">mi prami do
+test je (mi prami do) (na (do prami mi))
+test ja false (mi prami do)
+test na true
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">true
+true
+false
+</code></pre>
+<h2 id="grammar">Grammar</h2>
+<pre><code class="language-text">statement = &quot;test&quot; expr
+expr      = &quot;true&quot; | &quot;false&quot;
+          | &quot;na&quot; expr
+          | &quot;je&quot; expr expr
+          | &quot;ja&quot; expr expr
+          | &quot;(&quot; expr &quot;)&quot;
+          | concrete predicate concrete
+concrete  = mi | do | ti | ta | tu
+</code></pre>
+<h2 id="operators">Operators</h2>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>true</code> / <code>false</code></td>
+<td>Boolean literals</td>
+</tr>
+<tr>
+<td><code>na expr</code></td>
+<td>Logical NOT</td>
+</tr>
+<tr>
+<td><code>je expr expr</code></td>
+<td>Logical AND</td>
+</tr>
+<tr>
+<td><code>ja expr expr</code></td>
+<td>Logical inclusive OR</td>
+</tr>
+<tr>
+<td><code>( expr )</code></td>
+<td>Grouping</td>
+</tr>
+</tbody>
+</table>
+<h2 id="semantics-limits">Semantics &amp; Limits</h2>
+<ul>
+<li>Tests check <strong>membership in the facts asserted so far</strong>.</li>
+<li>An absent fact evaluates to <strong><code>false</code></strong> inside <code>test</code>, whereas a standalone <code>xu</code> query prints <strong><code>unknown</code></strong>. Absence does not imply real-world falsity.</li>
+<li>Results are folded during compilation/assembly generation and print <code>true</code> or <code>false</code> on their own line.</li>
+<li>Supported in <code>--run</code>, native assembly/executables, and WebAssembly (<code>--wasm</code>).</li>
+<li><strong>Not supported</strong> with <code>--emit</code>.</li>
+<li>No variable binding, rule inference, or persistent storage inside prefix <code>test</code> expressions.</li>
+<li>Limits: <strong>64</strong> expression levels (including parentheses) and <strong>65,536</strong> expression nodes across the file.</li>
+</ul>

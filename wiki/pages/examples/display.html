@@ -1,0 +1,92 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="esp32-c6-c5-c3-display-example">ESP32-C6 / C5 / C3 Display Example</h1>
+<p><a href="#source-displayjbo">display.jbo</a> drives standard <strong>ST7789</strong> (<code>240x240</code> SPI), <strong>ILI9341</strong> (<code>240x320</code> SPI), or <strong>SSD1306</strong> (<code>128x64</code> I2C OLED) displays using configurable GPIO pins.</p>
+<h2 id="supported-display-types">Supported display types</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Type ID</th>
+<th>Controller</th>
+<th>Interface</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td>SSD1306</td>
+<td>I2C (<code>.display .i2c(sda, scl).</code>)</td>
+<td>128 × 64 (1-bit)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1</code></td>
+<td>ST7789</td>
+<td>SPI (<code>.display .spi(sclk, mosi, cs, dc, rst).</code>)</td>
+<td>240 × 240 (RGB565)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>2</code></td>
+<td>ILI9341</td>
+<td>SPI (<code>.display .spi(sclk, mosi, cs, dc, rst).</code>)</td>
+<td>240 × 320 (RGB565)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="build">Build</h2>
+<pre><code class="language-sh">make emit
+make TARGET=esp32-c6 asm
+make TARGET=esp32-c6
+make TARGET=esp32-c5 asm
+make clean
+</code></pre>
+<p>See the <a href="#/Language-Specification">ESP32 hardware reference</a>.</p>
+<h2 id="source-displayjbo">Source (<code>display.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Standard ESP32-C6 SPI ST7789 (240x240) display example.
+# For SSD1306 (128x64 I2C OLED), use .display .i2c(sda, scl). and .display .init(0).
+# For ILI9341 (240x320 SPI TFT), use .display .init(2).
+
+sclk = 18.
+mosi = 19.
+cs = 20.
+dc = 21.
+rst = 22.
+
+minde .display .spi be sclk, mosi, cs, dc, rst fanmo minde.
+minde .display .init be 1 fanmo minde.
+minde .display .clear be 0 fanmo minde.
+minde .display .rect be 40, 40, 160, 160, 63488 fanmo minde.
+minde .display .pixel be 120, 120, 65535 fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+TARGET ?= esp32-c6
+CHIP := $(subst -,,$(TARGET))
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all asm emit info flash clean
+
+all: display.bin
+
+display.bin: display.jbo
+    $(JBOCC) --target $(TARGET) $&lt; -o $@
+
+asm: display.S
+
+display.S: display.jbo
+    $(JBOCC) --target $(TARGET) -S $&lt; -o $@
+
+emit: display.jbo
+    $(JBOCC) --emit $&lt;
+
+info: display.bin
+    $(ESPTOOL) --chip $(CHIP) image-info $&lt;
+
+flash: display.bin
+    $(ESPTOOL) --chip $(CHIP) --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f display.S display.o display.elf display.bin
+</code></pre>

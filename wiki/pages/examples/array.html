@@ -1,0 +1,72 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Collections">Collections</a></p>
+</blockquote>
+<h1 id="arrays-cnino-liste-vasru-n-type">Arrays (<code>cnino liste ... [vasru n] &lt;type&gt;</code>)</h1>
+<p>Compile-time <strong>homogeneous</strong> (single-type) arrays using Lojban keywords:</p>
+<ul>
+<li><code>cnino liste &lt;name&gt; vasru &lt;n&gt; &lt;type&gt;.</code> — declare array with <code>&lt;n&gt;</code> default-initialized elements</li>
+<li><code>cnino liste &lt;name&gt; &lt;type&gt;.</code> — declare empty array (length <code>0</code>)</li>
+<li><code>klani &lt;name&gt;.</code> — print array length</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign element (bounds- and type-checked)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element (also usable inside math/Boolean/conditional expressions for numeric and Boolean arrays)</li>
+</ul>
+<p>Supported element types (one type per array):
+- <code>lerfu</code> (<code>string</code>, <code>strings</code>, <code>text</code>) — default <code>""</code>
+- <code>namcu</code> (<code>number</code>, <code>numbers</code>, <code>int</code>, <code>ints</code>, <code>float</code>, <code>floats</code>) — default <code>0</code>
+- <code>jetnu</code> (<code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code>) — default <code>false</code></p>
+<pre><code class="language-sh">jbocc --run examples/array/array.jbo
+# 12
+# hello world
+# lojban array
+# 70
+# true
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-arrayjbo">Source (<code>array.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Homogeneous arrays using Lojban cnino (new), liste (array), vasru (contains), klani (length).
+# Types: lerfu (string), namcu (number), jetnu (boolean).
+
+cnino liste foo vasru 12 lerfu.
+cmima 0 pe foo = &quot;hello world&quot;.
+cmima 1 pe foo = &quot;lojban array&quot;.
+klani foo.
+cmima 0 pe foo.
+cmima 1 pe foo.
+
+cnino liste nums vasru 5 namcu.
+ro i = 0; i &lt; 5; i += 1 gasnu
+    cmima i pe nums = i pilji 10.
+fanmo ro.
+cmima 0 pe nums sumji cmima 3 pe nums sumji cmima 4 pe nums.
+
+cnino liste flags vasru 3 jetnu.
+cmima 0 pe flags = true.
+cmima 2 pe flags = go&#x27;i.
+ganai cmima 0 pe flags &amp;&amp; !cmima 1 pe flags gi
+    cmima 2 pe flags.
+fanmo ganai.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: array-demo
+
+array-demo: array.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: array.jbo
+    $(JBOCC) --run $&lt;
+
+asm: array.S
+
+array.S: array.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: array.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f array-demo array.S array.o
+</code></pre>

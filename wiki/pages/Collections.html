@@ -1,0 +1,78 @@
+<h1 id="collections">Collections</h1>
+<p><code>jbocc</code> provides three compile-time collection types: homogeneous <strong>arrays</strong>, heterogeneous <strong>lists</strong>, and heterogeneous <strong>maps</strong>.</p>
+<h2 id="summary-comparison">Summary Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Keyword</th>
+<th>Element Types</th>
+<th>Indexing</th>
+<th>Max Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Array</strong></td>
+<td><code>cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt;</code></td>
+<td>Single (homogeneous)</td>
+<td>Integer <code>0..n-1</code></td>
+<td>4,096</td>
+</tr>
+<tr>
+<td><strong>List</strong></td>
+<td><code>cnino porsi &lt;name&gt; [vasru &lt;n&gt;]</code></td>
+<td>Mixed (heterogeneous)</td>
+<td>Integer (auto-grows)</td>
+<td>4,096</td>
+</tr>
+<tr>
+<td><strong>Map</strong></td>
+<td><code>cnino mapti &lt;name&gt;</code></td>
+<td>Mixed keys &amp; mixed values</td>
+<td>Any type (<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>)</td>
+<td>4,096 entries</td>
+</tr>
+</tbody>
+</table>
+<p>All three support <code>klani &lt;name&gt;.</code> to print the length / entry count.</p>
+<h2 id="arrays-cnino-liste">Arrays (<code>cnino liste</code>)</h2>
+<p>See <a href="#/examples/array">Example-array</a>.</p>
+<ul>
+<li><code>cnino liste &lt;name&gt; [vasru &lt;n&gt;] &lt;type&gt;.</code> — declare a homogeneous array</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign element <code>i</code> (type- and bounds-checked at compile time)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element <code>i</code> (<code>namcu</code>/<code>jetnu</code> elements may be used in expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print length</li>
+</ul>
+<p>Supported element types:</p>
+<ul>
+<li><code>lerfu</code> (<code>string</code>, <code>strings</code>, <code>text</code>) — default <code>""</code></li>
+<li><code>namcu</code> (<code>number</code>, <code>numbers</code>, <code>int</code>, <code>ints</code>, <code>float</code>, <code>floats</code>) — default <code>0</code></li>
+<li><code>jetnu</code> (<code>bool</code>, <code>bools</code>, <code>boolean</code>, <code>booleans</code>) — default <code>false</code></li>
+</ul>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">cnino liste foo vasru 12 lerfu.
+foo[0] = lu hello world li&#x27;u.
+klani foo.
+foo[0].</code></pre></div>
+
+<p>Limits: size <code>&lt;n&gt;</code> in <code>0..4096</code>; up to <strong>128</strong> arrays per program. Out-of-bounds indices or type mismatches are compile errors.</p>
+<p>Since <strong>v0.6.0</strong>, <code>cnino liste</code> arrays also accept struct element types (<code>cnino liste swarm vasru 3 .entity.</code>), are backed by a real compile-time arena pointer, and support resizing via <code>gasnu .grow(d) fi arr.</code>, <code>gasnu .resize(n) fi arr.</code>, <code>gasnu .reserve(n) fi arr.</code>, <code>gasnu .extend(other) fi arr.</code> (or <code>do .extend(other) to arr.</code> — matching element types enforced), <code>gasnu .len() fi arr.</code>, <code>gasnu .cap() fi arr.</code>, and <code>gasnu .ptr() fi arr.</code>. See <a href="#/Types-and-Structs">Types and Structs</a> and <a href="#/examples/types">Example-types</a>.</p>
+<h2 id="lists-cnino-porsi">Lists (<code>cnino porsi</code>)</h2>
+<p>See <a href="#/examples/list">Example-list</a>.</p>
+<ul>
+<li><code>cnino porsi &lt;name&gt;.</code> (optional <code>vasru &lt;n&gt;</code>) — declare a heterogeneous dynamic list</li>
+<li><code>jmina &lt;name&gt; &lt;value&gt;.</code> — append a value of any type</li>
+<li><code>&lt;name&gt;[i] = &lt;value&gt;.</code> — assign any type at index <code>i</code> (auto-grows up to 4,096 slots)</li>
+<li><code>&lt;name&gt;[i].</code> — read/print element <code>i</code> (numeric/Boolean elements may be used in expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print list length</li>
+</ul>
+<p>Strings, numbers, and Booleans may be freely mixed across numeric indices.</p>
+<h2 id="maps-cnino-mapti">Maps (<code>cnino mapti</code>)</h2>
+<p>See <a href="#/examples/map">Example-map</a>.</p>
+<ul>
+<li><code>cnino mapti &lt;name&gt;.</code> — declare a new empty heterogeneous key-value map</li>
+<li><code>&lt;name&gt;[&lt;key&gt;] = &lt;value&gt;.</code> — insert or update an entry (up to 4,096 entries)</li>
+<li><code>&lt;name&gt;[&lt;key&gt;].</code> — look up and print value (numeric/Boolean values may be used in expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print entry count</li>
+</ul>
+<p>Keys are matched by <strong>both type and value</strong>, so <code>1</code>, <code>true</code>, and <code>"1"</code> are three distinct keys.</p>

@@ -1,0 +1,162 @@
+<h1 id="basic-syntax-and-natural-fragment">Basic Syntax and Natural Fragment</h1>
+<p><code>jbocc</code> models a closed-world fact base of binary predicates over five concrete symbols. See <a href="#/examples/example">Example-example</a>, <a href="#/examples/natural">Example-natural</a>, and <a href="#/examples/print">Example-print</a>.</p>
+<h2 id="core-vocabulary">Core Vocabulary</h2>
+<h3 id="arguments-sumti">Arguments (sumti)</h3>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mi</code></td>
+<td>me / I</td>
+</tr>
+<tr>
+<td><code>do</code></td>
+<td>you</td>
+</tr>
+<tr>
+<td><code>ti</code></td>
+<td>this (pointed-out thing)</td>
+</tr>
+<tr>
+<td><code>ta</code></td>
+<td>that (nearby pointed-out thing)</td>
+</tr>
+<tr>
+<td><code>tu</code></td>
+<td>yonder (distant pointed-out thing)</td>
+</tr>
+<tr>
+<td><code>ma</code></td>
+<td>query placeholder ("what/who?")</td>
+</tr>
+</tbody>
+</table>
+<h3 id="predicates-brivla-gismu">Predicates (brivla / gismu)</h3>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prami</code></td>
+<td>loves</td>
+</tr>
+<tr>
+<td><code>pendo</code></td>
+<td>is a friend of</td>
+</tr>
+<tr>
+<td><code>nelci</code></td>
+<td>likes</td>
+</tr>
+<tr>
+<td><code>citka</code></td>
+<td>eats</td>
+</tr>
+<tr>
+<td><code>dunda</code></td>
+<td>gives</td>
+</tr>
+<tr>
+<td><code>zvati</code></td>
+<td>is at / located at</td>
+</tr>
+<tr>
+<td><code>ponse</code></td>
+<td>possesses / owns</td>
+</tr>
+<tr>
+<td><code>djuno</code></td>
+<td>knows</td>
+</tr>
+<tr>
+<td><code>zgana</code></td>
+<td>observes / senses</td>
+</tr>
+<tr>
+<td><code>tavla</code></td>
+<td>speaks to</td>
+</tr>
+</tbody>
+</table>
+<p><code>include/brivla.h</code> defines the ten implemented roots and three word classes (<code>GISMU</code>, <code>LUJVO</code>, <code>FUHIVLA</code>). <code>include/gismu.h</code> lists all 1,342 official five-letter headwords for diagnostic purposes only.</p>
+<h3 id="grammatical-families-cmavo">Grammatical Families (cmavo)</h3>
+<p>Defined in <code>include/cmavo.h</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Members and meaning</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SE</strong></td>
+<td><code>se</code>, <code>te</code>, <code>ve</code>, <code>xe</code> exchange x1 with x2, x3, x4, x5 respectively</td>
+<td>All four execute (<code>se</code> swaps x1/x2; <code>te</code>/<code>ve</code>/<code>xe</code> occupy independent conversion planes).</td>
+</tr>
+<tr>
+<td><strong>NAhE</strong></td>
+<td><code>je'a</code> affirms, <code>na'e</code> means other than, <code>no'e</code> marks a neutral midpoint, <code>to'e</code> marks the opposite</td>
+<td>All four execute as independent scalar slots (distinct from Boolean <code>na</code>).</td>
+</tr>
+<tr>
+<td><strong>NA</strong></td>
+<td><code>na</code> negates a bridi, <code>ja'a</code> affirms it</td>
+<td>Explicitly negative facts are stored separately. No consistency checking or inference.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="basic-syntax">Basic Syntax</h2>
+<pre><code class="language-text">line      = [xu] argument predicate argument
+argument  = mi | do | ti | ta | tu | ma
+predicate = prami | pendo | nelci | citka
+</code></pre>
+<ul>
+<li>Assertions store a fact in the current scope.</li>
+<li>Prefix <code>xu</code> asks a yes/no question, printing <code>yes</code> or <code>unknown</code>.</li>
+<li>Replacing either argument with <code>ma</code> performs a lookup, printing <code>ma = &lt;matches&gt;</code> in argument order (<code>mi</code>, <code>do</code>, <code>ti</code>, <code>ta</code>, <code>tu</code>) or <code>unknown</code>.</li>
+<li>Only one <code>ma</code> is permitted per query, and <code>ma</code> cannot be combined with <code>xu</code>.</li>
+<li>Questions see only facts asserted earlier in the same run.</li>
+<li>Duplicate facts collapse; there is no inference, automatic symmetry, or omitted-place filling.</li>
+</ul>
+<h2 id="natural-fragment">Natural Fragment</h2>
+<pre><code class="language-text">sentence = [xu] argument [na | ja'a] selbri [be] argument
+selbri   = [je'a] [se] predicate | predicate predicate
+</code></pre>
+<ul>
+<li>Sentences can be separated by <code>.</code> or whitespace-delimited <code>.i</code>.</li>
+<li>A linked second argument introduced with <code>be</code> may optionally end with <code>be'o</code>.</li>
+<li>No internal links on a modifier, <code>bei</code> chains, or nested tanru.</li>
+<li>Each ordered pair of predicates (<code>predicate predicate</code>) forms a distinct opaque binary relation (tanru). Asserting <code>mi nelci pendo do</code> does <strong>not</strong> assert <code>mi pendo do</code>.</li>
+<li>Positive and negative facts coexist independently across 40 relation identifiers (4 simple + 16 compound, each with 2 polarities).</li>
+<li>Only explicit matching evidence produces <code>yes</code>, even for a negative question.</li>
+</ul>
+<h2 id="quoted-printing">Quoted Printing</h2>
+<p><code>jbocc</code> supports two forms of explicit printing:</p>
+<ol>
+<li><strong>Standalone <code>cusku</code> / <code>print</code></strong> <em>(v0.7.0+ / v0.7.1)</em>: accepts <strong>only</strong> a quoted string (<code>"..."</code> or <code>lu ... li'u</code>) or a <code>.lerfu</code> string variable (e.g. <code>cusku msg.</code> / <code>print msg.</code>). Original case inside <code>"..."</code> is preserved. Bare unquoted words that are not <code>.lerfu</code> variables fail with a compile error rather than printing literally.</li>
+<li><strong>Legacy <code>mi cusku lu &lt;words&gt; li'u</code></strong> (quote data, asserts no facts):
+   - <strong>Default mode</strong>: normalizes case and spacing; accepts 1–11 words of letters and apostrophes, up to 127 characters, without nested quotes or sentence separators.
+   - <strong>English mode (<code>--english</code> / <code>-e</code>)</strong>: translates supported 3-word quotes at compile time:<ul>
+<li>Subject: <code>mi</code> (<code>I</code>) or <code>do</code> (<code>you</code>)</li>
+<li>Predicate: <code>prami</code>, <code>pendo</code>, <code>nelci</code>, or <code>citka</code></li>
+<li>Object: <code>mi</code>, <code>do</code>, or <code>ti</code></li>
+<li>Example: <code>mi cusku lu mi citka ti li'u</code> → <code>I eat this.</code></li>
+<li>Other translations produce a line-numbered compile error.</li>
+<li><code>--english</code> affects only print instructions.</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-sh">jbocc --run -e --eval &quot;mi cusku lu mi citka ti li'u&quot;
+# I eat this.
+</code></pre>

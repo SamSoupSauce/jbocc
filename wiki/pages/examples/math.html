@@ -1,0 +1,83 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Math-and-Expressions">Math and Expressions</a></p>
+</blockquote>
+<h1 id="compile-time-math-and-scoped-variables">Compile-Time Math and Scoped Variables</h1>
+<p><a href="#source-mathjbo">math.jbo</a> demonstrates jbocc's compile-time expression evaluator:</p>
+<ul>
+<li>Arithmetic and power operators (<code>**=</code>, <code>+</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>)</li>
+<li>Bitwise XOR (<code>^</code>) and comparisons (<code>==</code>, <code>&lt;</code>)</li>
+<li>Short-circuit logical evaluation (<code>&amp;&amp;</code>, <code>!</code>) where skipped right-hand side effects (<code>++x</code>) do not run</li>
+<li>Scoped variable updates inside <code>tu'e</code> / <code>tu'u</code> blocks that leave outer bindings intact</li>
+</ul>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --run examples/math/math.jbo
+</code></pre>
+<p>Or compile to a native executable:</p>
+<pre><code class="language-sh">jbocc examples/math/math.jbo -o math-demo
+./math-demo
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/math</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<pre><code class="language-text">16
+1.6
+2
+2
+11
+true
+12
+13
+8
+false
+8
+</code></pre>
+<p>All expressions are evaluated at compile time using C double precision (signed 32-bit integers for bitwise operations), so generated binaries print the folded results without a runtime math interpreter. See <a href="#/Language-Specification">Math and functions</a>.</p>
+<h2 id="source-mathjbo">Source (<code>math.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Arithmetic is evaluated before code generation.
+x = 2
+x **= 3
+x sumji 4 pilji 2
+x dilcu 5
+x // 3
+x % 3
+x ^ 3
+x == 8 &amp;&amp; !(x &lt; 0)
+tu&#x27;e
+    x += 4
+    x++
+    x
+tu&#x27;u
+x
+false &amp;&amp; (++x &gt; 0)
+x</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: math
+
+math: math.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: math.jbo
+    $(JBOCC) --run $&lt;
+
+asm: math.S
+
+math.S: math.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: math.wasm
+
+math.wasm: math.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: math.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f math math.S math.o math.wasm
+</code></pre>

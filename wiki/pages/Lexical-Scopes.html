@@ -1,0 +1,29 @@
+<h1 id="lexical-scopes">Lexical Scopes</h1>
+<p><code>jbocc</code> supports lexical blocks using standalone <code>tu'e</code> (open) and <code>tu'u</code> (close) statements. Indentation is optional. See <a href="#/examples/scope">Example-scope</a>.</p>
+<h2 id="syntax">Syntax</h2>
+<pre><code class="language-text">mi citka ti
+tu'e
+    mi citka ta
+    tu'e
+        mi citka tu
+        mi citka ma
+    tu'u
+    mi citka ma
+tu'u
+mi citka ma
+</code></pre>
+<p>Output:</p>
+<pre><code class="language-text">ma = ti, ta, tu
+ma = ti, ta
+ma = ti
+</code></pre>
+<h2 id="scoping-rules">Scoping Rules</h2>
+<ul>
+<li><strong>Nesting</strong>: Up to <strong>64</strong> nested <code>tu'e</code> / <code>tu'u</code> blocks are allowed. Unmatched <code>tu'u</code> or unclosed <code>tu'e</code> is a compile error.</li>
+<li><strong>Facts</strong>: Each block sees all assertions from its enclosing contexts. On exit (<code>tu'u</code>), only facts newly introduced in that block are dropped; inherited facts are preserved even if re-asserted inside the block.</li>
+<li><strong>Negative facts</strong>: Explicitly negative facts (<code>na</code>) remain independent of positive ones in every scope.</li>
+<li><strong>Sibling isolation</strong>: Sibling blocks cannot see each other's local additions.</li>
+<li><strong>Math bindings and functions</strong>: Variable bindings and <code>fancu</code> function definitions also follow <code>tu'e</code> / <code>tu'u</code> scope boundaries. Updating an inherited variable inside a block creates a local copy, leaving the enclosing value unchanged after <code>tu'u</code>.</li>
+<li><strong>Queries &amp; printing</strong>: Queries (<code>xu</code>, <code>ma</code>) and <code>test</code> directives evaluate against the current scope. <code>mi cusku lu ... li'u</code> print instructions emit immediately.</li>
+<li><strong>Period-delimited mode</strong>: End scope markers with periods (<code>tu'e. ... tu'u.</code>).</li>
+</ul>

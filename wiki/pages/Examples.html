@@ -1,0 +1,157 @@
+<h1 id="examples-index">Examples Index</h1>
+<p>Every example in <code>jbocc/examples/</code> has its own wiki page (<strong>33</strong> total: 22 language/feature examples + 11 distinct hardware/peripheral demos).</p>
+<p>Duplicate per-board blink clones and 3-line target stubs were pruned so every remaining example teaches a distinct language feature or hardware subsystem and passes verification.</p>
+<h2 id="language-feature-examples-22">Language &amp; Feature Examples (22)</h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#/examples/example">example</a></td>
+<td>Basic assertions, <code>xu</code> yes/no questions and <code>ma</code> lookup queries</td>
+</tr>
+<tr>
+<td><a href="#/examples/natural">natural</a></td>
+<td>Natural fragment: <code>.i</code> separators, <code>se</code>, tanru, <code>be ... be'o</code> and <code>na</code> negation</td>
+</tr>
+<tr>
+<td><a href="#/examples/print">print</a></td>
+<td>Quoted printing (<code>--english</code> translation) and ESP32-C3 / C6 / S3 UART0 firmware</td>
+</tr>
+<tr>
+<td><a href="#/examples/logic">logic</a></td>
+<td>Custom prefix Boolean <code>test</code> expressions (<code>na</code>, <code>je</code>, <code>ja</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/scope">scope</a></td>
+<td>Lexical fact scopes with <code>tu'e</code> and <code>tu'u</code> (native, cross and WebAssembly)</td>
+</tr>
+<tr>
+<td><a href="#/examples/math">math</a></td>
+<td>Compile-time arithmetic, operators, short-circuit logic and scoped bindings</td>
+</tr>
+<tr>
+<td><a href="#/examples/functions">functions</a></td>
+<td>Multi-word dotted <code>fancu ... gasnu ... fanmo fancu</code> definitions</td>
+</tr>
+<tr>
+<td><a href="#/examples/if">if</a></td>
+<td>Compile-time conditionals with <code>ganai ... gi ... fanmo ganai</code> (<code>if</code>/<code>then</code>/<code>end if</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/while">while</a></td>
+<td>Compile-time while loops with <code>cabna ... gasnu ... fanmo cabna</code> (<code>while</code>/<code>do</code>/<code>end while</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/for">for</a></td>
+<td>Compile-time for loops with <code>ro ...; ...; ... gasnu ... fanmo ro</code> (<code>for</code>/<code>do</code>/<code>end for</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/do-while">do-while</a></td>
+<td>Compile-time do-while loops with <code>gasnu ... cabna &lt;cond&gt; fanmo gasnu</code> (<code>do</code>/<code>while</code>/<code>end do</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/array">array</a></td>
+<td>Homogeneous compile-time arrays with <code>cnino liste &lt;name&gt; [vasru n] &lt;type&gt;</code></td>
+</tr>
+<tr>
+<td><a href="#/examples/list">list</a></td>
+<td>Heterogeneous dynamic lists with <code>cnino porsi &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><a href="#/examples/map">map</a></td>
+<td>Heterogeneous maps (any-type keys &amp; values) with <code>cnino mapti &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><a href="#/examples/overloading">overloading</a></td>
+<td>Fixed bit-sized types (<code>i8..u64</code>, <code>f32/f64</code>) and <code>pamei</code> operator overloading</td>
+</tr>
+<tr>
+<td><a href="#/examples/struct">struct</a></td>
+<td>Named structs with dotted names (<code>stura .name ... fanmo stura</code>) and typed fields</td>
+</tr>
+<tr>
+<td><a href="#/examples/methods">methods</a></td>
+<td>Type methods (<code>pe &lt;type&gt;</code>) and calls (<code>gasnu .m(...) fi &lt;obj&gt;</code>) with <code>sevzi</code> and <code>vasru</code> inheritance</td>
+</tr>
+<tr>
+<td><a href="#/examples/package">package</a></td>
+<td>Package namespaces (<code>girzu</code>), global reset (<code>girzu .</code>), and imports (<code>pilno</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/types">types</a></td>
+<td>v0.6.0 arena-backed <code>.lerfu</code> string struct, resizing methods, and first-class structs</td>
+</tr>
+<tr>
+<td><a href="#/examples/english">english</a></td>
+<td>Alternate input token language (<code>-il en</code> / <code>--input-language lang/en.json</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/events">events</a></td>
+<td>Native typed events (<code>fasnu</code>/<code>event</code>, <code>ca</code>/<code>when</code>, <code>mrilu</code>/<code>emit</code>, <code>cpacu</code>/<code>receives</code>, <code>denpa</code>/<code>deferred</code>)</td>
+</tr>
+<tr>
+<td><a href="#/examples/threads">threads</a></td>
+<td>Unsafe native raw threads &amp; alternating-bit bidirectional mailboxes (<code>kansa</code>/<code>thread</code>, <code>lanli</code>/<code>poll</code>, <code>tcidu</code>/<code>read</code>, <code>ciska</code>/<code>write</code>, <code>penmi</code>/<code>join</code>, <code>ganlo</code>/<code>close</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-peripheral-demos-11">Hardware &amp; Peripheral Demos (11)</h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#/examples/blink">blink</a></td>
+<td>Bare-metal ESP32 / C3 / C5 / C6 / S3 / RP2040 / XIAO MG24 / UNO R3 &amp; R4 / Zynq-7010 LED blink loop</td>
+</tr>
+<tr>
+<td><a href="#/examples/cam">cam</a></td>
+<td>Bare-metal ESP32-S3 OV2640 camera capture (configurable pins, LCD_CAM + GDMA + PGM UART0)</td>
+</tr>
+<tr>
+<td><a href="#/examples/cam-ov3660">cam-ov3660</a></td>
+<td>ESP32-S3-N16R8 OV3660 camera (16-bit SCCB) + external antenna switch</td>
+</tr>
+<tr>
+<td><a href="#/examples/display">display</a></td>
+<td>Standard ESP32-C6 / C5 / C3 SPI/I2C displays (SSD1306, ST7789, ILI9341)</td>
+</tr>
+<tr>
+<td><a href="#/examples/uno-r4-matrix">uno-r4-matrix</a></td>
+<td>Arduino UNO R4 WiFi (RA4M1) 12×8 LED matrix demo</td>
+</tr>
+<tr>
+<td><a href="#/examples/sdr-ad9363">sdr-ad9363</a></td>
+<td>7010 AD9363 SDR board (XC7Z010CLG400 + AD9363ABCZ) RF init &amp; SPI config</td>
+</tr>
+<tr>
+<td><a href="#/examples/heltec-lora-v4">heltec-lora-v4</a></td>
+<td>Heltec ESP32 LoRa V4 (ESP32-S3 + SX1262 915 MHz + 0.96" OLED).</td>
+</tr>
+<tr>
+<td><a href="#/examples/wukong">wukong</a></td>
+<td>ELECFREAKS micro:bit Wukong Expansion Board (8× servos, 2× DC motors)</td>
+</tr>
+<tr>
+<td><a href="#/examples/microsd">microsd</a></td>
+<td>Adafruit MicroSD Card Breakout Board+ [ADA254] SPI wiring &amp; CS/bus check</td>
+</tr>
+<tr>
+<td><a href="#/examples/t-radar">t-radar</a></td>
+<td>LILYGO T-Radar V1.0 (Acconeer A121 PCR) SPI enable &amp; CS check</td>
+</tr>
+<tr>
+<td><a href="#/examples/epm240">epm240</a></td>
+<td>Altera / Intel MAX II EPM240T100C5 CPLD Verilog starter (50 MHz blink &amp; logic)</td>
+</tr>
+</tbody>
+</table>

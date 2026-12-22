@@ -1,0 +1,122 @@
+<h1 id="input-token-languages-il-input-language">Input Token Languages (<code>-il</code> / <code>--input-language</code>)</h1>
+<p><em>(v0.7.0)</em> Use <code>-il LANG</code> or <code>--input-language LANG</code> to write <code>jbocc</code> programs using an alternate keyword token table instead of canonical Lojban. See <a href="#/examples/english">Example-english</a>.</p>
+<h2 id="supported-values">Supported Values</h2>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jbo</code> <em>(default)</em></td>
+<td>Canonical Lojban tokens (<code>lang/jbo.json</code>).</td>
+</tr>
+<tr>
+<td><code>en</code></td>
+<td>Built-in English keyword mapping (<code>lang/en.json</code>). Works standalone with no external files.</td>
+</tr>
+<tr>
+<td><code>path/to/lang.json</code></td>
+<td>Custom JSON token file conforming to <code>schema/language.schema.json</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="example-il-en">Example (<code>-il en</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .main() returns void does print &quot;Hello, world!&quot;. return nothing. end function</code></pre></div>
+
+<pre><code class="language-sh">jbocc --run -il en examples/english/english.jbo
+jbocc --run --input-language en examples/english/english.jbo
+jbocc --run -il lang/en.json examples/english/english.jbo
+# Hello, world!
+</code></pre>
+<blockquote>
+<p><strong>v0.7.1:</strong> Standalone <code>cusku</code> / <code>print</code> accepts <strong>only</strong> quoted strings (<code>"..."</code>, <code>lu ... li'u</code>) or <code>.lerfu</code> string variables. Bare unquoted words are rejected with a compile error rather than printed literally. Bare expressions without an explicit <code>cusku</code> / <code>print</code> statement print only when the global <strong><code>EVAL</code></strong> flag is true (<code>--run</code>); compiling (<code>-S</code>, <code>-c</code>, <code>--wasm</code>, or linking) leaves <code>EVAL</code> false.</p>
+</blockquote>
+<h2 id="how-it-works">How It Works</h2>
+<p>The token rewriter (<code>src/lang.c</code>) runs after comment stripping and lowercasing (while preserving case inside <code>"..."</code> string literals). It maps whole words outside <code>#</code> comments, quoted strings (<code>"..."</code>, <code>lu ... li'u</code>), and dotted identifiers (<code>.name</code>, <code>obj.field</code>) into canonical Lojban keywords before parsing. Every compiler mode (<code>--run</code>, <code>--emit</code>, <code>--wasm</code>, <code>-S</code>, <code>-c</code>, native link) and all 78 targets work identically.</p>
+<h2 id="json-schema-schemalanguageschemajson">JSON Schema (<code>schema/language.schema.json</code>)</h2>
+<p>Every language file conforms to Draft 2020-12 JSON Schema with required properties <code>code</code>, <code>name</code>, and <code>tokens</code> (mapping canonical Lojban keyword → alternate token string).</p>
+<table>
+<thead>
+<tr>
+<th>Lojban</th>
+<th>English (<code>en</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fancu</code></td>
+<td><code>function</code> (also <code>func</code>)</td>
+</tr>
+<tr>
+<td><code>gasnu</code></td>
+<td><code>does</code> (also <code>do</code>)</td>
+</tr>
+<tr>
+<td><code>fanmo</code></td>
+<td><code>end</code></td>
+</tr>
+<tr>
+<td><code>xruti</code></td>
+<td><code>return</code></td>
+</tr>
+<tr>
+<td><code>du</code> / <code>jalge</code></td>
+<td><code>is</code> / <code>returns</code></td>
+</tr>
+<tr>
+<td><code>ganai</code> / <code>gi</code></td>
+<td><code>if</code> / <code>then</code></td>
+</tr>
+<tr>
+<td><code>cabna</code> / <code>ro</code> / <code>vi</code> / <code>rapli</code></td>
+<td><code>while</code> / <code>for</code> / <code>in</code> / <code>loop</code></td>
+</tr>
+<tr>
+<td><code>stura</code> / <code>pamei</code></td>
+<td><code>struct</code> / <code>operator</code></td>
+</tr>
+<tr>
+<td><code>cnino</code> / <code>vasru</code></td>
+<td><code>new</code> / <code>contains</code></td>
+</tr>
+<tr>
+<td><code>liste</code> / <code>porsi</code> / <code>mapti</code></td>
+<td><code>array</code> / <code>list</code> / <code>map</code></td>
+</tr>
+<tr>
+<td><code>jmina</code> / <code>klani</code></td>
+<td><code>append</code> / <code>len</code></td>
+</tr>
+<tr>
+<td><code>girzu</code> / <code>pilno</code></td>
+<td><code>package</code> / <code>use</code></td>
+</tr>
+<tr>
+<td><code>pe</code> / <code>fi</code> / <code>sevzi</code></td>
+<td><code>of</code> / <code>on</code> (also <code>to</code>) / <code>self</code></td>
+</tr>
+<tr>
+<td><code>sumji</code> / <code>vimcu</code> / <code>pilji</code> / <code>dilcu</code> / <code>tenfa</code></td>
+<td><code>plus</code> / <code>minus</code> / <code>times</code> / <code>divided by</code> / <code>exponent</code> <em>(symbols <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>**</code> also accepted)</em></td>
+</tr>
+<tr>
+<td><code>sepi</code> / <code>e</code></td>
+<td><code>expects</code> / <code>and</code> <em>(parentheses <code>(...)</code> and commas also accepted)</em></td>
+</tr>
+<tr>
+<td><code>namcu</code> / <code>jetnu</code> / <code>lerfu</code> / <code>noda</code></td>
+<td><code>num</code> / <code>bool</code> / <code>str</code> / <code>nothing</code> (<code>void</code>)</td>
+</tr>
+<tr>
+<td><code>tu'e</code> / <code>tu'u</code></td>
+<td><code>begin</code> / <code>finish</code></td>
+</tr>
+<tr>
+<td><code>cusku</code></td>
+<td><code>print</code> (also <code>say</code>)</td>
+</tr>
+</tbody>
+</table>

@@ -1,0 +1,52 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Control-Flow">Control Flow</a></p>
+</blockquote>
+<h1 id="conditionals-ganai-gi-fanmo-ganai">Conditionals (<code>ganai ... gi ... fanmo ganai</code>)</h1>
+<p>Uses Lojban keywords for compile-time conditional blocks:
+- <code>ganai &lt;condition&gt; gi</code> — start conditional (<code>if ... then</code>)
+- <code>fanmo ganai</code> — close conditional (<code>end if</code>)</p>
+<pre><code class="language-sh">jbocc --run examples/if/if.jbo
+# x is greater than five
+# 20
+</code></pre>
+<p>Supports nesting up to 64 levels, all math/Boolean expressions as conditions, and works across every target backend (<code>--run</code>, <code>--emit</code>, native assembly, WebAssembly, and embedded MCUs). See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-ifjbo">Source (<code>if.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Compile-time conditionals using Lojban ganai (if), gi (then), fanmo ganai (end if).
+x = 10.
+
+ganai x &gt; 5 gi
+    mi cusku lu x is greater than five li&#x27;u.
+    ganai x == 10 gi
+        x pilji 2.
+    fanmo ganai.
+fanmo ganai.
+
+ganai x &lt; 0 gi
+    mi cusku lu this branch is skipped li&#x27;u.
+    999.
+fanmo ganai.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: if-demo
+
+if-demo: if.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: if.jbo
+    $(JBOCC) --run $&lt;
+
+asm: if.S
+
+if.S: if.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: if.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f if-demo if.S if.o
+</code></pre>

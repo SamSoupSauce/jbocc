@@ -1,0 +1,67 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Collections">Collections</a></p>
+</blockquote>
+<h1 id="maps-cnino-mapti-name">Maps (<code>cnino mapti &lt;name&gt;</code>)</h1>
+<p>Compile-time <strong>heterogeneous</strong> key-value maps using Lojban keywords — <strong>both keys and values can be any type</strong> (strings, numbers, or Booleans):</p>
+<ul>
+<li><code>cnino mapti &lt;name&gt;.</code> — declare a new empty map (<strong>new map</strong> <code>&lt;name&gt;</code>)</li>
+<li><code>&lt;name&gt;[&lt;key&gt;] = &lt;value&gt;.</code> — insert or update an entry (<code>&lt;key&gt;</code> and <code>&lt;value&gt;</code> may be strings, numbers, or Booleans)</li>
+<li><code>&lt;name&gt;[&lt;key&gt;].</code> — look up and print the value (prints an empty line if absent; numeric/Boolean values also work inline inside expressions)</li>
+<li><code>klani &lt;name&gt;.</code> — print the number of entries</li>
+</ul>
+<p>Keys are compared by both <strong>type and value</strong> (so <code>1</code>, <code>true</code>, and <code>"1"</code> are distinct keys).</p>
+<pre><code class="language-sh">jbocc --run examples/map/map.jbo
+# 5
+# jbocc
+# answer
+# 100
+# true
+# coi ro do
+# 123
+</code></pre>
+<p>See the <a href="#/Examples">examples index</a> and <a href="#/Language-Specification">language reference</a>.</p>
+<h2 id="source-mapjbo">Source (<code>map.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Heterogeneous map using Lojban cnino (new), mapti (map), klani (size).
+# Both keys and values can be any type: string, number, or boolean.
+cnino mapti foo.
+
+cmima &quot;name&quot; pe foo = &quot;jbocc&quot;.
+cmima 42 pe foo = &quot;answer&quot;.
+cmima true pe foo = 100.
+cmima 1 pe foo = go&#x27;i.
+cmima &quot;greeting&quot; pe foo = &quot;coi ro do&quot;.
+
+klani foo.
+cmima &quot;name&quot; pe foo.
+cmima 42 pe foo.
+cmima true pe foo.
+cmima 1 pe foo.
+cmima &quot;greeting&quot; pe foo.
+
+# Numeric map values work directly in expressions.
+cmima true pe foo sumji 23.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all run asm emit clean
+
+all: map-demo
+
+map-demo: map.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: map.jbo
+    $(JBOCC) --run $&lt;
+
+asm: map.S
+
+map.S: map.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+emit: map.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f map-demo map.S map.o
+</code></pre>

@@ -1,0 +1,75 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a> · <a href="#/Types-and-Structs">Types and Structs</a></p>
+</blockquote>
+<h1 id="methods-pe-and-gasnu-fi">Methods (<code>pe</code> and <code>gasnu ... fi</code>)</h1>
+<p>Demonstrates natural-language method definitions and calls introduced in <strong>v0.5.1</strong>:</p>
+<ul>
+<li>Define methods on any struct or formal primitive type with <code>fancu .name(args) pe &lt;type&gt; &lt;ret_type&gt; gasnu ... fanmo fancu.</code></li>
+<li>Call methods on an instance or value with <code>gasnu .name(args) fi &lt;receiver&gt;.</code></li>
+<li>Inside a method body, <code>sevzi</code> aliases the receiver directly — mutations to <code>sevzi.&lt;field&gt;</code> persist in place.</li>
+<li>Methods defined on <code>vasru</code> template structs are automatically inherited by composing structs.</li>
+</ul>
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run methods.jbo
+</code></pre>
+<p>Expected output:</p>
+<pre><code class="language-text">6
+6
+true
+0
+false
+42
+</code></pre>
+<h2 id="source-methodsjbo">Source (<code>methods.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
+    ckaji .wood klesi du f64.
+fanmo stura.
+
+stura .oak .tree vasru .tree
+    ckaji .hardness klesi du f64.
+fanmo stura.
+
+fancu .chop .wood sepi n pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+fancu .is .standing sepi pe .tree jetnu gasnu
+    xruti sevzi.wood &gt; 0.
+fanmo fancu.
+
+fancu .double sepi pe f64 f64 gasnu
+    xruti sevzi pilji 2.
+fanmo fancu.
+
+cnino .oak .tree myOak.
+myOak.wood = 10.
+myOak.hardness = 3.
+
+remaining = gasnu .chop .wood be 4 fi myOak.
+remaining.
+myOak.wood.
+gasnu .is .standing fi myOak.
+gasnu .chop .wood be 6 fi myOak.
+gasnu .is .standing fi myOak.
+gasnu .double fi 21.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= ../../build/jbocc
+
+all:
+    $(JBOCC) methods.jbo -o methods
+
+run:
+    $(JBOCC) --run methods.jbo
+
+asm:
+    $(JBOCC) -S methods.jbo -o methods.S
+
+run-wasm:
+    $(JBOCC) --wasm methods.wasm methods.jbo
+    node ../run.mjs methods.wasm
+
+clean:
+    rm -f methods methods.S methods.o methods.wasm
+</code></pre>

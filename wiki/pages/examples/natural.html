@@ -1,0 +1,66 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Basic-Syntax-and-Natural-Fragment">Basic Syntax and Natural Fragment</a></p>
+</blockquote>
+<h1 id="natural-fragment">Natural Fragment</h1>
+<p><a href="#source-naturaljbo">natural.jbo</a> demonstrates the extended natural bridi syntax:</p>
+<ul>
+<li><code>.i</code> sentence separators</li>
+<li><code>se</code> argument place conversion (<code>do se prami mi</code> matches <code>mi prami do</code>)</li>
+<li>Two-word tanru predicates (<code>nelci pendo</code>) as distinct opaque binary relations</li>
+<li>Linked second arguments with <code>be ... be'o</code></li>
+<li>Explicit <code>na</code> negation stored independently of positive facts</li>
+</ul>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --run examples/natural/natural.jbo
+</code></pre>
+<p>Or compile to a native executable:</p>
+<pre><code class="language-sh">jbocc examples/natural/natural.jbo -o natural-demo
+./natural-demo
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/natural</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<pre><code class="language-text">yes
+yes
+unknown
+yes
+yes
+unknown
+</code></pre>
+<p>Asserting <code>mi nelci pendo do</code> does not assert <code>mi pendo do</code>, and asserting <code>do na prami mi</code> does not imply a positive fact. See <a href="#/Language-Specification">Natural fragment</a>.</p>
+<h2 id="source-naturaljbo">Source (<code>natural.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">mi prami do .i xu do se prami mi
+mi nelci pendo do .i xu mi nelci pendo do .i xu mi pendo do
+mi citka be ti be&#x27;o .i xu mi citka ti
+do na prami mi .i xu do na prami mi .i xu do prami mi</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: natural
+
+natural: natural.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: natural.jbo
+    $(JBOCC) --run $&lt;
+
+asm: natural.S
+
+natural.S: natural.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: natural.wasm
+
+natural.wasm: natural.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: natural.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f natural natural.S natural.o natural.wasm
+</code></pre>

@@ -1,0 +1,46 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="elecfreaks-microbit-wukong-expansion-board">ELECFREAKS micro:bit Wukong Expansion Board</h1>
+<p><a href="#source-wukongjbo">wukong.jbo</a> drives the onboard servo (<code>S0..S7</code>) and DC motor (<code>M1..M2</code>) controller over I2C (<code>0x10</code>) on the <strong>ELECFREAKS Wukong Expansion Board</strong> with BBC micro:bit (nRF52833 ARM Cortex-M4).</p>
+<h2 id="build">Build</h2>
+<p>Requires <code>arm-none-eabi-gcc</code> (<code>JBOCC_ARM_CC</code>) for ELF linking; assembly emission and <code>--emit</code> work with <code>jbocc</code> alone.</p>
+<pre><code class="language-sh">make emit
+make asm
+make
+make clean
+</code></pre>
+<p>See the <a href="#/Language-Specification">hardware reference</a>.</p>
+<h2 id="source-wukongjbo">Source (<code>wukong.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ELECFREAKS micro:bit Wukong Expansion Board demo.
+# Drives servo S0 to 90 deg, S1 to 45 deg, motor M1 forward at 60%, M2 reverse at -40%.
+
+minde .servo .set be 0, 90 fanmo minde.
+minde .servo .set be 1, 45 fanmo minde.
+minde .motor .set be 1, 60 fanmo minde.
+minde .motor .set be 2, -40 fanmo minde.
+minde .delay be 1000 fanmo minde.
+minde .motor .set be 1, 0 fanmo minde.
+minde .motor .set be 2, 0 fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all asm emit clean
+
+all: wukong.elf
+
+wukong.elf: wukong.jbo
+    $(JBOCC) --target microbit-wukong $&lt; -o $@
+
+asm: wukong.S
+
+wukong.S: wukong.jbo
+    $(JBOCC) --target microbit-wukong -S $&lt; -o $@
+
+emit: wukong.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f wukong.S wukong.o wukong.elf
+</code></pre>

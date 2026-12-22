@@ -1,0 +1,76 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Functions-and-Operator-Overloading">Functions and Operator Overloading</a></p>
+</blockquote>
+<h1 id="functions">Functions</h1>
+<p><a href="#source-functionsjbo">functions.jbo</a> demonstrates period-delimited function definitions with <code>fancu ... gasnu ... fanmo fancu</code>:</p>
+<ul>
+<li>Single-segment (<code>.square</code>) and multi-word dotted names (<code>.area .of .rectangle</code>, <code>.sum .of .squares</code>)</li>
+<li>Local assignments inside a function body, returning the final expression</li>
+<li>Nested function calls folded at compile time</li>
+</ul>
+<h2 id="run">Run</h2>
+<p>From the repository root:</p>
+<p>Functions declare a required return type (<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>, or <code>noda</code>) before <code>gasnu</code> and return values explicitly with <code>xruti &lt;expr&gt;</code>.</p>
+<pre><code class="language-sh">jbocc --run examples/functions/functions.jbo
+</code></pre>
+<p>Or compile to a native executable:</p>
+<p>Functions declare a required return type (<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>, or <code>noda</code>) before <code>gasnu</code> and return values explicitly with <code>xruti &lt;expr&gt;</code>.</p>
+<pre><code class="language-sh">jbocc examples/functions/functions.jbo -o functions-demo
+./functions-demo
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/functions</code> (<code>make</code>, <code>make run</code>, <code>make asm</code>, <code>make run-wasm</code>, <code>make clean</code>).</p>
+<h2 id="expected-output">Expected output</h2>
+<pre><code class="language-text">42
+25
+36
+</code></pre>
+<p>Each segment of a function name starts with a dot and is case insensitive. Definitions must appear before use and are folded at compile time. See <a href="#/Language-Specification">Math and functions</a>.</p>
+<h2 id="source-functionsjbo">Source (<code>functions.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square sepi .x du namcu jalge namcu gasnu
+    xruti .x tenfa 2.
+fanmo fancu
+
+fancu .area .of .rectangle sepi .width du namcu e .height du namcu jalge namcu gasnu
+    xruti .width pilji .height.
+fanmo fancu
+
+fancu .sum .of .squares sepi .a du namcu e .b du namcu jalge namcu gasnu
+    .first du minde .square be .a fanmo minde.
+    .second du minde .square be .b fanmo minde.
+    xruti .first sumji .second.
+fanmo fancu
+
+minde .area .of .rectangle be 6, 7 fanmo minde.
+minde .sum .of .squares be 3, 4 fanmo minde.
+minde .square be minde .area .of .rectangle be 2, 3 fanmo minde fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+NODE ?= node
+
+.PHONY: all run asm wasm run-wasm clean
+
+all: functions
+
+functions: functions.jbo
+    $(JBOCC) $&lt; -o $@
+
+run: functions.jbo
+    $(JBOCC) --run $&lt;
+
+asm: functions.S
+
+functions.S: functions.jbo
+    $(JBOCC) -S $&lt; -o $@
+
+wasm: functions.wasm
+
+functions.wasm: functions.jbo
+    $(JBOCC) --wasm $@ $&lt;
+
+run-wasm: functions.wasm
+    $(NODE) ../run.mjs $&lt;
+
+clean:
+    rm -f functions functions.S functions.o functions.wasm
+</code></pre>

@@ -1,0 +1,173 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="esp32-s3-camera-capture-ov2640-lcd_cam-gdma">ESP32-S3 Camera Capture (OV2640 + LCD_CAM + GDMA)</h1>
+<p><a href="#source-camjbo">cam.jbo</a> is a bare-metal <strong>ESP32-S3</strong> (<code>Xtensa LX7</code>) firmware example that initializes an OV2640 camera module using configurable GPIO pins, captures a QQVGA (<code>160x120</code>) YUV422 frame into internal SRAM via <code>LCD_CAM</code> DVP + <code>GDMA</code> RX channel 0, and streams the luminance channel over UART0 as a standard binary PGM (<code>P5</code>) image (<code>P5\n160 120\n255\n</code> + 19,200 bytes).</p>
+<p>No board pinout is hardcoded in the compiler: edit the pin variables at the top of <a href="#source-camjbo">cam.jbo</a> to match your board.</p>
+<h2 id="board-pinouts">Board pinouts</h2>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th style="text-align: right;">Freenove ESP32-S3-WROOM CAM / ESP32-S3-EYE</th>
+<th style="text-align: right;">Seeed Studio XIAO ESP32S3 Sense</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>siod</code> (SDA)</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td><code>sioc</code> (SCL)</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">39</td>
+</tr>
+<tr>
+<td><code>xclk</code></td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td><code>pclk</code></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td><code>vsync</code></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">38</td>
+</tr>
+<tr>
+<td><code>href</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">47</td>
+</tr>
+<tr>
+<td><code>d0</code> (Y2)</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><code>d1</code> (Y3)</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td><code>d2</code> (Y4)</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td><code>d3</code> (Y5)</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td><code>d4</code> (Y6)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td><code>d5</code> (Y7)</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td><code>d6</code> (Y8)</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td><code>d7</code> (Y9)</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">48</td>
+</tr>
+</tbody>
+</table>
+<p>You can also issue custom SCCB register writes after <code>.cam .sccb(...)</code> or <code>.cam .init(...)</code> using <code>.cam .reg(addr, reg, val).</code> (for example, <code>.cam .reg(48, 255, 1).</code> to select OV2640 Bank 1), or wrap <code>.cam .capture().</code> and <code>.delay(2000).</code> inside <code>rapli. ... fanmo rapli.</code> to capture continuously.</p>
+<h2 id="build-and-inspect">Build and inspect</h2>
+<p>Requires Espressif's <code>xtensa-esp32s3-elf-gcc</code> (override with <code>JBOCC_XTENSA_CC</code>) and <code>esptool</code> v5 (<code>JBOCC_ESPTOOL</code>) on <code>PATH</code>.</p>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --emit examples/cam/cam.jbo
+jbocc --target esp32-s3 -S examples/cam/cam.jbo -o cam.S
+jbocc --target esp32-s3 examples/cam/cam.jbo -o cam.bin
+esptool --chip esp32s3 image-info cam.bin
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/cam</code>:</p>
+<pre><code class="language-sh">make                          # build cam.bin for esp32-s3
+make asm                      # emit Xtensa LX7 cam.S
+make emit                     # inspect operation listing
+make info                     # run esptool image-info
+make flash PORT=/dev/ttyUSB0  # flash at offset 0x0
+make clean
+</code></pre>
+<p>Expected <code>--emit</code> listing:</p>
+<pre><code class="language-text">CAM_SCCB 4 5
+CAM_SYNC 15 13 6 7
+CAM_DATA 11 9 8 10 12 18 17 16
+CAM_INIT 10
+CAM_CAPTURE
+</code></pre>
+<h2 id="flashing-and-capturing-output">Flashing and capturing output</h2>
+<p><strong>Flashing replaces the existing bootloader at offset <code>0x0</code>.</strong> Back up the board first. Use a compatible 4 MB+ ESP32-S3 board with 40 MHz DIO flash and an OV2640 DVP camera, without secure boot or flash encryption. Never flash the <code>.elf</code> or <code>.o</code> file.</p>
+<pre><code class="language-sh">esptool --chip esp32s3 --port /dev/ttyUSB0 write-flash 0x0 cam.bin
+</code></pre>
+<p>Open UART0 at 115200 baud, 8N1, and reset the board. After the ROM boot log, the firmware transmits the <code>P5\n160 120\n255\n</code> header followed by 19,200 grayscale pixel bytes. Physical hardware capture remains unverified. See the <a href="#/Language-Specification">ESP32 hardware and camera reference</a>.</p>
+<h2 id="source-camjbo">Source (<code>cam.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># ESP32-S3 OV2640 camera capture (QQVGA 160x120 grayscale PGM over UART0).
+# Edit the pin variables below for your board (no hardcoded board pinout).
+# Shown: Freenove ESP32-S3-WROOM CAM / ESP32-S3-EYE.
+# See README.md for Seeed Studio XIAO ESP32S3 Sense and custom pinouts.
+
+siod = 4.
+sioc = 5.
+xclk = 15.
+pclk = 13.
+vsync = 6.
+href = 7.
+d0 = 11.
+d1 = 9.
+d2 = 8.
+d3 = 10.
+d4 = 12.
+d5 = 18.
+d6 = 17.
+d7 = 16.
+
+minde .cam .sccb be siod, sioc fanmo minde.
+minde .cam .sync be xclk, pclk, vsync, href fanmo minde.
+minde .cam .data be d0, d1, d2, d3, d4, d5, d6, d7 fanmo minde.
+minde .cam .init be 10 fanmo minde.
+minde .cam .capture fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all asm emit info flash clean
+
+all: cam.bin
+
+cam.bin: cam.jbo
+    $(JBOCC) --target esp32-s3 $&lt; -o $@
+
+asm: cam.S
+
+cam.S: cam.jbo
+    $(JBOCC) --target esp32-s3 -S $&lt; -o $@
+
+emit: cam.jbo
+    $(JBOCC) --emit $&lt;
+
+info: cam.bin
+    $(ESPTOOL) --chip esp32s3 image-info $&lt;
+
+flash: cam.bin
+    $(ESPTOOL) --chip esp32s3 --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f cam.S cam.o cam.elf cam.bin
+</code></pre>

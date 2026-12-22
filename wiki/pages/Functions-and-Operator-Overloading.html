@@ -1,0 +1,164 @@
+<h1 id="functions-and-operator-overloading">Functions and Operator Overloading</h1>
+<p><code>jbocc</code> supports user-defined compile-time functions with <code>fancu ... gasnu ... fanmo fancu</code> and operator overloading with <code>pamei ... gasnu ... fanmo pamei</code>. See <a href="#/examples/functions">Example-functions</a> and <a href="#/examples/overloading">Example-overloading</a>.</p>
+<h2 id="function-definitions-fancu">Function Definitions (<code>fancu</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu
+    xruti x ** 2.
+fanmo fancu.
+
+fancu .sum .of .squares(a, b) namcu gasnu
+    first = .square(a).
+    second = .square(b).
+    xruti first + second.
+fanmo fancu.
+
+.sum .of .squares(3, 4).
+# 25</code></pre></div>
+
+<p>Because markers delimit the header and body, definitions and calls also work on a single line:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .square(x) namcu gasnu xruti x**2. fanmo fancu. .square(7).</code></pre></div>
+
+<h3 id="dotted-function-names">Dotted Function Names</h3>
+<ul>
+<li>Each segment begins with a dot (<code>.</code>) followed by a letter or underscore, then letters, digits, or underscores.</li>
+<li>Whitespace separates segments, forming a single identifier (e.g., <code>.sum .of .squares</code>).</li>
+<li>Identifiers are <strong>case-insensitive</strong>.</li>
+<li>Functions must be defined before they are called.</li>
+<li>Calls <strong>always</strong> include parentheses, even with zero arguments (e.g., <code>.init()</code>).</li>
+<li>Arguments evaluate left to right.</li>
+</ul>
+<h3 id="return-types-xruti">Return Types &amp; <code>xruti</code></h3>
+<p>Every function header <strong>must declare a return type</strong> before <code>gasnu</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Return Type</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>namcu</code> (or <code>f64</code>, <code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>)</td>
+<td>Returns a numeric value</td>
+</tr>
+<tr>
+<td><code>jetnu</code> (<code>bool</code>)</td>
+<td>Returns a Boolean (numbers coerced via <code>&gt; 0</code>)</td>
+</tr>
+<tr>
+<td><code>lerfu</code> (<code>string</code>)</td>
+<td>Returns a string</td>
+</tr>
+<tr>
+<td><code>noda</code> (<code>void</code>)</td>
+<td>Returns nothing; cannot use <code>xruti &lt;expr&gt;</code></td>
+</tr>
+<tr>
+<td><code>.struct .name</code></td>
+<td>Returns a struct instance</td>
+</tr>
+<tr>
+<td><code>liste pe &lt;type&gt;</code> (<code>array of &lt;type&gt;</code>)</td>
+<td>Returns an arena-backed array (<code>xruti cnino liste pe &lt;type&gt; vasru &lt;size&gt;</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Parameters may include an optional leading dot (<code>.x</code> aliases <code>x</code> inside the body) and an optional type annotation (<code>du</code> / <code>is</code>). The optional <code>jalge</code> (<code>returns</code>) keyword may precede the return type:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .doofus(.x is i32) returns array of string does
+return new array of string size .x
+end function</code></pre></div>
+
+<h3 id="higher-order-function-parameters">Higher-Order Function Parameters</h3>
+<p>Parameters may be multi-word dotted names (e.g. <code>.cut .tree</code>) and accept function signatures (<code>du fancu(...) [jalge] &lt;ret&gt;</code> / <code>is function(...) returns &lt;ret&gt;</code>). Pass functions by dotted name; callback arity is validated at call time:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">function .cut .forest(
+    .cut .tree is function(.times is i32) returns array of .plank,
+    .forest is array of .tree
+) returns array of .plank does
+    .planks is new array of .plank.
+    for .current .tree in .forest do
+        .cut .planks is .cut .tree(.current .tree).
+        do .extend(.cut .planks) to .planks.
+    end for.
+    return .planks.
+end function.</code></pre></div>
+
+<ul>
+<li>Non-<code>noda</code> functions must return a value explicitly using <code>xruti &lt;expr&gt;</code>.</li>
+<li><code>fanmo fancu</code> (two words) closes the function. Bare <code>fanmo</code> is not valid.</li>
+<li>Function bodies cannot contain nested declarations, bridi, or print statements.</li>
+</ul>
+<h3 id="lexical-scoping-closures">Lexical Scoping &amp; Closures</h3>
+<ul>
+<li>Parameters and local assignments belong to each invocation.</li>
+<li>Free variables resolve through the definition's lexical environment, including later updates to the same binding.</li>
+<li>Caller local variables cannot shadow a function's captured bindings.</li>
+<li>Updating an inherited variable inside a function or <code>tu'e</code> block creates a local copy, preserving the outer value.</li>
+</ul>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>Up to <strong>16</strong> parameters per function.</li>
+<li>Up to <strong>256</strong> visible functions.</li>
+<li>Up to <strong>4,096</strong> body expressions.</li>
+<li>Up to <strong>64</strong> expression/call nesting levels.</li>
+<li>Up to <strong>65,536</strong> evaluated calls per compilation.</li>
+</ul>
+<h2 id="operator-overloading-pamei">Operator Overloading (<code>pamei</code>)</h2>
+<p>Any binary or unary operator can be overloaded for any combination of formal types (including structs) using <code>pamei ... gasnu ... fanmo pamei</code>. An explicit return type and <code>xruti</code> return statement are required.</p>
+<h3 id="binary-overload">Binary Overload</h3>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (x: i32) + (y: i32) i32 gasnu
+    xruti x * 10 + y.
+fanmo pamei.</code></pre></div>
+
+<h3 id="unary-overload">Unary Overload</h3>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei -(v: i32) i32 gasnu
+    xruti 0 - v * 2.
+fanmo pamei.</code></pre></div>
+
+<h3 id="struct-operator-overloads">Struct Operator Overloads</h3>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">pamei (a: .vec) + (b: .vec) .vec gasnu
+    cnino .vec res.
+    res.x = a.x + b.x.
+    res.y = a.y + b.y.
+    res.z = a.z + b.z.
+    xruti res.
+fanmo pamei.
+
+pamei (a: .vec) == (b: .vec) jetnu gasnu
+    xruti (a.x == b.x) &amp;&amp; (a.y == b.y) &amp;&amp; (a.z == b.z).
+fanmo pamei.</code></pre></div>
+
+<p>See <a href="#/Types-and-Structs">Types and Structs</a> for struct definitions and template composition.</p>
+<h2 id="type-methods-pe-and-gasnu-fi-v051">Type Methods (<code>pe</code> and <code>gasnu ... fi</code>) <em>(v0.5.1)</em></h2>
+<p>Attach methods to any struct or formal primitive type (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, <code>jetnu</code>, <code>lerfu</code>) using natural-language Lojban syntax. See <a href="#/examples/methods">Example-methods</a>.</p>
+<h3 id="defining-calling">Defining &amp; Calling</h3>
+<ul>
+<li><strong>Define</strong>: <code>fancu .dotted .name(params) pe &lt;type&gt; &lt;ret_type&gt; gasnu ... fanmo fancu.</code></li>
+<li><strong>Call</strong>: <code>gasnu .dotted .name(args) fi &lt;receiver&gt;.</code></li>
+<li><strong>Receiver (<code>sevzi</code>)</strong>: Inside the method body, <code>sevzi</code> (<em>self</em>) aliases the receiver directly. For struct receivers, mutations to <code>sevzi.&lt;field&gt;</code> (via <code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>) persist on the caller's instance in place.</li>
+<li><strong>Template inheritance (<code>vasru</code>)</strong>: Lookup checks the receiver's exact type first, then recursively searches its <code>vasru</code> template structs in declaration order. A method defined on the child struct overrides the template's method.</li>
+<li><strong>Standalone &amp; expression use</strong>: Works both as a standalone statement (prints non-<code>noda</code> return values; silent for <code>noda</code>) and inside expressions, assignments, conditions, and <code>xruti</code> (including nested calls like <code>gasnu .helper() fi sevzi</code>).</li>
+</ul>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">stura .tree
+    ckaji .wood klesi du f64.
+fanmo stura.
+
+stura .oak .tree vasru .tree
+    ckaji .hardness klesi du f64.
+fanmo stura.
+
+fancu .chop .wood(n) pe .tree f64 gasnu
+    sevzi.wood -= n.
+    xruti sevzi.wood.
+fanmo fancu.
+
+cnino .oak .tree myOak.
+myOak.wood = 10.
+remaining = gasnu .chop .wood(4) fi myOak.
+remaining.    # 6
+myOak.wood.   # 6</code></pre></div>
+
+<p>Primitive types work the same way:</p>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo">fancu .double() pe f64 f64 gasnu
+    xruti sevzi * 2.
+fanmo fancu.
+
+gasnu .double() fi 21.   # 42</code></pre></div>

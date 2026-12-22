@@ -1,0 +1,41 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="7010-ad9363-sdr-development-board">7010 AD9363 SDR Development Board</h1>
+<p><a href="#source-sdrad9363jbo">sdr-ad9363.jbo</a> targets the <strong>XC7Z010CLG400 + AD9363ABCZ</strong> SDR board (Zynq-7010 dual ARM Cortex-A9 + FPGA fabric, 512 MB DDR3, 32 MB QSPI). It initializes PS7 UART0, XGPIOPS, and PS7 SPI0 to configure the AD9363 RF transceiver (<code>70..6000</code> MHz).</p>
+<h2 id="build">Build</h2>
+<p>Requires <code>arm-none-eabi-gcc</code> (<code>JBOCC_ARM_CC</code>) for ELF linking; assembly emission works with <code>jbocc</code> alone.</p>
+<pre><code class="language-sh">make emit
+make asm
+make
+make clean
+</code></pre>
+<p>See the <a href="#/Language-Specification">hardware reference</a>.</p>
+<h2 id="source-sdr-ad9363jbo">Source (<code>sdr-ad9363.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># 7010 AD9363 SDR Board (Xilinx XC7Z010CLG400 + AD9363ABCZ).
+# Initialize AD9363 transceiver to 2400 MHz and write a sample register.
+
+minde .rf .init be 2400 fanmo minde.
+minde .rf .reg be 16, 1 fanmo minde.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+
+.PHONY: all asm emit clean
+
+all: sdr-ad9363.elf
+
+sdr-ad9363.elf: sdr-ad9363.jbo
+    $(JBOCC) --target zynq-7010 $&lt; -o $@
+
+asm: sdr-ad9363.S
+
+sdr-ad9363.S: sdr-ad9363.jbo
+    $(JBOCC) --target zynq-7010 -S $&lt; -o $@
+
+emit: sdr-ad9363.jbo
+    $(JBOCC) --emit $&lt;
+
+clean:
+    rm -f sdr-ad9363.S sdr-ad9363.o sdr-ad9363.elf
+</code></pre>

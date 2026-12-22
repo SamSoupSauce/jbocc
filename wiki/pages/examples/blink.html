@@ -1,0 +1,102 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Hardware-and-Embedded-Built-ins">Hardware and Embedded Built-ins</a></p>
+</blockquote>
+<h1 id="esp32-c3-esp32-c6-esp32-s3-led-blink-firmware">ESP32-C3 / ESP32-C6 / ESP32-S3 LED Blink Firmware</h1>
+<p><a href="#source-blinkjbo">blink.jbo</a> is a bare-metal firmware example for <strong>ESP32-C3</strong> (<code>rv32imc</code>), <strong>ESP32-C6</strong> (<code>rv32imac</code>), and <strong>ESP32-S3</strong> (<code>Xtensa LX7</code>) that drives an external active-high LED on <strong>GPIO3</strong> high for 500 ms and low for 500 ms in an infinite <code>rapli ... fanmo rapli</code> loop.</p>
+<p>Only the function arguments and arithmetic are folded at compile time; the GPIO register writes and delays execute at runtime (using ROM <code>ets_delay_us</code> on C3/C6 and the 16 MHz SYSTIMER on S3). Direct execution (<code>--run</code>), desktop targets, and WebAssembly reject hardware operations.</p>
+<h2 id="wiring">Wiring</h2>
+<p>With power disconnected, wire:</p>
+<p><strong>GPIO3 → 1 kΩ resistor → red LED anode</strong>, with the LED cathode connected to <strong>GND</strong>.</p>
+<p>Both <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html">ESP32-C3-DevKitM-1</a> and <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html">ESP32-C6-DevKitC-1</a> break out GPIO3. This uses an ordinary external LED, independent of any onboard addressable RGB LED.</p>
+<h2 id="build-and-inspect">Build and inspect</h2>
+<p>Requires Clang with RISC-V support, <code>ld.lld</code>, and Espressif <code>esptool</code> v5 on <code>PATH</code> (override with <code>JBOCC_CLANG</code> and <code>JBOCC_ESPTOOL</code>).</p>
+<p>From the repository root:</p>
+<pre><code class="language-sh">jbocc --emit examples/blink/blink.jbo
+
+# ESP32-C3
+jbocc --target esp32-c3 -S examples/blink/blink.jbo -o blink.S
+jbocc --target esp32-c3 examples/blink/blink.jbo -o blink.bin
+esptool --chip esp32c3 image-info blink.bin
+
+# ESP32-C6
+jbocc --target esp32-c6 -S examples/blink/blink.jbo -o blink-c6.S
+jbocc --target esp32-c6 examples/blink/blink.jbo -o blink-c6.bin
+esptool --chip esp32c6 image-info blink-c6.bin
+
+# ESP32-S3 (requires xtensa-esp32s3-elf-gcc / JBOCC_XTENSA_CC)
+jbocc --target esp32-s3 -S examples/blink/blink.jbo -o blink-s3.S
+jbocc --target esp32-s3 examples/blink/blink.jbo -o blink-s3.bin
+esptool --chip esp32s3 image-info blink-s3.bin
+</code></pre>
+<p>Or use the local <a href="#makefile">Makefile</a> from <code>examples/blink</code>:</p>
+<pre><code class="language-sh">make                          # build blink.bin for esp32-c3
+make TARGET=esp32-c6          # build blink.bin for esp32-c6
+make TARGET=esp32-s3          # build blink.bin for esp32-s3
+make TARGET=esp32-s3 asm      # emit blink.S for esp32-s3
+make emit                     # inspect operation listing
+make TARGET=esp32-s3 flash PORT=/dev/ttyUSB0
+make clean
+</code></pre>
+<p>Expected <code>--emit</code> operation listing:</p>
+<pre><code class="language-text">GPIO_OUTPUT 3
+LOOP
+GPIO_HIGH 3
+DELAY_MS 500
+GPIO_LOW 3
+DELAY_MS 500
+END_LOOP
+</code></pre>
+<h2 id="flashing">Flashing</h2>
+<p><strong>Flashing replaces the existing bootloader at offset <code>0x0</code>.</strong> Back up the board first. Use a compatible 4 MB ESP32-C3 or ESP32-C6 development board with 40 MHz DIO flash and standard ROM settings, without secure boot or flash encryption. Never flash the <code>.elf</code> or <code>.o</code> file. Substitute your serial port below:</p>
+<pre><code class="language-sh">esptool --chip esp32c3 --port /dev/ttyUSB0 write-flash 0x0 blink.bin
+# or for ESP32-C6 / ESP32-S3:
+esptool --chip esp32c6 --port /dev/ttyUSB0 write-flash 0x0 blink-c6.bin
+esptool --chip esp32s3 --port /dev/ttyUSB0 write-flash 0x0 blink-s3.bin
+</code></pre>
+<p>The ESP32-C3 firmware has been verified in Espressif QEMU by tracing alternating GPIO3 set/clear register writes (<code>JBOCC_C3_QEMU</code>, <code>JBOCC_C6_QEMU</code>, <code>JBOCC_S3_QEMU</code>); physical hardware LED timing remains unverified. See the <a href="#/Language-Specification">GPIO, delay and camera reference</a>.</p>
+<h2 id="source-blinkjbo">Source (<code>blink.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># Active-high external LED on GPIO3. Delay values are milliseconds.
+fancu .blink .led sepi pin e ms jalge noda gasnu
+    minde .gpio .high be pin fanmo minde.
+    minde .delay be ms fanmo minde.
+    minde .gpio .low be pin fanmo minde.
+    minde .delay be ms fanmo minde.
+fanmo fancu.
+
+led = 3.
+minde .gpio .output be led fanmo minde.
+rapli.
+    minde .blink .led be led, 500 fanmo minde.
+fanmo rapli.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= $(if $(wildcard ../../build/jbocc),../../build/jbocc,jbocc)
+TARGET ?= esp32-c3
+CHIP := $(subst -,,$(TARGET))
+ESPTOOL ?= esptool
+PORT ?= /dev/ttyUSB0
+
+.PHONY: all asm emit info flash clean
+
+all: blink.bin
+
+blink.bin: blink.jbo
+    $(JBOCC) --target $(TARGET) $&lt; -o $@
+
+asm: blink.S
+
+blink.S: blink.jbo
+    $(JBOCC) --target $(TARGET) -S $&lt; -o $@
+
+emit: blink.jbo
+    $(JBOCC) --emit $&lt;
+
+info: blink.bin
+    $(ESPTOOL) --chip $(CHIP) image-info $&lt;
+
+flash: blink.bin
+    $(ESPTOOL) --chip $(CHIP) --port $(PORT) write-flash 0x0 $&lt;
+
+clean:
+    rm -f blink.S blink.o blink.elf blink.bin
+</code></pre>

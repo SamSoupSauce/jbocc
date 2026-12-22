@@ -1,0 +1,80 @@
+<blockquote>
+<p><a href="#/Examples">Examples Index</a> · <a href="#/Types-and-Structs">Types and Structs</a> · <a href="#/Collections">Collections</a></p>
+</blockquote>
+<h1 id="arena-backed-types-resizing-v060">Arena-Backed Types &amp; Resizing (<code>v0.6.0</code>)</h1>
+<p>Demonstrates the redesigned <strong>v0.6.0</strong> type system:</p>
+<ul>
+<li><strong>Only numbers</strong> (<code>i8..i64</code>, <code>u8..u64</code>, <code>f32</code>, <code>f64</code>/<code>namcu</code>, plus <code>u8</code>-backed <code>jetnu</code>) are primitives.</li>
+<li><strong>Strings are the predefined struct <code>.lerfu</code></strong> backed by a compile-time arena pointer (<code>ptr</code>, <code>len</code>, <code>cap</code>).</li>
+<li><strong>Sized types</strong> (<code>.lerfu</code> strings and <code>cnino liste</code> arrays) expose built-in resizing methods:</li>
+<li>Incremental: <code>.grow(delta)</code> / <code>.jmina(delta)</code></li>
+<li>Bulk length: <code>.resize(new_len)</code> / <code>.zmadu(new_len)</code></li>
+<li>Bulk capacity: <code>.reserve(new_cap)</code></li>
+<li>Inspection: <code>.len()</code>, <code>.cap()</code>, <code>.ptr()</code>, and <code>.at(idx)</code> (on <code>.lerfu</code>)</li>
+<li><strong>First-class structs</strong> work as nested fields (<code>ckaji .pos klesi du .pos.</code>, <code>ckaji .name klesi du .lerfu.</code>), array elements (<code>cnino liste swarm vasru 3 .entity</code>), and function return types.</li>
+</ul>
+<h2 id="run">Run</h2>
+<pre><code class="language-sh">jbocc --run types.jbo
+</code></pre>
+<h2 id="source-typesjbo">Source (<code>types.jbo</code>)</h2>
+<div class="language-jbo highlight"><pre class="jbo"><code class="language-jbo"># v0.6.0: Numeric-only primitives, arena-backed .lerfu string struct,
+# and incremental/bulk resizing methods on sized types.
+
+# Predefined string struct .lerfu (ptr, len, cap backed by compile-time arena)
+cnino .lerfu msg.
+msg = &quot;coi ro do&quot;.
+msg.
+gasnu .len fi msg.
+gasnu .at be 0 fi msg.
+gasnu .ptr fi msg &gt; 0.
+
+# Bulk reserve &amp; resize, incremental grow
+gasnu .reserve be 64 fi msg.
+gasnu .cap fi msg.
+gasnu .grow be 4 fi msg.
+gasnu .len fi msg.
+gasnu .resize be 5 fi msg.
+gasnu .len fi msg.
+
+# Arena-backed array resizing
+cnino liste nums vasru 4 f64.
+gasnu .len fi nums.
+gasnu .grow be 2 fi nums.
+gasnu .resize be 10 fi nums.
+gasnu .reserve be 32 fi nums.
+gasnu .ptr fi nums &gt; 0.
+
+# Structs as nested fields and arrays of structs
+stura .pos
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
+fanmo stura.
+
+stura .entity
+    ckaji .pos klesi du .pos.
+    ckaji .name klesi du .lerfu.
+fanmo stura.
+
+cnino liste swarm vasru 3 .entity.
+gasnu .len fi swarm.
+gasnu .grow be 5 fi swarm.</code></pre></div>
+
+<h2 id="makefile">Makefile</h2>
+<pre><code class="language-makefile">JBOCC ?= ../../build/jbocc
+
+all:
+    $(JBOCC) types.jbo -o types
+
+run:
+    $(JBOCC) --run types.jbo
+
+asm:
+    $(JBOCC) -S types.jbo -o types.S
+
+run-wasm:
+    $(JBOCC) --wasm types.wasm types.jbo
+    node ../run.mjs types.wasm
+
+clean:
+    rm -f types types.S types.o types.wasm
+</code></pre>
