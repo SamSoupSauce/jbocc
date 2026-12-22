@@ -1,6 +1,6 @@
 {
-  "version": "debian-bookworm-slim-v6",
-  "distro": "Debian GNU/Linux (bookworm-slim, i386)",
+  "version": "alpine-v3.21-v1",
+  "distro": "Alpine Linux (v3.21, x86)",
   "shell": "GNU Bash",
   "mode": "initrd",
   "memory_size": 536870912,
