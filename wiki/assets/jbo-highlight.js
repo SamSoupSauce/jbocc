@@ -371,12 +371,18 @@
     });
   }
 
+  function getCompletions(langData) {
+    const { keywords, types, numWords } = buildTokenSets(langData);
+    return Array.from(new Set([...keywords, ...types, ...numWords, ...BOOLS])).sort();
+  }
+
   window.JboIL = {
     getLanguage: () => currentCode,
     getLangData: (code) => {
       const c = code || currentCode;
       return c === "jbo" ? Promise.resolve(null) : loadLangJson(c);
     },
+    getCompletions,
     remapSource,
     highlightHtml,
     applyLanguage,
