@@ -1,5 +1,5 @@
 {
-  "version": "debian-bookworm-slim-v2",
+  "version": "debian-bookworm-slim-v4",
   "distro": "Debian GNU/Linux (bookworm-slim, i386)",
   "shell": "GNU Bash",
   "mode": "initrd",
