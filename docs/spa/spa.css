@@ -369,6 +369,21 @@ a:hover {
   display: none;
 }
 
+/* Dim console & editors while VM or run operations are in progress */
+.spa-vm-dock.is-busy .spa-vm-term {
+  opacity: 0.45;
+  pointer-events: none;
+  filter: grayscale(0.6);
+  cursor: progress;
+}
+
+.jbo-pg.is-busy .jbo-pg-codewrap {
+  opacity: 0.5;
+  pointer-events: none;
+  filter: grayscale(0.5);
+  cursor: progress;
+}
+
 @media (max-width: 820px) {
   .spa-sidebar {
     position: fixed;

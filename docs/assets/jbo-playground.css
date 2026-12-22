@@ -222,7 +222,31 @@
   overflow: auto;
 }
 
-/* Embedded Debian Slim (GNU Bash) VM panel */
+.jbo-pg-expected-wrap {
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 0 0 5px 5px;
+  background: #020617;
+}
+
+.jbo-pg-expected-wrap[hidden] {
+  display: none;
+}
+
+.jbo-pg-expected-label {
+  padding: 0.25rem 0.75rem 0.1rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  user-select: none;
+}
+
+.jbo-pg-expected-wrap .jbo-pg-out {
+  border-top: 0;
+  padding-top: 0.15rem;
+}
+
+/* Embedded Alpine Linux (GNU Bash) VM panel */
 .jbo-vm-panel {
   border-top: 1px solid rgba(148, 163, 184, 0.22);
   background: #020617;

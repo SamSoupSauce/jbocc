@@ -1,11 +1,11 @@
 /*
- * Real stripped-down Debian Slim + full GNU Bash virtual machine manager
+ * Real Alpine Linux (x86) + full GNU Bash virtual machine manager
  * powered by v86 (x86-to-WebAssembly emulator) for jbocc documentation.
  *
  * Features:
  *   - No COOP/COEP or SharedArrayBuffer required (works on GitHub Pages).
  *   - Two-layer caching between page loads:
- *       1. Cache API (`jbocc-debian-vm-assets-v1`) for kernel/initrd/state/BIOS/WASM.
+ *       1. Cache API (`jbocc-alpine-vm-assets-v1`) for kernel/initrd/state/BIOS/WASM.
  *       2. IndexedDB (`jbocc-debian-vm-db`) for live VM RAM state (`save_state` / `restore_state`).
  *   - Auto-configures from `<baseUrl>manifest.json` supporting `state`, `9p`, and `initrd` modes.
  *   - Attaches xterm.js serial console when available, with automatic built-in ANSI/line fallback.
@@ -259,13 +259,13 @@
     const res = await fetch(cfg.manifestUrl, { cache: "no-cache" });
     if (!res.ok) {
       throw new Error(
-        `Debian Slim VM manifest not found (${cfg.manifestUrl}, HTTP ${res.status}). ` +
-          `Build the image with \`bash scripts/build_debian_vm.sh\` or enable the GitHub Actions Debian VM build.`
+        `Alpine Linux VM manifest not found (${cfg.manifestUrl}, HTTP ${res.status}). ` +
+          `Build the image with \`bash scripts/build_alpine_vm.sh\` or let GitHub Actions build wiki/assets/vm/.`
       );
     }
     const manifest = await res.json();
     if (!manifest || typeof manifest !== "object") {
-      throw new Error("Invalid Debian VM manifest.json");
+      throw new Error("Invalid Alpine Linux VM manifest.json");
     }
     return manifest;
   }
@@ -455,7 +455,7 @@
       input.type = "text";
       input.className = "jbo-vm-fallback-input";
       input.placeholder = "Type a GNU Bash command and press Enter...";
-      input.setAttribute("aria-label", "Debian Bash command input");
+      input.setAttribute("aria-label", "Alpine GNU Bash command input");
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "jbo-vm-fallback-send";
@@ -505,7 +505,7 @@
       const forceFresh = Boolean(opts && opts.forceFresh);
       bootPromise = (async () => {
         try {
-          setStatus("loading", "Loading Debian Slim VM manifest…", { progress: 5, lastError: null });
+          setStatus("loading", "Loading Alpine Linux VM manifest…", { progress: 5, lastError: null });
           manifest = await loadManifest(cfg);
 
           const libUrl = joinUrl(cfg.baseUrl, manifest.libv86 || "libv86.js");
@@ -569,7 +569,7 @@
             if (mode === "state" && manifest.initial_state) {
               const stRes = await fetchCachedArrayBuffer(joinUrl(cfg.baseUrl, manifest.initial_state), {
                 cacheName: cfg.cacheName,
-                onProgress: assetProgress("Loading Debian Slim state image", 45, 45),
+                onProgress: assetProgress("Loading Alpine Linux state image", 45, 45),
               });
               assets.initialState = stRes.buffer;
               allCached = allCached && stRes.cached;
@@ -585,7 +585,7 @@
               if (manifest.initrd) {
                 const iRes = await fetchCachedArrayBuffer(joinUrl(cfg.baseUrl, manifest.initrd), {
                   cacheName: cfg.cacheName,
-                  onProgress: assetProgress("Loading Debian Slim rootfs", 65, 25),
+                  onProgress: assetProgress("Loading Alpine Linux rootfs", 65, 25),
                 });
                 assets.initrd = iRes.buffer;
                 allCached = allCached && iRes.cached;
@@ -597,7 +597,7 @@
             cacheLabel = savedState ? "IDB Snapshot" : allCached ? "Asset Cache" : "Downloaded";
           }
 
-          setStatus("booting", savedState ? "Restoring Debian Slim snapshot…" : "Booting Debian Slim (GNU Bash)…", {
+          setStatus("booting", savedState ? "Restoring Alpine Linux snapshot…" : "Booting Alpine Linux (GNU Bash)…", {
             progress: 92,
             cacheLabel,
           });
@@ -672,7 +672,7 @@
       if (!emulator || state !== "ready") {
         throw new Error("VM is not running");
       }
-      setStatus("ready", "Saving Debian Slim snapshot to IndexedDB…");
+      setStatus("ready", "Saving Alpine Linux snapshot to IndexedDB…");
       const buffer = await emulator.save_state();
       await idbSet(
         stateKey(),
@@ -707,7 +707,7 @@
 
     async function syncFile(filePath, content) {
       if (!emulator || state !== "ready") {
-        throw new Error("Boot Debian Slim first to sync files into /workspace.");
+        throw new Error("Boot Alpine Linux first to sync files into /workspace.");
       }
       const cleanPath = String(filePath || "/workspace/main.jbo").startsWith("/")
         ? String(filePath || "/workspace/main.jbo")

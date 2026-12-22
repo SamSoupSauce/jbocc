@@ -87,9 +87,47 @@
     vmSession.sendSerial(`cd ${targetDir} 2>/dev/null || cd /workspace\n`);
   }
 
+  function getActiveTargetPath() {
+    if (activeExample) {
+      const safe = String(activeExample).replace(/[^A-Za-z0-9_.-]/g, "");
+      return { dir: `/workspace/examples/${safe}`, file: `${safe}.jbo`, full: `/workspace/examples/${safe}/${safe}.jbo` };
+    }
+    return { dir: "/workspace", file: "main.jbo", full: "/workspace/main.jbo" };
+  }
+
+  function setUiBusy(busy) {
+    dockEl.classList.toggle("is-busy", busy);
+    document.querySelectorAll(".jbo-pg").forEach((pg) => {
+      pg.classList.toggle("is-busy", busy);
+      const runBtn = pg.querySelector(".jbo-pg-run");
+      if (runBtn) runBtn.disabled = busy;
+    });
+  }
+
+  async function runInConsole(source, ilCode) {
+    if (!vmSession || !vmSession.isReady()) {
+      dockStatus.dataset.state = "error";
+      dockStatus.textContent = "Alpine Linux Bash is still loading…";
+      return false;
+    }
+    const target = getActiveTargetPath();
+    await vmSession.syncFile(target.full, source);
+    const ilFlag = ilCode && ilCode === "en" ? "-il en " : "";
+    vmSession.sendSerial(`cd ${target.dir} 2>/dev/null || cd /workspace\njbocc ${ilFlag}--run ${target.file}\n`);
+    return true;
+  }
+
   window.JboSpa = {
     cdToActiveExample: () => cdToExampleInVm(activeExample),
     getActiveExample: () => activeExample,
+    runInConsole,
+    isVmReady: () => Boolean(vmSession && vmSession.isReady()),
+    isVmBusy: () => {
+      if (!vmSession) return true;
+      const st = vmSession.getState().state;
+      return st === "loading" || st === "booting";
+    },
+    setUiBusy,
   };
 
   function initPersistentVm() {
@@ -115,6 +153,7 @@
       const ready = info.state === "ready";
       dockSync.disabled = !ready;
       dockSave.disabled = !ready;
+      setUiBusy(busy);
       if (ready && pendingExampleCd) {
         const target = pendingExampleCd === "__workspace__" ? null : pendingExampleCd;
         pendingExampleCd = null;
@@ -260,6 +299,10 @@
     }
     if (window.JboPlayground && typeof window.JboPlayground.init === "function") {
       window.JboPlayground.init(contentEl);
+    }
+    if (vmSession) {
+      const st = vmSession.getState().state;
+      setUiBusy(st === "loading" || st === "booting");
     }
   }
 
