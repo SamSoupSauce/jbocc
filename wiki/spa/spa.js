@@ -218,16 +218,6 @@
       dockToggle.setAttribute("title", label);
       dockToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
     });
-
-    // Live-rewrite the displayed console screen when the IL changes
-    // without rebooting the VM or resetting the current example.
-    if (window.JboIL && typeof window.JboIL.onChange === "function") {
-      window.JboIL.onChange((code, langData) => {
-        if (vmSession && typeof vmSession.rewriteScreenForIL === "function") {
-          vmSession.rewriteScreenForIL(code, langData);
-        }
-      });
-    }
   }
 
   /* ---------- Sidebar nav & search ---------- */
