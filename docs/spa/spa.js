@@ -212,7 +212,10 @@
 
     dockToggle.addEventListener("click", () => {
       const collapsed = dockEl.classList.toggle("is-collapsed");
-      dockToggle.textContent = collapsed ? "Show" : "Hide";
+      dockToggle.textContent = collapsed ? "^" : "v";
+      const label = collapsed ? "Expand console" : "Collapse console";
+      dockToggle.setAttribute("aria-label", label);
+      dockToggle.setAttribute("title", label);
       dockToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
     });
 
