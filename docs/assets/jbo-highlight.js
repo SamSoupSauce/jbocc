@@ -2,7 +2,9 @@
   const BASE_KEYWORDS = new Set([
     // Lojban
     "fancu", "minde", "cmima", "judri", "fasnu", "ca", "mrilu", "cpacu", "denpa",
-    "kansa", "lanli", "tcidu", "ciska", "penmi", "ganlo", "pagbu", "kampu", "klesi", "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
+    "kansa", "lanli", "tcidu", "ciska", "penmi", "ganlo", "pagbu", "kampu", "klesi",
+    "gunma", "fanta", "ckaji", "censa", "binxo", "facki", "mei",
+    "gasnu", "fanmo", "xruti", "ganai", "gi", "cabna", "ro", "vi",
     "rapli", "stura", "pamei", "cnino", "vasru", "liste", "porsi", "mapti",
     "jmina", "klani", "girzu", "pilno", "pe", "fi", "du", "jalge", "sevzi",
     "tu'e", "tu'u", "cusku", "lu", "li'u", "xu", "ma", "mi", "do", "ti", "ta",
@@ -11,23 +13,28 @@
     "sepi", "sumji", "vimcu", "pilji", "dilcu", "tenfa", "e",
     // English (-il en)
     "function", "func", "call", "element", "does", "end", "return", "returns", "if", "then",
-    "while", "for", "in", "loop", "struct", "operator", "new", "contains",
+    "while", "for", "in", "loop", "struct", "has", "operator", "new", "contains",
     "size", "array", "list", "map", "append", "len", "package", "use", "of",
     "on", "to", "is", "self", "print", "say", "nothing", "void",
     "expects", "plus", "minus", "times", "divided", "by", "exponent", "and", "or", "not", "with", "address",
     "event", "when", "emit", "receives", "deferred",
-    "thread", "poll", "read", "write", "join", "close", "segment", "any", "type"
+    "thread", "poll", "read", "write", "join", "close", "segment", "any", "type",
+    "union", "optional", "field", "default", "mutable", "observable", "as"
   ]);
 
   const BASE_TYPES = new Set([
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64",
     "f32", "f64", "namcu", "jetnu", "lerfu", "noda",
-    "bool", "num", "str", "string", "int", "uint", "float", "double"
+    "kampu", "klesi", "gunma", "fanta",
+    "bool", "num", "str", "string", "int", "uint", "float", "double",
+    "any", "type", "union", "optional", "nothing", "void"
   ]);
 
   const BOOLS = new Set(["true", "false", "yes", "no", "go'i", "jitfa"]);
-  const TYPE_JBO_KEYS = new Set(["namcu", "jetnu", "lerfu", "noda"]);
+  const TYPE_JBO_KEYS = new Set(["namcu", "jetnu", "lerfu", "noda", "kampu", "klesi", "gunma", "fanta"]);
   const JBO_CODE_SELECTOR = ".language-jbo code, code.language-jbo, pre.jbo code";
+  const listeners = new Set();
+  let currentCode = "jbo";
 
   const scriptEl = document.currentScript ||
     Array.from(document.scripts).find((s) => (s.src || "").includes("jbo-highlight.js"));
@@ -317,11 +324,15 @@
     return out;
   }
 
+  function highlightHtml(text, langData) {
+    const { keywords, types, numWords } = buildTokenSets(langData);
+    return String(text || "").split("\n").map((l) => highlightLine(l, keywords, types, numWords)).join("\n");
+  }
+
   function renderCodeEl(el, langData) {
     if (el.dataset.jboSource === undefined) el.dataset.jboSource = el.textContent;
     const text = remapSource(el.dataset.jboSource, langData);
-    const { keywords, types, numWords } = buildTokenSets(langData);
-    el.innerHTML = text.split("\n").map((l) => highlightLine(l, keywords, types, numWords)).join("\n");
+    el.innerHTML = highlightHtml(text, langData);
   }
 
   function renderInlineCodes(langData) {
@@ -342,18 +353,38 @@
   }
 
   function applyLanguage(code) {
-    try { localStorage.setItem(STORAGE_KEY, code); } catch (_) {}
+    currentCode = code || "jbo";
+    try { localStorage.setItem(STORAGE_KEY, currentCode); } catch (_) {}
     document.querySelectorAll(".jbo-il-select").forEach((sel) => {
-      if (sel.value !== code) sel.value = code;
+      if (sel.value !== currentCode) sel.value = currentCode;
     });
-    const prom = code === "jbo" ? Promise.resolve(null) : loadLangJson(code);
-    prom.then((langData) => {
+    const prom = currentCode === "jbo" ? Promise.resolve(null) : loadLangJson(currentCode);
+    return prom.then((langData) => {
       document.querySelectorAll(JBO_CODE_SELECTOR).forEach((el) => {
         renderCodeEl(el, langData);
       });
       renderInlineCodes(langData);
+      listeners.forEach((cb) => {
+        try { cb(currentCode, langData); } catch (_) {}
+      });
+      return langData;
     });
   }
+
+  window.JboIL = {
+    getLanguage: () => currentCode,
+    getLangData: (code) => {
+      const c = code || currentCode;
+      return c === "jbo" ? Promise.resolve(null) : loadLangJson(c);
+    },
+    remapSource,
+    highlightHtml,
+    applyLanguage,
+    onChange: (cb) => {
+      if (typeof cb === "function") listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+  };
 
   function ensureGlobalDropdown(selectedCode) {
     const header = document.querySelector(".md-header__inner");
@@ -394,6 +425,7 @@
   function run() {
     let saved = "jbo";
     try { saved = localStorage.getItem(STORAGE_KEY) || "jbo"; } catch (_) {}
+    currentCode = saved;
 
     // Immediate highlight pass in canonical Lojban (default)
     document.querySelectorAll(JBO_CODE_SELECTOR).forEach((el) => {

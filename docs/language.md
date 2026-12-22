@@ -218,22 +218,31 @@ See [examples/overloading](../examples/overloading/README.md).
 
 ```text
 stura .pos
-    x: f64.
-    y: f64.
+    ckaji .x klesi du f64.
+    ckaji .y klesi du f64.
 fanmo stura.
 
 stura .named
-    label: .lerfu.
+    ckaji .label klesi du .lerfu.
 fanmo stura.
 
 stura .point vasru .pos
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.
 
 stura .vec vasru .pos, .named
-    z: f64.
+    ckaji .z klesi du f64.
 fanmo stura.
 ```
+
+Legacy `<field>: <type>.` declarations are **hard-deprecated** (compile error). Every field uses `ckaji .<name>` (`field .<name>`) with attributes in any order:
+
+| Lojban | English | Meaning | Default |
+|---|---|---|---|
+| `klesi du <T>` | `type is <T>` | Declared type descriptor (`gunma(...)`, `fanta pe ... ja ...`, or concrete type) | Required |
+| `censa du <val>` | `default is <val>` | Initial value (permanently resolves deferred types at construction) | Unspecified |
+| `binxo du <bool>` | `mutable is <bool>` | Whether modifications are allowed after initialization | `true` |
+| `facki du <bool>` | `observable is <bool>` | Whether external reads/writes are allowed outside `sevzi`/`self` methods | `true` |
 
 Fields accept any formal type (`i8..i64`, `u8..u64`, `f32`, `f64`, `namcu`, `jetnu`, `lerfu`). Instances are created with `cnino .dotted .name <instance>.` (defaulting to `0`, `false`, or `""`), and field assignments are statically type- and range-checked.
 
@@ -267,7 +276,7 @@ Up to 64 struct definitions, 32 fields per struct, and 128 instances are support
 
 ```text
 stura .tree
-    wood: f64.
+    ckaji .wood klesi du f64.
 fanmo stura.
 
 fancu .chop .wood(n) pe .tree f64 gasnu
@@ -302,7 +311,7 @@ When referencing a dotted name `N` (struct type in `cnino`, `vasru`, `pe`, `pame
 ```text
 girzu .my .cool .shit.
 stura .apple
-    weight: f64.
+    ckaji .weight klesi du f64.
 fanmo stura.
 
 girzu .my .cool.
@@ -334,7 +343,7 @@ In **v0.6.0**, the type system was redesigned so that **only numbers** (`i8..i64
 | `.ptr()` | Getter | Returns real arena byte address (`u64`). |
 | `.at(idx)` | Getter (`.lerfu`) | Returns the `u8` byte at index `idx`. |
 
-Structs are now first-class types in nested struct fields (`pos: .pos`, `name: .lerfu`), array element types (`cnino liste pts vasru 4 .point.`), and all `fancu` return types. See [examples/types](../examples/types/README.md).
+Structs are now first-class types in nested struct fields (`ckaji .pos klesi du .pos.`, `ckaji .name klesi du .lerfu.`), array element types (`cnino liste pts vasru 4 .point.`), and all `fancu` return types. See [examples/types](../examples/types/README.md).
 
 ## Input Token Languages (`-il` / `--input-language`) *(v0.7.0)*
 

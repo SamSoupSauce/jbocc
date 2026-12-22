@@ -17,11 +17,25 @@
   border-bottom: 1px solid rgba(148, 163, 184, 0.18);
 }
 
+.jbo-pg-replaced {
+  display: none !important;
+}
+
 .jbo-pg-badge {
-  margin-right: auto;
   font-family: monospace;
   font-size: 0.75rem;
   color: #93c5fd;
+}
+
+.jbo-pg-il-badge {
+  margin-right: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: rgba(30, 58, 138, 0.35);
+  font-family: monospace;
+  font-size: 0.7rem;
+  color: #bfdbfe;
 }
 
 .jbo-pg-bar button,
@@ -35,22 +49,58 @@
   font-size: 0.75rem;
 }
 
+.jbo-pg-bar button:hover:not(:disabled),
+.jbo-pg-shell-run:hover:not(:disabled) {
+  background: #334155;
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
 .jbo-pg-bar button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+.jbo-pg-codewrap {
+  position: relative;
+  background: #0f172a;
+}
+
+.jbo-pg-hl,
 .jbo-pg-editor {
+  margin: 0;
   width: 100%;
   box-sizing: border-box;
   border: 0;
-  padding: 0.55rem 0.75rem;
-  background: #0f172a;
-  color: #e2e8f0;
+  padding: 0.65rem 0.8rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.jbo-pg-hl {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #e2e8f0;
+  background: transparent;
+}
+
+.jbo-pg-editor {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: #f8fafc;
   resize: vertical;
+  overflow: auto;
+}
+
+.jbo-pg-editor:focus {
+  outline: 1px solid rgba(96, 165, 250, 0.45);
+  outline-offset: -1px;
 }
 
 .jbo-pg-shell {

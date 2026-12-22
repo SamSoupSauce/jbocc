@@ -9,7 +9,7 @@ Demonstrates the redesigned **v0.6.0** type system:
   - Bulk length: `.resize(new_len)` / `.zmadu(new_len)`
   - Bulk capacity: `.reserve(new_cap)`
   - Inspection: `.len()`, `.cap()`, `.ptr()`, and `.at(idx)` (on `.lerfu`)
-- **First-class structs** work as nested fields (`pos: .pos`, `name: .lerfu`), array elements (`cnino liste swarm vasru 3 .entity`), and function return types.
+- **First-class structs** work as nested fields (`ckaji .pos klesi du .pos.`, `ckaji .name klesi du .lerfu.`), array elements (`cnino liste swarm vasru 3 .entity`), and function return types.
 
 ## Run
 
