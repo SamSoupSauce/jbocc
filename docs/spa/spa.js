@@ -34,8 +34,6 @@
   const dockEl = document.getElementById("spa-vm-dock");
   const dockStatus = document.getElementById("dock-vm-status");
   const dockCache = document.getElementById("dock-vm-cache");
-  const dockSync = document.getElementById("dock-vm-sync");
-  const dockSave = document.getElementById("dock-vm-save");
   const dockReset = document.getElementById("dock-vm-reset");
   const dockToggle = document.getElementById("dock-vm-toggle");
   const dockProgress = document.getElementById("dock-vm-progress");
@@ -117,9 +115,30 @@
     return true;
   }
 
+  let bgSyncTimer = null;
+
+  function syncActiveCode(source, immediate) {
+    if (!vmSession || !vmSession.isReady()) return;
+    const run = () => {
+      const target = getActiveTargetPath();
+      vmSession.syncFile(target.full, source).catch(() => {});
+    };
+    if (bgSyncTimer) clearTimeout(bgSyncTimer);
+    if (immediate) {
+      bgSyncTimer = null;
+      run();
+    } else {
+      bgSyncTimer = setTimeout(() => {
+        bgSyncTimer = null;
+        run();
+      }, 450);
+    }
+  }
+
   window.JboSpa = {
     cdToActiveExample: () => cdToExampleInVm(activeExample),
     getActiveExample: () => activeExample,
+    syncActiveCode,
     runInConsole,
     isVmReady: () => Boolean(vmSession && vmSession.isReady()),
     isVmBusy: () => {
@@ -151,8 +170,6 @@
       dockProgress.hidden = !busy;
       if (busy) dockProgressFill.style.width = `${Math.max(4, Math.min(100, info.progress || 0))}%`;
       const ready = info.state === "ready";
-      dockSync.disabled = !ready;
-      dockSave.disabled = !ready;
       setUiBusy(busy);
       if (ready && pendingExampleCd) {
         const target = pendingExampleCd === "__workspace__" ? null : pendingExampleCd;
@@ -163,25 +180,6 @@
 
     // Load and auto-start the Alpine Linux console by default
     vmSession.boot(dockTerm).catch(() => {});
-
-    dockSync.addEventListener("click", () => {
-      const ed = contentEl.querySelector(".jbo-pg-editor");
-      if (!ed) return;
-      const target = activeExample
-        ? `/workspace/examples/${activeExample}/${activeExample}.jbo`
-        : "/workspace/main.jbo";
-      vmSession.syncFile(target, ed.value).catch((err) => {
-        dockStatus.dataset.state = "error";
-        dockStatus.textContent = err && err.message ? err.message : String(err);
-      });
-    });
-
-    dockSave.addEventListener("click", () => {
-      vmSession.saveState().catch((err) => {
-        dockStatus.dataset.state = "error";
-        dockStatus.textContent = err && err.message ? err.message : String(err);
-      });
-    });
 
     dockReset.addEventListener("click", () => {
       vmSession.resetVm(dockTerm).catch(() => {});

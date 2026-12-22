@@ -434,6 +434,9 @@
       editorDirty = true;
       syncHighlight();
       updateAutocomplete();
+      if (hasDock && window.JboSpa && typeof window.JboSpa.syncActiveCode === "function") {
+        window.JboSpa.syncActiveCode(editor.value, false);
+      }
     });
     editor.addEventListener("scroll", () => {
       hlPre.scrollTop = editor.scrollTop;
@@ -551,6 +554,9 @@
       applyIlToEditor(activeIlCode, activeIlData, true);
       if (hasDock) {
         renderExpectedOutput();
+        if (window.JboSpa && typeof window.JboSpa.syncActiveCode === "function") {
+          window.JboSpa.syncActiveCode(editor.value, true);
+        }
       } else {
         expectedWrap.hidden = true;
       }
