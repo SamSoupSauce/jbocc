@@ -27,6 +27,7 @@ SRC_FILES=(
   "$REPO_ROOT/src/events.c"
   "$REPO_ROOT/src/threads.c"
   "$REPO_ROOT/src/segment.c"
+  "$REPO_ROOT/src/intrinsic.c"
   "$REPO_ROOT/src/types.c"
   "$REPO_ROOT/src/struct.c"
   "$REPO_ROOT/src/package.c"
