@@ -23,7 +23,7 @@ OUT_DIR="$REPO_ROOT/docs/assets/vm"
 FETCH_ONLY=0
 V86_VERSION="0.5.494"
 DEBIAN_SUITE="bookworm"
-VM_VERSION="debian-${DEBIAN_SUITE}-slim-v2"
+VM_VERSION="debian-${DEBIAN_SUITE}-slim-v3"
 
 for arg in "$@"; do
   case "$arg" in
@@ -111,7 +111,8 @@ hostname jbocc-debian 2>/dev/null || true
 cd /workspace 2>/dev/null || cd /root
 
 printf '\n\033[1;36mDebian GNU/Linux (%s) — stripped-down Slim VM\033[0m\n' "$(cat /etc/debian_version 2>/dev/null || echo bookworm)"
-printf 'Shell: %s\nWorkspace: /workspace\n\n' "$(bash --version | head -n1)"
+printf 'Shell: %s\n' "$(bash --version | head -n1)"
+printf 'Compiler: %s\nWorkspace: /workspace\n\n' "$(command -v jbocc || echo 'not installed')"
 
 while true; do
   if command -v setsid >/dev/null 2>&1; then
@@ -147,6 +148,52 @@ strip_rootfs() {
   fi
 }
 
+install_jbocc_in_rootfs() {
+  local rootfs="$1"
+  local repo_root="$2"
+  echo "  -> Copying jbocc sources into Debian chroot..."
+  rm -rf "$rootfs/tmp/jbocc-src" "$rootfs/tmp/jbocc-build"
+  mkdir -p "$rootfs/tmp/jbocc-src"
+  cp -a "$repo_root/CMakeLists.txt" "$repo_root/LICENSE" "$repo_root/README.md" \
+        "$repo_root/src" "$repo_root/include" "$repo_root/vendor" \
+        "$repo_root/lang" "$repo_root/schema" \
+        "$rootfs/tmp/jbocc-src/"
+
+  if [ ! -s "$rootfs/etc/apt/sources.list" ]; then
+    echo "deb http://deb.debian.org/debian ${DEBIAN_SUITE:-bookworm} main" > "$rootfs/etc/apt/sources.list"
+  fi
+  if [ -f /etc/resolv.conf ]; then
+    cp -L /etc/resolv.conf "$rootfs/etc/resolv.conf" 2>/dev/null || true
+  fi
+
+  mount --bind /proc "$rootfs/proc" 2>/dev/null || mount -t proc proc "$rootfs/proc" || true
+  mount --bind /sys "$rootfs/sys" 2>/dev/null || mount -t sysfs sysfs "$rootfs/sys" || true
+  mount --bind /dev "$rootfs/dev" 2>/dev/null || true
+
+  local rc=0
+  chroot "$rootfs" /bin/bash -e -c '
+    export DEBIAN_FRONTEND=noninteractive
+    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    apt-get update
+    apt-get install -y --no-install-recommends cmake gcc libc6-dev make
+    cmake -B /tmp/jbocc-build -S /tmp/jbocc-src \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX=/usr \
+      -DBUILD_TESTING=OFF
+    cmake --build /tmp/jbocc-build --parallel
+    cmake --install /tmp/jbocc-build
+    test -x /usr/bin/jbocc
+    ls -lh /usr/bin/jbocc /usr/share/jbocc/lang/
+    apt-get purge -y --auto-remove cmake gcc libc6-dev make
+    rm -rf /tmp/jbocc-src /tmp/jbocc-build /var/lib/apt/lists/* /var/cache/apt/*
+  ' || rc=$?
+
+  umount -l "$rootfs/dev" 2>/dev/null || true
+  umount -l "$rootfs/sys" 2>/dev/null || true
+  umount -l "$rootfs/proc" 2>/dev/null || true
+  return "$rc"
+}
+
 build_with_debootstrap() {
   local rootfs="$WORK_DIR/rootfs"
   local include_pkgs="bash,coreutils,findutils,grep,sed,gawk,diffutils,tar,gzip,procps,util-linux,ncurses-base,nano,less,linux-image-686"
@@ -160,13 +207,15 @@ build_with_debootstrap() {
     "$rootfs" \
     http://deb.debian.org/debian/
 
-  echo "[3/3] Extracting kernel, writing /init, stripping rootfs, and packing initrd.img..."
+  echo "[3/3] Building & installing jbocc, configuring /init, stripping bloat, and packing initrd.img..."
   local pack_script="$WORK_DIR/pack_rootfs.sh"
   cat > "$pack_script" <<EOF
 set -euo pipefail
 rootfs='$rootfs'
 out_dir='$OUT_DIR'
-$(declare -f write_init_script strip_rootfs)
+repo_root='$REPO_ROOT'
+DEBIAN_SUITE='$DEBIAN_SUITE'
+$(declare -f install_jbocc_in_rootfs write_init_script strip_rootfs)
 
 vmlinuz="\$(find "\$rootfs/boot" -maxdepth 1 -name 'vmlinuz-*' | sort | tail -n1)"
 if [ -z "\$vmlinuz" ]; then
@@ -177,13 +226,14 @@ cp "\$vmlinuz" "\$out_dir/bzImage"
 chmod 0644 "\$out_dir/bzImage"
 rm -f "\$rootfs/boot"/vmlinuz-* "\$rootfs/boot"/initrd.img-* "\$rootfs/boot"/System.map-*
 
+install_jbocc_in_rootfs "\$rootfs" "\$repo_root"
 write_init_script "\$rootfs"
 strip_rootfs "\$rootfs"
 (cd "\$rootfs" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "\$out_dir/initrd.img")
 chmod 0644 "\$out_dir/initrd.img"
 rm -rf "\$rootfs"
 EOF
-  run_root "Extract kernel, configure /init, strip bloat, and pack initrd.img" \
+  run_root "Compile & install jbocc (i386), configure /init, strip bloat, and pack initrd.img" \
     bash "$pack_script"
 }
 
@@ -207,6 +257,7 @@ build_with_docker() {
   cp "$vmlinuz" "$OUT_DIR/bzImage"
   rm -f "$rootfs/boot"/vmlinuz-* "$rootfs/boot"/initrd.img-* "$rootfs/boot"/System.map-*
 
+  install_jbocc_in_rootfs "$rootfs" "$REPO_ROOT"
   write_init_script "$rootfs"
   strip_rootfs "$rootfs"
   echo "[3/3] Packing stripped-down rootfs into initrd.img..."
