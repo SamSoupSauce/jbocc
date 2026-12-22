@@ -1,5 +1,5 @@
 {
-  "version": "alpine-v3.21-v1",
+  "version": "alpine-v3.21-v4",
   "distro": "Alpine Linux (v3.21, x86)",
   "shell": "GNU Bash",
   "mode": "initrd",
