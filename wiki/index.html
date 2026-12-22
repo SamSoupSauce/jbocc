@@ -50,10 +50,13 @@
           <span class="spa-vm-title">Alpine Linux · GNU Bash</span>
           <span id="dock-vm-status" class="jbo-vm-status" data-state="idle">Starting Alpine Linux…</span>
           <span id="dock-vm-cache" class="jbo-vm-cache-badge" hidden></span>
-          <button type="button" id="dock-vm-sync" disabled>Sync Example</button>
-          <button type="button" id="dock-vm-save" disabled>Save State</button>
-          <button type="button" id="dock-vm-reset">Reset VM</button>
-          <button type="button" id="dock-vm-toggle" aria-expanded="true" aria-label="Collapse console">Hide</button>
+          <div class="spa-vm-settings">
+            <button type="button" id="dock-vm-settings-btn" class="spa-vm-gear" aria-haspopup="menu" aria-expanded="false" aria-label="Console settings" title="Settings">⚙</button>
+            <div id="dock-vm-settings-menu" class="spa-vm-menu" role="menu" hidden>
+              <button type="button" id="dock-vm-reset" role="menuitem">Reset VM</button>
+            </div>
+          </div>
+          <button type="button" id="dock-vm-toggle" aria-expanded="true" aria-label="Collapse console" title="Collapse console">v</button>
         </div>
         <div id="dock-vm-progress" class="jbo-vm-progress" hidden>
           <div id="dock-vm-progress-fill" class="jbo-vm-progress-fill"></div>

@@ -177,10 +177,31 @@
       `<input type="text" class="jbo-pg-shell-input" aria-label="Bash-subset shell command" placeholder="ls && cat main.jbo (subset shell — type 'help')" />` +
       `<button type="button" class="jbo-pg-shell-run">Exec</button>`;
 
+    const expectedWrap = document.createElement("div");
+    expectedWrap.className = "jbo-pg-expected-wrap";
+    expectedWrap.hidden = true;
+    const expectedLabel = document.createElement("div");
+    expectedLabel.className = "jbo-pg-expected-label";
+    expectedLabel.textContent = "Expected output";
     const out = document.createElement("pre");
     out.className = "jbo-pg-out";
-    out.hidden = true;
     out.setAttribute("aria-live", "polite");
+    expectedWrap.appendChild(expectedLabel);
+    expectedWrap.appendChild(out);
+
+    let canonicalExpected = preEl.dataset.expected !== undefined ? preEl.dataset.expected : null;
+
+    function renderExpectedOutput() {
+      if (canonicalExpected === null || canonicalExpected === "") {
+        expectedWrap.hidden = true;
+        return;
+      }
+      expectedWrap.hidden = false;
+      const translated = (window.JboIL && activeIlData && activeIlCode !== "jbo")
+        ? window.JboIL.remapSource(canonicalExpected, activeIlData)
+        : canonicalExpected;
+      out.textContent = translated;
+    }
 
     const vmPanel = document.createElement("div");
     vmPanel.className = "jbo-vm-panel";
@@ -194,7 +215,7 @@
         `<button type="button" class="jbo-vm-reset">Reset VM</button>` +
       `</div>` +
       `<div class="jbo-vm-progress" hidden><div class="jbo-vm-progress-fill"></div></div>` +
-      `<div class="jbo-vm-term" aria-label="Debian Slim GNU Bash terminal"></div>`;
+      `<div class="jbo-vm-term" aria-label="Alpine Linux GNU Bash terminal"></div>`;
 
     const ilBadge = toolbar.querySelector(".jbo-pg-il-badge");
     const btnRun = toolbar.querySelector(".jbo-pg-run");
@@ -378,6 +399,7 @@
       }
       syncHighlight();
       hideAutocomplete();
+      renderExpectedOutput();
     }
 
     if (window.JboIL) {
@@ -385,12 +407,36 @@
       window.JboIL.onChange((code, data) => applyIlToEditor(code, data, false));
     } else {
       syncHighlight();
+      renderExpectedOutput();
+    }
+
+    // In SPA mode, compute static expected output once in the background
+    if (hasDock && canonicalExpected === null) {
+      env.vfs.enqueue(async () => {
+        try {
+          const res = await runInWorker(env, {
+            mode: "compile-run",
+            source: originalSource,
+            ilCode: "jbo",
+            args: ["--max-memory", String(LIMITS.maxMemoryBytes)],
+          });
+          if (res && res.exitCode === 0 && res.stdout) {
+            canonicalExpected = res.stdout.replace(/\n$/, "");
+            renderExpectedOutput();
+          }
+        } catch (_) {}
+      });
+    } else if (canonicalExpected !== null) {
+      renderExpectedOutput();
     }
 
     editor.addEventListener("input", () => {
       editorDirty = true;
       syncHighlight();
       updateAutocomplete();
+      if (hasDock && window.JboSpa && typeof window.JboSpa.syncActiveCode === "function") {
+        window.JboSpa.syncActiveCode(editor.value, false);
+      }
     });
     editor.addEventListener("scroll", () => {
       hlPre.scrollTop = editor.scrollTop;
@@ -437,12 +483,23 @@
     }
 
     async function doRun() {
+      // In SPA mode, Run executes the code directly inside the live Alpine Bash console
+      if (hasDock && window.JboSpa && typeof window.JboSpa.runInConsole === "function") {
+        btnRun.disabled = true;
+        wrap.classList.add("is-busy");
+        try {
+          await window.JboSpa.runInConsole(editor.value, activeIlCode);
+        } finally {
+          const vmBusy = typeof window.JboSpa.isVmBusy === "function" && window.JboSpa.isVmBusy();
+          btnRun.disabled = vmBusy;
+          wrap.classList.toggle("is-busy", vmBusy);
+        }
+        return;
+      }
+
       btnRun.disabled = true;
       btnStop.disabled = false;
-      // Navigate the persistent Alpine console to this code sample's directory
-      if (window.JboSpa && typeof window.JboSpa.cdToActiveExample === "function") {
-        window.JboSpa.cdToActiveExample();
-      }
+      wrap.classList.add("is-busy");
       try {
         await env.vfs.enqueue(async () => {
           const res = await runInWorker(env, {
@@ -460,6 +517,7 @@
       } finally {
         btnRun.disabled = false;
         btnStop.disabled = true;
+        wrap.classList.remove("is-busy");
       }
     }
 
@@ -494,7 +552,14 @@
     btnStop.addEventListener("click", () => { if (env.activeCancel) env.activeCancel(); });
     btnResetEx.addEventListener("click", () => {
       applyIlToEditor(activeIlCode, activeIlData, true);
-      out.hidden = true;
+      if (hasDock) {
+        renderExpectedOutput();
+        if (window.JboSpa && typeof window.JboSpa.syncActiveCode === "function") {
+          window.JboSpa.syncActiveCode(editor.value, true);
+        }
+      } else {
+        expectedWrap.hidden = true;
+      }
       outMode = "run";
     });
     if (btnResetEnv) {
@@ -626,7 +691,7 @@
     if (!hasDock) {
       wrap.appendChild(shellRow);
     }
-    wrap.appendChild(out);
+    wrap.appendChild(expectedWrap);
     if (!hasDock) {
       wrap.appendChild(vmPanel);
     }
