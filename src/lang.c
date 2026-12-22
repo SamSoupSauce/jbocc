@@ -150,6 +150,10 @@ static const TokenPair builtin_en[] = {
     {"seventy", "70"},
     {"eighty", "80"},
     {"ninety", "90"},
+    {"hundred", "100"},
+    {"thousand", "1000"},
+    {"million", "1000000"},
+    {"point", "."},
 };
 
 int lang_is_default(void) { return !active_custom; }
@@ -358,8 +362,25 @@ char *lang_rewrite_source(const char *input) {
             } else if (pair) {
                 size_t tlen = strlen(pair->to);
                 int is_digit = (tlen == 1 && isdigit((unsigned char)pair->to[0]));
-                if (is_digit && last_was_digit) {
-                    /* Collapse space-separated digit words (e.g. "one five zero" -> "150") */
+                int is_dot = (tlen == 1 && pair->to[0] == '.');
+                int is_tens = (tlen == 2 && pair->to[0] >= '2' && pair->to[0] <= '9' && pair->to[1] == '0');
+
+                /* Compound hyphenated tens-ones (e.g. "forty-two" -> "42") */
+                if (is_tens && input[i + mlen] == '-' && isalpha((unsigned char)input[i + mlen + 1])) {
+                    size_t olen = 0;
+                    const TokenPair *ones = lookup_phrase(input + i + mlen + 1, &olen);
+                    if (ones && strlen(ones->to) == 1 && ones->to[0] >= '1' && ones->to[0] <= '9') {
+                        out[used++] = pair->to[0];
+                        out[used++] = ones->to[0];
+                        i += mlen + 1 + olen;
+                        last_was_digit = 1;
+                        last_digit_end = used;
+                        continue;
+                    }
+                }
+
+                if ((is_digit || is_dot) && last_was_digit) {
+                    /* Collapse spaces between digit words and decimal point (e.g. "one five zero" -> "150", "three point five" -> "3.5") */
                     int only_spaces = (used > last_digit_end);
                     for (size_t k = last_digit_end; k < used; ++k) {
                         if (out[k] != ' ' && out[k] != '\t') { only_spaces = 0; break; }
@@ -369,7 +390,7 @@ char *lang_rewrite_source(const char *input) {
                 memcpy(out + used, pair->to, tlen);
                 used += tlen;
                 i += mlen;
-                if (is_digit) {
+                if (is_digit || (is_dot && last_was_digit)) {
                     last_was_digit = 1;
                     last_digit_end = used;
                 } else {
