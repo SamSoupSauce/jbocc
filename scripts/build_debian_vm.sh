@@ -23,7 +23,7 @@ OUT_DIR="$REPO_ROOT/docs/assets/vm"
 FETCH_ONLY=0
 V86_VERSION="0.5.494"
 DEBIAN_SUITE="bookworm"
-VM_VERSION="debian-${DEBIAN_SUITE}-slim-v3"
+VM_VERSION="debian-${DEBIAN_SUITE}-slim-v4"
 
 for arg in "$@"; do
   case "$arg" in
@@ -112,7 +112,7 @@ cd /workspace 2>/dev/null || cd /root
 
 printf '\n\033[1;36mDebian GNU/Linux (%s) — stripped-down Slim VM\033[0m\n' "$(cat /etc/debian_version 2>/dev/null || echo bookworm)"
 printf 'Shell: %s\n' "$(bash --version | head -n1)"
-printf 'Compiler: %s\nWorkspace: /workspace\n\n' "$(command -v jbocc || echo 'not installed')"
+printf 'Compiler: %s\nWorkspace: /workspace (examples in /workspace/examples)\n\n' "$(command -v jbocc || echo 'not installed')"
 
 while true; do
   if command -v setsid >/dev/null 2>&1; then
@@ -145,6 +145,17 @@ strip_rootfs() {
   if [ -d "$rootfs/usr/share/locale" ]; then
     find "$rootfs/usr/share/locale" -mindepth 1 -maxdepth 1 \
       ! -name 'C' ! -name 'en' ! -name 'en_US*' -exec rm -rf {} +
+  fi
+}
+
+copy_examples_to_rootfs() {
+  local rootfs="$1"
+  local repo_root="$2"
+  if [ -d "$repo_root/examples" ]; then
+    echo "  -> Copying repo examples into /workspace/examples..."
+    rm -rf "$rootfs/workspace/examples"
+    mkdir -p "$rootfs/workspace/examples"
+    cp -a "$repo_root/examples/." "$rootfs/workspace/examples/"
   fi
 }
 
@@ -215,7 +226,7 @@ rootfs='$rootfs'
 out_dir='$OUT_DIR'
 repo_root='$REPO_ROOT'
 DEBIAN_SUITE='$DEBIAN_SUITE'
-$(declare -f install_jbocc_in_rootfs write_init_script strip_rootfs)
+$(declare -f install_jbocc_in_rootfs copy_examples_to_rootfs write_init_script strip_rootfs)
 
 vmlinuz="\$(find "\$rootfs/boot" -maxdepth 1 -name 'vmlinuz-*' | sort | tail -n1)"
 if [ -z "\$vmlinuz" ]; then
@@ -227,6 +238,7 @@ chmod 0644 "\$out_dir/bzImage"
 rm -f "\$rootfs/boot"/vmlinuz-* "\$rootfs/boot"/initrd.img-* "\$rootfs/boot"/System.map-*
 
 install_jbocc_in_rootfs "\$rootfs" "\$repo_root"
+copy_examples_to_rootfs "\$rootfs" "\$repo_root"
 write_init_script "\$rootfs"
 strip_rootfs "\$rootfs"
 (cd "\$rootfs" && find . -print0 | cpio --null -ov --format=newc 2>/dev/null | gzip -9 > "\$out_dir/initrd.img")
@@ -258,6 +270,7 @@ build_with_docker() {
   rm -f "$rootfs/boot"/vmlinuz-* "$rootfs/boot"/initrd.img-* "$rootfs/boot"/System.map-*
 
   install_jbocc_in_rootfs "$rootfs" "$REPO_ROOT"
+  copy_examples_to_rootfs "$rootfs" "$REPO_ROOT"
   write_init_script "$rootfs"
   strip_rootfs "$rootfs"
   echo "[3/3] Packing stripped-down rootfs into initrd.img..."
