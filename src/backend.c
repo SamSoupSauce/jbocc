@@ -37,6 +37,10 @@ static int expression(Lexer *l, int depth) {
     }
     const char *keys[] = {"false","true","na","je","ja"};
     int kind = lookup(l->word, keys, 5);
+    if (kind < 0) {
+        if (!strcmp(l->word, "jitfa")) kind = FALSE_NODE;
+        else if (!strcmp(l->word, "jetnu")) kind = TRUE_NODE;
+    }
     Node node = {kind, 0, 0, 0};
     if (kind < 0) {
         node.kind = FACT;
