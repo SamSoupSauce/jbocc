@@ -1,0 +1,21 @@
+# GLFW3 + OpenGL window example using JBO Runtime C FFI (Ticket 0009)
+# Requires libffi-dev, libglfw3, and libGL installed on the host.
+# Run with: jbocc examples/glfw3_window.jbo
+
+load-lib glfw "libglfw.so"
+load-lib gl   "libGL.so"
+
+extern-fn glfw glfwInit -> i32
+extern-fn glfw glfwCreateWindow i32 i32 str ptr ptr -> ptr
+extern-fn glfw glfwMakeContextCurrent ptr -> void
+extern-fn glfw glfwWindowShouldClose ptr -> i32
+extern-fn glfw glfwSwapBuffers ptr -> void
+extern-fn glfw glfwPollEvents -> void
+extern-fn glfw glfwTerminate -> void
+
+extern-fn gl glClearColor f32 f32 f32 f32 -> void
+extern-fn gl glClear u32 -> void
+
+# GL_COLOR_BUFFER_BIT = 0x4000 (16384)
+# Note: requires libffi-dev enabled at build time to execute live C calls.
+cusku lu "GLFW3 FFI bindings declared." li'u.

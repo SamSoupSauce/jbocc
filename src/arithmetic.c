@@ -4,19 +4,50 @@
 #include "types.h"
 #include "struct.h"
 #include "package.h"
+#include "ffi_runtime.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
+extern FfiContext *g_ffi_ctx;
+
 /* Expressions have no runtime inputs. Parse and fold them in source order. */
-typedef struct { double n; int boolean; int kind; char inst[256]; } Value;
+typedef struct {
+    double n;
+    int boolean;
+    int kind;
+    char inst[256];
+    void *ptr;
+    const char *str;
+    unsigned char from_c;
+    unsigned char gc_enabled;
+    int ffi_handle;
+} Value;
 typedef struct { char name[64]; Value value; size_t level; int fixed_type; } Binding;
 static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
 
-enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128, TY_FUNC_BASE = 300 };
+/* Interned string pool for inline string literals and C-returned strings in FFI calls. */
+enum { FFI_STR_POOL_MAX = 256, FFI_STR_MAX = 1024 };
+static char ffi_str_pool[FFI_STR_POOL_MAX][FFI_STR_MAX];
+static size_t ffi_str_pool_used;
+
+static const char *ffi_intern_str(const char *s, size_t len) {
+    if (!s) return NULL;
+    if (len >= FFI_STR_MAX) len = FFI_STR_MAX - 1;
+    for (size_t i = 0; i < ffi_str_pool_used; ++i) {
+        if (strlen(ffi_str_pool[i]) == len && !memcmp(ffi_str_pool[i], s, len))
+            return ffi_str_pool[i];
+    }
+    size_t idx = ffi_str_pool_used < FFI_STR_POOL_MAX ? ffi_str_pool_used++ : (FFI_STR_POOL_MAX - 1);
+    memcpy(ffi_str_pool[idx], s, len);
+    ffi_str_pool[idx][len] = 0;
+    return ffi_str_pool[idx];
+}
+
+enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128, TY_PTR = 99, TY_FUNC_BASE = 300 };
 typedef struct {
     char name[256], params[MAX_ARGS][64];
     int param_types[MAX_ARGS];
@@ -52,7 +83,7 @@ void math_leave(size_t level) {
 }
 
 enum Op {
-    END, NUM, NAME, DOTTED, COMMA, TRUE_LIT, FALSE_LIT, OPEN, CLOSE, SET,
+    END, NUM, NAME, DOTTED, COMMA, TRUE_LIT, FALSE_LIT, NULL_LIT, STR_LIT, OPEN, CLOSE, SET,
     ADD, SUB, MUL, DIVIDE, FLOOR_DIV, MOD, POWER, INC, DEC,
     LT, LE, GT, GE, EQ, NE, BAND, BOR, BXOR, BNOT, SHL, SHR,
     NEGATE, BOTH, EITHER, XOR, NAND, NOR, XNOR, IMPLIES, IFF
@@ -74,6 +105,7 @@ static const Token operators[] = {
     {"&",BAND,9},{"|",BOR,7},{"^",BXOR,8},{"~",BNOT,0},{"!",NEGATE,0},
     {",",COMMA,0},{"(",OPEN,0},{")",CLOSE,0},
     {"true",TRUE_LIT,0},{"false",FALSE_LIT,0},
+    {"null",NULL_LIT,0},
     {"yes",TRUE_LIT,0},{"no",FALSE_LIT,0},
     {"positive",TRUE_LIT,0},{"negative",FALSE_LIT,0},
     {"jetnu",TRUE_LIT,0},{"jitfa",FALSE_LIT,0},
@@ -92,14 +124,33 @@ typedef struct {
     char dotted[256];
     char name[64];
     double literal;
+    const char *str_lit;
 } Parser;
 
 static int truthy(double n) { return n > 0; }
-static Value number(double x) { Value v = {x,0,TY_F64,{0}}; return v; }
-static Value boolean(int x) { Value v = {!!x,1,TY_BOOL,{0}}; return v; }
-static Value typed_val(double x, int kind) { Value v = {x, kind == TY_BOOL, kind, {0}}; return v; }
+static Value number(double x) { Value v = {0}; v.n = x; v.kind = TY_F64; return v; }
+static Value boolean(int x) { Value v = {0}; v.n = !!x; v.boolean = 1; v.kind = TY_BOOL; return v; }
+static Value typed_val(double x, int kind) { Value v = {0}; v.n = x; v.boolean = (kind == TY_BOOL); v.kind = kind; return v; }
+static Value ptr_val(void *p, int handle_id) {
+    Value v = {0};
+    v.kind = TY_PTR;
+    v.ptr = p;
+    v.from_c = 1;
+    v.gc_enabled = 0;
+    v.ffi_handle = handle_id;
+    return v;
+}
+static Value str_val(const char *s, int from_c) {
+    Value v = {0};
+    v.kind = TY_STR;
+    v.str = s;
+    v.from_c = (unsigned char)(from_c ? 1 : 0);
+    v.gc_enabled = 0;
+    return v;
+}
 static Value struct_val(int def_id, const char *inst_name) {
-    Value v = {0, 0, TY_STRUCT_BASE + def_id, {0}};
+    Value v = {0};
+    v.kind = TY_STRUCT_BASE + def_id;
     snprintf(v.inst, sizeof v.inst, "%s", inst_name);
     return v;
 }
@@ -115,6 +166,15 @@ static void next(Parser *p) {
     while (isspace((unsigned char)*s)) ++s;
     p->token = (Token){NULL,END,0};
     if (!*s || p->error) return;
+    if (*s == '"') {
+        const char *start = ++s;
+        while (*s && *s != '"') ++s;
+        if (*s != '"') { fail(p, "unterminated string literal"); return; }
+        p->str_lit = ffi_intern_str(start, (size_t)(s - start));
+        p->cursor = s + 1;
+        p->token.op = STR_LIT;
+        return;
+    }
     if (isdigit((unsigned char)*s) || (*s == '.' && isdigit((unsigned char)s[1]))) {
         char *end;
         p->literal = strtod(s, &end);
@@ -872,7 +932,8 @@ static Value parse_array_ctor(Parser *p, int active, int depth) {
     char aname[64];
     if (!array_create_anon(ek, len, aname, sizeof aname))
         return fail(p, "failed to allocate array");
-    Value v = {0, 0, TY_ARRAY_BASE + ek, {0}};
+    Value v = {0};
+    v.kind = TY_ARRAY_BASE + ek;
     snprintf(v.inst, sizeof v.inst, "%s", aname);
     return v;
 }
@@ -1730,6 +1791,123 @@ const char *function_line(const char *line) {
     return NULL;
 }
 
+static int is_ffi_helper(const char *name) {
+    return !strcmp(name, "ffi_alloc") || !strcmp(name, "ffi_free") ||
+           !strcmp(name, "ffi_write_i32") || !strcmp(name, "ffi_read_i32") ||
+           !strcmp(name, "ffi_write_f32") || !strcmp(name, "ffi_read_f32") ||
+           !strcmp(name, "ffi_write_f64") || !strcmp(name, "ffi_read_f64");
+}
+
+static Value jbo_to_parser_val(const JboValue *jv) {
+    switch (jv->kind) {
+    case JBO_VAL_VOID: return typed_val(0, TY_VOID);
+    case JBO_VAL_I8:   return typed_val((double)jv->as.i8, TY_I8);
+    case JBO_VAL_I16:  return typed_val((double)jv->as.i16, TY_I16);
+    case JBO_VAL_I32:  return typed_val((double)jv->as.i32, TY_I32);
+    case JBO_VAL_I64:  return typed_val((double)jv->as.i64, TY_I64);
+    case JBO_VAL_U8:   return typed_val((double)jv->as.u8, TY_U8);
+    case JBO_VAL_U16:  return typed_val((double)jv->as.u16, TY_U16);
+    case JBO_VAL_U32:  return typed_val((double)jv->as.u32, TY_U32);
+    case JBO_VAL_U64:  return typed_val((double)jv->as.u64, TY_U64);
+    case JBO_VAL_F32:  return typed_val((double)jv->as.f32, TY_F32);
+    case JBO_VAL_F64:  return typed_val(jv->as.f64, TY_F64);
+    case JBO_VAL_BOOL: return boolean(jv->as.b);
+    case JBO_VAL_STR:  return str_val(jv->as.str, 1);
+    case JBO_VAL_PTR: {
+        int hid = g_ffi_ctx ? ffi_handle_store(g_ffi_ctx, *jv) : -1;
+        return ptr_val(jv->as.ptr, hid);
+    }
+    default: return typed_val(0, TY_VOID);
+    }
+}
+
+static JboValue parser_to_jbo_val(const Value *v) {
+    if (v->kind == TY_PTR)  return jbo_val_c_ptr(v->ptr);
+    if (v->kind == TY_STR || (v->kind >= TY_STRUCT_BASE && v->str))
+        return jbo_val_str(v->str);
+    if (v->kind == TY_BOOL) return jbo_val_bool(v->n != 0);
+    return jbo_val_f64(v->n);
+}
+
+static Value call_ffi_or_helper(Parser *p, const char *fname, int active, int depth) {
+    Value args[MAX_ARGS];
+    size_t n = 0;
+    next(p); /* consume '(' */
+    if (p->token.op != CLOSE) {
+        for (;;) {
+            if (n >= MAX_ARGS) return fail(p, "too many FFI arguments");
+            int nested;
+            args[n++] = parse(p, 1, active, depth + 1, &nested);
+            if (p->error || p->token.op != COMMA) break;
+            next(p);
+        }
+    }
+    if (p->token.op != CLOSE) return fail(p, "expected ')' after FFI arguments");
+    next(p);
+    if (!active || p->error) return number(0);
+
+    if (!strcmp(fname, "ffi_alloc")) {
+        if (n != 1) return fail(p, "ffi_alloc expects 1 argument (byte size)");
+        if (args[0].n < 0) return fail(p, "ffi_alloc size must be non-negative");
+        void *buf = ffi_alloc_buffer((size_t)args[0].n);
+        if (!buf) return fail(p, "ffi_alloc out of memory");
+        int hid = g_ffi_ctx ? ffi_handle_store(g_ffi_ctx, jbo_val_c_ptr(buf)) : -1;
+        return ptr_val(buf, hid);
+    }
+    if (!strcmp(fname, "ffi_free")) {
+        if (n != 1 || args[0].kind != TY_PTR) return fail(p, "ffi_free expects 1 pointer argument");
+        ffi_free_buffer(args[0].ptr);
+        return typed_val(0, TY_VOID);
+    }
+    if (!strcmp(fname, "ffi_write_i32")) {
+        if (n != 3 || args[0].kind != TY_PTR) return fail(p, "ffi_write_i32 expects (ptr, byte_offset, val)");
+        if (!ffi_write_i32(args[0].ptr, (size_t)args[1].n, (int32_t)args[2].n))
+            return fail(p, "ffi_write_i32 failed (null buffer)");
+        return typed_val(0, TY_VOID);
+    }
+    if (!strcmp(fname, "ffi_read_i32")) {
+        if (n != 2 || args[0].kind != TY_PTR) return fail(p, "ffi_read_i32 expects (ptr, byte_offset)");
+        int32_t out = 0;
+        if (!ffi_read_i32(args[0].ptr, (size_t)args[1].n, &out))
+            return fail(p, "ffi_read_i32 failed (null buffer)");
+        return typed_val((double)out, TY_I32);
+    }
+    if (!strcmp(fname, "ffi_write_f32")) {
+        if (n != 3 || args[0].kind != TY_PTR) return fail(p, "ffi_write_f32 expects (ptr, byte_offset, val)");
+        if (!ffi_write_f32(args[0].ptr, (size_t)args[1].n, (float)args[2].n))
+            return fail(p, "ffi_write_f32 failed (null buffer)");
+        return typed_val(0, TY_VOID);
+    }
+    if (!strcmp(fname, "ffi_read_f32")) {
+        if (n != 2 || args[0].kind != TY_PTR) return fail(p, "ffi_read_f32 expects (ptr, byte_offset)");
+        float out = 0.0f;
+        if (!ffi_read_f32(args[0].ptr, (size_t)args[1].n, &out))
+            return fail(p, "ffi_read_f32 failed (null buffer)");
+        return typed_val((double)out, TY_F32);
+    }
+    if (!strcmp(fname, "ffi_write_f64")) {
+        if (n != 3 || args[0].kind != TY_PTR) return fail(p, "ffi_write_f64 expects (ptr, byte_offset, val)");
+        if (!ffi_write_f64(args[0].ptr, (size_t)args[1].n, args[2].n))
+            return fail(p, "ffi_write_f64 failed (null buffer)");
+        return typed_val(0, TY_VOID);
+    }
+    if (!strcmp(fname, "ffi_read_f64")) {
+        if (n != 2 || args[0].kind != TY_PTR) return fail(p, "ffi_read_f64 expects (ptr, byte_offset)");
+        double out = 0.0;
+        if (!ffi_read_f64(args[0].ptr, (size_t)args[1].n, &out))
+            return fail(p, "ffi_read_f64 failed (null buffer)");
+        return typed_val(out, TY_F64);
+    }
+
+    JboValue jargs[MAX_ARGS];
+    for (size_t i = 0; i < n; ++i)
+        jargs[i] = parser_to_jbo_val(&args[i]);
+    JboValue jret = jbo_val_void();
+    if (!ffi_call_func(g_ffi_ctx, fname, n, jargs, &jret))
+        return fail(p, ffi_last_error(g_ffi_ctx));
+    return jbo_to_parser_val(&jret);
+}
+
 static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
     if (depth > 64) return fail(p,"expression exceeds 64 levels");
     Token first = p->token;
@@ -1761,7 +1939,8 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
             } else {
                 Function *fn = find_function(p->dotted, p->function_limit);
                 if (fn) {
-                    left = (Value){0, 0, TY_FUNC_BASE, {0}};
+                    left = (Value){0};
+                    left.kind = TY_FUNC_BASE;
                     snprintf(left.inst, sizeof left.inst, "%s", fn->name);
                     next(p);
                 } else {
@@ -1845,7 +2024,11 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         } else {
         const char *after = p->cursor;
         while (isspace((unsigned char)*after)) ++after;
-        if (*after == '[') {
+        if (*after == '(' && (is_ffi_helper(name) || (g_ffi_ctx && ffi_has_func(g_ffi_ctx, name)))) {
+            next(p); /* advance to '(' */
+            left = call_ffi_or_helper(p, name, active, depth);
+            *name = 0;
+        } else if (*after == '[') {
             const char *rb = strchr(after + 1, ']');
             if (!rb) return fail(p, "expected ']' after array index");
             size_t il = (size_t)(rb - (after + 1));
@@ -1869,11 +2052,24 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
             next(p);
             int sdef = struct_inst_def(name);
             Binding *b = find_name(p,name);
-            if (sdef >= 0) left = struct_val(sdef, name);
+            if (sdef >= 0) {
+                left = struct_val(sdef, name);
+                if (struct_is_lerfu(name)) {
+                    char sbuf[FFI_STR_MAX];
+                    if (struct_get_lerfu_str(name, sbuf, sizeof sbuf))
+                        left.str = ffi_intern_str(sbuf, strlen(sbuf));
+                }
+            }
             else if (active && !b && p->token.op != SET) return fail(p,"undefined variable");
             else if (b) left = b->value;
         }
         }
+    } else if (first.op == NULL_LIT) {
+        left = ptr_val(NULL, -1);
+        next(p);
+    } else if (first.op == STR_LIT) {
+        left = str_val(p->str_lit, 0);
+        next(p);
     } else if (first.op == NUM || first.op == TRUE_LIT || first.op == FALSE_LIT) {
         left = first.op == NUM ? number(p->literal) : boolean(first.op == TRUE_LIT);
         next(p);
@@ -1926,6 +2122,10 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
             else if (t.op == SET && left.kind >= TY_STRUCT_BASE && right.kind >= TY_STRUCT_BASE) {
                 const char *err = struct_copy_inst(left.inst, right.inst);
                 if (err) return fail(p, err);
+            } else if ((t.op == EQ || t.op == NE) && (left.kind == TY_PTR || right.kind == TY_PTR)) {
+                void *lp = (left.kind == TY_PTR) ? left.ptr : (void *)(uintptr_t)left.n;
+                void *rp = (right.kind == TY_PTR) ? right.ptr : (void *)(uintptr_t)right.n;
+                left = boolean(t.op == EQ ? (lp == rp) : (lp != rp));
             } else left = t.op == SET ? right : apply(p,t.op,left.n,right.n);
             if (*assignment && (left.kind < TY_STRUCT_BASE || left.kind >= TY_ARRAY_BASE) && !p->error) store(p,name,left);
         }
@@ -1970,6 +2170,7 @@ int math_line(const char *line) {
     }
     Parser p = {0};
     return find_name(&p,word) || !strcmp(word,"true") || !strcmp(word,"false") ||
+           !strcmp(word,"null") ||
            !strcmp(word,"yes") || !strcmp(word,"no") ||
            !strcmp(word,"positive") || !strcmp(word,"negative") ||
            !strcmp(word,"jetnu") || !strcmp(word,"jitfa") ||
@@ -2059,7 +2260,12 @@ const char *compile_math(const char *line, size_t depth) {
     if (p.token.op != END) return "unexpected token after expression";
     if (assignment || !EVAL || result.kind == TY_VOID || count != before) return NULL;
     char *text = messages[count];
-    if (result.boolean) strcpy(text, result.n ? "true" : "false");
+    if (result.kind == TY_PTR) {
+        if (!result.ptr) strcpy(text, "null");
+        else snprintf(text, sizeof messages[0], "0x%llx", (unsigned long long)(uintptr_t)result.ptr);
+    } else if (result.kind == TY_STR) {
+        snprintf(text, sizeof messages[0], "%s", result.str ? result.str : "(null)");
+    } else if (result.boolean) strcpy(text, result.n ? "true" : "false");
     else if (trunc(result.n) == result.n && fabs(result.n) <= 9007199254740991.0)
         snprintf(text,sizeof messages[0],"%.0f",result.n == 0 ? 0 : result.n);
     else snprintf(text,sizeof messages[0],"%.15g",result.n);

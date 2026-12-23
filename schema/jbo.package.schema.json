@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/SamSoupSauce/jbocc/schema/jbo.package.schema.json",
+  "title": "JBO Package Manifest (jbo.package.json)",
+  "type": "object",
+  "required": ["name", "author", "outputs"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Lowercase alphanumeric or hyphenated slug."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Author string; SHOULD be an email address."
+    },
+    "version": {
+      "type": "string",
+      "description": "Free-form decorative version label; never used to select code."
+    },
+    "description": {
+      "type": "string"
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "type": "string",
+            "minLength": 1,
+            "default": "main"
+          },
+          "checkout": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Commit SHA or ref on the specified branch."
+          },
+          "version": {
+            "type": "string",
+            "description": "Decorative label only; ignored for resolution."
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["program", "library", "script", "shell"]
+          },
+          "sources": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "jbo_deps": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "c_libs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "include_dirs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "c_flags": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "link_flags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

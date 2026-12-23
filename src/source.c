@@ -38,8 +38,23 @@ static int submit(char *sentence, size_t n, size_t start) {
 static int scan(const char *s, int delimited) {
     char sentence[1025];
     size_t n = 0, line = 1, start = 1;
-    int space = 0;
+    int space = 0, in_dquote = 0;
     for (size_t i = 0; s[i]; ++i) {
+        if (s[i] == '"') {
+            in_dquote = !in_dquote;
+            if (!n) start = line;
+            if (n + space + 1 >= sizeof sentence) goto too_long;
+            if (space) sentence[n++] = ' ';
+            space = 0;
+            sentence[n++] = s[i];
+            continue;
+        }
+        if (in_dquote) {
+            if (s[i] == '\n') ++line;
+            if (n + 1 >= sizeof sentence) goto too_long;
+            sentence[n++] = s[i];
+            continue;
+        }
         if (stop(s,i) || (s[i] == '\n' && !delimited)) {
             if (submit(sentence,n,start)) return 1;
             n = 0;
@@ -179,22 +194,52 @@ int compile_source(FILE *in, const char *source) {
     size_t used = 0, cap = 4096;
     char *text = malloc(cap);
     int comment = 0, delimited = 0, in_dquote = 0;
+    /* Preserve original case for the C symbol token (index 2) in extern-fn/bartu_fancu. */
+    int tok_idx = 0, in_tok = 0, in_ffi_decl = 0;
+    char tok0[16] = {0};
+    size_t tok0_len = 0;
     if (!text) { perror("source"); return 1; }
     for (;;) {
         int c = in ? fgetc(in) : (*source ? (unsigned char)*source++ : EOF);
         if (c == EOF) break;
         if (!c) { free(text); fputs("Error: NUL in source\n",stderr); return 1; }
         if (!in_dquote && c == '#') comment = 1;
-        if (c == '\n') comment = 0;
+        if (c == '\n') {
+            comment = 0;
+            tok_idx = 0; in_tok = 0; in_ffi_decl = 0; tok0_len = 0; tok0[0] = 0;
+        }
         if (comment) continue;
+        int prev_dquote = in_dquote;
         if (c == '"') in_dquote = !in_dquote;
+        int keep_case = prev_dquote || c == '"';
+        if (!keep_case) {
+            if (isspace((unsigned char)c)) {
+                if (in_tok) {
+                    if (tok_idx == 0) {
+                        tok0[tok0_len] = 0;
+                        if (!strcmp(tok0, "extern-fn") || !strcmp(tok0, "bartu_fancu"))
+                            in_ffi_decl = 1;
+                    }
+                    in_tok = 0;
+                    ++tok_idx;
+                }
+            } else if (c == '.' && tok_idx >= 3) {
+                tok_idx = 0; in_tok = 0; in_ffi_decl = 0; tok0_len = 0; tok0[0] = 0;
+            } else {
+                in_tok = 1;
+                if (tok_idx == 0 && tok0_len + 1 < sizeof tok0)
+                    tok0[tok0_len++] = (char)tolower((unsigned char)c);
+                if (in_ffi_decl && tok_idx == 2)
+                    keep_case = 1;
+            }
+        }
         if (used+1 == cap) {
             char *next = cap > (size_t)-1 / 2 ? NULL : realloc(text,cap*2);
             if (!next) { free(text); fputs("Error: source too large\n",stderr); return 1; }
             text = next;
             cap *= 2;
         }
-        text[used++] = in_dquote || c == '"' ? (char)c : (char)tolower((unsigned char)c);
+        text[used++] = keep_case ? (char)c : (char)tolower((unsigned char)c);
     }
     if (in && ferror(in)) { free(text); perror("read"); return 1; }
     text[used] = 0;

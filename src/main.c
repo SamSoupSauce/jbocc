@@ -14,6 +14,9 @@
 #include "package.h"
 #include "lang.h"
 #include "cimport.h"
+#include "ffi_runtime.h"
+#include "pkg_manifest.h"
+FfiContext *g_ffi_ctx;
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka",
     [DUNDA]="dunda", [ZVATI]="zvati", [PONSE]="ponse",
@@ -109,6 +112,17 @@ const char *compile_sentence(char *line, size_t start) {
     line_number = start;
     const char *sep = " ";
     if (loop_done) return "code after infinite loop";
+    if (jbo_pkg_is_require_stmt(line)) {
+        char coord[256];
+        if (!jbo_pkg_extract_require_coord(line, coord, sizeof coord))
+            return "invalid require statement (expected require <sitename>/<provider>/<package>[@n.n.n])";
+        return NULL;
+    }
+    if (ffi_is_stmt(line)) {
+        if (listing) return NULL; /* --emit validates syntax without dlopen */
+        if (!g_ffi_ctx) g_ffi_ctx = ffi_ctx_create();
+        return ffi_stmt(g_ffi_ctx, line);
+    }
     if (in_function() || !strcmp(line,"fanmo fancu") || !strcmp(line,"fanmo pamei")) return function_line(line);
     if (while_depth) {
         WhileFrame *wf = &while_stack[while_depth - 1];
@@ -506,6 +520,21 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
 }
 
 int main(int argc, char **argv) {
+    if (argc >= 2) {
+        int allow_shell = 0;
+        const char *target_name = NULL;
+        const char *manifest_path = "jbo.package.json";
+        for (int i = 2; i < argc; ++i) {
+            if (!strcmp(argv[i], "--allow-shell")) allow_shell = 1;
+            else if (!strcmp(argv[i], "--manifest") && i + 1 < argc) manifest_path = argv[++i];
+            else if (!target_name && argv[i][0] != '-') target_name = argv[i];
+        }
+        if (!strcmp(argv[1], "init"))     return jbo_pkg_cmd_init(target_name ? target_name : ".");
+        if (!strcmp(argv[1], "validate")) return jbo_pkg_cmd_validate(manifest_path);
+        if (!strcmp(argv[1], "fetch"))    return jbo_pkg_cmd_fetch(manifest_path);
+        if (!strcmp(argv[1], "build"))    return jbo_pkg_cmd_build(manifest_path, target_name, allow_shell, argv[0]);
+        if (!strcmp(argv[1], "run"))      return jbo_pkg_cmd_run(manifest_path, target_name, allow_shell, argv[0]);
+    }
     int run = 0, object = 0, asm_mode = 0, list_targets = 0, bind_c = 0;
     int max_mem = 0;
     const char *source = NULL, *wasm_path = NULL;

@@ -1,6 +1,6 @@
 name: jbocc
 base: core24
-version: "0.8.0"
+version: "0.9.1"
 summary: Lojban-inspired compiler targeting native, WASM, and bare-metal firmware
 description: |
   jbocc is a compiler for a small subset of Lojban with compile-time math,

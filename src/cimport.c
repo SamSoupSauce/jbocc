@@ -8,6 +8,26 @@
 #include <clang-c/Index.h>
 #endif
 
+static const char *map_c_to_ffi_type(const char *ctype) {
+    while (isspace((unsigned char)*ctype)) ++ctype;
+    if (strstr(ctype, "const char") && strchr(ctype, '*')) return "str";
+    if (strstr(ctype, "char") && strchr(ctype, '*')) return "str";
+    if (strstr(ctype, "double")) return "f64";
+    if (strstr(ctype, "float")) return "f32";
+    if (strstr(ctype, "void") && !strchr(ctype, '*')) return "void";
+    if (strstr(ctype, "uint8_t") || strstr(ctype, "unsigned char")) return "u8";
+    if (strstr(ctype, "uint16_t") || strstr(ctype, "unsigned short")) return "u16";
+    if (strstr(ctype, "uint32_t") || strstr(ctype, "unsigned int")) return "u32";
+    if (strstr(ctype, "uint64_t") || strstr(ctype, "size_t") || strstr(ctype, "unsigned long")) return "u64";
+    if (strstr(ctype, "int8_t") || strstr(ctype, "signed char")) return "i8";
+    if (strstr(ctype, "int16_t") || strstr(ctype, "short")) return "i16";
+    if (strstr(ctype, "int64_t") || strstr(ctype, "long long") || strstr(ctype, "ssize_t")) return "i64";
+    if (strstr(ctype, "int32_t") || strstr(ctype, "int")) return "i32";
+    if (strstr(ctype, "bool") || strstr(ctype, "_Bool")) return "bool";
+    if (strchr(ctype, '*')) return "ptr";
+    return "f64";
+}
+
 static const char *map_c_type(const char *ctype) {
     while (isspace((unsigned char)*ctype)) ++ctype;
     if (strstr(ctype, "const char") && strchr(ctype, '*')) return ".lerfu";
@@ -82,6 +102,17 @@ static enum CXChildVisitResult visit_decl(CXCursor cursor, CXCursor parent, CXCl
         const char *fname = clang_getCString(cname);
         const char *ret_jbo = map_c_type(clang_getCString(rstr));
         int nargs = clang_Cursor_getNumArguments(cursor);
+
+        const char *ret_ffi = map_c_to_ffi_type(clang_getCString(rstr));
+        fprintf(out, "extern-fn clib %s", fname);
+        for (int i = 0; i < nargs; ++i) {
+            CXCursor arg = clang_Cursor_getArgument(cursor, i);
+            CXType atype = clang_getCursorType(arg);
+            CXString astr = clang_getTypeSpelling(atype);
+            fprintf(out, " %s", map_c_to_ffi_type(clang_getCString(astr)));
+            clang_disposeString(astr);
+        }
+        fprintf(out, " -> %s.\n", ret_ffi);
 
         fprintf(out, "fancu .%s sepi ", fname);
         for (int i = 0; i < nargs; ++i) {
@@ -187,6 +218,7 @@ static int parse_fallback_header(const char *header_path, FILE *out) {
         if (!strcmp(fname, "if") || !strcmp(fname, "while") || !strcmp(fname, "for") || !strcmp(fname, "switch"))
             continue;
         const char *ret_jbo = map_c_type(rtype);
+        fprintf(out, "extern-fn clib %s -> %s.\n", fname, map_c_to_ffi_type(rtype));
 
         fprintf(out, "fancu .%s sepi ", fname);
         if (params[0] && strcmp(params, "void")) {
@@ -303,7 +335,8 @@ int cimport_bind(const char *header_path,
     FILE *out = fopen(jbo_path, "w");
     if (!out) { perror(jbo_path); return 1; }
     fprintf(out, "# Auto-generated C wrapper for %s (lib%s)\n", header_path, pkg);
-    fprintf(out, "girzu .c .%s.\n\n", pkg);
+    fprintf(out, "girzu .c .%s.\n", pkg);
+    fprintf(out, "load-lib %s \"lib%s.so\".\n\n", pkg, pkg);
 
 #ifdef JBOCC_HAS_LIBCLANG
     CXIndex idx = clang_createIndex(0, 0);

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(jbocc
-    VERSION 0.8.0
+    VERSION 0.9.1
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
     HOMEPAGE_URL "https://github.com/SamSoupSauce/jbocc"
     LANGUAGES C)
@@ -8,14 +8,33 @@ project(jbocc
 add_library(argparse STATIC vendor/argparse/argparse.c)
 target_include_directories(argparse PUBLIC vendor/argparse)
 
-add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/array.c src/arena.c src/mempool.c src/events.c src/threads.c src/segment.c src/intrinsic.c src/types.c src/struct.c src/package.c src/lang.c src/cimport.c src/natural.c src/backend.c src/print.c src/esp8266.c src/esp32.c src/esp32_lx6.c src/esp32s3.c src/arm_mcu.c src/avr.c src/zynq.c src/targets.c src/wasm.c)
-option(JBOCC_ENABLE_INTERP "Link optional modular dynamic JBO interpreter (RFC-010)" OFF)
-if(JBOCC_ENABLE_INTERP)
-    add_library(jbocc_interp STATIC src/interp.c)
-    target_include_directories(jbocc_interp PUBLIC include)
-    set_target_properties(jbocc_interp PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
-    target_compile_definitions(jbocc PRIVATE JBOCC_HAS_INTERP=1)
-    target_link_libraries(jbocc PRIVATE jbocc_interp)
+add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/array.c src/arena.c src/mempool.c src/events.c src/threads.c src/segment.c src/intrinsic.c src/types.c src/struct.c src/package.c src/lang.c src/cimport.c src/ffi_runtime.c src/pkg_manifest.c src/natural.c src/backend.c src/print.c src/esp8266.c src/esp32.c src/esp32_lx6.c src/esp32s3.c src/arm_mcu.c src/avr.c src/zynq.c src/targets.c src/wasm.c)
+# Formal v0.9.0 embedded scripting library (Ticket 0010).
+# Built standalone as libjbo_script.a; NOT linked into default jbocc binaries unless imported.
+add_library(jbo_script STATIC src/jbo_script.c)
+target_include_directories(jbo_script PUBLIC include)
+set_target_properties(jbo_script PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(jbo_script PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+option(JBOCC_ENABLE_SCRIPT "Link optional embedded JBO scripting VM (Ticket 0010)" OFF)
+if(JBOCC_ENABLE_SCRIPT)
+    target_compile_definitions(jbocc PRIVATE JBOCC_HAS_SCRIPT=1)
+    target_link_libraries(jbocc PRIVATE jbo_script)
+endif()
+# Optional libffi detection for runtime C FFI (Ticket 0009).
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(LIBFFI QUIET libffi)
+endif()
+if(LIBFFI_FOUND)
+    message(STATUS "Found libffi: ${LIBFFI_LIBRARIES}")
+    target_compile_definitions(jbocc PRIVATE JBOCC_HAS_LIBFFI=1)
+    target_include_directories(jbocc PRIVATE ${LIBFFI_INCLUDE_DIRS})
+    target_link_libraries(jbocc PRIVATE ${LIBFFI_LIBRARIES})
+endif()
+if(NOT WIN32 AND CMAKE_DL_LIBS)
+    target_link_libraries(jbocc PRIVATE ${CMAKE_DL_LIBS})
 endif()
 target_link_libraries(jbocc PRIVATE argparse)
 file(GLOB LLVM_INCLUDE_CANDIDATES "/usr/lib/llvm-*/include")
@@ -68,12 +87,36 @@ if(BUILD_TESTING)
     if(Python3_Interpreter_FOUND)
         add_test(NAME math COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test-math.py" "$<TARGET_FILE:jbocc>")
     endif()
-    if(JBOCC_ENABLE_INTERP)
-        add_executable(test_interp tests/test-interp.c)
-        target_link_libraries(test_interp PRIVATE jbocc_interp)
-        set_target_properties(test_interp PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
-        add_test(NAME modular_interp COMMAND test_interp)
+    add_executable(test_script tests/test-script.c)
+    target_link_libraries(test_script PRIVATE jbo_script)
+    set_target_properties(test_script PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    add_test(NAME jbo_script_vm COMMAND test_script)
+
+    add_library(ffi_testlib SHARED tests/ffi_testlib.c)
+    set_target_properties(ffi_testlib PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    add_executable(test_ffi tests/test-ffi.c src/ffi_runtime.c)
+    target_include_directories(test_ffi PRIVATE include)
+    if(LIBFFI_FOUND)
+        target_compile_definitions(test_ffi PRIVATE JBOCC_HAS_LIBFFI=1)
+        target_include_directories(test_ffi PRIVATE ${LIBFFI_INCLUDE_DIRS})
+        target_link_libraries(test_ffi PRIVATE ${LIBFFI_LIBRARIES})
     endif()
+    if(NOT WIN32 AND CMAKE_DL_LIBS)
+        target_link_libraries(test_ffi PRIVATE ${CMAKE_DL_LIBS})
+    endif()
+    set_target_properties(test_ffi PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    add_test(NAME ffi_runtime COMMAND test_ffi "$<TARGET_FILE:ffi_testlib>")
+    if(LIBFFI_FOUND AND NOT WIN32)
+        add_test(NAME ffi_jbo_e2e
+            COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/test-ffi-jbo.sh"
+                    "$<TARGET_FILE:jbocc>" "$<TARGET_FILE:ffi_testlib>"
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+
+    add_executable(test_pkg tests/test-pkg.c src/pkg_manifest.c)
+    target_include_directories(test_pkg PRIVATE include)
+    set_target_properties(test_pkg PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    add_test(NAME pkg_manager COMMAND test_pkg)
     if(Threads_FOUND)
         add_executable(test_threads_stress tests/test-threads-stress.c src/threads.c src/mempool.c)
         target_include_directories(test_threads_stress PRIVATE include)
@@ -122,7 +165,12 @@ install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/lang/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/jbocc/lang"
     FILES_MATCHING PATTERN "*.json")
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/schema/language.schema.json"
+              "${CMAKE_CURRENT_SOURCE_DIR}/schema/jbo.package.schema.json"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/jbocc/schema")
+install(TARGETS jbo_script ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/include/jbo_script.h"
+              "${CMAKE_CURRENT_SOURCE_DIR}/include/jbo_value.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
 install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
     "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
