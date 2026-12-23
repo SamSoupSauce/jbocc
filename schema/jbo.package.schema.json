@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SamSoupSauce/jbocc/schema/jbo.package.schema.json",
+  "$id": "https://github.com/jbo-org/jbocc/schema/jbo.package.schema.json",
   "title": "JBO Package Manifest (jbo.package.json)",
   "type": "object",
   "required": ["name", "author", "outputs"],

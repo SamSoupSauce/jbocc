@@ -1,4 +1,4 @@
-app-id: io.github.samsoupsauce.jbocc
+app-id: io.github.jbo_org.jbocc
 runtime: org.freedesktop.Platform
 runtime-version: "24.08"
 sdk: org.freedesktop.Sdk
@@ -16,4 +16,4 @@ modules:
       - type: dir
         path: ../..
     post-install:
-      - install -Dm644 packaging/flatpak/io.github.samsoupsauce.jbocc.metainfo.xml /app/share/metainfo/io.github.samsoupsauce.jbocc.metainfo.xml
+      - install -Dm644 packaging/flatpak/io.github.jbo_org.jbocc.metainfo.xml /app/share/metainfo/io.github.jbo_org.jbocc.metainfo.xml

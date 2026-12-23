@@ -1,10 +1,10 @@
-# Maintainer: SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues>
+# Maintainer: jbo-org <https://github.com/jbo-org/jbocc/issues>
 pkgname=jbocc
 pkgver=0.9.1
 pkgrel=1
 pkgdesc='Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware'
 arch=('x86_64' 'aarch64')
-url='https://github.com/SamSoupSauce/jbocc'
+url='https://github.com/jbo-org/jbocc'
 license=('MPL-2.0')
 depends=('glibc')
 makedepends=('cmake' 'gcc')

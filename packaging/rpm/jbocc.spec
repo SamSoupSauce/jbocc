@@ -4,8 +4,8 @@ Release:        1%{?dist}
 Summary:        Lojban-inspired compiler targeting native assembly, WebAssembly, and firmware
 
 License:        MPL-2.0
-URL:            https://github.com/SamSoupSauce/jbocc
-Source0:        https://github.com/SamSoupSauce/jbocc/archive/refs/tags/v%{version}.tar.gz
+URL:            https://github.com/jbo-org/jbocc
+Source0:        https://github.com/jbo-org/jbocc/archive/refs/tags/v%{version}.tar.gz
 
 BuildRequires:  cmake >= 3.16
 BuildRequires:  gcc
@@ -37,5 +37,5 @@ DESTDIR=%{buildroot} cmake --install build
 %{_docdir}/jbocc/
 
 %changelog
-* Wed Dec 23 2026 SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues> - 0.9.1-1
+* Wed Dec 23 2026 jbo-org <https://github.com/jbo-org/jbocc/issues> - 0.9.1-1
 - Release v0.9.1

@@ -82,8 +82,8 @@ jobs:
         run: |
           mkdir -p dist/flatpak
           flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build \
-            packaging/flatpak/io.github.samsoupsauce.jbocc.yml
-          flatpak build-bundle flatpak-repo dist/flatpak/jbocc.flatpak io.github.samsoupsauce.jbocc
+            packaging/flatpak/io.github.jbo_org.jbocc.yml
+          flatpak build-bundle flatpak-repo dist/flatpak/jbocc.flatpak io.github.jbo_org.jbocc
       - uses: actions/upload-artifact@v4
         with:
           name: jbocc-flatpak

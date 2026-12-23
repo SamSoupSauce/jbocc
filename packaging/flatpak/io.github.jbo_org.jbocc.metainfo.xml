@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="console-application">
-  <id>io.github.samsoupsauce.jbocc</id>
+  <id>io.github.jbo_org.jbocc</id>
   <name>jbocc</name>
   <summary>Lojban-inspired compiler targeting native assembly, WebAssembly, and firmware</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -13,8 +13,8 @@
       bare-metal firmware without generating C.
     </p>
   </description>
-  <url type="homepage">https://github.com/SamSoupSauce/jbocc</url>
-  <url type="bugtracker">https://github.com/SamSoupSauce/jbocc/issues</url>
+  <url type="homepage">https://github.com/jbo-org/jbocc</url>
+  <url type="bugtracker">https://github.com/jbo-org/jbocc/issues</url>
   <provides>
     <binary>jbocc</binary>
   </provides>

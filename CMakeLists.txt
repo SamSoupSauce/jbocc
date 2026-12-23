@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 project(jbocc
     VERSION 0.9.1
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
-    HOMEPAGE_URL "https://github.com/SamSoupSauce/jbocc"
+    HOMEPAGE_URL "https://github.com/jbo-org/jbocc"
     LANGUAGES C)
 
 add_library(argparse STATIC vendor/argparse/argparse.c)
@@ -177,8 +177,8 @@ install(FILES
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 
 set(CPACK_PACKAGE_NAME "jbocc")
-set(CPACK_PACKAGE_VENDOR "SamSoupSauce")
-set(CPACK_PACKAGE_CONTACT "SamSoupSauce <https://github.com/SamSoupSauce/jbocc/issues>")
+set(CPACK_PACKAGE_VENDOR "jbo-org")
+set(CPACK_PACKAGE_CONTACT "jbo-org <https://github.com/jbo-org/jbocc/issues>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
 set(CPACK_PACKAGE_HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")

@@ -8,9 +8,9 @@ description: |
   hardware built-ins. It compiles to native assembly, WebAssembly, or
   bare-metal firmware without generating C.
 license: MPL-2.0
-source-code: https://github.com/SamSoupSauce/jbocc
-issues: https://github.com/SamSoupSauce/jbocc/issues
-website: https://samsoupsauce.github.io/jbocc/wiki/
+source-code: https://github.com/jbo-org/jbocc
+issues: https://github.com/jbo-org/jbocc/issues
+website: https://jbo-org.github.io/jbocc/wiki/
 
 grade: stable
 confinement: strict

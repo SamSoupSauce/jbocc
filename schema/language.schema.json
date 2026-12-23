@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SamSoupSauce/jbocc/schema/language.schema.json",
+  "$id": "https://github.com/jbo-org/jbocc/schema/language.schema.json",
   "title": "jbocc Input Token Language",
   "description": "Maps canonical jbocc Lojban keywords to tokens of an alternate input language selected with -il / --input-language.",
   "type": "object",

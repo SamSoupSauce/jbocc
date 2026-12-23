@@ -27,7 +27,7 @@ jobs:
       - name: Checkout jbocc wiki source
         uses: actions/checkout@v4
         with:
-          repository: SamSoupSauce/jbocc.wiki
+          repository: jbo-org/jbocc.wiki
           path: _wiki
 
       - name: Set up Emscripten (build jbocc.wasm)
