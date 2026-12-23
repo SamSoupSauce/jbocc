@@ -1,4 +1,6 @@
-#ifndef _WIN32
+#if defined(__EMSCRIPTEN__)
+/* No dlopen/dlclose required on Emscripten/WASM; uses static/host dispatch table. */
+#elif !defined(_WIN32)
 #ifndef _POSIX_C_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #endif
@@ -22,8 +24,17 @@ typedef struct {
     char alias[64];
     char path[256];
     void *handle;
+    int is_static;
     int used;
 } FfiLib;
+
+typedef struct {
+    char lib_alias[64];
+    char sym_name[128];
+    JboFfiStaticFn fn;
+    void *user_ctx;
+    int used;
+} FfiStaticFunc;
 
 typedef struct {
     char name[64];
@@ -52,6 +63,8 @@ typedef struct {
     int arg_struct_ids[JBO_FFI_MAX_ARGS];
     int is_variadic;
     int used;
+    JboFfiStaticFn static_fn;
+    void *static_user_ctx;
 #ifdef JBOCC_HAS_LIBFFI
     ffi_cif cif;
     ffi_type *ffi_args[JBO_FFI_MAX_ARGS];
@@ -77,6 +90,7 @@ typedef struct {
 
 struct FfiContext {
     FfiLib libs[JBO_FFI_MAX_LIBS];
+    FfiStaticFunc static_funcs[JBO_FFI_MAX_STATIC_FUNCS];
     FfiStruct structs[JBO_FFI_MAX_STRUCTS];
     FfiFunc funcs[JBO_FFI_MAX_FUNCS];
     FfiCallback callbacks[JBO_FFI_MAX_CALLBACKS];
@@ -193,9 +207,18 @@ static void ffi_closure_trampoline(ffi_cif *cif, void *ret, void **args, void *u
 }
 #endif
 
+#ifdef __EMSCRIPTEN__
+extern void ffi_web_register_defaults(FfiContext *ctx);
+#endif
+
 FfiContext *ffi_ctx_create(void) {
     FfiContext *ctx = (FfiContext *)calloc(1, sizeof *ctx);
-    if (ctx) ctx->next_cb_id = 1;
+    if (ctx) {
+        ctx->next_cb_id = 1;
+#ifdef __EMSCRIPTEN__
+        ffi_web_register_defaults(ctx);
+#endif
+    }
     return ctx;
 }
 
@@ -210,8 +233,10 @@ void ffi_ctx_destroy(FfiContext *ctx) {
     }
 #endif
     for (int i = 0; i < JBO_FFI_MAX_LIBS; ++i) {
-        if (ctx->libs[i].used && ctx->libs[i].handle) {
-#ifndef _WIN32
+        if (ctx->libs[i].used && !ctx->libs[i].is_static && ctx->libs[i].handle) {
+#if defined(__EMSCRIPTEN__)
+            /* static only */
+#elif !defined(_WIN32)
             dlclose(ctx->libs[i].handle);
 #else
             FreeLibrary((HMODULE)ctx->libs[i].handle);
@@ -243,15 +268,92 @@ static FfiLib *find_lib(FfiContext *ctx, const char *alias) {
     return NULL;
 }
 
+int ffi_register_static_lib(FfiContext *ctx, const char *alias) {
+    if (!ctx || !alias || !alias[0]) {
+        ffi_set_error(ctx, "invalid static library alias");
+        return 0;
+    }
+    if (find_lib(ctx, alias)) return 1;
+    FfiLib *slot = NULL;
+    for (int i = 0; i < JBO_FFI_MAX_LIBS; ++i) {
+        if (!ctx->libs[i].used) { slot = &ctx->libs[i]; break; }
+    }
+    if (!slot) {
+        ffi_set_error(ctx, "FFI library table full (max %d)", JBO_FFI_MAX_LIBS);
+        return 0;
+    }
+    snprintf(slot->alias, sizeof slot->alias, "%s", alias);
+    snprintf(slot->path, sizeof slot->path, "static:%s", alias);
+    slot->handle = NULL;
+    slot->is_static = 1;
+    slot->used = 1;
+    ctx->last_error[0] = 0;
+    return 1;
+}
+
+static int ffi_streq_ci(const char *a, const char *b);
+
+static FfiStaticFunc *find_static_func(FfiContext *ctx, const char *lib_alias, const char *sym_name) {
+    if (!ctx || !lib_alias || !sym_name) return NULL;
+    for (int i = 0; i < JBO_FFI_MAX_STATIC_FUNCS; ++i) {
+        if (ctx->static_funcs[i].used &&
+            !strcmp(ctx->static_funcs[i].lib_alias, lib_alias) &&
+            !strcmp(ctx->static_funcs[i].sym_name, sym_name))
+            return &ctx->static_funcs[i];
+    }
+    for (int i = 0; i < JBO_FFI_MAX_STATIC_FUNCS; ++i) {
+        if (ctx->static_funcs[i].used &&
+            ffi_streq_ci(ctx->static_funcs[i].lib_alias, lib_alias) &&
+            ffi_streq_ci(ctx->static_funcs[i].sym_name, sym_name))
+            return &ctx->static_funcs[i];
+    }
+    return NULL;
+}
+
+int ffi_register_static_func(FfiContext *ctx,
+                             const char *lib_alias,
+                             const char *sym_name,
+                             JboFfiStaticFn fn,
+                             void *user_ctx) {
+    if (!ctx || !lib_alias || !lib_alias[0] || !sym_name || !sym_name[0] || !fn) {
+        ffi_set_error(ctx, "invalid static FFI function registration");
+        return 0;
+    }
+    if (!ffi_register_static_lib(ctx, lib_alias)) return 0;
+    FfiStaticFunc *slot = find_static_func(ctx, lib_alias, sym_name);
+    if (!slot) {
+        for (int i = 0; i < JBO_FFI_MAX_STATIC_FUNCS; ++i) {
+            if (!ctx->static_funcs[i].used) { slot = &ctx->static_funcs[i]; break; }
+        }
+    }
+    if (!slot) {
+        ffi_set_error(ctx, "static FFI function table full (max %d)", JBO_FFI_MAX_STATIC_FUNCS);
+        return 0;
+    }
+    snprintf(slot->lib_alias, sizeof slot->lib_alias, "%s", lib_alias);
+    snprintf(slot->sym_name, sizeof slot->sym_name, "%s", sym_name);
+    slot->fn = fn;
+    slot->user_ctx = user_ctx;
+    slot->used = 1;
+    ctx->last_error[0] = 0;
+    return 1;
+}
+
 int ffi_load_lib(FfiContext *ctx, const char *alias, const char *path) {
     if (!ctx || !alias || !alias[0] || !path || !path[0]) {
         ffi_set_error(ctx, "invalid library alias or path");
         return 0;
     }
-    if (find_lib(ctx, alias)) {
+    FfiLib *existing = find_lib(ctx, alias);
+    if (existing) {
+        if (existing->is_static) { ctx->last_error[0] = 0; return 1; }
         ffi_set_error(ctx, "library alias already loaded: %s", alias);
         return 0;
     }
+#ifdef __EMSCRIPTEN__
+    (void)path;
+    return ffi_register_static_lib(ctx, alias);
+#else
     FfiLib *slot = NULL;
     for (int i = 0; i < JBO_FFI_MAX_LIBS; ++i) {
         if (!ctx->libs[i].used) { slot = &ctx->libs[i]; break; }
@@ -278,9 +380,11 @@ int ffi_load_lib(FfiContext *ctx, const char *alias, const char *path) {
     snprintf(slot->alias, sizeof slot->alias, "%s", alias);
     snprintf(slot->path, sizeof slot->path, "%s", path);
     slot->handle = (void *)h;
+    slot->is_static = 0;
     slot->used = 1;
     ctx->last_error[0] = 0;
     return 1;
+#endif
 }
 
 int ffi_unload_lib(FfiContext *ctx, const char *alias) {
@@ -289,8 +393,10 @@ int ffi_unload_lib(FfiContext *ctx, const char *alias) {
         ffi_set_error(ctx, "library alias not found: %s", alias ? alias : "(null)");
         return 0;
     }
-    if (lib->handle) {
-#ifndef _WIN32
+    if (!lib->is_static && lib->handle) {
+#if defined(__EMSCRIPTEN__)
+        /* no-op */
+#elif !defined(_WIN32)
         dlclose(lib->handle);
 #else
         FreeLibrary((HMODULE)lib->handle);
@@ -311,7 +417,18 @@ void *ffi_find_symbol(FfiContext *ctx, const char *lib_alias, const char *sym_na
                       lib_alias ? lib_alias : "(null)", sym_name);
         return NULL;
     }
-#ifndef _WIN32
+    if (lib->is_static) {
+        FfiStaticFunc *sf = find_static_func(ctx, lib_alias, sym_name);
+        if (!sf) {
+            ffi_set_error(ctx, "static FFI symbol '%s' not registered in '%s'", sym_name, lib_alias);
+            return NULL;
+        }
+        return (void *)(uintptr_t)sf->fn;
+    }
+#if defined(__EMSCRIPTEN__)
+    ffi_set_error(ctx, "dynamic symbol lookup unavailable on Emscripten for '%s'", sym_name);
+    return NULL;
+#elif !defined(_WIN32)
     dlerror();
     void *sym = dlsym(lib->handle, sym_name);
     const char *err = dlerror();
@@ -422,8 +539,9 @@ int ffi_bind_func(FfiContext *ctx,
         ffi_set_error(ctx, "invalid FFI function binding for '%s'", alias ? alias : "(null)");
         return 0;
     }
-    void *sym = ffi_find_symbol(ctx, lib_alias, sym_name);
-    if (!sym) return 0;
+    FfiStaticFunc *sf = find_static_func(ctx, lib_alias, sym_name);
+    void *sym = sf ? (void *)(uintptr_t)sf->fn : ffi_find_symbol(ctx, lib_alias, sym_name);
+    if (!sf && !sym) return 0;
 
     FfiFunc *fn = NULL;
     for (int i = 0; i < JBO_FFI_MAX_FUNCS; ++i) {
@@ -446,6 +564,8 @@ int ffi_bind_func(FfiContext *ctx,
     snprintf(fn->lib_alias, sizeof fn->lib_alias, "%s", lib_alias);
     snprintf(fn->sym_name, sizeof fn->sym_name, "%s", sym_name);
     fn->sym = sym;
+    fn->static_fn = sf ? sf->fn : NULL;
+    fn->static_user_ctx = sf ? sf->user_ctx : NULL;
     fn->ret_type = ret_type;
     fn->ret_struct_id = ret_struct_id;
     fn->nargs = nargs;
@@ -455,7 +575,7 @@ int ffi_bind_func(FfiContext *ctx,
         fn->arg_struct_ids[i] = arg_struct_ids ? arg_struct_ids[i] : -1;
     }
 #ifdef JBOCC_HAS_LIBFFI
-    if (!is_variadic) {
+    if (!sf && !is_variadic) {
         ffi_type *rt = kind_to_ffi_type(ctx, ret_type, ret_struct_id);
         if (!rt) {
             ffi_set_error(ctx, "unsupported return type for '%s'", alias);
@@ -518,6 +638,17 @@ int ffi_call_func(FfiContext *ctx,
     if (!fn) {
         ffi_set_error(ctx, "unbound FFI function '%s'", alias);
         return 0;
+    }
+    if (fn->static_fn) {
+        if ((!fn->is_variadic && nargs != fn->nargs) || (fn->is_variadic && nargs < fn->nargs) || nargs > JBO_FFI_MAX_ARGS) {
+            ffi_set_error(ctx, "arity mismatch calling '%s': expected %s%zu, got %zu",
+                          alias, fn->is_variadic ? ">=" : "", fn->nargs, nargs);
+            return 0;
+        }
+        JboValue rv = fn->static_fn(nargs, args, fn->static_user_ctx);
+        if (out_ret) *out_ret = rv;
+        ctx->last_error[0] = 0;
+        return 1;
     }
 #ifndef JBOCC_HAS_LIBFFI
     (void)nargs;

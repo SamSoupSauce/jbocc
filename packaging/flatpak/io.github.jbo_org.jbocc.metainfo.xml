@@ -19,6 +19,6 @@
     <binary>jbocc</binary>
   </provides>
   <releases>
-    <release version="0.9.1" date="2026-12-23"/>
+    <release version="0.9.2" date="2026-12-23"/>
   </releases>
 </component>

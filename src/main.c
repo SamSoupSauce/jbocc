@@ -71,6 +71,7 @@ static size_t opening[64], depth;
 static size_t if_line[64], if_depth;
 static unsigned char if_active[64];
 enum { MAX_WHILE_DEPTH = 16, MAX_WHILE_BODY = 256, MAX_WHILE_ITERS = 100000 };
+static int no_loop_limit;
 typedef struct {
     size_t start_line;
     int is_for;
@@ -170,7 +171,7 @@ const char *compile_sentence(char *line, size_t start) {
                     err = eval_cond(frame->cond, depth, &ok);
                     if (err || !ok) break;
                 }
-                if (++while_iters > MAX_WHILE_ITERS) {
+                if (!no_loop_limit && !g_ffi_ctx && ++while_iters > MAX_WHILE_ITERS) {
                     err = "loop iteration limit exceeded";
                     break;
                 }
@@ -358,12 +359,25 @@ const char *compile_sentence(char *line, size_t start) {
         while (isspace((unsigned char)*q)) ++q;
         size_t ql = strlen(q);
         if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
-            if (memchr(q + 1, '"', ql - 2))
-                return "quotation marks cannot be escaped inside strings";
-            if (ql - 2 >= sizeof messages[0]) return "quoted text exceeds 127 characters";
             if (!reserve_instruction()) return "instruction storage exhausted";
-            memcpy(messages[count], q + 1, ql - 2);
-            messages[count][ql - 2] = 0;
+            size_t di = 0;
+            for (size_t si = 1; si + 1 < ql; ++si) {
+                char ch = q[si];
+                if (ch == '\\' && si + 2 < ql) {
+                    ++si;
+                    switch (q[si]) {
+                    case 'n':  ch = '\n'; break;
+                    case 'r':  ch = '\r'; break;
+                    case 't':  ch = '\t'; break;
+                    case '\\': ch = '\\'; break;
+                    case '"':  ch = '"';  break;
+                    default:   ch = q[si]; break;
+                    }
+                }
+                if (di + 1 >= sizeof messages[0]) return "quoted text exceeds 127 characters";
+                messages[count][di++] = ch;
+            }
+            messages[count][di] = 0;
             code[count++] = (Instruction){PRINT, 0, 0, 0};
             return NULL;
         }
@@ -552,6 +566,7 @@ int main(int argc, char **argv) {
         OPT_STRING('o', "output", &output, "name the output file (- for assembly stdout)", NULL, 0, 0),
         OPT_STRING(0, "eval", &source, "compile inline source instead of a file", NULL, 0, 0),
         OPT_BOOLEAN(0, "run", &run, "evaluate without compiling a binary", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "no-loop-limit", &no_loop_limit, "disable cabna loop iteration cap (auto-disabled for FFI apps)", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "list-targets", &list_targets, "list assembly targets and exit", NULL, 0, OPT_NONEG),
         OPT_STRING('t', "target", &target, "select target (see --list-targets)", NULL, 0, 0),
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(jbocc
-    VERSION 0.9.1
+    VERSION 0.9.2
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
     HOMEPAGE_URL "https://github.com/jbo-org/jbocc"
     LANGUAGES C)
@@ -8,7 +8,11 @@ project(jbocc
 add_library(argparse STATIC vendor/argparse/argparse.c)
 target_include_directories(argparse PUBLIC vendor/argparse)
 
-add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/array.c src/arena.c src/mempool.c src/events.c src/threads.c src/segment.c src/intrinsic.c src/types.c src/struct.c src/package.c src/lang.c src/cimport.c src/ffi_runtime.c src/pkg_manifest.c src/natural.c src/backend.c src/print.c src/esp8266.c src/esp32.c src/esp32_lx6.c src/esp32s3.c src/arm_mcu.c src/avr.c src/zynq.c src/targets.c src/wasm.c)
+add_executable(jbocc src/main.c src/source.c src/driver.c src/arithmetic.c src/array.c src/arena.c src/mempool.c src/events.c src/threads.c src/segment.c src/intrinsic.c src/types.c src/struct.c src/package.c src/lang.c src/cimport.c src/ffi_runtime.c src/ffi_web_glfw.c src/pkg_manifest.c src/natural.c src/backend.c src/print.c src/esp8266.c src/esp32.c src/esp32_lx6.c src/esp32s3.c src/arm_mcu.c src/avr.c src/zynq.c src/targets.c src/wasm.c)
+if(EMSCRIPTEN)
+    target_compile_definitions(jbocc PRIVATE JBOCC_HAS_ASYNCIFY=1)
+    target_link_options(jbocc PRIVATE "-sUSE_WEBGL2=0" "-sASYNCIFY" "-sEXPORTED_FUNCTIONS=['_main','_ffi_web_request_close','_ffi_web_get_canvas_size']" "-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap']")
+endif()
 # Formal v0.9.0 embedded scripting library (Ticket 0010).
 # Built standalone as libjbo_script.a; NOT linked into default jbocc binaries unless imported.
 add_library(jbo_script STATIC src/jbo_script.c)

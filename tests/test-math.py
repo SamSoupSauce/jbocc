@@ -576,11 +576,12 @@ r_addr = subprocess.run(
 if r_addr.returncode or r_addr.stdout != "42\n1\n":
     sys.exit(f"Expected 42/1 for English address of, got rc={r_addr.returncode} out={r_addr.stdout!r} err={r_addr.stderr!r}")
 checks += 1
-# Strings require double quotation marks with no escaping of '"'
+# Strings require double quotation marks and unescape \n, \r, \t, \\, \" (Ticket 0013)
 check('cusku "hello world"', "hello world\n")
+check('cusku "a\\nb"', "a\nb\n")
+check('cusku "ok \\" quote"', 'ok " quote\n')
 for bad_str in (
     "cusku lu unquoted li'u",
-    'cusku "bad \\" quote"',
     'cnino .lerfu s.\ns = lu unquoted li\'u.',
     'cnino .lerfu s.\ns = "bad \\" quote".',
     'cnino liste arr vasru 2 lerfu.\ncmima 0 pe arr = lu unquoted li\'u.',

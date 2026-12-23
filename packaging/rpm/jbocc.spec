@@ -1,5 +1,5 @@
 Name:           jbocc
-Version:        0.9.1
+Version:        0.9.2
 Release:        1%{?dist}
 Summary:        Lojban-inspired compiler targeting native assembly, WebAssembly, and firmware
 
@@ -37,5 +37,5 @@ DESTDIR=%{buildroot} cmake --install build
 %{_docdir}/jbocc/
 
 %changelog
-* Wed Dec 23 2026 jbo-org <https://github.com/jbo-org/jbocc/issues> - 0.9.1-1
-- Release v0.9.1
+* Wed Dec 23 2026 jbo-org <https://github.com/jbo-org/jbocc/issues> - 0.9.2-1
+- Release v0.9.2

@@ -17,8 +17,9 @@ enum {
     JBO_FFI_MAX_STRUCTS   = 64,
     JBO_FFI_MAX_FIELDS    = 32,
     JBO_FFI_MAX_ARGS      = 32,
-    JBO_FFI_MAX_CALLBACKS = 64,
-    JBO_FFI_MAX_HANDLES   = 1024
+    JBO_FFI_MAX_CALLBACKS    = 64,
+    JBO_FFI_MAX_HANDLES      = 1024,
+    JBO_FFI_MAX_STATIC_FUNCS = 256
 };
 
 typedef struct FfiContext FfiContext;
@@ -26,16 +27,25 @@ typedef struct FfiContext FfiContext;
 /* C-to-JBO callback trampoline target. */
 typedef JboValue (*JboFfiCallbackFn)(size_t nargs, const JboValue *args, void *user_ctx);
 
+/* Host/static FFI function handler (works without dlopen/libffi on Emscripten/WASM and embedded hosts). */
+typedef JboValue (*JboFfiStaticFn)(size_t nargs, const JboValue *args, void *user_ctx);
+
 /* Lifecycle */
 FfiContext *ffi_ctx_create(void);
 void ffi_ctx_destroy(FfiContext *ctx);
 const char *ffi_last_error(const FfiContext *ctx);
 int ffi_has_libffi(void);
 
-/* Library loading */
+/* Library loading & static registration (Emscripten / embedded hosts) */
 int ffi_load_lib(FfiContext *ctx, const char *alias, const char *path);
 int ffi_unload_lib(FfiContext *ctx, const char *alias);
 void *ffi_find_symbol(FfiContext *ctx, const char *lib_alias, const char *sym_name);
+int ffi_register_static_lib(FfiContext *ctx, const char *alias);
+int ffi_register_static_func(FfiContext *ctx,
+                             const char *lib_alias,
+                             const char *sym_name,
+                             JboFfiStaticFn fn,
+                             void *user_ctx);
 
 /* Struct type registration */
 int ffi_define_struct(FfiContext *ctx, const char *name,

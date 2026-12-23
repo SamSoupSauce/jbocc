@@ -50,6 +50,12 @@ static int scan(const char *s, int delimited) {
             continue;
         }
         if (in_dquote) {
+            if (s[i] == '\\' && s[i+1]) {
+                if (n + 2 >= sizeof sentence) goto too_long;
+                sentence[n++] = s[i++];
+                sentence[n++] = s[i];
+                continue;
+            }
             if (s[i] == '\n') ++line;
             if (n + 1 >= sizeof sentence) goto too_long;
             sentence[n++] = s[i];
@@ -210,7 +216,14 @@ int compile_source(FILE *in, const char *source) {
         }
         if (comment) continue;
         int prev_dquote = in_dquote;
-        if (c == '"') in_dquote = !in_dquote;
+        if (c == '"' && (!in_dquote || !used || text[used - 1] != '\\')) {
+            in_dquote = !in_dquote;
+        } else if (c == '"' && in_dquote && used >= 2 && text[used - 1] == '\\' && text[used - 2] == '\\') {
+            /* Escaped backslash before closing quote: \\" */
+            size_t bs = 0;
+            for (size_t k = used; k > 0 && text[k - 1] == '\\'; --k) ++bs;
+            if (bs % 2 == 0) in_dquote = 0;
+        }
         int keep_case = prev_dquote || c == '"';
         if (!keep_case) {
             if (isspace((unsigned char)c)) {

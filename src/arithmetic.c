@@ -34,16 +34,38 @@ enum { FFI_STR_POOL_MAX = 256, FFI_STR_MAX = 1024 };
 static char ffi_str_pool[FFI_STR_POOL_MAX][FFI_STR_MAX];
 static size_t ffi_str_pool_used;
 
+static size_t ffi_unescape_str(const char *src, size_t len, char *dst, size_t cap) {
+    size_t di = 0;
+    for (size_t si = 0; si < len && di + 1 < cap; ++si) {
+        char ch = src[si];
+        if (ch == '\\' && si + 1 < len) {
+            ++si;
+            switch (src[si]) {
+            case 'n':  ch = '\n'; break;
+            case 'r':  ch = '\r'; break;
+            case 't':  ch = '\t'; break;
+            case '\\': ch = '\\'; break;
+            case '"':  ch = '"';  break;
+            default:   ch = src[si]; break;
+            }
+        }
+        dst[di++] = ch;
+    }
+    if (cap) dst[di] = 0;
+    return di;
+}
+
 static const char *ffi_intern_str(const char *s, size_t len) {
     if (!s) return NULL;
-    if (len >= FFI_STR_MAX) len = FFI_STR_MAX - 1;
+    char unesc[FFI_STR_MAX];
+    size_t ulen = ffi_unescape_str(s, len, unesc, sizeof unesc);
     for (size_t i = 0; i < ffi_str_pool_used; ++i) {
-        if (strlen(ffi_str_pool[i]) == len && !memcmp(ffi_str_pool[i], s, len))
+        if (strlen(ffi_str_pool[i]) == ulen && !memcmp(ffi_str_pool[i], unesc, ulen))
             return ffi_str_pool[i];
     }
     size_t idx = ffi_str_pool_used < FFI_STR_POOL_MAX ? ffi_str_pool_used++ : (FFI_STR_POOL_MAX - 1);
-    memcpy(ffi_str_pool[idx], s, len);
-    ffi_str_pool[idx][len] = 0;
+    memcpy(ffi_str_pool[idx], unesc, ulen);
+    ffi_str_pool[idx][ulen] = 0;
     return ffi_str_pool[idx];
 }
 
@@ -168,7 +190,11 @@ static void next(Parser *p) {
     if (!*s || p->error) return;
     if (*s == '"') {
         const char *start = ++s;
-        while (*s && *s != '"') ++s;
+        while (*s) {
+            if (*s == '\\' && s[1]) { s += 2; continue; }
+            if (*s == '"') break;
+            ++s;
+        }
         if (*s != '"') { fail(p, "unterminated string literal"); return; }
         p->str_lit = ffi_intern_str(start, (size_t)(s - start));
         p->cursor = s + 1;
@@ -1760,10 +1786,8 @@ const char *function_line(const char *line) {
         while (isspace((unsigned char)*q)) ++q;
         size_t ql = strlen(q);
         if (ql >= 2 && q[0] == '"' && q[ql - 1] == '"') {
-            if (ql - 2 >= sizeof messages[0]) return "quoted text exceeds 127 characters";
             if (!reserve_instruction()) return "instruction storage exhausted";
-            memcpy(messages[count], q + 1, ql - 2);
-            messages[count][ql - 2] = 0;
+            ffi_unescape_str(q + 1, ql - 2, messages[count], sizeof messages[0]);
             code[count++] = (Instruction){PRINT, 0, 0, 0};
             strcpy(body_lines[nlines++], line);
             ++pending->lines;

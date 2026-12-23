@@ -10,6 +10,13 @@
     } \
 } while (0)
 
+static JboValue static_mul_i32(size_t nargs, const JboValue *args, void *ctx) {
+    (void)ctx;
+    int32_t a = (nargs > 0) ? (int32_t)jbo_val_to_double(args[0]) : 0;
+    int32_t b = (nargs > 1) ? (int32_t)jbo_val_to_double(args[1]) : 0;
+    return jbo_val_i32(a * b);
+}
+
 #ifdef JBOCC_HAS_LIBFFI
 static JboValue cb_double_i32(size_t nargs, const JboValue *args, void *ctx) {
     (void)ctx;
@@ -157,6 +164,13 @@ int main(int argc, char **argv) {
     CHECK(strstr(ffi_last_error(ctx), "libffi") != NULL);
     printf("test_ffi PASSED (libffi=DISABLED, fallback diagnostics verified)\n");
 #endif
+
+    /* Static FFI dispatch table (used by Emscripten/WASM & embedded hosts) */
+    CHECK(ffi_register_static_func(ctx, "slib", "static_Mul", static_mul_i32, NULL) == 1);
+    CHECK(ffi_stmt(ctx, "extern-fn slib static_Mul i32 i32 -> i32") == NULL);
+    JboValue sm_args[2] = { jbo_val_i32(6), jbo_val_i32(7) };
+    JboValue sm_ret = jbo_val_void();
+    CHECK(ffi_call_func(ctx, "static_mul", 2, sm_args, &sm_ret) == 1 && sm_ret.as.i32 == 42);
 
     ffi_ctx_destroy(ctx);
     return 0;

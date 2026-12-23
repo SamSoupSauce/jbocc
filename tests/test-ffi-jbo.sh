@@ -158,4 +158,29 @@ if ! printf '%s\n' "$SOLO_OUT" | grep -qx "single script ok."; then
     exit 1
 fi
 
+# Verify string escape unescaping (cusku "a\nb")
+ESC_OUT=$(printf 'cusku "a\\nb".\n' | "$JBOCC" --run -)
+ESC_EXPECTED="a
+b"
+if [ "$ESC_OUT" != "$ESC_EXPECTED" ]; then
+    echo "FAIL: escape unescaping failed"
+    printf 'Expected:\n%s\nActual:\n%s\n' "$ESC_EXPECTED" "$ESC_OUT"
+    exit 1
+fi
+
+# Verify cabna loop exceeds 100k iterations when FFI context is active
+cat > "$TMPDIR_TEST/loop_nolimit.jbo" <<EOF
+cpacu_sorcu t "$TESTLIB".
+i = 0.
+cabna i < 100005 gasnu
+    i = i + 1.
+fanmo cabna.
+i.
+EOF
+LOOP_OUT=$("$JBOCC" --run "$TMPDIR_TEST/loop_nolimit.jbo")
+if [ "$LOOP_OUT" != "100005" ]; then
+    echo "FAIL: FFI loop limit check expected 100005, got '$LOOP_OUT'"
+    exit 1
+fi
+
 echo "ffi_jbo_e2e PASSED"

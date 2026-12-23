@@ -1,6 +1,6 @@
 pkgbase = jbocc
 	pkgdesc = Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware
-	pkgver = 0.9.1
+	pkgver = 0.9.2
 	pkgrel = 1
 	url = https://github.com/jbo-org/jbocc
 	arch = x86_64
@@ -9,7 +9,7 @@ pkgbase = jbocc
 	makedepends = cmake
 	makedepends = gcc
 	depends = glibc
-	source = jbocc-0.9.1.tar.gz::https://github.com/jbo-org/jbocc/archive/refs/tags/v0.9.1.tar.gz
+	source = jbocc-0.9.2.tar.gz::https://github.com/jbo-org/jbocc/archive/refs/tags/v0.9.2.tar.gz
 	sha256sums = SKIP
 
 pkgname = jbocc
