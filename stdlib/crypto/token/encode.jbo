@@ -1,0 +1,16 @@
+# Run after random/read.jbo with randomsize = 32.
+tokenvalid = randomvalid && randomused == 32.
+tokenindex = 0.
+cabna tokenindex < 64 gasnu
+    tokenhex[tokenindex] = 0.
+    tokenindex = tokenindex + 1.
+fanmo cabna.
+tokenindex = 0.
+cabna tokenvalid && tokenindex < 32 gasnu
+    octet = randombytes[tokenindex].
+    upper = octet >> 4.
+    lower = octet & 15.
+    tokenhex[tokenindex * 2] = upper + 48 + 39 * (upper >= 10).
+    tokenhex[tokenindex * 2 + 1] = lower + 48 + 39 * (lower >= 10).
+    tokenindex = tokenindex + 1.
+fanmo cabna.

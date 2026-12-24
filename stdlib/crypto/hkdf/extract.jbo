@@ -1,0 +1,19 @@
+hkdfvalid = ikmsize >= 0 && ikmsize <= 1024 && ikmsize % 1 == 0 && saltsize >= 0 && saltsize <= 1024 && saltsize % 1 == 0.
+hkdfvalid = hkdfvalid && infosize >= 0 && infosize <= 991 && infosize % 1 == 0 && derivedsize >= 0 && derivedsize <= 512 && derivedsize % 1 == 0.
+derivedused = 0.
+keysize = -1.
+messagesize = 0.
+ganai hkdfvalid gi
+    keysize = saltsize.
+    messagesize = ikmsize.
+    hkdfindex = 0.
+    cabna hkdfindex < saltsize gasnu
+        key[hkdfindex] = salt[hkdfindex].
+        hkdfindex = hkdfindex + 1.
+    fanmo cabna.
+    hkdfindex = 0.
+    cabna hkdfindex < ikmsize gasnu
+        message[hkdfindex] = ikm[hkdfindex].
+        hkdfindex = hkdfindex + 1.
+    fanmo cabna.
+fanmo ganai.

@@ -1,0 +1,56 @@
+        # Both PBKDF2 passes use c=1. Each iteration of this loop
+        # performs one SHA operation for the current HMAC block.
+        scryptProduced = 0.
+        scryptCounter = 1.
+        scryptPhase = 0.
+        cabna scryptvalid && scryptProduced < scryptTarget gasnu
+            ganai scryptPhase == 0 gi
+                shaOperation = 1.
+                scryptRead = 0.
+                scryptPrefix = 64.
+            fanmo ganai.
+            ganai scryptPhase == 1 gi
+                scryptIndex = 0.
+                cabna scryptIndex < scryptPrefix gasnu
+                    source[scryptIndex] = scryptKey[scryptIndex] ^ 54.
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                size = scryptPrefix.
+                cabna size < 4096 && scryptRead < scryptSaltSize gasnu
+                    ganai scryptPass == 0 gi
+                        source[size] = salt[scryptRead].
+                    fanmo ganai.
+                    ganai scryptPass == 1 gi
+                        source[size] = ffi_read_u8(scryptBlocks, scryptRead).
+                    fanmo ganai.
+                    scryptRead = scryptRead + 1.
+                    size = size + 1.
+                fanmo cabna.
+                scryptPrefix = 0.
+                shaOperation = 2.
+            fanmo ganai.
+            ganai scryptPhase == 2 gi
+                source[0] = (scryptCounter >> 24) & 255.
+                source[1] = (scryptCounter >> 16) & 255.
+                source[2] = (scryptCounter >> 8) & 255.
+                source[3] = scryptCounter & 255.
+                size = 4.
+                shaOperation = 2.
+            fanmo ganai.
+            ganai scryptPhase == 3 gi
+                shaOperation = 3.
+            fanmo ganai.
+            ganai scryptPhase == 4 gi
+                scryptIndex = 0.
+                cabna scryptIndex < 64 gasnu
+                    source[scryptIndex] = scryptKey[scryptIndex] ^ 92.
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                scryptIndex = 0.
+                cabna scryptIndex < 32 gasnu
+                    source[64 + scryptIndex] = output[scryptIndex].
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                shaOperation = 0.
+                size = 96.
+            fanmo ganai.

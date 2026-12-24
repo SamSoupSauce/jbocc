@@ -1,0 +1,3 @@
+# Create only if a valid existing file could not be loaded.
+ganai tokenvalid == 0 gi
+    randomsize = 32.

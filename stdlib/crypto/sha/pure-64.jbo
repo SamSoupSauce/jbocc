@@ -1,0 +1,229 @@
+# SHA-512 family. Each word is a low/high pair of signed 32-bit halves.
+valid = size >= 0 && size <= 4096 && size % 1 == 0 && (bitsize == 224 || bitsize == 256 || bitsize == 384 || bitsize == 512).
+used = 0.
+ganai bitsize == 224 gi
+    widehash[0] = 424955298.
+    widehash[1] = -1942145080.
+    widehash[2] = -1982016298.
+    widehash[3] = 1944164710.
+    widehash[4] = 855612546.
+    widehash[5] = 502970286.
+    widehash[6] = 1479516111.
+    widehash[7] = 1738396948.
+    widehash[8] = 2077511080.
+    widehash[9] = 258812777.
+    widehash[10] = 79989058.
+    widehash[11] = 2011393907.
+    widehash[12] = 1780299464.
+    widehash[13] = 1067287976.
+    widehash[14] = -1848208735.
+    widehash[15] = 286451373.
+fanmo ganai.
+ganai bitsize == 256 gi
+    widehash[0] = -64227540.
+    widehash[1] = 573645204.
+    widehash[2] = -934517566.
+    widehash[3] = -1621794909.
+    widehash[4] = 1867755857.
+    widehash[5] = 596883563.
+    widehash[6] = 1497426621.
+    widehash[7] = -1774684391.
+    widehash[8] = -1467023389.
+    widehash[9] = -1775747358.
+    widehash[10] = 1401305490.
+    widehash[11] = -1101128155.
+    widehash[12] = 746961066.
+    widehash[13] = 721525244.
+    widehash[14] = -2117784414.
+    widehash[15] = 246885852.
+fanmo ganai.
+ganai bitsize == 384 gi
+    widehash[0] = -1056596264.
+    widehash[1] = -876896931.
+    widehash[2] = 914150663.
+    widehash[3] = 1654270250.
+    widehash[4] = 812702999.
+    widehash[5] = -1856437926.
+    widehash[6] = -150054599.
+    widehash[7] = 355462360.
+    widehash[8] = -4191439.
+    widehash[9] = 1731405415.
+    widehash[10] = 1750603025.
+    widehash[11] = -1900787065.
+    widehash[12] = 1694076839.
+    widehash[13] = -619958771.
+    widehash[14] = -1090891868.
+    widehash[15] = 1203062813.
+fanmo ganai.
+ganai bitsize == 512 gi
+    widehash[0] = -205731576.
+    widehash[1] = 1779033703.
+    widehash[2] = -2067093701.
+    widehash[3] = -1150833019.
+    widehash[4] = -23791573.
+    widehash[5] = 1013904242.
+    widehash[6] = 1595750129.
+    widehash[7] = -1521486534.
+    widehash[8] = -1377402159.
+    widehash[9] = 1359893119.
+    widehash[10] = 725511199.
+    widehash[11] = -1694144372.
+    widehash[12] = -79577749.
+    widehash[13] = 528734635.
+    widehash[14] = 327033209.
+    widehash[15] = 1541459225.
+fanmo ganai.
+block = 0.
+limit = size + 17.
+limit = limit + (128 - limit % 128) % 128.
+cabna valid && block < limit gasnu
+    index = 0.
+    cabna index < 32 gasnu
+        word = 0.
+        part = 0.
+        cabna part < 4 gasnu
+            pos = block + index * 4 + part.
+            octet = 0.
+            ganai pos < size gi
+                octet = source[pos].
+            fanmo ganai.
+            ganai pos == size gi
+                octet = 128.
+            fanmo ganai.
+            ganai pos == limit - 2 gi
+                octet = (size * 8) >> 8.
+            fanmo ganai.
+            ganai pos == limit - 1 gi
+                octet = (size * 8) % 256.
+            fanmo ganai.
+            word = (word << 8) | octet.
+            part = part + 1.
+        fanmo cabna.
+        wideschedule[index + 1 - 2 * (index % 2)] = word.
+        index = index + 1.
+    fanmo cabna.
+    cabna index < 160 gasnu
+        xlo = wideschedule[index - 30].
+        xhi = wideschedule[index - 29].
+        ylo = wideschedule[index - 4].
+        yhi = wideschedule[index - 3].
+        smallxlo = .crypto .sha .rotatepair(xlo, xhi, 1) ^ .crypto .sha .rotatepair(xlo, xhi, 8) ^ .crypto .sha .rotatepair(xlo, xhi, 7).
+        smallxhi = .crypto .sha .rotatepair(xhi, xlo, 1) ^ .crypto .sha .rotatepair(xhi, xlo, 8) ^ .crypto .sha .right(xhi, 7).
+        smallylo = .crypto .sha .rotatepair(ylo, yhi, 19) ^ .crypto .sha .rotatepair(yhi, ylo, 29) ^ .crypto .sha .rotatepair(ylo, yhi, 6).
+        smallyhi = .crypto .sha .rotatepair(yhi, ylo, 19) ^ .crypto .sha .rotatepair(ylo, yhi, 29) ^ .crypto .sha .right(yhi, 6).
+        tempsum = .crypto .sha .unsigned(wideschedule[index - 32]) + .crypto .sha .unsigned(smallxlo) + .crypto .sha .unsigned(wideschedule[index - 14]) + .crypto .sha .unsigned(smallylo).
+        templo = .crypto .sha .word(tempsum).
+        temphi = .crypto .sha .word(wideschedule[index - 31] + smallxhi + wideschedule[index - 13] + smallyhi + (tempsum - tempsum % 4294967296) / 4294967296).
+        wideschedule[index] = templo.
+        wideschedule[index + 1] = temphi.
+        index = index + 2.
+    fanmo cabna.
+    alo = widehash[0].
+    ahi = widehash[1].
+    blo = widehash[2].
+    bhi = widehash[3].
+    clo = widehash[4].
+    chi = widehash[5].
+    dlo = widehash[6].
+    dhi = widehash[7].
+    elo = widehash[8].
+    ehi = widehash[9].
+    flo = widehash[10].
+    fhi = widehash[11].
+    glo = widehash[12].
+    ghi = widehash[13].
+    hlo = widehash[14].
+    hhi = widehash[15].
+    index = 0.
+    cabna index < 160 gasnu
+        bigElo = .crypto .sha .rotatepair(elo, ehi, 14) ^ .crypto .sha .rotatepair(elo, ehi, 18) ^ .crypto .sha .rotatepair(ehi, elo, 9).
+        bigEhi = .crypto .sha .rotatepair(ehi, elo, 14) ^ .crypto .sha .rotatepair(ehi, elo, 18) ^ .crypto .sha .rotatepair(elo, ehi, 9).
+        bigAlo = .crypto .sha .rotatepair(alo, ahi, 28) ^ .crypto .sha .rotatepair(ahi, alo, 2) ^ .crypto .sha .rotatepair(ahi, alo, 7).
+        bigAhi = .crypto .sha .rotatepair(ahi, alo, 28) ^ .crypto .sha .rotatepair(alo, ahi, 2) ^ .crypto .sha .rotatepair(alo, ahi, 7).
+        choicelo = (elo & flo) ^ ((elo ^ -1) & glo).
+        majorlo = (alo & blo) ^ (alo & clo) ^ (blo & clo).
+        choicehi = (ehi & fhi) ^ ((ehi ^ -1) & ghi).
+        majorhi = (ahi & bhi) ^ (ahi & chi) ^ (bhi & chi).
+        firstsum = .crypto .sha .unsigned(hlo) + .crypto .sha .unsigned(bigElo) + .crypto .sha .unsigned(choicelo) + .crypto .sha .unsigned(wideconstants[index]) + .crypto .sha .unsigned(wideschedule[index]).
+        firstlo = .crypto .sha .word(firstsum).
+        firsthi = .crypto .sha .word(hhi + bigEhi + choicehi + wideconstants[index + 1] + wideschedule[index + 1] + (firstsum - firstsum % 4294967296) / 4294967296).
+        secondsum = .crypto .sha .unsigned(bigAlo) + .crypto .sha .unsigned(majorlo).
+        secondlo = .crypto .sha .word(secondsum).
+        secondhi = .crypto .sha .word(bigAhi + majorhi + (secondsum - secondsum % 4294967296) / 4294967296).
+        nextasum = .crypto .sha .unsigned(firstlo) + .crypto .sha .unsigned(secondlo).
+        nextalo = .crypto .sha .word(nextasum).
+        nextahi = .crypto .sha .word(firsthi + secondhi + (nextasum - nextasum % 4294967296) / 4294967296).
+        nextesum = .crypto .sha .unsigned(dlo) + .crypto .sha .unsigned(firstlo).
+        nextelo = .crypto .sha .word(nextesum).
+        nextehi = .crypto .sha .word(dhi + firsthi + (nextesum - nextesum % 4294967296) / 4294967296).
+        hlo = glo.
+        hhi = ghi.
+        glo = flo.
+        ghi = fhi.
+        flo = elo.
+        fhi = ehi.
+        elo = nextelo.
+        ehi = nextehi.
+        dlo = clo.
+        dhi = chi.
+        clo = blo.
+        chi = bhi.
+        blo = alo.
+        bhi = ahi.
+        alo = nextalo.
+        ahi = nextahi.
+        index = index + 2.
+    fanmo cabna.
+    finalsum = .crypto .sha .unsigned(widehash[0]) + .crypto .sha .unsigned(alo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[1] + ahi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[0] = finallo.
+    widehash[1] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[2]) + .crypto .sha .unsigned(blo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[3] + bhi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[2] = finallo.
+    widehash[3] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[4]) + .crypto .sha .unsigned(clo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[5] + chi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[4] = finallo.
+    widehash[5] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[6]) + .crypto .sha .unsigned(dlo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[7] + dhi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[6] = finallo.
+    widehash[7] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[8]) + .crypto .sha .unsigned(elo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[9] + ehi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[8] = finallo.
+    widehash[9] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[10]) + .crypto .sha .unsigned(flo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[11] + fhi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[10] = finallo.
+    widehash[11] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[12]) + .crypto .sha .unsigned(glo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[13] + ghi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[12] = finallo.
+    widehash[13] = finalhi.
+    finalsum = .crypto .sha .unsigned(widehash[14]) + .crypto .sha .unsigned(hlo).
+    finallo = .crypto .sha .word(finalsum).
+    finalhi = .crypto .sha .word(widehash[15] + hhi + (finalsum - finalsum % 4294967296) / 4294967296).
+    widehash[14] = finallo.
+    widehash[15] = finalhi.
+    block = block + 128.
+fanmo cabna.
+ganai valid gi
+    used = bitsize / 8.
+    index = 0.
+    cabna index < used gasnu
+        wordindex = (index - index % 4) / 4.
+        wordindex = wordindex + 1 - 2 * (wordindex % 2).
+        shift = (3 - index % 4) * 8.
+        output[index] = (widehash[wordindex] >> shift) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.

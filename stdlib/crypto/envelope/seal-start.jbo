@@ -1,0 +1,20 @@
+# Header: ASCII JBOE, version 1, 24-byte nonce, big endian payload length.
+# Authenticate the complete header as associated data.
+ganai size > 4049 gi
+    size = -1.
+fanmo ganai.
+aadsize = 31.
+aad[0] = 74.
+aad[1] = 66.
+aad[2] = 79.
+aad[3] = 69.
+aad[4] = 1.
+envelopeindex = 0.
+cabna envelopeindex < 24 gasnu
+    aad[5 + envelopeindex] = xnonce[envelopeindex].
+    envelopeindex = envelopeindex + 1.
+fanmo cabna.
+ganai size >= 0 && size % 1 == 0 gi
+    aad[29] = size >> 8.
+    aad[30] = size % 256.
+fanmo ganai.

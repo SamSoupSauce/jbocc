@@ -1,0 +1,9 @@
+    fanmo ganai.
+    byteindex = 0.
+    cabna counter > 0 && byteindex < 64 && streampos < size gasnu
+        output[streampos] = source[streampos] ^ blockbytes[byteindex].
+        streampos = streampos + 1.
+        byteindex = byteindex + 1.
+    fanmo cabna.
+    counter = counter + 1.
+fanmo cabna.

@@ -1,0 +1,9 @@
+index = 0.
+cabna valid && index < 16 gasnu
+    hashkey[index] = aesstate[index].
+    ganai index < 12 gi
+        aesinput[index] = nonce[index].
+    fanmo ganai.
+    index = index + 1.
+fanmo cabna.
+aesinput[15] = 1.

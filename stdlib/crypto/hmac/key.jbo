@@ -1,0 +1,13 @@
+# Normalize a long HMAC key by hashing it. Short keys are copied below.
+hmacvalid = keysize >= 0 && keysize <= 4096 && keysize % 1 == 0.
+hmacvalid = hmacvalid && messagesize >= 0 && messagesize <= 4032 && messagesize % 1 == 0.
+bitsize = 256.
+size = 0.
+keyindex = 0.
+ganai hmacvalid && keysize > 64 gi
+    size = keysize.
+    cabna keyindex < size gasnu
+        source[keyindex] = key[keyindex].
+        keyindex = keyindex + 1.
+    fanmo cabna.
+fanmo ganai.

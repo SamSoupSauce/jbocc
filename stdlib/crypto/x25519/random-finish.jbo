@@ -1,0 +1,9 @@
+xsecretsize = 32 * (randomvalid && randomused == 32).
+xpublic = 1.
+xindex = 0.
+cabna xindex < 32 gasnu
+    xsecret[xindex] = randombytes[xindex] * (xsecretsize == 32).
+    randombytes[xindex] = 0.
+    xindex = xindex + 1.
+fanmo cabna.
+randomused = 0.

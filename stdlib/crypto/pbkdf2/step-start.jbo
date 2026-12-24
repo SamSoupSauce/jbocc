@@ -1,0 +1,45 @@
+kdfvalid = kdfvalid && valid.
+kdfindex = 0.
+cabna kdfvalid && kdfindex < 64 gasnu
+    normalized = 0.
+    ganai passwordsize <= 64 && kdfindex < passwordsize gi
+        normalized = password[kdfindex].
+    fanmo ganai.
+    ganai passwordsize > 64 && kdfindex < 32 gi
+        normalized = output[kdfindex].
+    fanmo ganai.
+    key[kdfindex] = normalized.
+    kdfindex = kdfindex + 1.
+fanmo cabna.
+iteration = 0.
+innerphase = 1.
+cabna kdfvalid && iteration < iterations gasnu
+    pad = 92.
+    ganai innerphase gi
+        pad = 54.
+    fanmo ganai.
+    kdfindex = 0.
+    cabna kdfindex < 64 gasnu
+        source[kdfindex] = key[kdfindex] ^ pad.
+        kdfindex = kdfindex + 1.
+    fanmo cabna.
+    size = 96.
+    ganai innerphase && iteration == 0 gi
+        kdfindex = 0.
+        cabna kdfindex < saltsize gasnu
+            source[64 + kdfindex] = salt[kdfindex].
+            kdfindex = kdfindex + 1.
+        fanmo cabna.
+        source[64 + saltsize] = 0.
+        source[65 + saltsize] = 0.
+        source[66 + saltsize] = 0.
+        source[67 + saltsize] = 1.
+        size = saltsize + 68.
+    fanmo ganai.
+    ganai innerphase == 0 || iteration > 0 gi
+        kdfindex = 0.
+        cabna kdfindex < 32 gasnu
+            source[64 + kdfindex] = output[kdfindex].
+            kdfindex = kdfindex + 1.
+        fanmo cabna.
+    fanmo ganai.

@@ -1,0 +1,14 @@
+cnino liste password vasru 1024 u8.
+cnino liste salt vasru 1024 u8.
+cnino liste derived vasru 1024 u8.
+cnino liste scryptKey vasru 64 u8.
+cnino liste scryptLane vasru 1024 i32.
+cnino liste scryptMixed vasru 1024 i32.
+cnino liste scryptCore vasru 16 i32.
+cnino liste scryptState vasru 16 i32.
+passwordsize = 0.
+saltsize = 0.
+derivedsize = 32.
+scryptN = 0.
+scryptR = 0.
+scryptP = 0.

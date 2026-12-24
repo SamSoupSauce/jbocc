@@ -1,0 +1,31 @@
+# Call only with a freshly generated valid token. tokentemplate is a
+# trusted same-directory path ending in six literal X bytes for mkstemp.
+ganai tokenvalid gi
+    templen = strlen(tokentemplate).
+    tokenvalid = templen >= 6 && templen <= 4095.
+    ganai tokenvalid gi
+        temppath = ffi_alloc(templen + 1).
+        copiedpath = strcpy(temppath, tokentemplate).
+        tokendescriptor = mkstemp(temppath).
+        tokenvalid = tokendescriptor >= 0.
+        ganai tokenvalid gi
+            tokenbuffer = ffi_alloc(4).
+            tokenindex = 0.
+            cabna tokenvalid && tokenindex < 64 gasnu
+                ffi_write_i32(tokenbuffer, 0, tokenhex[tokenindex]).
+                tokenvalid = write(tokendescriptor, tokenbuffer, 1) == 1.
+                tokenindex = tokenindex + 1.
+            fanmo cabna.
+            tokenvalid = tokenvalid && fsync(tokendescriptor) == 0.
+            closedtoken = close(tokendescriptor).
+            tokenvalid = tokenvalid && closedtoken == 0.
+            ganai tokenvalid gi
+                # Publish the complete file without replacing an existing token.
+                tokenvalid = link(temppath, tokenpath) == 0.
+            fanmo ganai.
+            removedtemp = unlink(temppath).
+            ffi_free(tokenbuffer).
+        fanmo ganai.
+        ffi_free(temppath).
+    fanmo ganai.
+fanmo ganai.

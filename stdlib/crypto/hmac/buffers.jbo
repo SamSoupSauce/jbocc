@@ -1,0 +1,6 @@
+# Caller fills key and message, then sets keysize and messagesize.
+cnino liste key vasru 4096 u8.
+cnino liste message vasru 4032 u8.
+cnino liste outerpad vasru 64 u8.
+keysize = 0.
+messagesize = 0.

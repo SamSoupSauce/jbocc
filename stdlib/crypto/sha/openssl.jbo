@@ -1,0 +1,9 @@
+# OpenSSL 3 digest bindings for LP64 Linux.
+cpacu_sorcu digestlib "libcrypto.so.3".
+bartu_fancu digestlib EVP_Q_digest ptr str ptr ptr u64 ptr ptr -> i32.
+bartu_fancu digestlib EVP_MD_CTX_new -> ptr.
+bartu_fancu digestlib EVP_MD_CTX_free ptr -> void.
+bartu_fancu digestlib EVP_get_digestbyname str -> ptr.
+bartu_fancu digestlib EVP_DigestInit_ex ptr ptr ptr -> i32.
+bartu_fancu digestlib EVP_DigestUpdate ptr ptr u64 -> i32.
+bartu_fancu digestlib EVP_DigestFinalXOF ptr ptr u64 -> i32.

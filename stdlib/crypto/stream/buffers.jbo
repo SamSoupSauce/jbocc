@@ -1,0 +1,7 @@
+# 0 seals, 1 opens. Fill key[0..32) and set streamkeysize to 32.
+streammode = -1.
+streamkeysize = 0.
+streampath = "".
+stagetarget = "".
+stagetemplate = "".
+.streamidbytes du cnino liste pe u8 vasru 16.

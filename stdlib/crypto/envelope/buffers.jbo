@@ -1,0 +1,3 @@
+# Versioned, raw-key file envelope. Use record-file.jbo for binary I/O.
+cnino liste wire vasru 4096 u8.
+length = 0.

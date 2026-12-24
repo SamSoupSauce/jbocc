@@ -1,0 +1,4 @@
+        # Expand the caller's salt into B before ROMix.
+        scryptPass = 0.
+        scryptSaltSize = saltsize.
+        scryptTarget = scryptBlockSize.

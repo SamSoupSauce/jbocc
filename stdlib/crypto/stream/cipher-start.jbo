@@ -1,0 +1,10 @@
+# HChaCha replaces all four nonce words below.
+index = 0.
+cabna index < 10 gasnu
+    offset = index * 4.
+    ganai index < 8 gi
+        blockinput[index + 4] = key[offset] | (key[offset + 1] << 8) | (key[offset + 2] << 16) | (key[offset + 3] << 24).
+    fanmo ganai.
+    accumulator[index] = 0.
+    index = index + 1.
+fanmo cabna.

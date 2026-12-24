@@ -1,0 +1,32 @@
+    ganai edvalid && (edmode == 1 || edmode == edphase) gi
+        edindex = 0.
+        bitsize = 512.
+        size = 32.
+        ganai edphase == 0 gi
+            cabna edindex < 32 gasnu
+                source[edindex] = edseed[edindex].
+                edindex = edindex + 1.
+            fanmo cabna.
+        fanmo ganai.
+        ganai edphase == 1 gi
+            cabna edindex < 32 gasnu
+                source[edindex] = ffi_read_u8(edmem, edprefix + edindex).
+                edindex = edindex + 1.
+            fanmo cabna.
+        fanmo ganai.
+        ganai edphase == 2 gi
+            cabna edindex < 32 gasnu
+                source[edindex] = edsignature[edindex].
+                source[edindex + 32] = edpublickey[edindex].
+                edindex = edindex + 1.
+            fanmo cabna.
+            size = 64.
+        fanmo ganai.
+        ganai edphase > 0 gi
+            edindex = 0.
+            cabna edindex < edmessagesize gasnu
+                source[size + edindex] = edmessage[edindex].
+                edindex = edindex + 1.
+            fanmo cabna.
+            size = size + edmessagesize.
+        fanmo ganai.

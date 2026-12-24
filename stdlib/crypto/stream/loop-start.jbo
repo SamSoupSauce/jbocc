@@ -1,0 +1,11 @@
+streamvalid = streamvalid && stageready.
+streamframe = ffi_alloc(4096).
+streamseq = 0.
+streamdone = false.
+decode = streammode.
+aadsize = 28.
+blockinput[0] = 1634760805.
+blockinput[1] = 857760878.
+blockinput[2] = 2036477234.
+blockinput[3] = 1797285236.
+cabna streamvalid && streamdone == 0 gasnu

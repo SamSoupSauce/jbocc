@@ -1,0 +1,7 @@
+girzu .crypto .keccak.
+# Low half of rotate-left over a pair of signed words. Swap the arguments
+# to obtain the high half. Caller normalizes the shift to 1..31.
+fancu .low(lo, hi, shift) namcu gasnu
+    xruti (lo << shift) | .crypto .sha .right(hi, 32 - shift).
+fanmo fancu.
+girzu .

@@ -1,0 +1,10 @@
+    ganai absorbing == 0 gi
+        part = 0.
+        cabna part < rate && used < digestsize gasnu
+            wordindex = (part - part % 4) / 4.
+            output[used] = (lanes[wordindex] >> (part % 4 * 8)) & 255.
+            used = used + 1.
+            part = part + 1.
+        fanmo cabna.
+    fanmo ganai.
+fanmo cabna.

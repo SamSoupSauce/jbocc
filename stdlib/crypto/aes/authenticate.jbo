@@ -1,0 +1,81 @@
+# GHASH over padded AAD, padded ciphertext and two big-endian bit lengths.
+aadend = aadsize + (16 - aadsize % 16) % 16.
+cipherend = aadend + size + (16 - size % 16) % 16.
+macpos = 0.
+cabna valid && macpos < cipherend + 16 gasnu
+    part = 0.
+    cabna part < 16 gasnu
+        pos = macpos + part.
+        octet = 0.
+        ganai pos < aadsize gi
+            octet = aad[pos].
+        fanmo ganai.
+        ganai pos >= aadend && pos < aadend + size gi
+            ganai decode == 0 gi
+                octet = output[pos - aadend].
+            fanmo ganai.
+            ganai decode == 1 gi
+                octet = source[pos - aadend].
+            fanmo ganai.
+        fanmo ganai.
+        ganai pos >= cipherend gi
+            ganai part == 6 gi
+                octet = (aadsize * 8) >> 8.
+            fanmo ganai.
+            ganai part == 7 gi
+                octet = (aadsize * 8) % 256.
+            fanmo ganai.
+            ganai part == 14 gi
+                octet = (size * 8) >> 8.
+            fanmo ganai.
+            ganai part == 15 gi
+                octet = (size * 8) % 256.
+            fanmo ganai.
+        fanmo ganai.
+        hashstate[part] = hashstate[part] ^ octet.
+        hashfactor[part] = hashkey[part].
+        hashproduct[part] = 0.
+        part = part + 1.
+    fanmo cabna.
+    part = 0.
+    cabna part < 16 gasnu
+        selector = 128.
+        cabna selector >= 1 gasnu
+            select = (hashstate[part] & selector) != 0.
+            slot = 0.
+            carry = 0.
+            reduction = 225 * (hashfactor[15] & 1).
+            cabna slot < 16 gasnu
+                value = hashfactor[slot].
+                hashproduct[slot] = hashproduct[slot] ^ (value * select).
+                hashfactor[slot] = (value >> 1) | carry.
+                carry = (value & 1) * 128.
+                slot = slot + 1.
+            fanmo cabna.
+            hashfactor[0] = hashfactor[0] ^ reduction.
+            selector = selector / 2.
+        fanmo cabna.
+        part = part + 1.
+    fanmo cabna.
+    part = 0.
+    cabna part < 16 gasnu
+        hashstate[part] = hashproduct[part].
+        part = part + 1.
+    fanmo cabna.
+    macpos = macpos + 16.
+fanmo cabna.
+ganai valid gi
+    mismatch = 0.
+    part = 0.
+    cabna part < 16 gasnu
+        octet = hashstate[part] ^ tagmask[part].
+        ganai decode == 0 gi
+            tag[part] = octet.
+        fanmo ganai.
+        ganai decode == 1 gi
+            mismatch = mismatch | (tag[part] ^ octet).
+        fanmo ganai.
+        part = part + 1.
+    fanmo cabna.
+    valid = mismatch == 0.
+fanmo ganai.

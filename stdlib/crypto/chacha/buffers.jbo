@@ -1,0 +1,17 @@
+# All arrays contain bytes. On decrypt, fill tag with the received tag.
+cnino liste key vasru 32 u8.
+cnino liste nonce vasru 12 u8.
+cnino liste aad vasru 4096 u8.
+cnino liste source vasru 4096 u8.
+cnino liste output vasru 4096 u8.
+cnino liste tag vasru 16 u8.
+cnino liste blockinput vasru 16 i32.
+cnino liste blockstate vasru 16 i32.
+cnino liste blockbytes vasru 64 u8.
+cnino liste polykey vasru 32 u8.
+cnino liste accumulator vasru 10 u16.
+cnino liste multiplier vasru 10 u16.
+cnino liste product vasru 10 namcu.
+size = 0.
+aadsize = 0.
+decode = 0.

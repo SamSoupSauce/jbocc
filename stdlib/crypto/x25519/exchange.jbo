@@ -1,0 +1,97 @@
+# RFC 7748 Montgomery ladder. Public-key derivation uses base point 9.
+xvalid = xsecretsize == 32 && (xpublic == 1 || (xpublic == 0 && xpeersize == 32)).
+xused = 0.
+xindex = 0.
+cabna xindex < 32 gasnu
+    xresult[xindex] = 0.
+    xindex = xindex + 1.
+fanmo cabna.
+ganai xvalid gi
+    xmem = ffi_alloc(2368).
+    # Field element slots are indexed in f64 cells. Wire buffers are bytes.
+    xone = 272.
+    xx2 = 48.
+    xz2 = 64.
+    xx3 = 80.
+    xz3 = 96.
+    xsum = 112.
+    xaa = 128.
+    xb = 144.
+    xbb = 160.
+    xe = 176.
+    xc = 192.
+    xd = 208.
+    xda = 224.
+    xcb = 240.
+    xscale = 256.
+    xwire = 2304.
+    xscalar = 2336.
+    xindex = 0.
+    cabna xindex < 32 gasnu
+        xbyte = xsecret[xindex].
+        ganai xindex == 0 gi
+            xbyte = xbyte & 248.
+        fanmo ganai.
+        ganai xindex == 31 gi
+            xbyte = (xbyte & 127) | 64.
+        fanmo ganai.
+        xwrite = ffi_write_u8(xmem, xscalar + xindex, xbyte).
+        xbyte = xpeer[xindex] * (1 - xpublic) + 9 * (xindex == 0) * xpublic.
+        xwrite = ffi_write_u8(xmem, xwire + xindex, xbyte).
+        xindex = xindex + 1.
+    fanmo cabna.
+    xdone = .crypto .curve .load(xmem, xone, xwire, .curvelimbs).
+    xdone = .crypto .curve .set(xmem, xx2, 1, .curvelimbs).
+    xdone = .crypto .curve .copy(xmem, xx3, xone, .curvelimbs).
+    xdone = .crypto .curve .set(xmem, xz3, 1, .curvelimbs).
+    xdone = .crypto .curve .set(xmem, xscale, 121665, .curvelimbs).
+    xdone = .crypto .curve .carry(xmem, xscale, .curvelimbs).
+    xswap = 0.
+    xbit = 254.
+    cabna xbit >= 0 gasnu
+        xdigit = (ffi_read_u8(xmem, xscalar + (xbit - xbit % 8) / 8) >> (xbit % 8)) & 1.
+        xswap = xswap ^ xdigit.
+        xdone = .crypto .curve .swap(xmem, xx2, xx3, xswap, .curvelimbs).
+        xdone = .crypto .curve .swap(xmem, xz2, xz3, xswap, .curvelimbs).
+        xswap = xdigit.
+        xdone = .crypto .curve .sum(xmem, xsum, xx2, xz2, 1, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xaa, xsum, xsum, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xb, xx2, xz2, -1, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xbb, xb, xb, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xe, xaa, xbb, -1, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xc, xx3, xz3, 1, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xd, xx3, xz3, -1, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xda, xd, xsum, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xcb, xc, xb, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xsum, xda, xcb, 1, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xb, xda, xcb, -1, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xx3, xsum, xsum, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xz3, xb, xb, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xz3, xone, xz3, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xx2, xaa, xbb, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xc, xscale, xe, .curvelimbs).
+        xdone = .crypto .curve .sum(xmem, xc, xaa, xc, 1, .curvelimbs).
+        xdone = .crypto .curve .mul(xmem, xz2, xe, xc, .curvelimbs).
+        xbit = xbit - 1.
+    fanmo cabna.
+    xdone = .crypto .curve .swap(xmem, xx2, xx3, xswap, .curvelimbs).
+    xdone = .crypto .curve .swap(xmem, xz2, xz3, xswap, .curvelimbs).
+    xdone = .crypto .curve .power(xmem, xz2, xz2, 0, .curvelimbs, .curvebits).
+    xdone = .crypto .curve .mul(xmem, xx2, xx2, xz2, .curvelimbs).
+    xdone = .crypto .curve .store(xmem, xx2, xwire, .curvelimbs).
+    xindex = 0.
+    xnonzero = 0.
+    cabna xindex < 32 gasnu
+        xresult[xindex] = ffi_read_u8(xmem, xwire + xindex).
+        xnonzero = xnonzero | xresult[xindex].
+        xindex = xindex + 1.
+    fanmo cabna.
+    xvalid = xnonzero != 0.
+    xused = 32 * xvalid.
+    xindex = 0.
+    cabna xindex < 2368 gasnu
+        ffi_write_f64(xmem, xindex, 0).
+        xindex = xindex + 8.
+    fanmo cabna.
+    ffi_free(xmem).
+fanmo ganai.

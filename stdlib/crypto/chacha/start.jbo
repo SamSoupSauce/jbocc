@@ -1,0 +1,24 @@
+valid = (decode == 0 || decode == 1) && size >= 0 && size <= 4096 && size % 1 == 0 && aadsize >= 0 && aadsize <= 4096 && aadsize % 1 == 0.
+used = 0.
+blockinput[0] = 1634760805.
+blockinput[1] = 857760878.
+blockinput[2] = 2036477234.
+blockinput[3] = 1797285236.
+index = 0.
+cabna index < 8 gasnu
+    offset = index * 4.
+    blockinput[index + 4] = key[offset] | (key[offset + 1] << 8) | (key[offset + 2] << 16) | (key[offset + 3] << 24).
+    index = index + 1.
+fanmo cabna.
+index = 0.
+cabna index < 3 gasnu
+    offset = index * 4.
+    blockinput[index + 13] = nonce[offset] | (nonce[offset + 1] << 8) | (nonce[offset + 2] << 16) | (nonce[offset + 3] << 24).
+    index = index + 1.
+fanmo cabna.
+counter = 0.
+index = 0.
+cabna index < 10 gasnu
+    accumulator[index] = 0.
+    index = index + 1.
+fanmo cabna.

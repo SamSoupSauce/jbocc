@@ -1,0 +1,28 @@
+size = -1.
+aadsize = 31.
+envelopevalid = length >= 47 && length <= 4096 && length % 1 == 0.
+envelopevalid = envelopevalid && wire[0] == 74 && wire[1] == 66 && wire[2] == 79 && wire[3] == 69 && wire[4] == 1.
+envelopevalid = envelopevalid && wire[29] * 256 + wire[30] + 47 == length.
+ganai envelopevalid gi
+    size = length - 47.
+    envelopeindex = 0.
+    cabna envelopeindex < 31 gasnu
+        aad[envelopeindex] = wire[envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    envelopeindex = 0.
+    cabna envelopeindex < 24 gasnu
+        xnonce[envelopeindex] = wire[5 + envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    envelopeindex = 0.
+    cabna envelopeindex < size gasnu
+        source[envelopeindex] = wire[31 + envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    envelopeindex = 0.
+    cabna envelopeindex < 16 gasnu
+        tag[envelopeindex] = wire[31 + size + envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+fanmo ganai.

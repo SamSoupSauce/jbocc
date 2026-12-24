@@ -1,0 +1,151 @@
+# Operation 0 hashes source once. Operations 1, 2 and 3 initialize,
+# update and finalize the current context, respectively.
+valid = shaOperation >= 0 && shaOperation <= 3 && shaOperation % 1 == 0.
+used = 0.
+ganai shaOperation == 0 || shaOperation == 1 gi
+    shaActive = 0 == 1.
+    shaPendingSize = 0.
+    shaTotal = 0.
+    shaBits = bitsize.
+    valid = bitsize == 224 || bitsize == 256.
+    ganai valid gi
+        digest[0] = 1779033703.
+        digest[1] = -1150833019.
+        digest[2] = 1013904242.
+        digest[3] = -1521486534.
+        digest[4] = 1359893119.
+        digest[5] = -1694144372.
+        digest[6] = 528734635.
+        digest[7] = 1541459225.
+        ganai bitsize == 224 gi
+            digest[0] = -1056596264.
+            digest[1] = 914150663.
+            digest[2] = 812702999.
+            digest[3] = -150054599.
+            digest[4] = -4191439.
+            digest[5] = 1750603025.
+            digest[6] = 1694076839.
+            digest[7] = -1090891868.
+        fanmo ganai.
+        shaActive = 1 == 1.
+    fanmo ganai.
+fanmo ganai.
+valid = valid && shaActive.
+shaReadSize = 0.
+ganai shaOperation == 0 || shaOperation == 2 gi
+    valid = valid && size >= 0 && size <= 4096 && size % 1 == 0.
+    valid = valid && shaTotal <= 9007199254740991 - size.
+    ganai valid gi
+        shaReadSize = size.
+        shaTotal = shaTotal + size.
+    fanmo ganai.
+fanmo ganai.
+shaFinish = shaOperation == 0 || shaOperation == 3.
+shaInputIndex = 0.
+shaPaddingIndex = 0.
+shaPaddingSize = 0.
+ganai valid && shaFinish gi
+    shaRemainder = (shaPendingSize + shaReadSize) % 64.
+    shaPaddingSize = 64 - shaRemainder.
+    ganai shaPaddingSize < 9 gi
+        shaPaddingSize = shaPaddingSize + 64.
+    fanmo ganai.
+    # Split the bit count before multiplying to keep integer precision.
+    shaLengthLow = (shaTotal % 536870912) * 8.
+    shaLengthHigh = (shaTotal - shaTotal % 536870912) / 536870912.
+    shaLengthIndex = 3.
+    cabna shaLengthIndex >= 0 gasnu
+        shaLength[shaLengthIndex] = shaLengthHigh % 256.
+        shaLength[shaLengthIndex + 4] = shaLengthLow % 256.
+        shaLengthHigh = (shaLengthHigh - shaLengthHigh % 256) / 256.
+        shaLengthLow = (shaLengthLow - shaLengthLow % 256) / 256.
+        shaLengthIndex = shaLengthIndex - 1.
+    fanmo cabna.
+fanmo ganai.
+cabna valid && (shaInputIndex < shaReadSize || shaPaddingIndex < shaPaddingSize) gasnu
+    shaOctet = 0.
+    shaHasInput = shaInputIndex < shaReadSize.
+    ganai shaHasInput gi
+        shaOctet = source[shaInputIndex].
+        shaInputIndex = shaInputIndex + 1.
+    fanmo ganai.
+    ganai shaHasInput == 0 gi
+        ganai shaPaddingIndex == 0 gi
+            shaOctet = 128.
+        fanmo ganai.
+        ganai shaPaddingIndex >= shaPaddingSize - 8 gi
+            shaOctet = shaLength[shaPaddingIndex - (shaPaddingSize - 8)].
+        fanmo ganai.
+        shaPaddingIndex = shaPaddingIndex + 1.
+    fanmo ganai.
+    shaPending[shaPendingSize] = shaOctet.
+    shaPendingSize = shaPendingSize + 1.
+    ganai shaPendingSize == 64 gi
+        index = 0.
+        cabna index < 16 gasnu
+            word = 0.
+            part = 0.
+            cabna part < 4 gasnu
+                octet = shaPending[index * 4 + part].
+                word = .crypto .sha .word(word * 256 + octet).
+                part = part + 1.
+            fanmo cabna.
+            schedule[index] = word.
+            index = index + 1.
+        fanmo cabna.
+        cabna index < 64 gasnu
+            x = schedule[index - 15].
+            y = schedule[index - 2].
+            low = .crypto .sha .rotate(x, 7) ^ .crypto .sha .rotate(x, 18) ^ .crypto .sha .right(x, 3).
+            high = .crypto .sha .rotate(y, 17) ^ .crypto .sha .rotate(y, 19) ^ .crypto .sha .right(y, 10).
+            schedule[index] = .crypto .sha .word(schedule[index - 16] + low + schedule[index - 7] + high).
+            index = index + 1.
+        fanmo cabna.
+        a = digest[0].
+        b = digest[1].
+        c = digest[2].
+        d = digest[3].
+        e = digest[4].
+        f = digest[5].
+        g = digest[6].
+        h = digest[7].
+        index = 0.
+        cabna index < 64 gasnu
+            high = .crypto .sha .rotate(e, 6) ^ .crypto .sha .rotate(e, 11) ^ .crypto .sha .rotate(e, 25).
+            choice = (e & f) ^ ((e ^ -1) & g).
+            first = .crypto .sha .word(h + high + choice + rounds[index] + schedule[index]).
+            low = .crypto .sha .rotate(a, 2) ^ .crypto .sha .rotate(a, 13) ^ .crypto .sha .rotate(a, 22).
+            majority = (a & b) ^ (a & c) ^ (b & c).
+            second = .crypto .sha .word(low + majority).
+            h = g.
+            g = f.
+            f = e.
+            e = .crypto .sha .word(d + first).
+            d = c.
+            c = b.
+            b = a.
+            a = .crypto .sha .word(first + second).
+            index = index + 1.
+        fanmo cabna.
+        digest[0] = .crypto .sha .word(digest[0] + a).
+        digest[1] = .crypto .sha .word(digest[1] + b).
+        digest[2] = .crypto .sha .word(digest[2] + c).
+        digest[3] = .crypto .sha .word(digest[3] + d).
+        digest[4] = .crypto .sha .word(digest[4] + e).
+        digest[5] = .crypto .sha .word(digest[5] + f).
+        digest[6] = .crypto .sha .word(digest[6] + g).
+        digest[7] = .crypto .sha .word(digest[7] + h).
+        shaPendingSize = 0.
+    fanmo ganai.
+fanmo cabna.
+ganai shaFinish && valid gi
+    shaActive = 0 == 1.
+    used = shaBits / 8.
+    index = 0.
+    cabna index < used gasnu
+        wordindex = (index - index % 4) / 4.
+        shift = (3 - index % 4) * 8.
+        output[index] = (digest[wordindex] >> shift) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.

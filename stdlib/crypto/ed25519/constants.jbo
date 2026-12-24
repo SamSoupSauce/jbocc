@@ -1,0 +1,103 @@
+    # 2*d in little-endian field limbs.
+    ffi_write_f64(edmem, 1408, 61785).
+    ffi_write_f64(edmem, 1416, 9906).
+    ffi_write_f64(edmem, 1424, 39828).
+    ffi_write_f64(edmem, 1432, 60374).
+    ffi_write_f64(edmem, 1440, 45398).
+    ffi_write_f64(edmem, 1448, 33411).
+    ffi_write_f64(edmem, 1456, 5274).
+    ffi_write_f64(edmem, 1464, 224).
+    ffi_write_f64(edmem, 1472, 53552).
+    ffi_write_f64(edmem, 1480, 61171).
+    ffi_write_f64(edmem, 1488, 33010).
+    ffi_write_f64(edmem, 1496, 6542).
+    ffi_write_f64(edmem, 1504, 64743).
+    ffi_write_f64(edmem, 1512, 22239).
+    ffi_write_f64(edmem, 1520, 55772).
+    ffi_write_f64(edmem, 1528, 9222).
+    # d in little-endian field limbs.
+    ffi_write_f64(edmem, 1536, 30883).
+    ffi_write_f64(edmem, 1544, 4953).
+    ffi_write_f64(edmem, 1552, 19914).
+    ffi_write_f64(edmem, 1560, 30187).
+    ffi_write_f64(edmem, 1568, 55467).
+    ffi_write_f64(edmem, 1576, 16705).
+    ffi_write_f64(edmem, 1584, 2637).
+    ffi_write_f64(edmem, 1592, 112).
+    ffi_write_f64(edmem, 1600, 59544).
+    ffi_write_f64(edmem, 1608, 30585).
+    ffi_write_f64(edmem, 1616, 16505).
+    ffi_write_f64(edmem, 1624, 36039).
+    ffi_write_f64(edmem, 1632, 65139).
+    ffi_write_f64(edmem, 1640, 11119).
+    ffi_write_f64(edmem, 1648, 27886).
+    ffi_write_f64(edmem, 1656, 20995).
+    # sqrt(-1) in little-endian field limbs.
+    ffi_write_f64(edmem, 1664, 41136).
+    ffi_write_f64(edmem, 1672, 18958).
+    ffi_write_f64(edmem, 1680, 6951).
+    ffi_write_f64(edmem, 1688, 50414).
+    ffi_write_f64(edmem, 1696, 58488).
+    ffi_write_f64(edmem, 1704, 44335).
+    ffi_write_f64(edmem, 1712, 6150).
+    ffi_write_f64(edmem, 1720, 12099).
+    ffi_write_f64(edmem, 1728, 55207).
+    ffi_write_f64(edmem, 1736, 15867).
+    ffi_write_f64(edmem, 1744, 153).
+    ffi_write_f64(edmem, 1752, 11085).
+    ffi_write_f64(edmem, 1760, 57099).
+    ffi_write_f64(edmem, 1768, 20417).
+    ffi_write_f64(edmem, 1776, 9344).
+    ffi_write_f64(edmem, 1784, 11139).
+    # base X in little-endian field limbs.
+    ffi_write_f64(edmem, 1792, 54554).
+    ffi_write_f64(edmem, 1800, 36645).
+    ffi_write_f64(edmem, 1808, 11616).
+    ffi_write_f64(edmem, 1816, 51542).
+    ffi_write_f64(edmem, 1824, 42930).
+    ffi_write_f64(edmem, 1832, 38181).
+    ffi_write_f64(edmem, 1840, 51040).
+    ffi_write_f64(edmem, 1848, 26924).
+    ffi_write_f64(edmem, 1856, 56412).
+    ffi_write_f64(edmem, 1864, 64982).
+    ffi_write_f64(edmem, 1872, 57905).
+    ffi_write_f64(edmem, 1880, 49316).
+    ffi_write_f64(edmem, 1888, 21502).
+    ffi_write_f64(edmem, 1896, 52590).
+    ffi_write_f64(edmem, 1904, 14035).
+    ffi_write_f64(edmem, 1912, 8553).
+    # base Y in little-endian field limbs.
+    ffi_write_f64(edmem, 1920, 26200).
+    ffi_write_f64(edmem, 1928, 26214).
+    ffi_write_f64(edmem, 1936, 26214).
+    ffi_write_f64(edmem, 1944, 26214).
+    ffi_write_f64(edmem, 1952, 26214).
+    ffi_write_f64(edmem, 1960, 26214).
+    ffi_write_f64(edmem, 1968, 26214).
+    ffi_write_f64(edmem, 1976, 26214).
+    ffi_write_f64(edmem, 1984, 26214).
+    ffi_write_f64(edmem, 1992, 26214).
+    ffi_write_f64(edmem, 2000, 26214).
+    ffi_write_f64(edmem, 2008, 26214).
+    ffi_write_f64(edmem, 2016, 26214).
+    ffi_write_f64(edmem, 2024, 26214).
+    ffi_write_f64(edmem, 2032, 26214).
+    ffi_write_f64(edmem, 2040, 26214).
+    # Prime subgroup order as a 32-byte little-endian scalar.
+    edwrite = ffi_write_u8(edmem, edorder + 0, 237).
+    edwrite = ffi_write_u8(edmem, edorder + 1, 211).
+    edwrite = ffi_write_u8(edmem, edorder + 2, 245).
+    edwrite = ffi_write_u8(edmem, edorder + 3, 92).
+    edwrite = ffi_write_u8(edmem, edorder + 4, 26).
+    edwrite = ffi_write_u8(edmem, edorder + 5, 99).
+    edwrite = ffi_write_u8(edmem, edorder + 6, 18).
+    edwrite = ffi_write_u8(edmem, edorder + 7, 88).
+    edwrite = ffi_write_u8(edmem, edorder + 8, 214).
+    edwrite = ffi_write_u8(edmem, edorder + 9, 156).
+    edwrite = ffi_write_u8(edmem, edorder + 10, 247).
+    edwrite = ffi_write_u8(edmem, edorder + 11, 162).
+    edwrite = ffi_write_u8(edmem, edorder + 12, 222).
+    edwrite = ffi_write_u8(edmem, edorder + 13, 249).
+    edwrite = ffi_write_u8(edmem, edorder + 14, 222).
+    edwrite = ffi_write_u8(edmem, edorder + 15, 20).
+    edwrite = ffi_write_u8(edmem, edorder + 31, 16).

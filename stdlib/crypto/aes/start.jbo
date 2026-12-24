@@ -1,0 +1,49 @@
+valid = (keysize == 16 || keysize == 24 || keysize == 32) && size >= 0 && size <= 4096 && size % 1 == 0 && aadsize >= 0 && aadsize <= 4096 && aadsize % 1 == 0.
+valid = valid && size + aadsize <= 1024.
+used = 0.
+roundcount = keysize / 4 + 6.
+scheduleend = (roundcount + 1) * 16.
+keypos = 0.
+cabna valid && keypos < keysize gasnu
+    schedule[keypos] = key[keypos].
+    keypos = keypos + 1.
+fanmo cabna.
+roundconstant = 1.
+cabna valid && keypos < scheduleend gasnu
+    part = 0.
+    cabna part < 4 gasnu
+        previous[part] = schedule[keypos - 4 + part].
+        part = part + 1.
+    fanmo cabna.
+    ganai keypos % keysize == 0 gi
+        firstbyte = previous[0].
+        lookup = previous[1].
+        previous[0] = substitution[lookup] ^ roundconstant.
+        lookup = previous[2].
+        previous[1] = substitution[lookup].
+        lookup = previous[3].
+        previous[2] = substitution[lookup].
+        previous[3] = substitution[firstbyte].
+        roundconstant = .crypto .aes .double(roundconstant).
+    fanmo ganai.
+    ganai keysize == 32 && keypos % keysize == 16 gi
+        part = 0.
+        cabna part < 4 gasnu
+            lookup = previous[part].
+            previous[part] = substitution[lookup].
+            part = part + 1.
+        fanmo cabna.
+    fanmo ganai.
+    part = 0.
+    cabna part < 4 gasnu
+        schedule[keypos] = schedule[keypos - keysize] ^ previous[part].
+        keypos = keypos + 1.
+        part = part + 1.
+    fanmo cabna.
+fanmo cabna.
+index = 0.
+cabna index < 16 gasnu
+    aesinput[index] = 0.
+    hashstate[index] = 0.
+    index = index + 1.
+fanmo cabna.

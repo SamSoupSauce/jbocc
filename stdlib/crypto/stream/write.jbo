@@ -1,0 +1,18 @@
+    streamvalid = valid.
+    ganai streamvalid gi
+        streami = 0.
+        cabna streami < size gasnu
+            streamwrite = ffi_write_u8(streamframe, streami, output[streami]).
+            streami = streami + 1.
+        fanmo cabna.
+        streami = 0.
+        cabna decode == 0 && streami < 16 gasnu
+            streamwrite = ffi_write_u8(streamframe, size + streami, tag[streami]).
+            streami = streami + 1.
+        fanmo cabna.
+        streamlength = size + 16 * (1 - decode).
+        streamvalid = (decode == 1 || fwrite(streamhead, 1, 28, stagefile) == 28) && fwrite(streamframe, 1, streamlength, stagefile) == streamlength && ferror(stagefile) == 0.
+    fanmo ganai.
+    streamdone = streamvalid && streamfinal.
+    streamseq = streamseq + 1.
+fanmo cabna.

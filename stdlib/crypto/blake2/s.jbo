@@ -1,0 +1,104 @@
+initial[0] = 1779033703.
+initial[1] = -1150833019.
+initial[2] = 1013904242.
+initial[3] = -1521486534.
+initial[4] = 1359893119.
+initial[5] = -1694144372.
+initial[6] = 528734635.
+initial[7] = 1541459225.
+valid = size >= 0 && size <= 4096 && size % 1 == 0 && keysize >= 0 && keysize <= 32 && keysize % 1 == 0.
+valid = valid && digestsize >= 1 && digestsize <= 32 && digestsize % 1 == 0.
+used = 0.
+index = 0.
+cabna index < 8 gasnu
+    chain[index] = initial[index].
+    index = index + 1.
+fanmo cabna.
+chain[0] = chain[0] ^ (16842752 + keysize * 256 + digestsize).
+index = 0.
+cabna index < 2 gasnu
+    part = 0.
+    cabna part < 4 gasnu
+        shift = part * 8.
+        chain[4 + index] = chain[4 + index] ^ (saltbytes[index * 4 + part] << shift).
+        chain[6 + index] = chain[6 + index] ^ (person[index * 4 + part] << shift).
+        part = part + 1.
+    fanmo cabna.
+    index = index + 1.
+fanmo cabna.
+keypad = 64 * (keysize > 0).
+total = size + keypad.
+position = 0.
+more = 1.
+cabna valid && more gasnu
+    index = 0.
+    cabna index < 16 gasnu
+        word = 0.
+        part = 0.
+        cabna part < 4 gasnu
+            pos = position + index * 4 + part.
+            octet = 0.
+            ganai pos < keypad && pos < keysize gi
+                octet = blakekey[pos].
+            fanmo ganai.
+            ganai pos >= keypad && pos < total gi
+                octet = source[pos - keypad].
+            fanmo ganai.
+            word = word | (octet << (part * 8)).
+            part = part + 1.
+        fanmo cabna.
+        words[index] = word.
+        index = index + 1.
+    fanmo cabna.
+    position = position + 64.
+    count = position.
+    ganai count > total gi
+        count = total.
+    fanmo ganai.
+    more = position < total.
+    index = 0.
+    cabna index < 8 gasnu
+        work[index] = chain[index].
+        work[index + 8] = initial[index].
+        index = index + 1.
+    fanmo cabna.
+    work[12] = work[12] ^ count.
+    ganai more == 0 gi
+        work[14] = work[14] ^ -1.
+    fanmo ganai.
+    step = 0.
+    cabna step < 80 gasnu
+        column = step % 4.
+        diagonal = step % 8 >= 4.
+        qa = 1 * column.
+        qb = 1 * (4 + (column + 1 * diagonal) % 4).
+        qc = 1 * (8 + (column + 2 * diagonal) % 4).
+        qd = 1 * (12 + (column + 3 * diagonal) % 4).
+        order = (step * 2) % 160.
+        firstword = 1 * sigma[order].
+        secondword = 1 * sigma[order + 1].
+        work[qa] = .crypto .sha .word(work[qa] + work[qb] + words[firstword]).
+        work[qd] = .crypto .sha .rotate(work[qd] ^ work[qa], 16).
+        work[qc] = .crypto .sha .word(work[qc] + work[qd]).
+        work[qb] = .crypto .sha .rotate(work[qb] ^ work[qc], 12).
+        work[qa] = .crypto .sha .word(work[qa] + work[qb] + words[secondword]).
+        work[qd] = .crypto .sha .rotate(work[qd] ^ work[qa], 8).
+        work[qc] = .crypto .sha .word(work[qc] + work[qd]).
+        work[qb] = .crypto .sha .rotate(work[qb] ^ work[qc], 7).
+        step = step + 1.
+    fanmo cabna.
+    index = 0.
+    cabna index < 8 gasnu
+        chain[index] = chain[index] ^ work[index] ^ work[index + 8].
+        index = index + 1.
+    fanmo cabna.
+fanmo cabna.
+ganai valid gi
+    used = digestsize.
+    index = 0.
+    cabna index < used gasnu
+        slot = (index - index % 4) / 4.
+        output[index] = (chain[slot] >> (index % 4 * 8)) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.

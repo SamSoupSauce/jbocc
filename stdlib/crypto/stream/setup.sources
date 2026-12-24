@@ -1,0 +1,7 @@
+packages/crypto/sha/words.jbo
+packages/crypto/chacha/buffers.jbo
+packages/crypto/xchacha/buffers.jbo
+packages/random/unix.jbo
+packages/io/staged-file/posix.jbo
+packages/crypto/stream/header.jbo
+packages/crypto/stream/buffers.jbo

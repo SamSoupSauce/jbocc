@@ -1,0 +1,55 @@
+# Slots 1–4 select SHA3-224/256/384/512, 5–6 select SHAKE128/256.
+valid = variant >= 1 && variant <= 6 && variant % 1 == 0 && size >= 0 && size <= 4096 && size % 1 == 0.
+rate = 136.
+domain = 6.
+digestsize = 32.
+ganai variant == 1 gi
+    rate = 144.
+    digestsize = 28.
+fanmo ganai.
+ganai variant == 3 gi
+    rate = 104.
+    digestsize = 48.
+fanmo ganai.
+ganai variant == 4 gi
+    rate = 72.
+    digestsize = 64.
+fanmo ganai.
+ganai variant >= 5 gi
+    domain = 31.
+    digestsize = xofbytes.
+    valid = valid && digestsize >= 0 && digestsize <= 4096 && digestsize % 1 == 0.
+    ganai variant == 5 gi
+        rate = 168.
+    fanmo ganai.
+fanmo ganai.
+position = 0.
+used = 0.
+absorbing = 1.
+index = 0.
+cabna index < 50 gasnu
+    lanes[index] = 0.
+    index = index + 1.
+fanmo cabna.
+cabna valid && (absorbing || used < digestsize) gasnu
+    ganai absorbing gi
+        part = 0.
+        cabna part < rate gasnu
+            octet = 0.
+            ganai position + part < size gi
+                octet = source[position + part].
+            fanmo ganai.
+            ganai position + part == size gi
+                octet = domain.
+            fanmo ganai.
+            ganai part + 1 == rate && position + rate > size gi
+                octet = octet | 128.
+            fanmo ganai.
+            shift = part % 4 * 8.
+            wordindex = (part - part % 4) / 4.
+            lanes[wordindex] = lanes[wordindex] ^ (octet << shift).
+            part = part + 1.
+        fanmo cabna.
+        position = position + rate.
+        absorbing = position <= size.
+    fanmo ganai.

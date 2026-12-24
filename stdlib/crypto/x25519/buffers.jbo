@@ -1,0 +1,6 @@
+cnino liste xsecret vasru 32 u8.
+cnino liste xpeer vasru 32 u8.
+cnino liste xresult vasru 32 u8.
+xsecretsize = 0.
+xpeersize = 0.
+xpublic = 0.

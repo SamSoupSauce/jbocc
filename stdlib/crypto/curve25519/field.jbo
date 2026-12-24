@@ -1,0 +1,133 @@
+# Field elements occupy 16 consecutive f64 cells. Each cell holds an exact
+# integer, with radix 65536 and a 15-bit final limb. Products of bounded
+# limbs and all sums below stay within the evaluator's exact integer range.
+girzu .crypto .curve.
+fancu .set(mem, dst, value, limbs) namcu gasnu
+    limb = 0.
+    ro ignored vi limbs gasnu
+        ffi_write_f64(mem, (dst + limb) * 8, value * (limb == 0)).
+        limb = limb + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .copy(mem, dst, src, limbs) namcu gasnu
+    limb = 0.
+    ro ignored vi limbs gasnu
+        ffi_write_f64(mem, (dst + limb) * 8, ffi_read_f64(mem, (src + limb) * 8)).
+        limb = limb + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .carrypass(mem, dst, limbs) namcu gasnu
+    carry = 0.
+    limb = 0.
+    ro ignored vi limbs gasnu
+        radix = 65536 - 32768 * (limb == 15).
+        value = ffi_read_f64(mem, (dst + limb) * 8) + carry.
+        digit = ((value % radix) + radix) % radix.
+        ffi_write_f64(mem, (dst + limb) * 8, digit).
+        carry = (value - digit) / radix.
+        limb = limb + 1.
+    fanmo ro.
+    ffi_write_f64(mem, dst * 8, ffi_read_f64(mem, dst * 8) + carry * 19).
+    xruti 0.
+fanmo fancu.
+fancu .carry(mem, dst, limbs) namcu gasnu
+    # Top carry wraps as 19 because 2^255 is congruent to 19.
+    done = .crypto .curve .carrypass(mem, dst, limbs).
+    done = .crypto .curve .carrypass(mem, dst, limbs).
+    xruti .crypto .curve .carrypass(mem, dst, limbs).
+fanmo fancu.
+fancu .sum(mem, dst, left, right, sign, limbs) namcu gasnu
+    limb = 0.
+    ro ignored vi limbs gasnu
+        value = ffi_read_f64(mem, (left + limb) * 8) + sign * ffi_read_f64(mem, (right + limb) * 8).
+        ffi_write_f64(mem, (dst + limb) * 8, value).
+        limb = limb + 1.
+    fanmo ro.
+    xruti .crypto .curve .carry(mem, dst, limbs).
+fanmo fancu.
+fancu .productrow(mem, row, right, factor, limbs) namcu gasnu
+    col = 0.
+    ro ignored vi limbs gasnu
+        degree = row + col.
+        slot = (degree % 16) * 8.
+        value = ffi_read_f64(mem, slot) + factor * ffi_read_f64(mem, (right + col) * 8) * (1 + 37 * (degree >= 16)).
+        ffi_write_f64(mem, slot, value).
+        col = col + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .mul(mem, dst, left, right, limbs) namcu gasnu
+    # Slots 0..15 are reserved for the product. Fold terms of degree
+    # 16 or greater by 38 because 2^256 is congruent to 38.
+    done = .crypto .curve .set(mem, 0, 0, limbs).
+    row = 0.
+    ro ignored vi limbs gasnu
+        factor = ffi_read_f64(mem, (left + row) * 8).
+        done = .crypto .curve .productrow(mem, row, right, factor, limbs).
+        row = row + 1.
+    fanmo ro.
+    done = .crypto .curve .carry(mem, 0, limbs).
+    xruti .crypto .curve .copy(mem, dst, 0, limbs).
+fanmo fancu.
+fancu .swap(mem, left, right, bit, limbs) namcu gasnu
+    limb = 0.
+    ro ignored vi limbs gasnu
+        a = ffi_read_f64(mem, (left + limb) * 8).
+        b = ffi_read_f64(mem, (right + limb) * 8).
+        delta = (b - a) * bit.
+        ffi_write_f64(mem, (left + limb) * 8, a + delta).
+        ffi_write_f64(mem, (right + limb) * 8, b - delta).
+        limb = limb + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .power(mem, dst, base, isroot, limbs, bits) namcu gasnu
+    # Inversion uses p-2. Root recovery uses (p+3)/8.
+    # Slots 16 and 32 hold temporary field elements. Start with the
+    # leading zero exponent bits for the shorter root exponent.
+    done = .crypto .curve .set(mem, 16, 1, limbs).
+    bit = 254.
+    ro ignored vi bits gasnu
+        done = .crypto .curve .mul(mem, 16, 16, 16, limbs).
+        done = .crypto .curve .mul(mem, 32, 16, base, limbs).
+        use = (1 - isroot) * (bit != 2 && bit != 4) + isroot * (bit <= 251 && bit > 0).
+        done = .crypto .curve .swap(mem, 16, 32, use, limbs).
+        bit = bit - 1.
+    fanmo ro.
+    xruti .crypto .curve .copy(mem, dst, 16, limbs).
+fanmo fancu.
+fancu .load(mem, dst, wire, limbs) namcu gasnu
+    limb = 0.
+    ro ignored vi limbs gasnu
+        high = ffi_read_u8(mem, wire + 2 * limb + 1) % (256 - 128 * (limb == 15)).
+        ffi_write_f64(mem, (dst + limb) * 8, ffi_read_u8(mem, wire + 2 * limb) + 256 * high).
+        limb = limb + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .store(mem, src, wire, limbs) namcu gasnu
+    # Adding 19 overflows the 255-bit representation exactly when
+    # src >= p. Select the wrapped sum in that case.
+    limb = 0.
+    carry = 19.
+    ro ignored vi limbs gasnu
+        radix = 65536 - 32768 * (limb == 15).
+        value = ffi_read_f64(mem, (src + limb) * 8) + carry.
+        digit = value % radix.
+        ffi_write_f64(mem, limb * 8, digit).
+        carry = (value - digit) / radix.
+        limb = limb + 1.
+    fanmo ro.
+    limb = 0.
+    ro ignored vi limbs gasnu
+        value = ffi_read_f64(mem, (src + limb) * 8) * (1 - carry) + ffi_read_f64(mem, limb * 8) * carry.
+        low = value % 256.
+        ffi_write_u8(mem, wire + 2 * limb, low).
+        ffi_write_u8(mem, wire + 2 * limb + 1, (value - low) / 256).
+        limb = limb + 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+girzu .

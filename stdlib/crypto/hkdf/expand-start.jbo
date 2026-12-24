@@ -1,0 +1,46 @@
+hkdfvalid = hkdfvalid && valid.
+keysize = 32.
+hkdfindex = 0.
+cabna hkdfvalid && hkdfindex < 32 gasnu
+    key[hkdfindex] = output[hkdfindex].
+    hkdfindex = hkdfindex + 1.
+fanmo cabna.
+hkdfcounter = 1.
+innerphase = 1.
+cabna hkdfvalid && derivedused < derivedsize gasnu
+    hkdfindex = 0.
+    pad = 92.
+    ganai innerphase gi
+        pad = 54.
+    fanmo ganai.
+    cabna hkdfindex < 64 gasnu
+        octet = 0.
+        ganai hkdfindex < 32 gi
+            octet = key[hkdfindex].
+        fanmo ganai.
+        source[hkdfindex] = octet ^ pad.
+        hkdfindex = hkdfindex + 1.
+    fanmo cabna.
+    ganai innerphase gi
+        prefixsize = 32 * (hkdfcounter > 1).
+        hkdfindex = 0.
+        cabna hkdfindex < prefixsize gasnu
+            source[64 + hkdfindex] = previousblock[hkdfindex].
+            hkdfindex = hkdfindex + 1.
+        fanmo cabna.
+        hkdfindex = 0.
+        cabna hkdfindex < infosize gasnu
+            source[64 + prefixsize + hkdfindex] = info[hkdfindex].
+            hkdfindex = hkdfindex + 1.
+        fanmo cabna.
+        size = 64 + prefixsize + infosize + 1.
+        source[size - 1] = hkdfcounter.
+    fanmo ganai.
+    ganai innerphase == 0 gi
+        hkdfindex = 0.
+        cabna hkdfindex < 32 gasnu
+            source[64 + hkdfindex] = output[hkdfindex].
+            hkdfindex = hkdfindex + 1.
+        fanmo cabna.
+        size = 96.
+    fanmo ganai.

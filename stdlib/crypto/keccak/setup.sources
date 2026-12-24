@@ -1,0 +1,5 @@
+packages/bytes/buffers.jbo
+packages/crypto/sha/words.jbo
+packages/crypto/keccak/buffers.jbo
+packages/crypto/keccak/words.jbo
+packages/crypto/keccak/tables.jbo

@@ -1,0 +1,23 @@
+hmacvalid = hmacvalid && valid.
+keyindex = 0.
+cabna hmacvalid && keyindex < 64 gasnu
+    keybyte = 0.
+    ganai keysize <= 64 && keyindex < keysize gi
+        keybyte = key[keyindex].
+    fanmo ganai.
+    ganai keysize > 64 && keyindex < 32 gi
+        keybyte = output[keyindex].
+    fanmo ganai.
+    source[keyindex] = keybyte ^ 54.
+    outerpad[keyindex] = keybyte ^ 92.
+    keyindex = keyindex + 1.
+fanmo cabna.
+messageindex = 0.
+cabna hmacvalid && messageindex < messagesize gasnu
+    source[64 + messageindex] = message[messageindex].
+    messageindex = messageindex + 1.
+fanmo cabna.
+size = -1.
+ganai hmacvalid gi
+    size = 64 + messagesize.
+fanmo ganai.

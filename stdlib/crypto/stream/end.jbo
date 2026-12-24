@@ -1,0 +1,17 @@
+ganai streamvalid && streamdone && decode == 1 gi
+    streamvalid = fgetc(streamsource) == -1 && feof(streamsource) != 0 && ferror(streamsource) == 0.
+fanmo ganai.
+ffi_free(streamhead).
+ganai streamsource != null gi
+    streamclosed = fclose(streamsource) == 0.
+    streamvalid = streamvalid && streamclosed.
+fanmo ganai.
+stagecommit = streamvalid && streamdone.
+streami = 0.
+cabna streami < 4096 gasnu
+    source[streami] = 0.
+    output[streami] = 0.
+    streamwrite = ffi_write_u8(streamframe, streami, 0).
+    streami = streami + 1.
+fanmo cabna.
+ffi_free(streamframe).

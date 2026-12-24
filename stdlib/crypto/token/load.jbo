@@ -1,0 +1,23 @@
+# tokenpath is the trusted final path. O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC.
+tokenvalid = 0.
+tokendescriptor = open(tokenpath, 657408).
+ganai tokendescriptor >= 0 gi
+    tokenmeta = ffi_alloc(144).
+    tokenvalid = fstat(tokendescriptor, tokenmeta) == 0.
+    tokenmode = ffi_read_i32(tokenmeta, 24).
+    tokenowner = ffi_read_i32(tokenmeta, 28).
+    tokenvalid = tokenvalid && (tokenmode & 61440) == 32768 && (tokenmode & 63) == 0 && tokenowner == geteuid().
+    ffi_free(tokenmeta).
+    tokenbuffer = ffi_alloc(4).
+    tokenindex = 0.
+    cabna tokenvalid && tokenindex < 64 gasnu
+        tokenvalid = read(tokendescriptor, tokenbuffer, 1) == 1.
+        octet = ffi_read_i32(tokenbuffer, 0) & 255.
+        tokenvalid = tokenvalid && ((octet >= 48 && octet <= 57) || (octet >= 97 && octet <= 102)).
+        tokenhex[tokenindex] = octet.
+        tokenindex = tokenindex + 1.
+    fanmo cabna.
+    tokenvalid = tokenvalid && read(tokendescriptor, tokenbuffer, 1) == 0.
+    closedtoken = close(tokendescriptor).
+    ffi_free(tokenbuffer).
+fanmo ganai.

@@ -1,0 +1,13 @@
+packages/crypto/scrypt/start.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/scrypt/key.jbo
+packages/crypto/scrypt/first-pass.jbo
+packages/crypto/scrypt/pbkdf-start.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/scrypt/pbkdf-end.jbo
+packages/crypto/scrypt/romix.jbo
+packages/crypto/scrypt/second-pass.jbo
+packages/crypto/scrypt/pbkdf-start.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/scrypt/pbkdf-end.jbo
+packages/crypto/scrypt/finish.jbo

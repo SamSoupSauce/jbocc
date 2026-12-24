@@ -1,0 +1,133 @@
+initial[0] = -205731576.
+initial[1] = 1779033703.
+initial[2] = -2067093701.
+initial[3] = -1150833019.
+initial[4] = -23791573.
+initial[5] = 1013904242.
+initial[6] = 1595750129.
+initial[7] = -1521486534.
+initial[8] = -1377402159.
+initial[9] = 1359893119.
+initial[10] = 725511199.
+initial[11] = -1694144372.
+initial[12] = -79577749.
+initial[13] = 528734635.
+initial[14] = 327033209.
+initial[15] = 1541459225.
+valid = size >= 0 && size <= 4096 && size % 1 == 0 && keysize >= 0 && keysize <= 64 && keysize % 1 == 0.
+valid = valid && digestsize >= 1 && digestsize <= 64 && digestsize % 1 == 0.
+used = 0.
+index = 0.
+cabna index < 16 gasnu
+    chain[index] = initial[index].
+    index = index + 1.
+fanmo cabna.
+chain[0] = chain[0] ^ (16842752 + keysize * 256 + digestsize).
+index = 0.
+cabna index < 4 gasnu
+    part = 0.
+    cabna part < 4 gasnu
+        shift = part * 8.
+        chain[8 + index] = chain[8 + index] ^ (saltbytes[index * 4 + part] << shift).
+        chain[12 + index] = chain[12 + index] ^ (person[index * 4 + part] << shift).
+        part = part + 1.
+    fanmo cabna.
+    index = index + 1.
+fanmo cabna.
+keypad = 128 * (keysize > 0).
+total = size + keypad.
+position = 0.
+more = 1.
+cabna valid && more gasnu
+    index = 0.
+    cabna index < 32 gasnu
+        word = 0.
+        part = 0.
+        cabna part < 4 gasnu
+            pos = position + index * 4 + part.
+            octet = 0.
+            ganai pos < keypad && pos < keysize gi
+                octet = blakekey[pos].
+            fanmo ganai.
+            ganai pos >= keypad && pos < total gi
+                octet = source[pos - keypad].
+            fanmo ganai.
+            word = word | (octet << (part * 8)).
+            part = part + 1.
+        fanmo cabna.
+        words[index] = word.
+        index = index + 1.
+    fanmo cabna.
+    position = position + 128.
+    count = position.
+    ganai count > total gi
+        count = total.
+    fanmo ganai.
+    more = position < total.
+    index = 0.
+    cabna index < 16 gasnu
+        work[index] = chain[index].
+        work[index + 16] = initial[index].
+        index = index + 1.
+    fanmo cabna.
+    work[24] = work[24] ^ count.
+    ganai more == 0 gi
+        work[28] = work[28] ^ -1.
+        work[29] = work[29] ^ -1.
+    fanmo ganai.
+    step = 0.
+    cabna step < 96 gasnu
+        column = step % 4.
+        diagonal = step % 8 >= 4.
+        qa = 2 * column.
+        qb = 2 * (4 + (column + 1 * diagonal) % 4).
+        qc = 2 * (8 + (column + 2 * diagonal) % 4).
+        qd = 2 * (12 + (column + 3 * diagonal) % 4).
+        order = (step * 2) % 160.
+        firstword = 2 * sigma[order].
+        secondword = 2 * sigma[order + 1].
+        lowtotal = .crypto .sha .unsigned(work[qa]) + .crypto .sha .unsigned(work[qb]) + .crypto .sha .unsigned(words[firstword]).
+        work[qa] = .crypto .sha .word(lowtotal).
+        work[qa + 1] = .crypto .sha .word(work[qa + 1] + work[qb + 1] + words[firstword + 1] + (lowtotal - lowtotal % 4294967296) / 4294967296).
+        rotlow = work[qd] ^ work[qa].
+        rothigh = work[qd + 1] ^ work[qa + 1].
+        work[qd] = rothigh.
+        work[qd + 1] = rotlow.
+        lowtotal = .crypto .sha .unsigned(work[qc]) + .crypto .sha .unsigned(work[qd]).
+        work[qc] = .crypto .sha .word(lowtotal).
+        work[qc + 1] = .crypto .sha .word(work[qc + 1] + work[qd + 1] + (lowtotal - lowtotal % 4294967296) / 4294967296).
+        rotlow = work[qb] ^ work[qc].
+        rothigh = work[qb + 1] ^ work[qc + 1].
+        work[qb] = .crypto .sha .rotatepair(rotlow, rothigh, 24).
+        work[qb + 1] = .crypto .sha .rotatepair(rothigh, rotlow, 24).
+        lowtotal = .crypto .sha .unsigned(work[qa]) + .crypto .sha .unsigned(work[qb]) + .crypto .sha .unsigned(words[secondword]).
+        work[qa] = .crypto .sha .word(lowtotal).
+        work[qa + 1] = .crypto .sha .word(work[qa + 1] + work[qb + 1] + words[secondword + 1] + (lowtotal - lowtotal % 4294967296) / 4294967296).
+        rotlow = work[qd] ^ work[qa].
+        rothigh = work[qd + 1] ^ work[qa + 1].
+        work[qd] = .crypto .sha .rotatepair(rotlow, rothigh, 16).
+        work[qd + 1] = .crypto .sha .rotatepair(rothigh, rotlow, 16).
+        lowtotal = .crypto .sha .unsigned(work[qc]) + .crypto .sha .unsigned(work[qd]).
+        work[qc] = .crypto .sha .word(lowtotal).
+        work[qc + 1] = .crypto .sha .word(work[qc + 1] + work[qd + 1] + (lowtotal - lowtotal % 4294967296) / 4294967296).
+        rotlow = work[qb] ^ work[qc].
+        rothigh = work[qb + 1] ^ work[qc + 1].
+        work[qb] = .crypto .sha .rotatepair(rothigh, rotlow, 31).
+        work[qb + 1] = .crypto .sha .rotatepair(rotlow, rothigh, 31).
+        step = step + 1.
+    fanmo cabna.
+    index = 0.
+    cabna index < 16 gasnu
+        chain[index] = chain[index] ^ work[index] ^ work[index + 16].
+        index = index + 1.
+    fanmo cabna.
+fanmo cabna.
+ganai valid gi
+    used = digestsize.
+    index = 0.
+    cabna index < used gasnu
+        slot = (index - index % 4) / 4.
+        output[index] = (chain[slot] >> (index % 4 * 8)) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.

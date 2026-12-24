@@ -1,0 +1,33 @@
+            ganai edphase == 1 gi
+                edindex = 0.
+                cabna edindex < 32 gasnu
+                    edwrite = ffi_write_u8(edmem, ednonce + edindex, ffi_read_u8(edmem, edreduced + edindex)).
+                    edindex = edindex + 1.
+                fanmo cabna.
+                eddone = .crypto .ed .multiply(edmem, edpoint, edbase, ednonce, .curvelimbs, .curvebits).
+                eddone = .crypto .ed .encode(edmem, edpoint, edwire, .curvelimbs, .curvebits).
+                edindex = 0.
+                cabna edindex < 32 gasnu
+                    edsignature[edindex] = ffi_read_u8(edmem, edwire + edindex).
+                    edindex = edindex + 1.
+                fanmo cabna.
+            fanmo ganai.
+            ganai edphase == 2 && edmode == 2 gi
+                # Compute [S]B - [k]A and compare its canonical encoding to R.
+                eddone = .crypto .ed .multiply(edmem, edpoint, edbase, edscalar, .curvelimbs, .curvebits).
+                eddone = .crypto .ed .multiply(edmem, edcheck, edpeer, edreduced, .curvelimbs, .curvebits).
+                eddone = .crypto .curve .set(edmem, 576, 0, .curvelimbs).
+                eddone = .crypto .curve .sum(edmem, edcheck, 576, edcheck, -1, .curvelimbs).
+                eddone = .crypto .curve .sum(edmem, edcheck + 48, 576, edcheck + 48, -1, .curvelimbs).
+                eddone = .crypto .ed .add(edmem, edpoint, edpoint, edcheck, .curvelimbs).
+                eddone = .crypto .ed .encode(edmem, edpoint, edwire, .curvelimbs, .curvebits).
+                eddiff = 0.
+                edindex = 0.
+                cabna edindex < 32 gasnu
+                    eddiff = eddiff | (ffi_read_u8(edmem, edwire + edindex) ^ edsignature[edindex]).
+                    edindex = edindex + 1.
+                fanmo cabna.
+                edvalid = eddiff == 0.
+            fanmo ganai.
+        fanmo ganai.
+    fanmo ganai.

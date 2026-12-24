@@ -1,0 +1,13 @@
+streamvalid = streamvalid && (streammode == 1 || (randomvalid && randomused == 16)).
+streamhead = ffi_alloc(44).
+streamwrite = ffi_write_u8(streamhead, 0, 74).
+streamwrite = ffi_write_u8(streamhead, 1, 66).
+streamwrite = ffi_write_u8(streamhead, 2, 79).
+streamwrite = ffi_write_u8(streamhead, 3, 83).
+streamwrite = ffi_write_u8(streamhead, 4, 1).
+streami = 0.
+cabna streami < 16 gasnu
+    streamwrite = ffi_write_u8(streamhead, 5 + streami, randombytes[streami] * (streammode == 0)).
+    streami = streami + 1.
+fanmo cabna.
+stageenabled = streamvalid.

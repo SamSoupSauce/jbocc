@@ -1,0 +1,86 @@
+# SHA-224 and SHA-256 over bytes/buffers.jbo. No foreign calls.
+girzu .crypto .sha.
+fancu .word(x) namcu gasnu
+    xruti ((x + 2147483648) % 4294967296 + 4294967296) % 4294967296 - 2147483648.
+fanmo fancu.
+fancu .right(x, n) namcu gasnu
+    xruti (x >> n) + (x < 0) * (2 ** (32 - n)).
+fanmo fancu.
+fancu .rotate(x, n) namcu gasnu
+    xruti .crypto .sha .right(x, n) | (x << (32 - n)).
+fanmo fancu.
+girzu .
+cnino liste rounds vasru 64 i32.
+cnino liste schedule vasru 80 i32.
+cnino liste digest vasru 8 i32.
+rounds[0] = 1116352408.
+rounds[1] = 1899447441.
+rounds[2] = -1245643825.
+rounds[3] = -373957723.
+rounds[4] = 961987163.
+rounds[5] = 1508970993.
+rounds[6] = -1841331548.
+rounds[7] = -1424204075.
+rounds[8] = -670586216.
+rounds[9] = 310598401.
+rounds[10] = 607225278.
+rounds[11] = 1426881987.
+rounds[12] = 1925078388.
+rounds[13] = -2132889090.
+rounds[14] = -1680079193.
+rounds[15] = -1046744716.
+rounds[16] = -459576895.
+rounds[17] = -272742522.
+rounds[18] = 264347078.
+rounds[19] = 604807628.
+rounds[20] = 770255983.
+rounds[21] = 1249150122.
+rounds[22] = 1555081692.
+rounds[23] = 1996064986.
+rounds[24] = -1740746414.
+rounds[25] = -1473132947.
+rounds[26] = -1341970488.
+rounds[27] = -1084653625.
+rounds[28] = -958395405.
+rounds[29] = -710438585.
+rounds[30] = 113926993.
+rounds[31] = 338241895.
+rounds[32] = 666307205.
+rounds[33] = 773529912.
+rounds[34] = 1294757372.
+rounds[35] = 1396182291.
+rounds[36] = 1695183700.
+rounds[37] = 1986661051.
+rounds[38] = -2117940946.
+rounds[39] = -1838011259.
+rounds[40] = -1564481375.
+rounds[41] = -1474664885.
+rounds[42] = -1035236496.
+rounds[43] = -949202525.
+rounds[44] = -778901479.
+rounds[45] = -694614492.
+rounds[46] = -200395387.
+rounds[47] = 275423344.
+rounds[48] = 430227734.
+rounds[49] = 506948616.
+rounds[50] = 659060556.
+rounds[51] = 883997877.
+rounds[52] = 958139571.
+rounds[53] = 1322822218.
+rounds[54] = 1537002063.
+rounds[55] = 1747873779.
+rounds[56] = 1955562222.
+rounds[57] = 2024104815.
+rounds[58] = -2067236844.
+rounds[59] = -1933114872.
+rounds[60] = -1866530822.
+rounds[61] = -1538233109.
+rounds[62] = -1090935817.
+rounds[63] = -965641998.
+cnino liste shaPending vasru 64 u8.
+cnino liste shaLength vasru 8 u8.
+shaOperation = 0.
+shaActive = 0 == 1.
+shaPendingSize = 0.
+shaTotal = 0.
+shaBits = 0.

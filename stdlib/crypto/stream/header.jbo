@@ -1,0 +1,33 @@
+girzu .crypto .stream.
+fancu .sequence(header) namcu gasnu
+    saved = ffi_read_u8(header, 21) + 256 * ffi_read_u8(header, 22) + 65536 * ffi_read_u8(header, 23) + 16777216 * ffi_read_u8(header, 24).
+    xruti saved.
+fanmo fancu.
+fancu .seal(header, seq, count) namcu gasnu
+    wrote = ffi_write_u8(header, 21, seq % 256).
+    wrote = ffi_write_u8(header, 22, (seq // 256) % 256).
+    wrote = ffi_write_u8(header, 23, (seq // 65536) % 256).
+    wrote = ffi_write_u8(header, 24, seq // 16777216).
+    wrote = ffi_write_u8(header, 25, 1 * (count == 0)).
+    wrote = ffi_write_u8(header, 26, count // 256).
+    wrote = ffi_write_u8(header, 27, count % 256).
+    xruti count.
+fanmo fancu.
+fancu .open(header, seq, streamin, idbytes) namcu gasnu
+    readcount = fread(header, 1, 28, streamin).
+    count = ffi_read_u8(header, 26) * 256 + ffi_read_u8(header, 27).
+    validhead = readcount == 28 && ffi_read_u8(header, 0) == 74 && ffi_read_u8(header, 1) == 66 && ffi_read_u8(header, 2) == 79 && ffi_read_u8(header, 3) == 83 && ffi_read_u8(header, 4) == 1.
+    validhead = validhead && .crypto .stream .sequence(header) == seq && count <= 4052 && ffi_read_u8(header, 25) == (count == 0).
+    index = 0.
+    difference = 0.
+    ro ignored vi idbytes gasnu
+        incoming = ffi_read_u8(header, 5 + index).
+        saved = ffi_read_u8(header, 28 + index).
+        difference = difference | (incoming ^ saved).
+        wrote = ffi_write_u8(header, 28 + index, incoming).
+        index = index + 1.
+    fanmo ro.
+    validhead = validhead && (seq == 0 || difference == 0).
+    xruti (count + 1) * validhead - 1.
+fanmo fancu.
+girzu .

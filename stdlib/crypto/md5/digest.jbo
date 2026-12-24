@@ -1,0 +1,165 @@
+# MD5 for legacy file checksums. Shares SHA's exact word arithmetic.
+cnino liste constants vasru 64 i32.
+cnino liste shifts vasru 16 u8.
+constants[0] = -680876936.
+constants[1] = -389564586.
+constants[2] = 606105819.
+constants[3] = -1044525330.
+constants[4] = -176418897.
+constants[5] = 1200080426.
+constants[6] = -1473231341.
+constants[7] = -45705983.
+constants[8] = 1770035416.
+constants[9] = -1958414417.
+constants[10] = -42063.
+constants[11] = -1990404162.
+constants[12] = 1804603682.
+constants[13] = -40341101.
+constants[14] = -1502002290.
+constants[15] = 1236535329.
+constants[16] = -165796510.
+constants[17] = -1069501632.
+constants[18] = 643717713.
+constants[19] = -373897302.
+constants[20] = -701558691.
+constants[21] = 38016083.
+constants[22] = -660478335.
+constants[23] = -405537848.
+constants[24] = 568446438.
+constants[25] = -1019803690.
+constants[26] = -187363961.
+constants[27] = 1163531501.
+constants[28] = -1444681467.
+constants[29] = -51403784.
+constants[30] = 1735328473.
+constants[31] = -1926607734.
+constants[32] = -378558.
+constants[33] = -2022574463.
+constants[34] = 1839030562.
+constants[35] = -35309556.
+constants[36] = -1530992060.
+constants[37] = 1272893353.
+constants[38] = -155497632.
+constants[39] = -1094730640.
+constants[40] = 681279174.
+constants[41] = -358537222.
+constants[42] = -722521979.
+constants[43] = 76029189.
+constants[44] = -640364487.
+constants[45] = -421815835.
+constants[46] = 530742520.
+constants[47] = -995338651.
+constants[48] = -198630844.
+constants[49] = 1126891415.
+constants[50] = -1416354905.
+constants[51] = -57434055.
+constants[52] = 1700485571.
+constants[53] = -1894986606.
+constants[54] = -1051523.
+constants[55] = -2054922799.
+constants[56] = 1873313359.
+constants[57] = -30611744.
+constants[58] = -1560198380.
+constants[59] = 1309151649.
+constants[60] = -145523070.
+constants[61] = -1120210379.
+constants[62] = 718787259.
+constants[63] = -343485551.
+shifts[0] = 7.
+shifts[1] = 12.
+shifts[2] = 17.
+shifts[3] = 22.
+shifts[4] = 5.
+shifts[5] = 9.
+shifts[6] = 14.
+shifts[7] = 20.
+shifts[8] = 4.
+shifts[9] = 11.
+shifts[10] = 16.
+shifts[11] = 23.
+shifts[12] = 6.
+shifts[13] = 10.
+shifts[14] = 15.
+shifts[15] = 21.
+digest[0] = 1732584193.
+digest[1] = -271733879.
+digest[2] = -1732584194.
+digest[3] = 271733878.
+valid = size >= 0 && size <= 4096 && size % 1 == 0.
+used = 0.
+block = 0.
+limit = size + 9.
+limit = limit + (64 - limit % 64) % 64.
+cabna valid && block < limit gasnu
+    index = 0.
+    cabna index < 16 gasnu
+        word = 0.
+        part = 0.
+        cabna part < 4 gasnu
+            pos = block + index * 4 + part.
+            octet = 0.
+            ganai pos < size gi
+                octet = source[pos].
+            fanmo ganai.
+            ganai pos == size gi
+                octet = 128.
+            fanmo ganai.
+            ganai pos == limit - 8 gi
+                octet = (size * 8) % 256.
+            fanmo ganai.
+            ganai pos == limit - 7 gi
+                octet = (size * 8) >> 8.
+            fanmo ganai.
+            word = word | (octet << (part * 8)).
+            part = part + 1.
+        fanmo cabna.
+        schedule[index] = word.
+        index = index + 1.
+    fanmo cabna.
+    a = digest[0].
+    b = digest[1].
+    c = digest[2].
+    d = digest[3].
+    index = 0.
+    cabna index < 64 gasnu
+        ganai index < 16 gi
+            mixed = (b & c) | ((b ^ -1) & d).
+            slot = index.
+        fanmo ganai.
+        ganai index >= 16 && index < 32 gi
+            mixed = (d & b) | ((d ^ -1) & c).
+            slot = (5 * index + 1) % 16.
+        fanmo ganai.
+        ganai index >= 32 && index < 48 gi
+            mixed = b ^ c ^ d.
+            slot = (3 * index + 5) % 16.
+        fanmo ganai.
+        ganai index >= 48 gi
+            mixed = c ^ (b | (d ^ -1)).
+            slot = (7 * index) % 16.
+        fanmo ganai.
+        shiftindex = (index - index % 16) / 4 + index % 4.
+        word = .crypto .sha .word(a + mixed + constants[index] + schedule[slot]).
+        nextword = .crypto .sha .word(b + .crypto .sha .rotate(word, 32 - shifts[shiftindex])).
+        a = d.
+        d = c.
+        c = b.
+        b = nextword.
+        index = index + 1.
+    fanmo cabna.
+    digest[0] = .crypto .sha .word(digest[0] + a).
+    digest[1] = .crypto .sha .word(digest[1] + b).
+    digest[2] = .crypto .sha .word(digest[2] + c).
+    digest[3] = .crypto .sha .word(digest[3] + d).
+    block = block + 64.
+fanmo cabna.
+ganai valid gi
+    used = 16.
+    index = 0.
+    cabna index < used gasnu
+        wordindex = (index - index % 4) / 4.
+        shift = (index % 4) * 8.
+        output[index] = (digest[wordindex] >> shift) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.

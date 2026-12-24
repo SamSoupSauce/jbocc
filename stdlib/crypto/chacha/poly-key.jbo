@@ -1,0 +1,24 @@
+# Clamp r and convert its 128 bits into ten radix-8192 limbs.
+index = 0.
+cabna index < 32 gasnu
+    polykey[index] = blockbytes[index].
+    index = index + 1.
+fanmo cabna.
+index = 0.
+limb = 0.
+pending = 0.
+pendingbits = 0.
+cabna index < 16 gasnu
+    octet = polykey[index] & (255 - 240 * (index % 4 == 3) - 3 * (index > 0 && index % 4 == 0)).
+    pending = pending + octet * (2 ** pendingbits).
+    pendingbits = pendingbits + 8.
+    # Commit a candidate limb by advancing only after 13 bits.
+    digit = pending % 8192.
+    multiplier[limb] = digit.
+    full = pendingbits >= 13.
+    pending = pending * (1 - full) + ((pending - digit) / 8192) * full.
+    pendingbits = pendingbits - 13 * full.
+    limb = limb + full.
+    index = index + 1.
+fanmo cabna.
+multiplier[9] = pending.

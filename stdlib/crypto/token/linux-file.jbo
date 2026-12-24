@@ -1,0 +1,13 @@
+# Linux x86-64 file bindings. Use a trusted directory owned by the operator.
+bartu_fancu libc open str i32 -> i32.
+bartu_fancu libc close i32 -> i32.
+bartu_fancu libc read i32 ptr u64 -> i64.
+bartu_fancu libc write i32 ptr u64 -> i64.
+bartu_fancu libc fstat i32 ptr -> i32.
+bartu_fancu libc geteuid -> u32.
+bartu_fancu libc fsync i32 -> i32.
+bartu_fancu libc mkstemp ptr -> i32.
+bartu_fancu libc link ptr str -> i32.
+bartu_fancu libc unlink ptr -> i32.
+bartu_fancu libc strcpy ptr str -> ptr.
+bartu_fancu libc strlen str -> u64.

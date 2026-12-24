@@ -1,0 +1,10 @@
+edseedsize = 32 * (randomvalid && randomused == 32).
+edmode = 0.
+edmessagesize = 0.
+edindex = 0.
+cabna edindex < 32 gasnu
+    edseed[edindex] = randombytes[edindex] * (edseedsize == 32).
+    randombytes[edindex] = 0.
+    edindex = edindex + 1.
+fanmo cabna.
+randomused = 0.

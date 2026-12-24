@@ -1,0 +1,105 @@
+# RFC 8439 MAC input: padded AAD, padded ciphertext, then two u64 lengths.
+aadend = aadsize + (16 - aadsize % 16) % 16.
+cipherend = aadend + size + (16 - size % 16) % 16.
+macpos = 0.
+cabna valid && macpos < cipherend + 16 gasnu
+    pending = 0.
+    pendingbits = 0.
+    limb = 0.
+    part = 0.
+    cabna part < 16 gasnu
+        pos = macpos + part.
+        octet = 0.
+        ganai pos < aadsize gi
+            octet = aad[pos].
+        fanmo ganai.
+        ganai pos >= aadend && pos < aadend + size gi
+            ganai decode == 0 gi
+                octet = output[pos - aadend].
+            fanmo ganai.
+            ganai decode == 1 gi
+                octet = source[pos - aadend].
+            fanmo ganai.
+        fanmo ganai.
+        ganai pos >= cipherend gi
+            octet = (aadsize % 256) * (part == 0) + (aadsize >> 8) * (part == 1) + (size % 256) * (part == 8) + (size >> 8) * (part == 9).
+        fanmo ganai.
+        pending = pending + octet * (2 ** pendingbits).
+        pendingbits = pendingbits + 8.
+        # The candidate digit is overwritten until a full limb is available.
+        digit = pending % 8192.
+        product[limb] = accumulator[limb] + digit.
+        full = pendingbits >= 13.
+        pending = pending * (1 - full) + ((pending - digit) / 8192) * full.
+        pendingbits = pendingbits - 13 * full.
+        limb = limb + full.
+        part = part + 1.
+    fanmo cabna.
+    product[9] = accumulator[9] + pending + 2048.
+    # x^10 = 5 mod 2^130-5, where x = 8192.
+    limb = 0.
+    carry = 0.
+    cabna limb < 10 gasnu
+        total = carry.
+        factor = 0.
+        cabna factor < 10 gasnu
+            slot = (limb + 10 - factor) % 10.
+            total = total + product[factor] * multiplier[slot] * (1 + 4 * (factor > limb)).
+            factor = factor + 1.
+        fanmo cabna.
+        digit = total % 8192.
+        accumulator[limb] = digit.
+        carry = (total - digit) / 8192.
+        limb = limb + 1.
+    fanmo cabna.
+    cabna carry > 0 gasnu
+        carry = carry * 5.
+        limb = 0.
+        cabna limb < 10 gasnu
+            total = accumulator[limb] + carry.
+            digit = total % 8192.
+            accumulator[limb] = digit.
+            carry = (total - digit) / 8192.
+            limb = limb + 1.
+        fanmo cabna.
+    fanmo cabna.
+    macpos = macpos + 16.
+fanmo cabna.
+ganai valid gi
+    # Canonical remainder: subtract p if all high limbs are maximal.
+    reduce = accumulator[0] >= 8187.
+    limb = 1.
+    cabna limb < 10 gasnu
+        reduce = reduce && accumulator[limb] == 8191.
+        limb = limb + 1.
+    fanmo cabna.
+    accumulator[0] = accumulator[0] - 8187 * reduce.
+    limb = 1.
+    cabna limb < 10 gasnu
+        accumulator[limb] = accumulator[limb] * (1 - reduce).
+        limb = limb + 1.
+    fanmo cabna.
+    pending = 0.
+    pendingbits = 0.
+    limb = 0.
+    part = 0.
+    carry = 0.
+    mismatch = 0.
+    cabna part < 16 gasnu
+        ganai pendingbits < 8 gi
+            pending = pending + accumulator[limb] * (2 ** pendingbits).
+            pendingbits = pendingbits + 13.
+            limb = limb + 1.
+        fanmo ganai.
+        digit = pending % 256.
+        pending = (pending - digit) / 256.
+        pendingbits = pendingbits - 8.
+        total = digit + polykey[16 + part] + carry.
+        digit = total % 256.
+        carry = (total - digit) / 256.
+        mismatch = mismatch | ((tag[part] ^ digit) * decode).
+        tag[part] = tag[part] * decode + digit * (1 - decode).
+        part = part + 1.
+    fanmo cabna.
+    valid = mismatch == 0.
+fanmo ganai.

@@ -1,0 +1,5 @@
+streampos = 0.
+counter = 2.
+cabna valid && streampos < size gasnu
+    aesinput[14] = counter >> 8.
+    aesinput[15] = counter % 256.

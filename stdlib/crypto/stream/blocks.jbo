@@ -1,0 +1,4 @@
+streamstartcounter = counter.
+counter = -1.
+streampos = 0.
+cabna valid && (counter < 1 || streampos < size) gasnu

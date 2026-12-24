@@ -1,0 +1,22 @@
+    ganai edvalid && edmode == 1 gi
+        # Form the full convolution of k and a, add r, then reduce mod L.
+        edindex = 0.
+        edcarry = 0.
+        cabna edindex < 64 gasnu
+            edvalue = edcarry.
+            ganai edindex < 32 gi
+                edvalue = edvalue + ffi_read_u8(edmem, ednonce + edindex).
+            fanmo ganai.
+            edleft = 0.
+            ganai edindex >= 32 gi
+                edleft = edindex - 31.
+            fanmo ganai.
+            cabna edleft < 32 && edleft <= edindex gasnu
+                edvalue = edvalue + ffi_read_u8(edmem, edreduced + edleft) * ffi_read_u8(edmem, edsecret + edindex - edleft).
+                edleft = edleft + 1.
+            fanmo cabna.
+            edbyte = edvalue % 256.
+            edwrite = ffi_write_u8(edmem, edwide + edindex, edbyte).
+            edcarry = (edvalue - edbyte) / 256.
+            edindex = edindex + 1.
+        fanmo cabna.

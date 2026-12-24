@@ -1,0 +1,31 @@
+edvalid = (edmode == 0 || edmode == 1 || edmode == 2) && edmessagesize >= 0 && edmessagesize <= 4032 && edmessagesize % 1 == 0.
+edvalid = edvalid && ((edmode < 2 && edseedsize == 32) || (edmode == 2 && edpublicsize == 32 && edsignaturesize == 64)).
+ganai edmode < 2 gi
+    edpublicsize = 0.
+    edsignaturesize = 0.
+    edindex = 0.
+    cabna edindex < 64 gasnu
+        edsignature[edindex] = 0.
+        ganai edindex < 32 gi
+            edpublickey[edindex] = 0.
+        fanmo ganai.
+        edindex = edindex + 1.
+    fanmo cabna.
+fanmo ganai.
+ganai edvalid gi
+    edmem = ffi_alloc(5632).
+    # Point offsets are in f64 cells. Wire and scalar offsets are bytes.
+    edbase = 224.
+    edpoint = 288.
+    edpeer = 352.
+    edcheck = 416.
+    edsecret = 5120.
+    edprefix = 5152.
+    ednonce = 5184.
+    edwire = 5216.
+    edorder = 5280.
+    edreduced = 5312.
+    edtrial = 5344.
+    edwide = 5376.
+    edscalar = 5440.
+    eddone = .crypto .curve .set(edmem, edbase + 32, 1, .curvelimbs).

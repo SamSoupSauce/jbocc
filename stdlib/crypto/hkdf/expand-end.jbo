@@ -1,0 +1,16 @@
+    hkdfvalid = hkdfvalid && valid.
+    ganai innerphase == 0 gi
+        hkdfindex = 0.
+        cabna hkdfvalid && hkdfindex < 32 && derivedused < derivedsize gasnu
+            previousblock[hkdfindex] = output[hkdfindex].
+            derived[derivedused] = output[hkdfindex].
+            derivedused = derivedused + 1.
+            hkdfindex = hkdfindex + 1.
+        fanmo cabna.
+        hkdfcounter = hkdfcounter + 1.
+    fanmo ganai.
+    innerphase = 1 * (innerphase == 0).
+fanmo cabna.
+ganai hkdfvalid == 0 gi
+    derivedused = 0.
+fanmo ganai.

@@ -1,0 +1,11 @@
+# HChaCha uses state words 0–3 and 12–15 before feed-forward.
+index = 0.
+cabna index < 8 gasnu
+    offset = index + 8 * (index >= 4).
+    blockinput[index + 4] = blockstate[offset].
+    index = index + 1.
+fanmo cabna.
+blockinput[13] = 0.
+blockinput[14] = xnonce[16] | (xnonce[17] << 8) | (xnonce[18] << 16) | (xnonce[19] << 24).
+blockinput[15] = xnonce[20] | (xnonce[21] << 8) | (xnonce[22] << 16) | (xnonce[23] << 24).
+counter = 0.

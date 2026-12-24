@@ -1,0 +1,38 @@
+# Check scalar bounds first, keeping subsequent products exact.
+scryptvalid = passwordsize >= 0 && passwordsize <= 1024 && passwordsize % 1 == 0.
+scryptvalid = scryptvalid && saltsize >= 0 && saltsize <= 1024 && saltsize % 1 == 0.
+scryptvalid = scryptvalid && derivedsize >= 1 && derivedsize <= 1024 && derivedsize % 1 == 0.
+scryptvalid = scryptvalid && scryptN >= 2 && scryptN <= 262144 && scryptN % 1 == 0.
+scryptvalid = scryptvalid && scryptR >= 1 && scryptR <= 32 && scryptR % 1 == 0.
+scryptvalid = scryptvalid && scryptP >= 1 && scryptP <= 32 && scryptP % 1 == 0.
+derivedused = 0.
+scryptIndex = 0.
+cabna scryptIndex < 1024 gasnu
+    derived[scryptIndex] = 0.
+    scryptIndex = scryptIndex + 1.
+fanmo cabna.
+ganai scryptvalid gi
+    scryptLaneSize = 128 * scryptR.
+    scryptWords = 32 * scryptR.
+    scryptTableSize = scryptLaneSize * scryptN.
+    scryptBlockSize = scryptLaneSize * scryptP.
+    scryptvalid = (scryptN & (scryptN - 1)) == 0 && (scryptR > 1 || scryptN < 65536).
+    scryptvalid = scryptvalid && scryptTableSize + scryptBlockSize <= 33554432.
+    scryptvalid = scryptvalid && scryptN * scryptR * scryptP <= 262144.
+fanmo ganai.
+ganai scryptvalid gi
+    scryptTable = ffi_alloc(scryptTableSize).
+    scryptBlocks = ffi_alloc(scryptBlockSize).
+    scryptvalid = scryptTable != null && scryptBlocks != null.
+    ganai scryptvalid gi
+        bitsize = 256.
+        shaOperation = 0.
+        size = 0.
+        ganai passwordsize > 64 gi
+            size = passwordsize.
+            scryptIndex = 0.
+            cabna scryptIndex < size gasnu
+                source[scryptIndex] = password[scryptIndex].
+                scryptIndex = scryptIndex + 1.
+            fanmo cabna.
+        fanmo ganai.

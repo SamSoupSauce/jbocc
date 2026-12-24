@@ -1,0 +1,3 @@
+packages/crypto/curve25519/field.jbo
+packages/crypto/curve25519/iterations.jbo
+packages/crypto/x25519/buffers.jbo

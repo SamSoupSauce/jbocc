@@ -1,0 +1,7 @@
+packages/crypto/curve25519/field.jbo
+packages/crypto/curve25519/iterations.jbo
+packages/crypto/ed25519/points.jbo
+packages/crypto/ed25519/buffers.jbo
+packages/bytes/buffers.jbo
+packages/crypto/sha/words.jbo
+packages/crypto/sha/wide-words.jbo

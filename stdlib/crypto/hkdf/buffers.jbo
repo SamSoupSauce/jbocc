@@ -1,0 +1,10 @@
+# RFC 5869 inputs and output. HMAC buffers are scratch.
+cnino liste ikm vasru 1024 u8.
+cnino liste salt vasru 1024 u8.
+cnino liste info vasru 991 u8.
+cnino liste derived vasru 512 u8.
+cnino liste previousblock vasru 32 u8.
+ikmsize = 0.
+saltsize = 0.
+infosize = 0.
+derivedsize = 32.

@@ -1,0 +1,26 @@
+    ganai decode == 0 gi
+        size = .crypto .stream .seal(streamhead, streamseq, fread(streamframe, 1, 4052, streamsource)).
+        streamvalid = size > 0 || feof(streamsource) != 0.
+    fanmo ganai.
+    ganai decode == 1 gi
+        size = .crypto .stream .open(streamhead, streamseq, streamsource, .streamidbytes).
+        streamvalid = size >= 0 && fread(streamframe, 1, size + 16, streamsource) == size + 16.
+    fanmo ganai.
+    streamfinal = size == 0.
+    valid = streamvalid && (streamseq < 4294967295 || streamfinal) && ferror(streamsource) == 0.
+    streami = 0.
+    cabna valid && streami < 28 gasnu
+        aad[streami] = ffi_read_u8(streamhead, streami).
+        ganai streami < 24 gi
+            xnonce[streami] = ffi_read_u8(streamhead, streami + 5 - 21 * (streami >= 16) + 17 * (streami >= 20)).
+        fanmo ganai.
+        ganai streami < 16 gi
+            tag[streami] = ffi_read_u8(streamframe, size + streami).
+        fanmo ganai.
+        streami = streami + 1.
+    fanmo cabna.
+    streami = 0.
+    cabna valid && streami < size gasnu
+        source[streami] = ffi_read_u8(streamframe, streami).
+        streami = streami + 1.
+    fanmo cabna.

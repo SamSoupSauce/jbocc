@@ -1,0 +1,54 @@
+    roundindex = 0.
+    cabna roundindex < 24 gasnu
+        # Theta.
+        index = 0.
+        cabna index < 10 gasnu
+            parity[index] = lanes[index] ^ lanes[index + 10] ^ lanes[index + 20] ^ lanes[index + 30] ^ lanes[index + 40].
+            index = index + 1.
+        fanmo cabna.
+        x = 0.
+        cabna x < 10 gasnu
+            left = (x + 8) % 10.
+            right = (x + 2) % 10.
+            low = parity[left] ^ .crypto .keccak .low(parity[right], parity[right + 1], 1).
+            high = parity[left + 1] ^ .crypto .keccak .low(parity[right + 1], parity[right], 1).
+            y = 0.
+            cabna y < 50 gasnu
+                lanes[x + y] = lanes[x + y] ^ low.
+                lanes[x + y + 1] = lanes[x + y + 1] ^ high.
+                y = y + 10.
+            fanmo cabna.
+            x = x + 2.
+        fanmo cabna.
+        # Rho and Pi.
+        lane = 0.
+        cabna lane < 25 gasnu
+            x = lane % 5.
+            y = (lane - x) / 5.
+            dest = (y + 5 * ((2 * x + 3 * y) % 5)) * 2.
+            shift = rotation[lane].
+            swap = 1 * (shift >= 32).
+            shift = shift % 32.
+            low = lanes[lane * 2 + swap].
+            high = lanes[lane * 2 + 1 - swap].
+            ganai shift > 0 gi
+                temp = .crypto .keccak .low(low, high, shift).
+                high = .crypto .keccak .low(high, low, shift).
+                low = temp.
+            fanmo ganai.
+            moved[dest] = low.
+            moved[dest + 1] = high.
+            lane = lane + 1.
+        fanmo cabna.
+        # Chi and Iota.
+        index = 0.
+        cabna index < 50 gasnu
+            x = index % 10.
+            y = index - x.
+            lanes[index] = moved[index] ^ ((moved[y + (x + 2) % 10] ^ -1) & moved[y + (x + 4) % 10]).
+            index = index + 1.
+        fanmo cabna.
+        lanes[0] = lanes[0] ^ constants[roundindex * 2].
+        lanes[1] = lanes[1] ^ constants[roundindex * 2 + 1].
+        roundindex = roundindex + 1.
+    fanmo cabna.

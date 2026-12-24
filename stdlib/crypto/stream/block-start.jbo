@@ -1,0 +1,2 @@
+    streamcounter = counter.
+    counter = counter * (counter >= 0) + streamstartcounter * (counter < 0).

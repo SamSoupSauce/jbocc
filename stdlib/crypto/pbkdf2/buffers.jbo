@@ -1,0 +1,7 @@
+cnino liste password vasru 1024 u8.
+cnino liste salt vasru 1020 u8.
+cnino liste derived vasru 32 u8.
+passwordsize = 0.
+saltsize = 0.
+iterations = 1.
+derivedsize = 32.

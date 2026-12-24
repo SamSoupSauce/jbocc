@@ -1,0 +1,4 @@
+        # Use the mixed B as salt to derive the caller's result.
+        scryptPass = 1.
+        scryptSaltSize = scryptBlockSize.
+        scryptTarget = derivedsize.

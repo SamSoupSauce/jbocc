@@ -1,0 +1,8 @@
+# Set up HChaCha20 with nonce bytes 0–15.
+index = 0.
+cabna index < 4 gasnu
+    offset = index * 4.
+    blockinput[12 + index] = xnonce[offset] | (xnonce[offset + 1] << 8) | (xnonce[offset + 2] << 16) | (xnonce[offset + 3] << 24).
+    index = index + 1.
+fanmo cabna.
+counter = blockinput[12].

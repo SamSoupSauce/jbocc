@@ -1,0 +1,17 @@
+    kdfvalid = kdfvalid && valid.
+    ganai innerphase == 0 gi
+        kdfindex = 0.
+        cabna kdfvalid && kdfindex < derivedsize gasnu
+            ganai iteration == 0 gi
+                derived[kdfindex] = 0.
+            fanmo ganai.
+            derived[kdfindex] = derived[kdfindex] ^ output[kdfindex].
+            kdfindex = kdfindex + 1.
+        fanmo cabna.
+        iteration = iteration + 1.
+    fanmo ganai.
+    innerphase = 1 * (innerphase == 0).
+fanmo cabna.
+ganai kdfvalid gi
+    derivedused = derivedsize.
+fanmo ganai.

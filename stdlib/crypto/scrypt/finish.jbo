@@ -1,0 +1,63 @@
+        # Clear live scratch before releasing the native buffers.
+        scryptIndex = 0.
+        cabna scryptIndex < scryptTableSize gasnu
+            ffi_write_i32(scryptTable, scryptIndex, 0).
+            scryptIndex = scryptIndex + 4.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < scryptBlockSize gasnu
+            ffi_write_i32(scryptBlocks, scryptIndex, 0).
+            scryptIndex = scryptIndex + 4.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < 1024 gasnu
+            scryptLane[scryptIndex] = 0.
+            scryptMixed[scryptIndex] = 0.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < 64 gasnu
+            scryptKey[scryptIndex] = 0.
+            shaPending[scryptIndex] = 0.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < 4096 gasnu
+            source[scryptIndex] = 0.
+            output[scryptIndex] = 0.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < 80 gasnu
+            schedule[scryptIndex] = 0.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.
+        scryptIndex = 0.
+        cabna scryptIndex < 16 gasnu
+            scryptCore[scryptIndex] = 0.
+            scryptState[scryptIndex] = 0.
+            ganai scryptIndex < 8 gi
+                digest[scryptIndex] = 0.
+            fanmo ganai.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.
+    fanmo ganai.
+    ganai scryptBlocks != null gi
+        ffi_free(scryptBlocks).
+        scryptBlocks = null.
+    fanmo ganai.
+    ganai scryptTable != null gi
+        ffi_free(scryptTable).
+        scryptTable = null.
+    fanmo ganai.
+fanmo ganai.
+ganai scryptvalid gi
+    derivedused = derivedsize.
+fanmo ganai.
+ganai scryptvalid == 0 gi
+    scryptIndex = 0.
+    cabna scryptIndex < derivedsize && scryptIndex < 1024 gasnu
+        derived[scryptIndex] = 0.
+        scryptIndex = scryptIndex + 1.
+    fanmo cabna.
+fanmo ganai.

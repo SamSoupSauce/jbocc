@@ -1,0 +1,13 @@
+packages/crypto/envelope/open-start.jbo
+packages/crypto/chacha/open.jbo
+packages/crypto/chacha/start.jbo
+packages/crypto/xchacha/start.jbo
+packages/crypto/chacha/block.jbo
+packages/crypto/xchacha/subkey.jbo
+packages/crypto/chacha/block.jbo
+packages/crypto/chacha/poly-key.jbo
+packages/crypto/chacha/authenticate.jbo
+packages/crypto/chacha/stream-start.jbo
+packages/crypto/chacha/block.jbo
+packages/crypto/chacha/stream-end.jbo
+packages/crypto/chacha/finish.jbo

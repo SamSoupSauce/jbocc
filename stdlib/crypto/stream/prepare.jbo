@@ -1,0 +1,7 @@
+streamsource = null.
+streamvalid = (streammode == 0 || streammode == 1) && streamkeysize == 32.
+ganai streamvalid gi
+    streamsource = fopen(streampath, "rb").
+    streamvalid = streamsource != null.
+fanmo ganai.
+randomsize = 16 * (streamvalid && streammode == 0).

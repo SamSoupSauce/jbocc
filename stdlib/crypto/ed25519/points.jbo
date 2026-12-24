@@ -1,0 +1,118 @@
+# Extended Edwards coordinates use consecutive X, Y, Z, T field elements.
+# Slots 48..175 are temporaries. Slot 176 holds 2*d.
+girzu .crypto .ed.
+fancu .add(mem, dst, p, q, limbs) namcu gasnu
+    done = .crypto .curve .sum(mem, 48, p + 16, p, -1, limbs).
+    done = .crypto .curve .sum(mem, 64, q + 16, q, -1, limbs).
+    done = .crypto .curve .mul(mem, 48, 48, 64, limbs).
+    done = .crypto .curve .sum(mem, 64, p + 16, p, 1, limbs).
+    done = .crypto .curve .sum(mem, 80, q + 16, q, 1, limbs).
+    done = .crypto .curve .mul(mem, 64, 64, 80, limbs).
+    done = .crypto .curve .mul(mem, 80, p + 48, q + 48, limbs).
+    done = .crypto .curve .mul(mem, 80, 80, 176, limbs).
+    done = .crypto .curve .mul(mem, 96, p + 32, q + 32, limbs).
+    done = .crypto .curve .sum(mem, 96, 96, 96, 1, limbs).
+    done = .crypto .curve .sum(mem, 112, 64, 48, -1, limbs).
+    done = .crypto .curve .sum(mem, 128, 96, 80, -1, limbs).
+    done = .crypto .curve .sum(mem, 144, 96, 80, 1, limbs).
+    done = .crypto .curve .sum(mem, 160, 64, 48, 1, limbs).
+    done = .crypto .curve .mul(mem, dst, 112, 128, limbs).
+    done = .crypto .curve .mul(mem, dst + 16, 144, 160, limbs).
+    done = .crypto .curve .mul(mem, dst + 32, 128, 144, limbs).
+    xruti .crypto .curve .mul(mem, dst + 48, 112, 160, limbs).
+fanmo fancu.
+fancu .swap(mem, p, q, bit, limbs) namcu gasnu
+    done = .crypto .curve .swap(mem, p, q, bit, limbs).
+    done = .crypto .curve .swap(mem, p + 16, q + 16, bit, limbs).
+    done = .crypto .curve .swap(mem, p + 32, q + 32, bit, limbs).
+    xruti .crypto .curve .swap(mem, p + 48, q + 48, bit, limbs).
+fanmo fancu.
+fancu .step(mem, dst, work, bit, limbs) namcu gasnu
+    done = .crypto .ed .swap(mem, dst, work, bit, limbs).
+    done = .crypto .ed .add(mem, work, dst, work, limbs).
+    done = .crypto .ed .add(mem, dst, dst, dst, limbs).
+    xruti .crypto .ed .swap(mem, dst, work, bit, limbs).
+fanmo fancu.
+fancu .multiply(mem, dst, p, scalar, limbs, bits) namcu gasnu
+    # The scalar is below 2^255. Keep a private copy of the input point.
+    done = .crypto .curve .copy(mem, 512, p, limbs).
+    done = .crypto .curve .copy(mem, 528, p + 16, limbs).
+    done = .crypto .curve .copy(mem, 544, p + 32, limbs).
+    done = .crypto .curve .copy(mem, 560, p + 48, limbs).
+    done = .crypto .curve .set(mem, dst, 0, limbs).
+    done = .crypto .curve .set(mem, dst + 16, 1, limbs).
+    done = .crypto .curve .set(mem, dst + 32, 1, limbs).
+    done = .crypto .curve .set(mem, dst + 48, 0, limbs).
+    index = 254.
+    ro ignored vi bits gasnu
+        byte = ffi_read_u8(mem, scalar + (index - index % 8) / 8).
+        bit = (byte >> (index % 8)) & 1.
+        done = .crypto .ed .step(mem, dst, 512, bit, limbs).
+        index = index - 1.
+    fanmo ro.
+    xruti 0.
+fanmo fancu.
+fancu .encode(mem, p, wire, limbs, bits) namcu gasnu
+    done = .crypto .curve .power(mem, 576, p + 32, 0, limbs, bits).
+    done = .crypto .curve .mul(mem, 592, p, 576, limbs).
+    done = .crypto .curve .mul(mem, 608, p + 16, 576, limbs).
+    done = .crypto .curve .store(mem, 592, wire, limbs).
+    parity = ffi_read_u8(mem, wire) % 2.
+    done = .crypto .curve .store(mem, 608, wire, limbs).
+    ffi_write_u8(mem, wire + 31, ffi_read_u8(mem, wire + 31) + 128 * parity).
+    xruti 0.
+fanmo fancu.
+fancu .rootcheck(mem, x, numerator, denominator, limbs) jetnu gasnu
+    done = .crypto .curve .mul(mem, 624, x, x, limbs).
+    done = .crypto .curve .mul(mem, 624, 624, denominator, limbs).
+    done = .crypto .curve .sum(mem, 624, 624, numerator, -1, limbs).
+    done = .crypto .curve .store(mem, 624, 5248, limbs).
+    limb = 0.
+    diff = 0.
+    ro ignored vi limbs gasnu
+        diff = diff | ffi_read_u8(mem, 5248 + 2 * limb) | ffi_read_u8(mem, 5249 + 2 * limb).
+        limb = limb + 1.
+    fanmo ro.
+    xruti diff == 0.
+fanmo fancu.
+fancu .decode(mem, p, wire, limbs, bits) jetnu gasnu
+    # Reject noncanonical y and the sign bit set on x == 0.
+    done = .crypto .curve .load(mem, p + 16, wire, limbs).
+    done = .crypto .curve .store(mem, p + 16, 5248, limbs).
+    limb = 0.
+    diff = 0.
+    ro ignored vi limbs gasnu
+        index = limb * 2.
+        diff = diff | (ffi_read_u8(mem, wire + index) ^ ffi_read_u8(mem, 5248 + index)).
+        high = ffi_read_u8(mem, wire + index + 1) % (256 - 128 * (limb == 15)).
+        diff = diff | (high ^ ffi_read_u8(mem, 5249 + index)).
+        limb = limb + 1.
+    fanmo ro.
+    done = .crypto .curve .set(mem, p + 32, 1, limbs).
+    done = .crypto .curve .mul(mem, 576, p + 16, p + 16, limbs).
+    done = .crypto .curve .mul(mem, 608, 576, 192, limbs).
+    done = .crypto .curve .sum(mem, 608, 608, p + 32, 1, limbs).
+    done = .crypto .curve .sum(mem, 592, 576, p + 32, -1, limbs).
+    done = .crypto .curve .power(mem, 576, 608, 0, limbs, bits).
+    done = .crypto .curve .mul(mem, 576, 576, 592, limbs).
+    done = .crypto .curve .power(mem, p, 576, 1, limbs, bits).
+    good = .crypto .ed .rootcheck(mem, p, 592, 608, limbs).
+    done = .crypto .curve .mul(mem, 576, p, 208, limbs).
+    done = .crypto .curve .swap(mem, p, 576, 1 - good, limbs).
+    good = .crypto .ed .rootcheck(mem, p, 592, 608, limbs).
+    done = .crypto .curve .store(mem, p, 5248, limbs).
+    sign = ffi_read_u8(mem, wire + 31) >> 7.
+    flip = (ffi_read_u8(mem, 5248) % 2) ^ sign.
+    limb = 0.
+    nonzero = 0.
+    ro ignored vi limbs gasnu
+        nonzero = nonzero | ffi_read_u8(mem, 5248 + 2 * limb) | ffi_read_u8(mem, 5249 + 2 * limb).
+        limb = limb + 1.
+    fanmo ro.
+    done = .crypto .curve .set(mem, 576, 0, limbs).
+    done = .crypto .curve .sum(mem, 576, 576, p, -1, limbs).
+    done = .crypto .curve .swap(mem, p, 576, flip, limbs).
+    done = .crypto .curve .mul(mem, p + 48, p, p + 16, limbs).
+    xruti diff == 0 && good && (nonzero != 0 || sign == 0).
+fanmo fancu.
+girzu .

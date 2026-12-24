@@ -1,0 +1,20 @@
+cnino liste key vasru 32 u8.
+cnino liste nonce vasru 12 u8.
+cnino liste aad vasru 4096 u8.
+cnino liste source vasru 4096 u8.
+cnino liste output vasru 4096 u8.
+cnino liste tag vasru 16 u8.
+cnino liste substitution vasru 256 u8.
+cnino liste schedule vasru 240 u8.
+cnino liste aesinput vasru 16 u8.
+cnino liste aesstate vasru 16 u8.
+cnino liste shifted vasru 16 u8.
+cnino liste previous vasru 4 u8.
+cnino liste hashkey vasru 16 u8.
+cnino liste tagmask vasru 16 u8.
+cnino liste hashstate vasru 16 u8.
+cnino liste hashproduct vasru 16 u8.
+cnino liste hashfactor vasru 16 u8.
+size = 0.
+aadsize = 0.
+keysize = 32.

@@ -1,0 +1,91 @@
+            scryptLaneIndex = 0.
+            cabna scryptvalid && scryptLaneIndex < scryptP gasnu
+                scryptBase = scryptLaneIndex * scryptLaneSize.
+                scryptIndex = 0.
+                cabna scryptIndex < scryptWords gasnu
+                    scryptOffset = scryptBase + scryptIndex * 4.
+                    # B is serialized little endian, independent of host byte order.
+                    scryptLane[scryptIndex] = ffi_read_u8(scryptBlocks, scryptOffset) | (ffi_read_u8(scryptBlocks, scryptOffset + 1) << 8) | (ffi_read_u8(scryptBlocks, scryptOffset + 2) << 16) | (ffi_read_u8(scryptBlocks, scryptOffset + 3) << 24).
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                scryptRound = 0.
+                cabna scryptRound < 2 * scryptN gasnu
+                    # The table holds native words, so it needs no byte order conversions.
+                    scryptRow = scryptRound * scryptLaneSize.
+                    ganai scryptRound >= scryptN gi
+                        # N fits in the low word of Integerify(X).
+                        scryptRow = (scryptLane[scryptWords - 16] & (scryptN - 1)) * scryptLaneSize.
+                    fanmo ganai.
+                    scryptIndex = 0.
+                    cabna scryptIndex < scryptWords gasnu
+                        scryptOffset = scryptRow + scryptIndex * 4.
+                        ganai scryptRound < scryptN gi
+                            ffi_write_i32(scryptTable, scryptOffset, scryptLane[scryptIndex]).
+                        fanmo ganai.
+                        ganai scryptRound >= scryptN gi
+                            scryptLane[scryptIndex] = scryptLane[scryptIndex] ^ ffi_read_i32(scryptTable, scryptOffset).
+                        fanmo ganai.
+                        scryptIndex = scryptIndex + 1.
+                    fanmo cabna.
+                    # BlockMix starts with the last input block.
+                    scryptIndex = 0.
+                    cabna scryptIndex < 16 gasnu
+                        scryptCore[scryptIndex] = scryptLane[scryptWords - 16 + scryptIndex].
+                        scryptIndex = scryptIndex + 1.
+                    fanmo cabna.
+                    scryptChunk = 0.
+                    cabna scryptChunk < 2 * scryptR gasnu
+                        scryptIndex = 0.
+                        cabna scryptIndex < 16 gasnu
+                            scryptCore[scryptIndex] = scryptCore[scryptIndex] ^ scryptLane[16 * scryptChunk + scryptIndex].
+                            scryptState[scryptIndex] = scryptCore[scryptIndex].
+                            scryptIndex = scryptIndex + 1.
+                        fanmo cabna.
+                        # Salsa20/8: four column/row double rounds.
+                        scryptQuarter = 0.
+                        cabna scryptQuarter < 32 gasnu
+                            scryptA = 5 * (scryptQuarter % 4).
+                            scryptStep = 4 - 3 * (scryptQuarter % 8 >= 4).
+                            scryptB = (scryptA + scryptStep) % 16.
+                            scryptC = (scryptA + 2 * scryptStep) % 16.
+                            scryptD = (scryptA + 3 * scryptStep) % 16.
+                            # Row sequences wrap within each four-word row.
+                            ganai scryptStep == 1 gi
+                                scryptRowBase = scryptA - scryptA % 4.
+                                scryptB = scryptRowBase + (scryptA + 1) % 4.
+                                scryptC = scryptRowBase + (scryptA + 2) % 4.
+                                scryptD = scryptRowBase + (scryptA + 3) % 4.
+                            fanmo ganai.
+                            scryptState[scryptB] = scryptState[scryptB] ^ .crypto .sha .rotate(.crypto .sha .word(scryptState[scryptA] + scryptState[scryptD]), 25).
+                            scryptState[scryptC] = scryptState[scryptC] ^ .crypto .sha .rotate(.crypto .sha .word(scryptState[scryptB] + scryptState[scryptA]), 23).
+                            scryptState[scryptD] = scryptState[scryptD] ^ .crypto .sha .rotate(.crypto .sha .word(scryptState[scryptC] + scryptState[scryptB]), 19).
+                            scryptState[scryptA] = scryptState[scryptA] ^ .crypto .sha .rotate(.crypto .sha .word(scryptState[scryptD] + scryptState[scryptC]), 14).
+                            scryptQuarter = scryptQuarter + 1.
+                        fanmo cabna.
+                        # Emit even blocks before odd blocks.
+                        scryptHalf = (scryptChunk - scryptChunk % 2) / 2.
+                        scryptDestination = 16 * (scryptHalf + scryptR * (scryptChunk % 2)).
+                        scryptIndex = 0.
+                        cabna scryptIndex < 16 gasnu
+                            scryptCore[scryptIndex] = .crypto .sha .word(scryptCore[scryptIndex] + scryptState[scryptIndex]).
+                            scryptMixed[scryptDestination + scryptIndex] = scryptCore[scryptIndex].
+                            scryptIndex = scryptIndex + 1.
+                        fanmo cabna.
+                        scryptChunk = scryptChunk + 1.
+                    fanmo cabna.
+                    scryptIndex = 0.
+                    cabna scryptIndex < scryptWords gasnu
+                        scryptLane[scryptIndex] = scryptMixed[scryptIndex].
+                        scryptIndex = scryptIndex + 1.
+                    fanmo cabna.
+                    scryptRound = scryptRound + 1.
+                fanmo cabna.
+                scryptIndex = 0.
+                cabna scryptvalid && scryptIndex < scryptLaneSize gasnu
+                    scryptWord = (scryptIndex - scryptIndex % 4) / 4.
+                    scryptByte = (scryptLane[scryptWord] >> (8 * (scryptIndex % 4))) & 255.
+                    scryptvalid = ffi_write_u8(scryptBlocks, scryptBase + scryptIndex, scryptByte) == 1.
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                scryptLaneIndex = scryptLaneIndex + 1.
+            fanmo cabna.

@@ -1,0 +1,19 @@
+length = 0.
+ganai valid gi
+    envelopeindex = 0.
+    cabna envelopeindex < 31 gasnu
+        wire[envelopeindex] = aad[envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    envelopeindex = 0.
+    cabna envelopeindex < used gasnu
+        wire[31 + envelopeindex] = output[envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    envelopeindex = 0.
+    cabna envelopeindex < 16 gasnu
+        wire[31 + used + envelopeindex] = tag[envelopeindex].
+        envelopeindex = envelopeindex + 1.
+    fanmo cabna.
+    length = 47 + used.
+fanmo ganai.

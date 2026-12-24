@@ -1,0 +1,86 @@
+# Inputs: variant, input (native pointer), bytes, output (native
+# pointer), capacity, and xofbytes (used for SHAKE only).
+# Result: valid and written. Buffers belong to the caller.
+written = 0.
+algorithm = "".
+ganai variant == 1 gi
+    algorithm = "SHA1".
+fanmo ganai.
+ganai variant == 2 gi
+    algorithm = "SHA224".
+fanmo ganai.
+ganai variant == 3 gi
+    algorithm = "SHA256".
+fanmo ganai.
+ganai variant == 4 gi
+    algorithm = "SHA384".
+fanmo ganai.
+ganai variant == 5 gi
+    algorithm = "SHA512".
+fanmo ganai.
+ganai variant == 6 gi
+    algorithm = "SHA512-224".
+fanmo ganai.
+ganai variant == 7 gi
+    algorithm = "SHA512-256".
+fanmo ganai.
+ganai variant == 8 gi
+    algorithm = "SHA3-224".
+fanmo ganai.
+ganai variant == 9 gi
+    algorithm = "SHA3-256".
+fanmo ganai.
+ganai variant == 10 gi
+    algorithm = "SHA3-384".
+fanmo ganai.
+ganai variant == 11 gi
+    algorithm = "SHA3-512".
+fanmo ganai.
+ganai variant == 12 gi
+    algorithm = "SHAKE128".
+fanmo ganai.
+ganai variant == 13 gi
+    algorithm = "SHAKE256".
+fanmo ganai.
+
+digestsize = 0.
+extendable = variant == 12 || variant == 13.
+ganai variant == 1 gi
+    digestsize = 20.
+fanmo ganai.
+ganai variant == 2 || variant == 6 || variant == 8 gi
+    digestsize = 28.
+fanmo ganai.
+ganai variant == 3 || variant == 7 || variant == 9 gi
+    digestsize = 32.
+fanmo ganai.
+ganai variant == 4 || variant == 10 gi
+    digestsize = 48.
+fanmo ganai.
+ganai variant == 5 || variant == 11 gi
+    digestsize = 64.
+fanmo ganai.
+ganai extendable gi
+    digestsize = xofbytes.
+fanmo ganai.
+valid = bytes >= 0 && bytes <= 9007199254740991 && bytes % 1 == 0 && (input != null || bytes == 0).
+valid = valid && output != null && digestsize > 0 && digestsize <= capacity && digestsize <= 9007199254740991 && digestsize % 1 == 0.
+ganai valid && extendable == 0 gi
+    valid = EVP_Q_digest(null, algorithm, null, input, bytes, output, null) == 1.
+fanmo ganai.
+ganai valid && extendable gi
+    method = EVP_get_digestbyname(algorithm).
+    context = EVP_MD_CTX_new().
+    valid = method != null && context != null.
+    ganai valid gi
+        valid = EVP_DigestInit_ex(context, method, null) == 1.
+        valid = valid && EVP_DigestUpdate(context, input, bytes) == 1.
+        valid = valid && EVP_DigestFinalXOF(context, output, digestsize) == 1.
+    fanmo ganai.
+    ganai context != null gi
+        EVP_MD_CTX_free(context).
+    fanmo ganai.
+fanmo ganai.
+ganai valid gi
+    written = digestsize.
+fanmo ganai.

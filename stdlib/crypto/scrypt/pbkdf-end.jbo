@@ -1,0 +1,19 @@
+            scryptvalid = scryptvalid && valid.
+            ganai scryptPhase == 4 gi
+                scryptIndex = 0.
+                cabna scryptvalid && scryptIndex < 32 && scryptProduced < scryptTarget gasnu
+                    ganai scryptPass == 0 gi
+                        scryptvalid = ffi_write_u8(scryptBlocks, scryptProduced, output[scryptIndex]) == 1.
+                    fanmo ganai.
+                    ganai scryptPass == 1 gi
+                        derived[scryptProduced] = output[scryptIndex].
+                    fanmo ganai.
+                    scryptProduced = scryptProduced + 1.
+                    scryptIndex = scryptIndex + 1.
+                fanmo cabna.
+                scryptCounter = scryptCounter + 1.
+            fanmo ganai.
+            ganai scryptPhase != 1 || scryptRead == scryptSaltSize gi
+                scryptPhase = (scryptPhase + 1) % 5.
+            fanmo ganai.
+        fanmo cabna.

@@ -1,0 +1,10 @@
+packages/crypto/hkdf/extract.jbo
+packages/crypto/hmac/key.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/hmac/inner.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/hmac/outer.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/hkdf/expand-start.jbo
+packages/crypto/sha/pure-32.jbo
+packages/crypto/hkdf/expand-end.jbo

@@ -1,0 +1,14 @@
+# Bounded single-block PBKDF2-HMAC-SHA-256.
+kdfvalid = passwordsize >= 0 && passwordsize <= 1024 && passwordsize % 1 == 0 && saltsize >= 0 && saltsize <= 1020 && saltsize % 1 == 0.
+kdfvalid = kdfvalid && iterations >= 1 && iterations <= 128 && iterations % 1 == 0 && derivedsize >= 1 && derivedsize <= 32 && derivedsize % 1 == 0.
+derivedused = 0.
+bitsize = 256.
+size = 0.
+ganai kdfvalid && passwordsize > 64 gi
+    size = passwordsize.
+    kdfindex = 0.
+    cabna kdfindex < size gasnu
+        source[kdfindex] = password[kdfindex].
+        kdfindex = kdfindex + 1.
+    fanmo cabna.
+fanmo ganai.

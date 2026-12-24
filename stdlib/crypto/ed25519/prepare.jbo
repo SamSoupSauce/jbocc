@@ -1,0 +1,31 @@
+    eddone = .crypto .curve .mul(edmem, edbase + 48, edbase, edbase + 16, .curvelimbs).
+    ganai edmode == 2 gi
+        edindex = 0.
+        edborrow = 0.
+        cabna edindex < 32 gasnu
+            edwrite = ffi_write_u8(edmem, edwire + edindex, edpublickey[edindex]).
+            edbyte = edsignature[edindex + 32].
+            edwrite = ffi_write_u8(edmem, edscalar + edindex, edbyte).
+            edborrow = edbyte - ffi_read_u8(edmem, edorder + edindex) - edborrow < 0.
+            edindex = edindex + 1.
+        fanmo cabna.
+        edvalid = edborrow == 1.
+        ganai edvalid gi
+            edvalid = .crypto .ed .decode(edmem, edpeer, edwire, .curvelimbs, .curvebits).
+        fanmo ganai.
+        ganai edvalid gi
+            # Require a non-identity public key in the prime subgroup.
+            eddone = .crypto .ed .multiply(edmem, edcheck, edpeer, edorder, .curvelimbs, .curvebits).
+            eddone = .crypto .ed .encode(edmem, edcheck, edwire, .curvelimbs, .curvebits).
+            eddiff = 0.
+            edpeerDiff = 0.
+            edindex = 0.
+            cabna edindex < 32 gasnu
+                edexpected = edindex == 0.
+                eddiff = eddiff | (ffi_read_u8(edmem, edwire + edindex) ^ edexpected).
+                edpeerDiff = edpeerDiff | (edpublickey[edindex] ^ edexpected).
+                edindex = edindex + 1.
+            fanmo cabna.
+            edvalid = eddiff == 0 && edpeerDiff != 0.
+        fanmo ganai.
+    fanmo ganai.

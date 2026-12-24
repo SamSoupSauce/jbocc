@@ -1,0 +1,8 @@
+# Each 64-bit lane uses two signed 32-bit words, low half first.
+cnino liste lanes vasru 50 i32.
+cnino liste moved vasru 50 i32.
+cnino liste parity vasru 10 i32.
+cnino liste rotation vasru 25 u8.
+cnino liste constants vasru 48 i32.
+variant = 0.
+xofbytes = 0.

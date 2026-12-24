@@ -1,0 +1,12 @@
+        scryptvalid = scryptvalid && valid.
+        scryptIndex = 0.
+        cabna scryptIndex < 64 gasnu
+            scryptKey[scryptIndex] = 0.
+            ganai passwordsize <= 64 && scryptIndex < passwordsize gi
+                scryptKey[scryptIndex] = password[scryptIndex].
+            fanmo ganai.
+            ganai passwordsize > 64 && scryptIndex < 32 gi
+                scryptKey[scryptIndex] = output[scryptIndex].
+            fanmo ganai.
+            scryptIndex = scryptIndex + 1.
+        fanmo cabna.

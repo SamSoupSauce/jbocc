@@ -1,0 +1,30 @@
+aesindex = 0.
+cabna valid && aesindex < 16 gasnu
+    aesstate[aesindex] = aesinput[aesindex] ^ schedule[aesindex].
+    aesindex = aesindex + 1.
+fanmo cabna.
+aesround = 1.
+cabna valid && aesround <= roundcount gasnu
+    aesindex = 0.
+    cabna aesindex < 16 gasnu
+        aesrow = aesindex % 4.
+        aesslot = (aesindex + aesrow * 4) % 16.
+        lookup = aesstate[aesslot].
+        shifted[aesindex] = substitution[lookup].
+        aesindex = aesindex + 1.
+    fanmo cabna.
+    aesindex = 0.
+    cabna aesindex < 16 gasnu
+        aesbyte = shifted[aesindex].
+        ganai aesround < roundcount gi
+            aesrow = aesindex % 4.
+            aesbase = aesindex - aesrow.
+            aesnext = shifted[aesbase + (aesrow + 1) % 4].
+            aesall = shifted[aesbase] ^ shifted[aesbase + 1] ^ shifted[aesbase + 2] ^ shifted[aesbase + 3].
+            aesbyte = aesbyte ^ aesall ^ .crypto .aes .double(aesbyte ^ aesnext).
+        fanmo ganai.
+        aesstate[aesindex] = aesbyte ^ schedule[aesround * 16 + aesindex].
+        aesindex = aesindex + 1.
+    fanmo cabna.
+    aesround = aesround + 1.
+fanmo cabna.

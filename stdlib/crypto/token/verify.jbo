@@ -1,0 +1,8 @@
+# Compare fixed-width ASCII bytes without early exit on a mismatch.
+tokenindex = 0.
+difference = 0.
+cabna tokenindex < 64 gasnu
+    difference = difference | (tokenhex[tokenindex] ^ presented[tokenindex]).
+    tokenindex = tokenindex + 1.
+fanmo cabna.
+tokenmatch = tokenvalid && presentedsize == 64 && difference == 0.

@@ -1,0 +1,90 @@
+# SHA-1 for legacy interoperability. Assemble after words.jbo.
+digest[0] = 1732584193.
+digest[1] = -271733879.
+digest[2] = -1732584194.
+digest[3] = 271733878.
+digest[4] = -1009589776.
+valid = size >= 0 && size <= 4096 && size % 1 == 0.
+used = 0.
+block = 0.
+limit = size + 9.
+limit = limit + (64 - limit % 64) % 64.
+cabna valid && block < limit gasnu
+    index = 0.
+    cabna index < 16 gasnu
+        word = 0.
+        part = 0.
+        cabna part < 4 gasnu
+            pos = block + index * 4 + part.
+            octet = 0.
+            ganai pos < size gi
+                octet = source[pos].
+            fanmo ganai.
+            ganai pos == size gi
+                octet = 128.
+            fanmo ganai.
+            ganai pos == limit - 2 gi
+                octet = (size * 8) >> 8.
+            fanmo ganai.
+            ganai pos == limit - 1 gi
+                octet = (size * 8) % 256.
+            fanmo ganai.
+            word = .crypto .sha .word(word * 256 + octet).
+            part = part + 1.
+        fanmo cabna.
+        schedule[index] = word.
+        index = index + 1.
+    fanmo cabna.
+    cabna index < 80 gasnu
+        mixed = schedule[index - 3] ^ schedule[index - 8] ^ schedule[index - 14] ^ schedule[index - 16].
+        schedule[index] = .crypto .sha .rotate(mixed, 31).
+        index = index + 1.
+    fanmo cabna.
+    a = digest[0].
+    b = digest[1].
+    c = digest[2].
+    d = digest[3].
+    e = digest[4].
+    index = 0.
+    cabna index < 80 gasnu
+        ganai index < 20 gi
+            mixed = (b & c) | ((b ^ -1) & d).
+            constant = 1518500249.
+        fanmo ganai.
+        ganai index >= 20 && index < 40 gi
+            mixed = b ^ c ^ d.
+            constant = 1859775393.
+        fanmo ganai.
+        ganai index >= 40 && index < 60 gi
+            mixed = (b & c) | (b & d) | (c & d).
+            constant = -1894007588.
+        fanmo ganai.
+        ganai index >= 60 gi
+            mixed = b ^ c ^ d.
+            constant = -899497514.
+        fanmo ganai.
+        nextword = .crypto .sha .word(.crypto .sha .rotate(a, 27) + mixed + e + constant + schedule[index]).
+        e = d.
+        d = c.
+        c = .crypto .sha .rotate(b, 2).
+        b = a.
+        a = nextword.
+        index = index + 1.
+    fanmo cabna.
+    digest[0] = .crypto .sha .word(digest[0] + a).
+    digest[1] = .crypto .sha .word(digest[1] + b).
+    digest[2] = .crypto .sha .word(digest[2] + c).
+    digest[3] = .crypto .sha .word(digest[3] + d).
+    digest[4] = .crypto .sha .word(digest[4] + e).
+    block = block + 64.
+fanmo cabna.
+ganai valid gi
+    used = 20.
+    index = 0.
+    cabna index < used gasnu
+        wordindex = (index - index % 4) / 4.
+        shift = (3 - index % 4) * 8.
+        output[index] = (digest[wordindex] >> shift) & 255.
+        index = index + 1.
+    fanmo cabna.
+fanmo ganai.
