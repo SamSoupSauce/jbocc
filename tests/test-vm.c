@@ -11,6 +11,8 @@ static JboValue run(const JboVmProgram *p, FfiContext *ffi, const JboVmLimits *l
     return out;
 }
 
+static uint64_t to_u(JboValue v) { return v.kind == JBO_VAL_U64 ? v.as.u64 : (uint64_t)v.as.i64; }
+
 int main(int argc, char **argv) {
     const char *lib = argc > 1 ? argv[1] : "./libffi_testlib.so";
     const char *err;
@@ -86,6 +88,36 @@ int main(int argc, char **argv) {
     CHECK(!err);
     CHECK(r.kind == JBO_VAL_F64 && r.as.f64 == 48.25);
     ffi_ctx_destroy(ffi);
+
+
+    /* strings through FFI: strlen("hello") */
+    {
+        JboValue cs[] = { jbo_val_str("hello") };
+        JboVmBind sb[] = {{"slen", "t", "test_strlen", JBO_VAL_U64, 1, {JBO_VAL_STR}}};
+        JboVmInsn si[] = {{VM_PUSH_CONST,0},{VM_FFI_CALL,0},{VM_RET,0}};
+        JboVmFunc sf = {si, 3, 0, 0};
+        JboVmProgram sp = {&sf, 1, cs, 1, libs, 1, sb, 1, 0, 0};
+        FfiContext *f2 = ffi_ctx_create();
+        r = run(&sp, f2, NULL, &err);
+        if (err) fprintf(stderr, "vm error: %s\n", err);
+        CHECK(!err); CHECK(to_u(r) == 5);
+
+        /* serialize, reload, run again; also reject corrupt images */
+        unsigned char *img = NULL; size_t n = 0;
+        CHECK(jbo_vm_image_save(&sp, &img, &n));
+        const char *lerr = NULL;
+        JboVmImage *im = jbo_vm_image_load(img, n, &lerr);
+        CHECK(im);
+        FfiContext *f3 = ffi_ctx_create();
+        r = run(jbo_vm_image_program(im), f3, NULL, &err);
+        CHECK(!err); CHECK(to_u(r) == 5);
+        jbo_vm_image_free(im);
+        for (size_t cut = 0; cut < n; cut += 7) CHECK(!jbo_vm_image_load(img, cut, &lerr));
+        img[0] = 'X';
+        CHECK(!jbo_vm_image_load(img, n, &lerr));
+        free(img);
+        ffi_ctx_destroy(f2); ffi_ctx_destroy(f3);
+    }
 
     puts("vm tests passed");
     return 0;

@@ -231,3 +231,160 @@ done:
     free(stack); free(locals); free(globals); free(frames);
     return err;
 }
+
+/* ---- Serialized image ---- */
+
+typedef struct { unsigned char *d; size_t n, cap; int bad; } Wr;
+static void w_bytes(Wr *w, const void *p, size_t n) {
+    if (w->bad) return;
+    if (w->n + n > w->cap) {
+        size_t cap = w->cap ? w->cap * 2 : 256;
+        while (cap < w->n + n) cap *= 2;
+        unsigned char *d = realloc(w->d, cap);
+        if (!d) { w->bad = 1; return; }
+        w->d = d; w->cap = cap;
+    }
+    memcpy(w->d + w->n, p, n); w->n += n;
+}
+static void w_u32(Wr *w, uint32_t v) { unsigned char b[4] = {v, v >> 8, v >> 16, v >> 24}; w_bytes(w, b, 4); }
+static void w_u64(Wr *w, uint64_t v) { w_u32(w, (uint32_t)v); w_u32(w, (uint32_t)(v >> 32)); }
+static void w_str(Wr *w, const char *s) { size_t n = strlen(s); w_u32(w, (uint32_t)n); w_bytes(w, s, n); }
+
+int jbo_vm_image_save(const JboVmProgram *p, unsigned char **out, size_t *out_len) {
+    Wr w = {0};
+    w_bytes(&w, "JBVM", 4); w_u32(&w, 1);
+    w_u32(&w, (uint32_t)p->entry); w_u32(&w, (uint32_t)p->nglobals);
+    w_u32(&w, (uint32_t)p->nconsts);
+    for (size_t i = 0; i < p->nconsts; ++i) {
+        JboValue v = p->consts[i];
+        unsigned char k = (unsigned char)v.kind;
+        if (v.kind == JBO_VAL_VOID || v.kind == JBO_VAL_STRUCT || (v.kind == JBO_VAL_PTR && v.as.ptr)) { free(w.d); return 0; }
+        w_bytes(&w, &k, 1);
+        if (v.kind == JBO_VAL_STR) w_str(&w, v.as.str);
+        else w_u64(&w, v.as.u64);
+    }
+    w_u32(&w, (uint32_t)p->nlibs);
+    for (size_t i = 0; i < p->nlibs; ++i) { w_str(&w, p->libs[i].alias); w_str(&w, p->libs[i].path); }
+    w_u32(&w, (uint32_t)p->nbinds);
+    for (size_t i = 0; i < p->nbinds; ++i) {
+        const JboVmBind *b = &p->binds[i];
+        if (b->nargs > 8) { free(w.d); return 0; }
+        w_str(&w, b->alias); w_str(&w, b->lib); w_str(&w, b->symbol);
+        w_u32(&w, (uint32_t)b->ret); w_u32(&w, (uint32_t)b->nargs);
+        for (size_t j = 0; j < b->nargs; ++j) w_u32(&w, (uint32_t)b->args[j]);
+    }
+    w_u32(&w, (uint32_t)p->nfuncs);
+    for (size_t i = 0; i < p->nfuncs; ++i) {
+        const JboVmFunc *f = &p->funcs[i];
+        w_u32(&w, (uint32_t)f->nargs); w_u32(&w, (uint32_t)f->nlocals); w_u32(&w, (uint32_t)f->ncode);
+        for (size_t j = 0; j < f->ncode; ++j) { unsigned char o = f->code[j].op; w_bytes(&w, &o, 1); w_u32(&w, (uint32_t)f->code[j].a); }
+    }
+    if (w.bad) { free(w.d); return 0; }
+    *out = w.d; *out_len = w.n;
+    return 1;
+}
+
+struct JboVmImage {
+    JboVmProgram prog;
+    JboValue *consts; JboVmLib *libs; JboVmBind *binds; JboVmFunc *funcs;
+    JboVmInsn **codes;
+    char **strs; size_t nstrs, cap_strs;
+};
+
+typedef struct { const unsigned char *d; size_t n, pos; int bad; } Rd;
+static uint32_t r_u32(Rd *r) {
+    if (r->pos + 4 > r->n) { r->bad = 1; return 0; }
+    const unsigned char *b = r->d + r->pos; r->pos += 4;
+    return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24;
+}
+static uint64_t r_u64(Rd *r) { uint64_t lo = r_u32(r); return lo | (uint64_t)r_u32(r) << 32; }
+static const char *r_str(Rd *r, JboVmImage *img) {
+    uint32_t n = r_u32(r);
+    if (r->bad || r->pos + n > r->n) { r->bad = 1; return ""; }
+    char *s = malloc((size_t)n + 1);
+    if (!s) { r->bad = 1; return ""; }
+    memcpy(s, r->d + r->pos, n); s[n] = 0; r->pos += n;
+    if (img->nstrs == img->cap_strs) {
+        size_t cap = img->cap_strs ? img->cap_strs * 2 : 16;
+        char **ns = realloc(img->strs, cap * sizeof *ns);
+        if (!ns) { free(s); r->bad = 1; return ""; }
+        img->strs = ns; img->cap_strs = cap;
+    }
+    img->strs[img->nstrs++] = s;
+    return s;
+}
+
+void jbo_vm_image_free(JboVmImage *img) {
+    if (!img) return;
+    for (size_t i = 0; i < img->nstrs; ++i) free(img->strs[i]);
+    free(img->strs);
+    if (img->codes) for (size_t i = 0; i < img->prog.nfuncs; ++i) free(img->codes[i]);
+    free(img->codes); free(img->consts); free(img->libs); free(img->binds); free(img->funcs);
+    free(img);
+}
+
+const JboVmProgram *jbo_vm_image_program(const JboVmImage *img) { return img ? &img->prog : NULL; }
+
+JboVmImage *jbo_vm_image_load(const unsigned char *data, size_t len, const char **err) {
+    static const char *bad_msg = "corrupt or unsupported program image";
+    Rd r = {data, len, 0, 0};
+    JboVmImage *img = calloc(1, sizeof *img);
+    if (!img) { *err = "out of memory"; return NULL; }
+    if (len < 8 || memcmp(data, "JBVM", 4)) goto bad;
+    r.pos = 4;
+    if (r_u32(&r) != 1) goto bad;
+    img->prog.entry = r_u32(&r); img->prog.nglobals = r_u32(&r);
+    uint32_t n = r_u32(&r);
+    if (r.bad || n > len) goto bad;
+    img->consts = calloc(n ? n : 1, sizeof *img->consts);
+    if (!img->consts) goto bad;
+    for (uint32_t i = 0; i < n; ++i) {
+        if (r.pos >= r.n) goto bad;
+        JboValueKind k = (JboValueKind)r.d[r.pos++];
+        if (k > JBO_VAL_PTR) goto bad;
+        JboValue v = jbo_val_void(); v.kind = k;
+        if (k == JBO_VAL_STR) v.as.str = r_str(&r, img); else v.as.u64 = r_u64(&r);
+        img->consts[i] = v;
+    }
+    img->prog.consts = img->consts; img->prog.nconsts = n;
+    n = r_u32(&r); if (r.bad || n > len) goto bad;
+    img->libs = calloc(n ? n : 1, sizeof *img->libs);
+    if (!img->libs) goto bad;
+    for (uint32_t i = 0; i < n; ++i) { img->libs[i].alias = r_str(&r, img); img->libs[i].path = r_str(&r, img); }
+    img->prog.libs = img->libs; img->prog.nlibs = n;
+    n = r_u32(&r); if (r.bad || n > len) goto bad;
+    img->binds = calloc(n ? n : 1, sizeof *img->binds);
+    if (!img->binds) goto bad;
+    for (uint32_t i = 0; i < n; ++i) {
+        JboVmBind *b = &img->binds[i];
+        b->alias = r_str(&r, img); b->lib = r_str(&r, img); b->symbol = r_str(&r, img);
+        b->ret = (JboValueKind)r_u32(&r); b->nargs = r_u32(&r);
+        if (b->nargs > 8) goto bad;
+        for (size_t j = 0; j < b->nargs; ++j) b->args[j] = (JboValueKind)r_u32(&r);
+    }
+    img->prog.binds = img->binds; img->prog.nbinds = n;
+    n = r_u32(&r); if (r.bad || n > len) goto bad;
+    img->funcs = calloc(n ? n : 1, sizeof *img->funcs);
+    img->codes = calloc(n ? n : 1, sizeof *img->codes);
+    if (!img->funcs || !img->codes) goto bad;
+    img->prog.funcs = img->funcs; img->prog.nfuncs = n;
+    for (uint32_t i = 0; i < n; ++i) {
+        JboVmFunc *f = &img->funcs[i];
+        f->nargs = r_u32(&r); f->nlocals = r_u32(&r); f->ncode = r_u32(&r);
+        if (r.bad || f->ncode > len) goto bad;
+        img->codes[i] = calloc(f->ncode ? f->ncode : 1, sizeof(JboVmInsn));
+        if (!img->codes[i]) goto bad;
+        for (size_t j = 0; j < f->ncode; ++j) {
+            if (r.pos >= r.n) goto bad;
+            img->codes[i][j].op = r.d[r.pos++];
+            img->codes[i][j].a = (int32_t)r_u32(&r);
+        }
+        f->code = img->codes[i];
+    }
+    if (r.bad || r.pos != r.n) goto bad;
+    return img;
+bad:
+    jbo_vm_image_free(img);
+    *err = bad_msg;
+    return NULL;
+}

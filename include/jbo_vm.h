@@ -78,4 +78,13 @@ typedef struct {
 const char *jbo_vm_run(const JboVmProgram *prog, const JboVmLimits *limits,
                        FfiContext *ffi, JboValue *out);
 
+/* Serialized program image (little-endian, magic "JBVM", version 1).
+ * Used to append a compiled program to a runtime binary. Constants of kind
+ * void, struct and non-null pointer are not serializable. */
+typedef struct JboVmImage JboVmImage;
+int jbo_vm_image_save(const JboVmProgram *prog, unsigned char **out, size_t *out_len); /* 1 on success; caller frees *out */
+JboVmImage *jbo_vm_image_load(const unsigned char *data, size_t len, const char **err);
+const JboVmProgram *jbo_vm_image_program(const JboVmImage *img);
+void jbo_vm_image_free(JboVmImage *img);
+
 #endif

@@ -86,9 +86,10 @@ Step 1 therefore extends this VM instead of starting a new one.
    `ffi_call_func`. Tests: `tests/test-vm.c` (loop, recursion, fuel, div-by-zero,
    memory + real FFI calls). It is a separate module because `jbo_script`'s
    fixed tables and f64-only values don't fit; `jbo_script` stays as the
-   embedded source-level scripting library. Still to do in this step: `str`
-   constants for FFI strings, struct values, callbacks, and a serialized
-   bytecode format. Original goal text:
+   embedded source-level scripting library. Also done: `str` constants through FFI (tested with `strlen`) and a
+   serialized image format (`jbo_vm_image_*`, magic `JBVM`, with tests that reject
+   corrupt or truncated images). Still to do in this step: struct values and
+   callbacks. Original goal text:
    Extend `jbo_script` into the runtime VM: typed values (ints, floats, `str`,
    `ptr`), memory read/write ops, an `FFI_CALL` op wired to `ffi_call_func`,
    and constants for library and symbol bindings. Host-only, unit-tested.
