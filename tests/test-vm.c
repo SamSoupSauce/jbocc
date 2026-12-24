@@ -64,8 +64,9 @@ int main(int argc, char **argv) {
     CHECK(err && !strcmp(err, "division by zero"));
 
     /* memory + FFI: buf=alloc(16); write f64; read back; call test_add_i32 and test_mul_f64 */
-    JboValue c4[] = { jbo_val_i64(16), jbo_val_i64(0), jbo_val_f64(2.5), jbo_val_i32(40), jbo_val_i32(2) };
     JboVmLib libs[] = {{"t", lib}};
+    if (ffi_has_libffi()) {
+    JboValue c4[] = { jbo_val_i64(16), jbo_val_i64(0), jbo_val_f64(2.5), jbo_val_i32(40), jbo_val_i32(2) };
     JboVmBind binds[] = {
         {"add", "t", "test_add_i32", JBO_VAL_I32, 2, {JBO_VAL_I32, JBO_VAL_I32}},
         {"mul", "t", "test_mul_f64", JBO_VAL_F64, 2, {JBO_VAL_F64, JBO_VAL_F64}},
@@ -160,6 +161,7 @@ int main(int argc, char **argv) {
         ffi_ctx_destroy(f5);
         jbo_vm_module_free(mod);
     }
+    } /* end if (ffi_has_libffi()) */
 
     /* lowering: control flow (ganai, cabna) + ffi_write_str + ffi_read_ptr/write_ptr */
     {
