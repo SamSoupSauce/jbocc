@@ -79,7 +79,17 @@ any backend.
 Step 1 therefore extends this VM instead of starting a new one.
 
 ## Plan
-1. Extend `jbo_script` into the runtime VM: typed values (ints, floats, `str`,
+1. **Done (host-only).** `include/jbo_vm.h` + `src/jbo_vm.c` (`jbo_vm`) is a typed
+   stack VM that runs bytecode programs directly (no source parsing): int/float/bool/ptr
+   values, locals and globals, calls with recursion, loops via jumps, fuel and depth
+   limits, memory alloc/read/write, library load/bind and `FFI_CALL` through
+   `ffi_call_func`. Tests: `tests/test-vm.c` (loop, recursion, fuel, div-by-zero,
+   memory + real FFI calls). It is a separate module because `jbo_script`'s
+   fixed tables and f64-only values don't fit; `jbo_script` stays as the
+   embedded source-level scripting library. Still to do in this step: `str`
+   constants for FFI strings, struct values, callbacks, and a serialized
+   bytecode format. Original goal text:
+   Extend `jbo_script` into the runtime VM: typed values (ints, floats, `str`,
    `ptr`), memory read/write ops, an `FFI_CALL` op wired to `ffi_call_func`,
    and constants for library and symbol bindings. Host-only, unit-tested.
 2. Lower the compiler's statements (loops, functions, `ffi_*` helpers,

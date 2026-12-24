@@ -1,0 +1,92 @@
+#include "jbo_vm.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); abort(); } } while (0)
+
+static JboValue run(const JboVmProgram *p, FfiContext *ffi, const JboVmLimits *l, const char **err) {
+    JboValue out = jbo_val_void();
+    *err = jbo_vm_run(p, l, ffi, &out);
+    return out;
+}
+
+int main(int argc, char **argv) {
+    const char *lib = argc > 1 ? argv[1] : "./libffi_testlib.so";
+    const char *err;
+
+    /* sum = 0; i = 1; while (i <= 10) { sum += i; i += 1 } return sum  -> 55 */
+    JboValue c1[] = { jbo_val_i64(0), jbo_val_i64(1), jbo_val_i64(10) };
+    JboVmInsn sum[] = {
+        {VM_PUSH_CONST,0},{VM_STORE,0},            /* 0,1  sum=0 */
+        {VM_PUSH_CONST,1},{VM_STORE,1},            /* 2,3  i=1 */
+        {VM_LOAD,1},{VM_PUSH_CONST,2},{VM_LE,0},{VM_JZ,17}, /* 4..7 */
+        {VM_LOAD,0},{VM_LOAD,1},{VM_ADD,0},{VM_STORE,0},    /* 8..11 */
+        {VM_LOAD,1},{VM_PUSH_CONST,1},{VM_ADD,0},{VM_STORE,1}, /* 12..15 */
+        {VM_JMP,4},                                /* 16 */
+        {VM_LOAD,0},{VM_RET,0},                    /* 17,18 */
+    };
+    JboVmFunc f_sum = {sum, sizeof sum / sizeof *sum, 0, 2};
+    JboVmProgram p = {&f_sum, 1, c1, 3, NULL, 0, NULL, 0, 0, 0};
+    JboValue r = run(&p, NULL, NULL, &err);
+    CHECK(!err); CHECK(r.as.i64 == 55);
+
+    /* fuel limit stops an infinite loop */
+    JboVmInsn spin[] = {{VM_JMP,0}};
+    JboVmFunc f_spin = {spin, 1, 0, 0};
+    JboVmProgram ps = {&f_spin, 1, NULL, 0, NULL, 0, NULL, 0, 0, 0};
+    JboVmLimits lim = {1000, 0};
+    run(&ps, NULL, &lim, &err);
+    CHECK(err && !strcmp(err, "fuel exhausted"));
+
+    /* recursion: fact(n) = n <= 1 ? 1 : n * fact(n-1); fact(10) = 3628800 */
+    JboValue c2[] = { jbo_val_i64(1), jbo_val_i64(10) };
+    JboVmInsn fact[] = {
+        {VM_LOAD,0},{VM_PUSH_CONST,0},{VM_LE,0},{VM_JZ,6},
+        {VM_PUSH_CONST,0},{VM_RET,0},
+        {VM_LOAD,0},{VM_LOAD,0},{VM_PUSH_CONST,0},{VM_SUB,0},{VM_CALL,1},{VM_MUL,0},{VM_RET,0},
+    };
+    JboVmInsn main2[] = {{VM_PUSH_CONST,1},{VM_CALL,1},{VM_RET,0}};
+    JboVmFunc fs[] = { {main2, 3, 0, 0}, {fact, sizeof fact / sizeof *fact, 1, 1} };
+    JboVmProgram pf = {fs, 2, c2, 2, NULL, 0, NULL, 0, 0, 0};
+    r = run(&pf, NULL, NULL, &err);
+    CHECK(!err); CHECK(r.as.i64 == 3628800);
+
+    /* division by zero is an error, not a crash */
+    JboValue c3[] = { jbo_val_i64(1), jbo_val_i64(0) };
+    JboVmInsn dz[] = {{VM_PUSH_CONST,0},{VM_PUSH_CONST,1},{VM_DIV,0},{VM_RET,0}};
+    JboVmFunc f_dz = {dz, 4, 0, 0};
+    JboVmProgram pd = {&f_dz, 1, c3, 2, NULL, 0, NULL, 0, 0, 0};
+    run(&pd, NULL, NULL, &err);
+    CHECK(err && !strcmp(err, "division by zero"));
+
+    /* memory + FFI: buf=alloc(16); write f64; read back; call test_add_i32 and test_mul_f64 */
+    JboValue c4[] = { jbo_val_i64(16), jbo_val_i64(0), jbo_val_f64(2.5), jbo_val_i32(40), jbo_val_i32(2) };
+    JboVmLib libs[] = {{"t", lib}};
+    JboVmBind binds[] = {
+        {"add", "t", "test_add_i32", JBO_VAL_I32, 2, {JBO_VAL_I32, JBO_VAL_I32}},
+        {"mul", "t", "test_mul_f64", JBO_VAL_F64, 2, {JBO_VAL_F64, JBO_VAL_F64}},
+    };
+    JboVmInsn mem[] = {
+        {VM_PUSH_CONST,0},{VM_ALLOC,0},{VM_STORE,0},                       /* buf */
+        {VM_LOAD,0},{VM_PUSH_CONST,1},{VM_PUSH_CONST,2},{VM_MEM_WRITE,JBO_VAL_F64},
+        {VM_LOAD,0},{VM_PUSH_CONST,1},{VM_MEM_READ,JBO_VAL_F64},           /* 2.5 */
+        {VM_PUSH_CONST,2},{VM_FFI_CALL,1},                                 /* 2.5*2.5 = 6.25 */
+        {VM_STORE,1},
+        {VM_PUSH_CONST,3},{VM_PUSH_CONST,4},{VM_FFI_CALL,0},{VM_STORE,2},  /* 42 */
+        {VM_LOAD,0},{VM_FREE,0},
+        {VM_LOAD,1},{VM_LOAD,2},{VM_ADD,0},{VM_RET,0},                     /* 48.25 */
+    };
+    JboVmFunc f_mem = {mem, sizeof mem / sizeof *mem, 0, 3};
+    JboVmProgram pm = {&f_mem, 1, c4, 5, libs, 1, binds, 2, 0, 0};
+    FfiContext *ffi = ffi_ctx_create();
+    CHECK(ffi);
+    r = run(&pm, ffi, NULL, &err);
+    if (err) fprintf(stderr, "vm error: %s\n", err);
+    CHECK(!err);
+    CHECK(r.kind == JBO_VAL_F64 && r.as.f64 == 48.25);
+    ffi_ctx_destroy(ffi);
+
+    puts("vm tests passed");
+    return 0;
+}
