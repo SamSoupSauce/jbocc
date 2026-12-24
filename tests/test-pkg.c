@@ -2,6 +2,11 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include "pkg_manifest.h"
+#ifdef _WIN32
+#define popen _popen
+#define pclose _pclose
+static int setenv(const char *k, const char *v, int overwrite) { (void)overwrite; return _putenv_s(k, v); }
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

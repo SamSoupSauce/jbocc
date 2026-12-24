@@ -57,10 +57,10 @@ jobs:
         if: matrix.target == 'linux-riscv'
         run: |
           set -eu
-          riscv64-linux-gnu-readelf -h build/jbocc | grep 'RISC-V'
-          qemu-riscv64 build/jbocc --run examples/scope/scope.jbo > actual
+          riscv64-linux-gnu-readelf -h build/jbo | grep 'RISC-V'
+          qemu-riscv64 build/jbo --run examples/scope/scope.jbo > actual
           printf 'ma = ti, ta, tu\nma = ti, ta\nma = ti\n' | diff -u - actual
-          qemu-riscv64 build/jbocc -S -o - --eval "$(cat examples/logic/logic.jbo)" > logic.S
+          qemu-riscv64 build/jbo -S -o - --eval "$(cat examples/logic/logic.jbo)" > logic.S
           riscv64-linux-gnu-gcc -nostdlib -static -march=rv64gc -mabi=lp64d logic.S -o logic
           qemu-riscv64 ./logic > actual
           printf 'true\ntrue\nfalse\n' | diff -u - actual
@@ -68,7 +68,7 @@ jobs:
         if: matrix.target == 'windows-arm64'
         shell: pwsh
         run: |
-          $bytes = [IO.File]::ReadAllBytes((Resolve-Path build/Release/jbocc.exe).Path)
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path build/Release/jbo.exe).Path)
           $pe = [BitConverter]::ToInt32($bytes, 0x3c)
           if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0xaa64) { throw 'Expected ARM64 executable' }
       - name: Run CTest
@@ -92,11 +92,11 @@ jobs:
           cp vendor/argparse/LICENSE package/argparse-LICENSE
           echo "Source under MPL 2.0: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA" > package/SOURCE.txt
           if [[ "$RUNNER_OS" == Windows ]]; then
-            cp build/Release/jbocc.exe package/
+            cp build/Release/jbo.exe package/
             mv package/* dist/
           else
             cp build/jbo package/
-            cp build/jbocc package/
+            cp build/jbo package/
             tar -czf "dist/jbocc-${{ matrix.target }}.tar.gz" -C package .
           fi
       - name: Upload jbocc for ${{ matrix.target }}
