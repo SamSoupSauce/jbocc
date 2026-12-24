@@ -703,7 +703,7 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[1], "run"))      return jbo_pkg_cmd_run(manifest_path, target_name, allow_shell, argv[0]);
     }
     int run = 0, object = 0, asm_mode = 0, list_targets = 0, bind_c = 0;
-    int ffi_pack = 0, ffi_shared = 0;
+    int ffi_pack = 0, ffi_shared = 0, use_vm = 0;
     int max_mem = 0;
     const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL, *output = NULL, *input_lang = NULL;
@@ -727,6 +727,7 @@ int main(int argc, char **argv) {
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),
         OPT_BOOLEAN(0, "ffi-pack", &ffi_pack, "bundle FFI runtime + program (static FFI mode)", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "ffi-shared", &ffi_shared, "bundle FFI runtime + program (load shared libs next to executable)", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "vm", &use_vm, "run program directly on the jbo_vm bytecode VM", NULL, 0, OPT_NONEG),
         OPT_END()
     };
     struct argparse parser;
@@ -781,7 +782,7 @@ int main(int argc, char **argv) {
         fputs("Error: choose either --ffi-pack or --ffi-shared\n", stderr);
         return 2;
     }
-    if (ffi_pack || ffi_shared) {
+    if (ffi_pack || ffi_shared || use_vm) {
         char *buf = NULL;
         if (source) {
             buf = malloc(strlen(source) + 1);
@@ -804,6 +805,16 @@ int main(int argc, char **argv) {
         const char *cerr = jbo_vm_compile(buf, &mod);
         free(buf);
         if (cerr) { fprintf(stderr, "Error: %s\n", cerr); return 1; }
+        if (use_vm && !ffi_pack && !ffi_shared) {
+            FfiContext *ffi = ffi_ctx_create();
+            if (!ffi) { jbo_vm_module_free(mod); fputs("Error: cannot allocate FFI context\n", stderr); return 1; }
+            ffi_input_register(ffi);
+            const char *verr = jbo_vm_run(jbo_vm_module_program(mod), NULL, ffi, NULL);
+            ffi_ctx_destroy(ffi);
+            jbo_vm_module_free(mod);
+            if (verr) { fprintf(stderr, "Error: %s\n", verr); return 1; }
+            return 0;
+        }
         unsigned char *img = NULL; size_t img_len = 0;
         if (!jbo_vm_image_save(jbo_vm_module_program(mod), &img, &img_len)) {
             jbo_vm_module_free(mod);
