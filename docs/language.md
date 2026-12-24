@@ -609,12 +609,12 @@ On WebGL 1.0, use the `glfw` alias for the canvas context and either `gl` or `gl
 Pass a trusted parent directory with `--package-path DIR` or set
 `JBO_PACKAGE_PATH` for script outputs launched by `jbo run`. The option
 takes precedence. Without a root, require statements keep their historical
-validation-only behavior. For a checkout at `DIR/graphics`, use
+validation-only behavior. For a checkout at `DIR/widgets`, use
 
 ```jbo
-sarcu_girzu github.com/jbo-org/graphics.
-sarcu_girzu github.com/jbo-org/graphics assets.
-pilno .graphics .input.
+sarcu_girzu github.com/example-org/widgets.
+sarcu_girzu github.com/example-org/widgets assets.
+pilno .widgets .input.
 .pressed(0, 1).
 ```
 
@@ -673,4 +673,3 @@ carry additional data. The queue discards the oldest entry beyond 256 events.
 | 6 | native joystick ID | disconnect 0, connect 1 | unused |
 
 For an offline WebGL build of the compiler, run `bash scripts/build_wasm.sh build-web`.
-Web graphics smoke tests live in the separate graphics project.

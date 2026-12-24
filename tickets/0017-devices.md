@@ -1,6 +1,6 @@
 # Extend advanced input
 
-Phase 3 of the graphics 1.0 plan, paired with graphics ticket 0003 (devices).
+Phase 3 of a downstream library's 1.0 plan, paired with its ticket 0003 (devices).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 

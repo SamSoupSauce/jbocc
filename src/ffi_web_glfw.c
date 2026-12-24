@@ -26,7 +26,7 @@ static int g_canvas_w = 800;
 static int g_canvas_h = 600;
 static int g_canvas_resized = 0;
 
-/* Optional host registration hook (e.g. graphics static WebGL bindings). */
+/* Optional host registration hook (e.g. static WebGL bindings provided by a downstream host). */
 __attribute__((weak)) void ffi_web_register_host(FfiContext *ctx) {
     (void)ctx;
 }

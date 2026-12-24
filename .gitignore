@@ -59,3 +59,5 @@ dkms.conf
 
 # Locally built Debian Slim (v86) VM bundle (built & cached in CI by docs.yml)
 /docs/assets/vm/
+/build-wasm/
+__pycache__/

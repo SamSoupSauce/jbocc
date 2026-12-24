@@ -1,6 +1,6 @@
 # Unify window lifecycle, timing and events
 
-Phase 2 of the graphics 1.0 plan, paired with graphics ticket 0002 (windows).
+Phase 2 of a downstream library's 1.0 plan, paired with its ticket 0002 (windows).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 

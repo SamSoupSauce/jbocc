@@ -1,6 +1,6 @@
 # Resolve external library sources and release runtime resources
 
-Phase 1 of the graphics 1.0 plan, paired with graphics ticket 0001 (packages).
+Phase 1 of a downstream library's 1.0 plan, paired with its ticket 0001 (packages).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 

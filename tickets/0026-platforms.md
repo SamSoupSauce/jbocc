@@ -1,6 +1,6 @@
 # Qualify Android, Windows and macOS
 
-Phase 12 of the graphics 1.0 plan, paired with graphics ticket 0012 (platforms).
+Phase 12 of a downstream library's 1.0 plan, paired with its ticket 0012 (platforms).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 

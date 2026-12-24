@@ -1,14 +1,14 @@
 # Zero-C FFI Helpers (`ffi_write_str`, `ffi_write_ptr`/`ffi_read_ptr`) & WebGL `gl` Shim
 
 ## Summary
-Enable `graphics` to become **100% pure JBO** with **zero C files** — calling `libGL.so.1`, `libGLESv2.so.2`, and `libglfw.so.3` directly via `cpacu_sorcu` + `bartu_fancu` on desktop/Android and via built-in static shims on Emscripten/WebGL 1.0.
+Enable a downstream library to become **100% pure JBO** with **zero C files** — calling `libGL.so.1`, `libGLESv2.so.2`, and `libglfw.so.3` directly via `cpacu_sorcu` + `bartu_fancu` on desktop/Android and via built-in static shims on Emscripten/WebGL 1.0.
 
 Follows up on [0012-wire-ffi-runtime-calls-for-jbogl.complete.md](0012-wire-ffi-runtime-calls-for-jbogl.complete.md) and [0013-webgl-emscripten-ffi-bridge-and-loop-fixes.complete.md](0013-webgl-emscripten-ffi-bridge-and-loop-fixes.complete.md).
 
-## Why `graphics` Needs This
-Right now `graphics` only keeps a thin C library (`jbogl_gl.c` / `jbogl_web_ffi.c`) for two reasons:
+## Why a Downstream Library Needs This
+Right now a downstream library only keeps a thin C library (`jbogl_gl.c` / `jbogl_web_ffi.c`) for two reasons:
 1. `glShaderSource(GLuint shader, GLsizei count, const GLchar *const *string, const GLint *length)` requires passing a pointer-to-string-pointer (`const char **`). `jbocc`'s built-in FFI buffer helpers currently include `ffi_write_i32`/`read_i32`, `ffi_write_f32`/`read_f32`, and `ffi_write_f64`/`read_f64`, but **no `ffi_write_str` or `ffi_write_ptr` / `ffi_read_ptr`**.
-2. On Emscripten/WebGL 1.0, `jbocc` ships a built-in `glfw` shim (`src/ffi_web_glfw.c`), but no built-in `gl` / `gles2` shim, so `graphics` needed `src/jbogl_web_ffi.c` + `src/jbogl_gl.c` to register GL calls.
+2. On Emscripten/WebGL 1.0, `jbocc` ships a built-in `glfw` shim (`src/ffi_web_glfw.c`), but no built-in `gl` / `gles2` shim, so a downstream library needed `src/jbogl_web_ffi.c` + `src/jbogl_gl.c` to register GL calls.
 
 ## Specific Requirements
 
@@ -31,13 +31,13 @@ Add these minimal built-ins alongside `ffi_write_i32` / `ffi_write_f32` / `ffi_w
   - `glGetAttribLocation`, `glEnableVertexAttribArray`, `glDisableVertexAttribArray`, `glVertexAttribPointer`
   - `glGetUniformLocation`, `glUniform1i`, `glUniform1f`, `glUniform2f`, `glUniform3f`, `glUniform4f`, `glUniformMatrix4fv`
   - `glDrawArrays`, `glDrawElements`
-- Also register the same `gl` functions under alias `"gles2"` (or match `libGL.so.1` / `libGLESv2.so.2`) so pure JBO `graphics` runs identically on WebGL 1.0 without any C files in `graphics`.
+- Also register the same `gl` functions under alias `"gles2"` (or match `libGL.so.1` / `libGLESv2.so.2`) so pure JBO a downstream library runs identically on WebGL 1.0 without any C files in a downstream library.
 
 ## Verification & Acceptance Criteria
 - [x] `ffi_write_str`, `ffi_write_ptr`, and `ffi_read_ptr` work in `jbocc --run` and are covered by `tests/test-ffi.c`.
-- [x] `graphics/examples/triangle/triangle.jbo` calls `libGL.so.1` + `libglfw.so.3` directly (zero `libjbogl.so`, zero C files in `graphics`) and renders the RGB triangle on Desktop OpenGL 3.3 Core.
-- [x] `graphics/examples/triangle/triangle_gles2.jbo` calls `libGLESv2.so.2` + `libglfw.so.3` directly and renders the RGB triangle on OpenGL ES 2.0 / EGL.
-- [x] The same pure-JBO code compiles/runs with `jbocc`'s Emscripten WebGL 1.0 build using the built-in `glfw` + `gl` static shims with zero C files from `graphics`.
+- [x] `downstream-library/examples/triangle/triangle.jbo` calls `libGL.so.1` + `libglfw.so.3` directly (zero `libjbogl.so`, zero C files in a downstream library) and renders the RGB triangle on Desktop OpenGL 3.3 Core.
+- [x] `downstream-library/examples/triangle/triangle_gles2.jbo` calls `libGLESv2.so.2` + `libglfw.so.3` directly and renders the RGB triangle on OpenGL ES 2.0 / EGL.
+- [x] The same pure-JBO code compiles/runs with `jbocc`'s Emscripten WebGL 1.0 build using the built-in `glfw` + `gl` static shims with zero C files from a downstream library.
 - [x] Existing CTest suite remains green.
 
 ## Verification notes
@@ -46,4 +46,4 @@ All 9 CTest tests passed. Both the CMake Emscripten build and the playground scr
 
 ---
 <!-- Context & references -->
-- **2026-12-23**: Created for `graphics`'s transition to 100% pure JBO (zero C files in `graphics`).
+- **2026-12-23**: Created for a downstream library's transition to 100% pure JBO (zero C files in a downstream library).

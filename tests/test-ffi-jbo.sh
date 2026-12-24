@@ -29,7 +29,7 @@ mixed = test_MixedCase(7).
 mixed.
 
 # String literals containing periods (GLSL shader source, punctuation)
-cusku "graphics triangle loaded with 54 live FFI bindings.".
+cusku "ffi triangle loaded with 54 live FFI bindings.".
 slen = test_strlen("gl_Position = vec4(aPos, 1.0);").
 slen.
 
@@ -76,7 +76,7 @@ EXPECTED="42
 14
 hello-from-c-ffi
 22
-graphics triangle loaded with 54 live FFI bindings.
+ffi triangle loaded with 54 live FFI bindings.
 30
 true
 true
@@ -208,15 +208,15 @@ fi
 
 echo "ffi_jbo_e2e PASSED"
 
-mkdir "$TMPDIR_TEST/graphics"
-cat > "$TMPDIR_TEST/graphics/jbo.package.json" <<'JSON'
-{"name":"graphics","author":"tests@example.org","version":"1.0.0","outputs":[
- {"name":"graphics","type":"library","sources":["api.jbo"]},
+mkdir "$TMPDIR_TEST/widgets"
+cat > "$TMPDIR_TEST/widgets/jbo.package.json" <<'JSON'
+{"name":"widgets","author":"tests@example.org","version":"1.0.0","outputs":[
+ {"name":"widgets","type":"library","sources":["api.jbo"]},
  {"name":"cycle","type":"library","sources":["extra.jbo"],"jbo_deps":["cycle"]},
- {"name":"extra","type":"library","sources":["extra.jbo"],"jbo_deps":["graphics"]}]}
+ {"name":"extra","type":"library","sources":["extra.jbo"],"jbo_deps":["widgets"]}]}
 JSON
-cat > "$TMPDIR_TEST/graphics/api.jbo" <<EOF_API
-girzu .graphics.
+cat > "$TMPDIR_TEST/widgets/api.jbo" <<EOF_API
+girzu .widgets.
 cpacu_sorcu glfw "$TESTLIB".
 bartu_fancu glfw test_events ptr -> void.
 bartu_fancu glfw test_strlen str -> u64.
@@ -227,12 +227,12 @@ fancu .allocate(size) ptr gasnu
     xruti ffi_alloc(size).
 fanmo fancu.
 EOF_API
-echo 'girzu .graphics. fancu .answer() i32 gasnu xruti 42. fanmo fancu.' > "$TMPDIR_TEST/graphics/extra.jbo"
+echo 'girzu .widgets. fancu .answer() i32 gasnu xruti 42. fanmo fancu.' > "$TMPDIR_TEST/widgets/extra.jbo"
 cat > "$TMPDIR_TEST/app.jbo" <<EOF_APP
 girzu .client.
-pilno .graphics.
-require example.org/demo/graphics extra.
-require example.org/demo/graphics.
+pilno .widgets.
+require example.org/demo/widgets extra.
+require example.org/demo/widgets.
 .answer().
 buf = .allocate(32).
 input_listen(buf).
@@ -269,7 +269,7 @@ for invalid in 'ffi_write_u8(buf,0,256)' 'ffi_read_u8(buf,-1)' 'ffi_read_u8(null
         exit 1
     fi
 done
-if JBO_PACKAGE_PATH="$TMPDIR_TEST" "$JBOCC" --run --eval 'require example.org/demo/graphics cycle.' 2>"$TMPDIR_TEST/error"; then
+if JBO_PACKAGE_PATH="$TMPDIR_TEST" "$JBOCC" --run --eval 'require example.org/demo/widgets cycle.' 2>"$TMPDIR_TEST/error"; then
     exit 1
 fi
 grep -q 'cyclic library import' "$TMPDIR_TEST/error"

@@ -1,6 +1,6 @@
 # Support portable binary assets
 
-Phase 5 of the graphics 1.0 plan, paired with graphics ticket 0005 (images).
+Phase 5 of a downstream library's 1.0 plan, paired with its ticket 0005 (images).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 

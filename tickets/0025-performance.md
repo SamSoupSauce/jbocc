@@ -1,6 +1,6 @@
 # Qualify Linux, EGL and WebGL
 
-Phase 11 of the graphics 1.0 plan, paired with graphics ticket 0011 (performance).
+Phase 11 of a downstream library's 1.0 plan, paired with its ticket 0011 (performance).
 
 Keep platform bridges and optional dependency loading in jbocc. Add a regression for the compiler or host ABI.
 
