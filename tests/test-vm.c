@@ -161,6 +161,40 @@ int main(int argc, char **argv) {
         jbo_vm_module_free(mod);
     }
 
+    /* lowering: control flow (ganai, cabna) + ffi_write_str + ffi_read_ptr/write_ptr */
+    {
+        char src[1024];
+        snprintf(src, sizeof src,
+            "cpacu_sorcu t \"%s\".\n"
+            "bartu_fancu t test_strlen ptr -> u64.\n"
+            "fancu .sum_to(n) i64 gasnu\n"
+            "  s = 0.\n"
+            "  i = 1.\n"
+            "  cabna i <= n gasnu\n"
+            "    ganai i > 0\n"
+            "      s = s + i.\n"
+            "    fanmo ganai.\n"
+            "    i = i + 1.\n"
+            "  fanmo cabna.\n"
+            "  buf = ffi_alloc(32).\n"
+            "  ffi_write_str(buf, 0, \"hello\").\n"
+            "  sl = test_strlen(buf).\n"
+            "  ffi_free(buf).\n"
+            "  xruti s + sl.\n"
+            "fanmo fancu.\n"
+            "xruti .sum_to(10).\n", lib);
+        JboVmModule *mod = NULL;
+        const char *cerr = jbo_vm_compile(src, &mod);
+        if (cerr) fprintf(stderr, "compile error: %s\n", cerr);
+        CHECK(!cerr && mod);
+        FfiContext *f6 = ffi_ctx_create();
+        r = run(jbo_vm_module_program(mod), f6, NULL, &err);
+        if (err) fprintf(stderr, "vm error: %s\n", err);
+        CHECK(!err); CHECK(r.as.i64 == 60);
+        ffi_ctx_destroy(f6);
+        jbo_vm_module_free(mod);
+    }
+
     puts("vm tests passed");
     return 0;
 }

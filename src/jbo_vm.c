@@ -222,8 +222,14 @@ static const char *vm_exec(const JboVmProgram *p, const JboVmLimits *lim, FfiCon
         case VM_MEM_WRITE: {
             JboValue off, val; JboValueKind k = (JboValueKind)in.a;
             POPV(val); POPV(off); POPV(a);
+            if (!a.as.ptr) FAIL("bad memory write");
+            if (k == JBO_VAL_STR) {
+                if (val.kind != JBO_VAL_STR || !val.as.str) FAIL("bad string write");
+                strcpy((char *)a.as.ptr + to_i64(off), val.as.str);
+                break;
+            }
             size_t n = kind_size(k);
-            if (!n || !a.as.ptr) FAIL("bad memory write");
+            if (!n) FAIL("bad memory write");
             val = coerce(val, k);
             memcpy((unsigned char *)a.as.ptr + to_i64(off), &val.as, n);
             break;

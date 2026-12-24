@@ -227,6 +227,21 @@ static const char *lower_primary(JboVmModule *m, BuildFunc *f, const char **p, i
             if (!emit(f, VM_MEM_WRITE, JBO_VAL_F32)) return "bytecode overflow";
             return NULL;
         }
+        if (!strcmp(id, "ffi_write_str")) {
+            if (nargs != 3) return "ffi_write_str expects 3 arguments";
+            if (!emit(f, VM_MEM_WRITE, JBO_VAL_STR)) return "bytecode overflow";
+            return NULL;
+        }
+        if (!strcmp(id, "ffi_read_ptr")) {
+            if (nargs != 2) return "ffi_read_ptr expects 2 arguments";
+            if (!emit(f, VM_MEM_READ, JBO_VAL_PTR)) return "bytecode overflow";
+            return NULL;
+        }
+        if (!strcmp(id, "ffi_write_ptr")) {
+            if (nargs != 3) return "ffi_write_ptr expects 3 arguments";
+            if (!emit(f, VM_MEM_WRITE, JBO_VAL_PTR)) return "bytecode overflow";
+            return NULL;
+        }
         int bi = find_bind(m, id);
         if (bi >= 0) {
             if (!emit(f, VM_FFI_CALL, bi)) return "bytecode overflow";
@@ -364,6 +379,8 @@ const char *jbo_vm_compile(const char *source, JboVmModule **out_mod) {
     m->nfuncs = 1;
     BuildFunc *cur = &m->bfuncs[0];
     int in_fn = 0;
+    struct { int kind; size_t start_pc, jz_pc; int var_idx; int is_top; } cf[32];
+    size_t ncf = 0;
 
     char *copy = malloc(strlen(source) + 1);
     if (!copy) { free(m); return "out of memory"; }
@@ -373,9 +390,9 @@ const char *jbo_vm_compile(const char *source, JboVmModule **out_mod) {
     while (line && *line) {
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
+        while (*line && isspace((unsigned char)*line)) ++line;
         size_t len = strlen(line);
         while (len && (line[len - 1] == '\r' || isspace((unsigned char)line[len - 1]))) line[--len] = 0;
-        while (*line && isspace((unsigned char)*line)) ++line;
         if (len && line[len - 1] == '.') line[--len] = 0;
 
         if (!*line || *line == '#') {
@@ -436,6 +453,36 @@ const char *jbo_vm_compile(const char *source, JboVmModule **out_mod) {
                 emit(cur, VM_RET, 0);
             cur = &m->bfuncs[0];
             in_fn = 0;
+        } else if (!strncmp(line, "ganai ", 6)) {
+            if (ncf >= 32) { snprintf(m->err, sizeof m->err, "control flow too deep"); goto fail; }
+            const char *p = line + 6;
+            const char *e = lower_expr(m, cur, &p, !in_fn);
+            if (e) { snprintf(m->err, sizeof m->err, "%s", e); goto fail; }
+            cf[ncf].kind = 0;
+            cf[ncf].jz_pc = cur->ncode;
+            ++ncf;
+            if (!emit(cur, VM_JZ, 0)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+        } else if (!strcmp(line, "fanmo ganai")) {
+            if (!ncf || cf[ncf - 1].kind != 0) { snprintf(m->err, sizeof m->err, "unmatched fanmo ganai"); goto fail; }
+            --ncf;
+            cur->insns[cf[ncf].jz_pc].a = (int32_t)cur->ncode;
+        } else if (!strncmp(line, "cabna ", 6)) {
+            if (ncf >= 32) { snprintf(m->err, sizeof m->err, "control flow too deep"); goto fail; }
+            char *gas = strstr(line + 6, " gasnu");
+            if (gas) *gas = 0;
+            cf[ncf].kind = 1;
+            cf[ncf].start_pc = cur->ncode;
+            const char *p = line + 6;
+            const char *e = lower_expr(m, cur, &p, !in_fn);
+            if (e) { snprintf(m->err, sizeof m->err, "%s", e); goto fail; }
+            cf[ncf].jz_pc = cur->ncode;
+            ++ncf;
+            if (!emit(cur, VM_JZ, 0)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+        } else if (!strcmp(line, "fanmo cabna")) {
+            if (!ncf || cf[ncf - 1].kind != 1) { snprintf(m->err, sizeof m->err, "unmatched fanmo cabna"); goto fail; }
+            --ncf;
+            if (!emit(cur, VM_JMP, (int32_t)cf[ncf].start_pc)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+            cur->insns[cf[ncf].jz_pc].a = (int32_t)cur->ncode;
         } else {
             const char *e = lower_stmt(m, cur, line, !in_fn);
             if (e) { snprintf(m->err, sizeof m->err, "%s", e); goto fail; }
