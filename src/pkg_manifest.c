@@ -11,6 +11,17 @@
 #endif
 
 #include "pkg_manifest.h"
+#ifdef _WIN32
+#include <sys/stat.h>
+#ifndef S_ISREG
+#define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
+#endif
+#ifndef S_ISDIR
+#define S_ISDIR(m) (((m) & _S_IFMT) == _S_IFDIR)
+#endif
+#define popen _popen
+#define pclose _pclose
+#endif
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>

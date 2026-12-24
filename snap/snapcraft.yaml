@@ -17,7 +17,7 @@ confinement: strict
 
 apps:
   jbocc:
-    command: usr/bin/jbocc
+    command: usr/bin/jbo
     plugs:
       - home
 
