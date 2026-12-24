@@ -325,3 +325,10 @@ CI waits for all seven builds and Windows ARM64 verification, checks the five ta
 ## License
 
 [Mozilla Public License 2.0](LICENSE). The bundled [argparse](vendor/argparse/LICENSE) library uses the MIT license.
+
+## Standard Library (`stdlib/`)
+
+The `stdlib/` directory stages 16 standard library packages (`base64`, `bytes`,
+`css`, `csv`, `html`, `http`, `io`, `json`, `net`, `serialization`, `signals`,
+`socket`, `tls`, `unix`, `xml`, `yaml`), each with a `jbo.package.json`
+manifest.
