@@ -66,12 +66,28 @@ Option C. Start with A.
   error when the toolchain is missing.
 - Size budget for the FFI-enabled `jbo` runtime.
 
+## Existing VM (found while starting step 1)
+`src/jbo_script.c` and `include/jbo_script.h` (ticket 0010, `libjbo_script.a`)
+already contain a small bytecode VM: 14 ops (`CONST`, `LOAD_LOCAL`,
+`STORE_LOCAL`, `ADD/SUB/MUL/DIV`, `EQ/LT/GT`, `JMP`, `JMP_IF_ZERO`, `CALL_NAME`,
+`RET`), call frames, fuel and depth limits, host-function calls and a
+`JboValue` type. It is opt-in and not linked into `jbo` by default.
+Limits today: arithmetic is `f64` only, function-body source only, no strings,
+pointers, memory ops or direct FFI calls, and it is not used by `--run` or by
+any backend.
+
+Step 1 therefore extends this VM instead of starting a new one.
+
 ## Plan
-1. Define the bytecode and a reference interpreter; run it on the host.
-2. Compile the existing language features to it; keep all current tests green.
-3. Add FFI ops and host `dlopen` support.
-4. Package the interpreter for wasm, then desktop targets (ticket 0027).
-5. Benchmark; decide on option B for hot backends.
+1. Extend `jbo_script` into the runtime VM: typed values (ints, floats, `str`,
+   `ptr`), memory read/write ops, an `FFI_CALL` op wired to `ffi_call_func`,
+   and constants for library and symbol bindings. Host-only, unit-tested.
+2. Lower the compiler's statements (loops, functions, `ffi_*` helpers,
+   `bartu_fancu` bindings) to this bytecode; keep all current tests green.
+3. Switch `--run` to the VM.
+4. Add `--ffi-pack` and `--ffi-shared`, and the on-demand target runtime build
+   (ticket 0027).
+5. Benchmark tight JBO loops; add native codegen to hot backends if needed.
 
 This repository must not depend on any downstream project; use generic test
 fixtures.
