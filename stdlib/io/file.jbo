@@ -1,0 +1,48 @@
+# Full File IO support for JBO (requires unix libc profile).
+girzu .io.
+
+bartu_fancu libc fopen str str -> ptr.
+bartu_fancu libc fclose ptr -> i32.
+bartu_fancu libc fread ptr u64 u64 ptr -> u64.
+bartu_fancu libc fwrite ptr u64 u64 ptr -> u64.
+bartu_fancu libc fseek ptr i64 i32 -> i32.
+bartu_fancu libc ftell ptr -> i64.
+bartu_fancu libc fflush ptr -> i32.
+bartu_fancu libc remove str -> i32.
+bartu_fancu libc rename str str -> i32.
+
+fancu .open(path, mode) ptr gasnu
+    xruti fopen(path, mode).
+fanmo fancu.
+
+fancu .close(handle) i32 gasnu
+    xruti fclose(handle).
+fanmo fancu.
+
+fancu .read(handle, buf, size, count) u64 gasnu
+    xruti fread(buf, size, count, handle).
+fanmo fancu.
+
+fancu .write(handle, buf, size, count) u64 gasnu
+    xruti fwrite(buf, size, count, handle).
+fanmo fancu.
+
+fancu .seek(handle, offset, whence) i32 gasnu
+    xruti fseek(handle, offset, whence).
+fanmo fancu.
+
+fancu .tell(handle) i64 gasnu
+    xruti ftell(handle).
+fanmo fancu.
+
+fancu .flush(handle) i32 gasnu
+    xruti fflush(handle).
+fanmo fancu.
+
+fancu .remove(path) i32 gasnu
+    xruti remove(path).
+fanmo fancu.
+
+fancu .rename(old_path, new_path) i32 gasnu
+    xruti rename(old_path, new_path).
+fanmo fancu.

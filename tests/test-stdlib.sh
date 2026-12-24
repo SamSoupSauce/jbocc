@@ -30,4 +30,28 @@ if [ "$last" != "true" ]; then
     exit 1
 fi
 
+if [ -f /lib/x86_64-linux-gnu/libc.so.6 ] || [ -f /lib64/libc.so.6 ]; then
+    io_out=$(cat "$S/unix/linux-glibc.jbo" "$S/io/file.jbo" - <<'IOEOF' | "$JBO" --run -
+buf = ffi_alloc(16).
+ffi_write_str(buf, 0, "hello-io").
+h = .io .open("/tmp/jbo_io_ctest.txt", "wb").
+.io .write(h, buf, 1, 8).
+.io .flush(h).
+.io .close(h).
+h2 = .io .open("/tmp/jbo_io_ctest.txt", "rb").
+.io .seek(h2, 0, 2).
+sz = .io .tell(h2).
+.io .close(h2).
+.io .remove("/tmp/jbo_io_ctest.txt").
+ffi_free(buf).
+sz.
+IOEOF
+)
+    io_last=$(printf '%s\n' "$io_out" | tail -n 1)
+    if [ "$io_last" != "8" ]; then
+        echo "FAIL: io/file.jbo -> $io_last" >&2
+        exit 1
+    fi
+fi
+
 echo "All 8 stdlib codec tests passed."

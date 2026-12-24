@@ -8,6 +8,7 @@
       "type": "library",
       "sources": [
         "buffer.jbo",
+        "file.jbo",
         "log.jbo",
         "record-file.jbo"
       ]
