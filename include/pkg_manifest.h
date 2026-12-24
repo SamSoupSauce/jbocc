@@ -14,7 +14,7 @@
 enum {
     JBO_PKG_MAX_DEPS     = 64,
     JBO_PKG_MAX_OUTPUTS  = 32,
-    JBO_PKG_MAX_SOURCES  = 64,
+    JBO_PKG_MAX_SOURCES  = 256,
     JBO_PKG_MAX_ITEMS    = 32
 };
 
