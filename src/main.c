@@ -17,6 +17,8 @@
 #include "ffi_runtime.h"
 #include "ffi_input.h"
 #include "pkg_manifest.h"
+#include "jbo_vm.h"
+#include "vm_lower.h"
 FfiContext *g_ffi_ctx;
 const char *verbs[BASE] = {
     [PRAMI]="prami", [PENDO]="pendo", [NELCI]="nelci", [CITKA]="citka",
@@ -612,7 +614,41 @@ void execute_stream(int emit, void (*line)(const char *), void (*device)(Instruc
     free(facts);
 }
 
+static int try_run_vm_trailer(const char *exe_path) {
+    FILE *f = fopen(exe_path, "rb");
+    if (!f) return -1;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return -1; }
+    long total = ftell(f);
+    if (total < 12) { fclose(f); return -1; }
+    if (fseek(f, total - 12, SEEK_SET) != 0) { fclose(f); return -1; }
+    unsigned char foot[12];
+    if (fread(foot, 1, 12, f) != 12 || memcmp(foot + 8, "JBVM", 4) != 0) { fclose(f); return -1; }
+    uint64_t len = 0;
+    for (int i = 0; i < 8; ++i) len |= (uint64_t)foot[i] << (8 * i);
+    if (len == 0 || len > (uint64_t)(total - 12)) { fclose(f); return -1; }
+    unsigned char *buf = malloc((size_t)len);
+    if (!buf) { fclose(f); return 1; }
+    if (fseek(f, total - 12 - (long)len, SEEK_SET) != 0 || fread(buf, 1, (size_t)len, f) != (size_t)len) {
+        free(buf); fclose(f); return 1;
+    }
+    fclose(f);
+    const char *err = NULL;
+    JboVmImage *img = jbo_vm_image_load(buf, (size_t)len, &err);
+    free(buf);
+    if (!img) { fprintf(stderr, "Error: %s\n", err ? err : "invalid VM image"); return 1; }
+    FfiContext *ffi = ffi_ctx_create();
+    if (!ffi) { jbo_vm_image_free(img); fputs("Error: cannot allocate FFI context\n", stderr); return 1; }
+    ffi_input_register(ffi);
+    err = jbo_vm_run(jbo_vm_image_program(img), NULL, ffi, NULL);
+    ffi_ctx_destroy(ffi);
+    jbo_vm_image_free(img);
+    if (err) { fprintf(stderr, "Error: %s\n", err); return 1; }
+    return 0;
+}
+
 int main(int argc, char **argv) {
+    int trailer_rc = try_run_vm_trailer(argv[0]);
+    if (trailer_rc >= 0) return trailer_rc;
     if (argc >= 2) {
         int allow_shell = 0;
         const char *target_name = NULL;
@@ -629,6 +665,7 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[1], "run"))      return jbo_pkg_cmd_run(manifest_path, target_name, allow_shell, argv[0]);
     }
     int run = 0, object = 0, asm_mode = 0, list_targets = 0, bind_c = 0;
+    int ffi_pack = 0, ffi_shared = 0;
     int max_mem = 0;
     const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL, *output = NULL, *input_lang = NULL;
@@ -650,6 +687,8 @@ int main(int argc, char **argv) {
         OPT_BOOLEAN(0, "list-targets", &list_targets, "list assembly targets and exit", NULL, 0, OPT_NONEG),
         OPT_STRING('t', "target", &target, "select target (see --list-targets)", NULL, 0, 0),
         OPT_STRING(0, "wasm", &wasm_path, "write a portable WebAssembly module", NULL, 0, 0),
+        OPT_BOOLEAN(0, "ffi-pack", &ffi_pack, "bundle FFI runtime + program (static FFI mode)", NULL, 0, OPT_NONEG),
+        OPT_BOOLEAN(0, "ffi-shared", &ffi_shared, "bundle FFI runtime + program (load shared libs next to executable)", NULL, 0, OPT_NONEG),
         OPT_END()
     };
     struct argparse parser;
@@ -699,6 +738,67 @@ int main(int argc, char **argv) {
         ((target || output) && (listing || run || wasm_path))) {
         fputs("Error: conflicting output modes or options\n", stderr);
         return 2;
+    }
+    if (ffi_pack && ffi_shared) {
+        fputs("Error: choose either --ffi-pack or --ffi-shared\n", stderr);
+        return 2;
+    }
+    if (ffi_pack || ffi_shared) {
+        char *buf = NULL;
+        if (source) {
+            buf = malloc(strlen(source) + 1);
+            if (!buf) return 1;
+            strcpy(buf, source);
+        } else {
+            FILE *f = !strcmp(path, "-") ? stdin : fopen(path, "rb");
+            if (!f) { perror(path); return 1; }
+            size_t cap = 4096, len = 0;
+            buf = malloc(cap);
+            if (!buf) { if (f != stdin) fclose(f); return 1; }
+            while (!feof(f)) {
+                if (len + 4096 > cap) { cap *= 2; char *nb = realloc(buf, cap); if (!nb) { free(buf); if (f != stdin) fclose(f); return 1; } buf = nb; }
+                len += fread(buf + len, 1, 4096, f);
+            }
+            buf[len] = 0;
+            if (f != stdin) fclose(f);
+        }
+        JboVmModule *mod = NULL;
+        const char *cerr = jbo_vm_compile(buf, &mod);
+        free(buf);
+        if (cerr) { fprintf(stderr, "Error: %s\n", cerr); return 1; }
+        unsigned char *img = NULL; size_t img_len = 0;
+        if (!jbo_vm_image_save(jbo_vm_module_program(mod), &img, &img_len)) {
+            jbo_vm_module_free(mod);
+            fputs("Error: cannot serialize VM program\n", stderr);
+            return 1;
+        }
+        jbo_vm_module_free(mod);
+        const char *out_file = output ? output : "a.out";
+        FILE *self_f = fopen(argv[0], "rb");
+        if (!self_f) { free(img); perror(argv[0]); return 1; }
+        FILE *out_f = fopen(out_file, "wb");
+        if (!out_f) { fclose(self_f); free(img); perror(out_file); return 1; }
+        unsigned char copy_buf[8192];
+        size_t nread;
+        while ((nread = fread(copy_buf, 1, sizeof copy_buf, self_f)) > 0) fwrite(copy_buf, 1, nread, out_f);
+        fclose(self_f);
+        fwrite(img, 1, img_len, out_f);
+        free(img);
+        unsigned char foot[12];
+        uint64_t l64 = (uint64_t)img_len;
+        for (int i = 0; i < 8; ++i) foot[i] = (unsigned char)((l64 >> (8 * i)) & 0xff);
+        memcpy(foot + 8, "JBVM", 4);
+        fwrite(foot, 1, 12, out_f);
+        int bad = ferror(out_f) || fclose(out_f);
+        if (bad) { perror(out_file); return 1; }
+#ifndef _WIN32
+        {
+            char cmd[512];
+            snprintf(cmd, sizeof cmd, "chmod +x '%s'", out_file);
+            (void)system(cmd);
+        }
+#endif
+        return 0;
     }
     enum Stage stage = asm_mode ? ASSEMBLY : object ? OBJECT : LINK;
     if (wasm_path && same_file(path, wasm_path)) {
