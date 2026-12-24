@@ -1,4 +1,4 @@
-# jbocc language reference
+# jbo language reference
 
 
 A **bridi** is a predication. Its **sumti** supply arguments. Its **selbri** is a predicate expression. A **brivla** is a predicate word, which can be a **gismu** (root), **lujvo** (compound word), or **fu'ivla** (borrowing). A **tanru** combines predicate units into a phrase. See [The Basic Components](https://www.lojban.org/publications/level0/brochure-utf/comp.html).
@@ -42,7 +42,7 @@ A linked second argument introduced with be optionally ends in be'o. No internal
 
 ## Quoted printing
 
-The compiler treats `mi cusku lu mi citka ti li'u` as a print instruction by convention. The quote is data and asserts no facts. Default output is `mi citka ti`. With `--english` or `-e`, both the interpreter and the compiled print-demo output only `I eat this.` followed by a newline. Run `jbocc --help` for all options. Translation happens during compilation.
+The compiler treats `mi cusku lu mi citka ti li'u` as a print instruction by convention. The quote is data and asserts no facts. Default output is `mi citka ti`. With `--english` or `-e`, both the interpreter and the compiled print-demo output only `I eat this.` followed by a newline. Run `jbo --help` for all options. Translation happens during compilation.
 
 Default printing normalizes case and spacing and accepts 1–11 words of letters and apostrophes, up to 127 characters, without nested quotes or sentence separators. English mode accepts only three words inside the quotation. Use mi or do as subject, prami, pendo, nelci or citka as predicate and mi, do or ti as object. Other translations give a line-numbered error. --english affects only print instructions.
 ## Boolean expressions
@@ -71,7 +71,7 @@ Assembly, WebAssembly and `--run` accept test directives. The `--emit` listing d
 
 ## Conditionals (if)
 
-`jbocc` supports compile-time conditional blocks using Lojban keywords matching the `fancu ... gasnu ... fanmo fancu` and `rapli ... fanmo rapli` conventions:
+`jbo` supports compile-time conditional blocks using Lojban keywords matching the `fancu ... gasnu ... fanmo fancu` and `rapli ... fanmo rapli` conventions:
 
 - `ganai <condition> gi` — start conditional (**if** `<condition>` **then**)
 - `fanmo ganai` — close conditional (**end if**)
@@ -87,7 +87,7 @@ Conditions are evaluated with the compile-time math and Boolean expression parse
 
 ## While loops
 
-`jbocc` supports compile-time `while` loops using Lojban keywords:
+`jbo` supports compile-time `while` loops using Lojban keywords:
 
 - `cabna <condition> gasnu` — start loop (**while** `<condition>` **do**)
 - `fanmo cabna` — close loop (**end while**)
@@ -106,7 +106,7 @@ Conditions are re-evaluated before each iteration with `eval_cond()` (`> 0` is t
 
 ## For loops
 
-`jbocc` supports compile-time `for` loops using Lojban keywords:
+`jbo` supports compile-time `for` loops using Lojban keywords:
 
 - `ro <init>; <condition>; <step> gasnu` — start loop (**for** `<init>; <condition>; <step>` **do**)
 - `fanmo ro` — close loop (**end for**)
@@ -123,7 +123,7 @@ sum.
 
 ## Do-while loops
 
-`jbocc` supports compile-time `do ... while` loops using Lojban keywords:
+`jbo` supports compile-time `do ... while` loops using Lojban keywords:
 
 - `gasnu` — start loop (**do**)
 - `cabna <condition>` — loop condition (**while** `<condition>`)
@@ -142,7 +142,7 @@ The body always executes at least once before `<condition>` is evaluated via `ev
 
 ## Arrays
 
-`jbocc` supports compile-time **homogeneous** (single-type) arrays using Lojban keywords:
+`jbo` supports compile-time **homogeneous** (single-type) arrays using Lojban keywords:
 
 - `cnino liste <name> [vasru <n>] <type>.` — declare a new array (**new array** `<name>` [**contains** `<n>`] `<type>`)
 - `klani <name>.` — print the array length
@@ -166,7 +166,7 @@ Size `<n>` accepts any integer expression in `0..4096`. Up to 128 arrays may be 
 
 ## Lists
 
-`jbocc` also supports compile-time **heterogeneous** (any-type) dynamic lists using Lojban keywords:
+`jbo` also supports compile-time **heterogeneous** (any-type) dynamic lists using Lojban keywords:
 
 - `cnino porsi <name>.` — declare a new list (**new list** `<name>`, optionally `vasru <n>`)
 - `jmina <name> <value>.` — append a value of any type
@@ -178,7 +178,7 @@ Unlike `cnino liste` arrays (which enforce a single element type), `cnino porsi`
 
 ## Maps
 
-`jbocc` supports compile-time **heterogeneous** key-value maps using Lojban keywords where **both keys and values can be any type** (string, number, or Boolean):
+`jbo` supports compile-time **heterogeneous** key-value maps using Lojban keywords where **both keys and values can be any type** (string, number, or Boolean):
 
 - `cnino mapti <name>.` — declare a new empty map (**new map** `<name>`)
 - `<name>[<key>] = <value>.` — insert or update an entry (up to 4096 entries)
@@ -189,7 +189,7 @@ Keys are matched by both type and value, so `1`, `true`, and `"1"` are distinct 
 
 ## Fixed-width types and operator overloading
 
-`jbocc` enforces a formal static type system with fixed bit-sized numeric types:
+`jbo` enforces a formal static type system with fixed bit-sized numeric types:
 
 - **Signed integers:** `i8` (`-128..127`), `i16` (`-32768..32767`), `i32`, `i64` (alias `int`)
 - **Unsigned integers:** `u8` (`0..255`), `u16` (`0..65535`), `u32`, `u64` (alias `uint`)
@@ -214,7 +214,7 @@ See [examples/overloading](../examples/overloading/README.md).
 
 ## Structs
 
-`jbocc` supports named structs using Lojban **`stura`** (*struct*) followed by the same multi-word dotted naming convention as `fancu` (with no parameter list or function body), closed by **`fanmo stura`** (*end struct*). Structs may use **zero, one, or multiple** template structs via `vasru`:
+`jbo` supports named structs using Lojban **`stura`** (*struct*) followed by the same multi-word dotted naming convention as `fancu` (with no parameter list or function body), closed by **`fanmo stura`** (*end struct*). Structs may use **zero, one, or multiple** template structs via `vasru`:
 
 ```text
 stura .pos
@@ -266,7 +266,7 @@ Up to 64 struct definitions, 32 fields per struct, and 128 instances are support
 
 ## Methods (`pe` and `gasnu ... fi`)
 
-`jbocc` v0.5.1 supports natural-language method definitions attached to any struct or formal primitive type (`i8..i64`, `u8..u64`, `f32`, `f64`/`namcu`, `jetnu`, `lerfu`):
+`jbo` v0.5.1 supports natural-language method definitions attached to any struct or formal primitive type (`i8..i64`, `u8..u64`, `f32`, `f64`/`namcu`, `jetnu`, `lerfu`):
 
 - **Define**: `fancu .dotted .name(params) pe <type> <ret_type> gasnu ... fanmo fancu.`
 - **Call**: `gasnu .dotted .name(args) fi <receiver>.`
@@ -294,7 +294,7 @@ Both calls print `6` because `sevzi.wood -= n` mutates `myTree.wood` in place. S
 
 ## Packages (`girzu` and `pilno`)
 
-`jbocc` supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone:
+`jbo` supports package namespaces using two official Lojban gismu, each placed on its own statement/line alone:
 
 - **`girzu .my .cool .shit.`** (*package*) — sets the package prefix for all following definitions (`stura`, `fancu`). **Always overrides** any previous `girzu` completely (never nests or appends).
 - **`girzu .`** — resets the active package prefix to **global**.
@@ -347,7 +347,7 @@ Structs are now first-class types in nested struct fields (`ckaji .pos klesi du 
 
 ## Input Token Languages (`-il` / `--input-language`) *(v0.7.0)*
 
-Use `-il LANG` or `--input-language LANG` to write jbocc programs using an alternate keyword token table instead of Lojban:
+Use `-il LANG` or `--input-language LANG` to write jbo programs using an alternate keyword token table instead of Lojban:
 
 - `jbo` (default) — canonical Lojban keywords ([lang/jbo.json](../lang/jbo.json))
 - `en` — built-in English keyword mapping ([lang/en.json](../lang/en.json))
@@ -363,7 +363,7 @@ end function
 ```
 
 ```sh
-jbocc --run -il en examples/english/english.jbo
+jbo --run -il en examples/english/english.jbo
 # Hello, world!
 ```
 
@@ -409,7 +409,7 @@ end function.
 
 ## C Library Binding (`--bind-c`)
 
-Use `jbocc --bind-c header.h [impl.c ...] -o prefix` to parse a C header and emit:
+Use `jbo --bind-c header.h [impl.c ...] -o prefix` to parse a C header and emit:
 
 - **`prefix.jbo`** — a Lojban package wrapper (`girzu .c .<name>.`) with typed `fancu` declarations (and `stura` definitions when `libclang` is enabled).
 - **`prefix.a`** — a linkable static archive compiled from the supplied `.c` sources via `JBOCC_CC` (`cc` default) and `ar`.
@@ -418,7 +418,7 @@ CMake automatically detects `libclang` (`clang-c/Index.h` + `libclang`) and enab
 
 ## Lexical fact scopes
 
-Run `jbocc --run examples/scope/scope.jbo` or inspect the compiled program with `jbocc -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
+Run `jbo --run examples/scope/scope.jbo` or inspect the compiled program with `jbo -S -o - examples/scope/scope.jbo`. Use tu'e and tu'u as standalone statements to open and close a block. Indentation is optional. The scope semantics are a compiler convention. Up to 64 scopes can nest.
 
 Each block sees earlier assertions in its enclosing context. On exit it drops only facts introduced locally, preserving inherited facts even if repeated. A sibling cannot see those local additions. Queries and tests use the current context. Printing has immediate effects. Explicit negative facts remain independent of positive ones. Math bindings and function definitions also follow these blocks.
 
@@ -432,7 +432,7 @@ ma = ti
 
 ## Math and functions
 
-These are jbocc extensions. The [Lojban root list](https://mw.lojban.org/papri/Simple_gismu) supplies the words `fancu` (function), `gasnu` (does) and `fanmo` (end).
+These are jbo extensions. The [Lojban root list](https://mw.lojban.org/papri/Simple_gismu) supplies the words `fancu` (function), `gasnu` (does) and `fanmo` (end).
 
 ```text
 fancu .square(x) namcu gasnu
@@ -587,3 +587,90 @@ Supported GPIO pins exclude strapping, flash, PSRAM, USB and UART0 pins:
 | EPM240 (CPLD) | Altera / Intel MAX II EPM240T100C5 CPLD (240 LE, 50 MHz, 10-pin JTAG) | Verilog starter in [examples/epm240](../examples/epm240/README.md) |
 
 Only use pins that are available on your board, and check for board-specific connections including JTAG. Delays busy-wait and are not precise scheduling guarantees.
+
+### Passing pointer arrays to C
+
+In `jbo --run`, pointer slots use byte offsets and take one native pointer each (4 bytes on WebAssembly, 8 on 64-bit desktops). Reserve enough space for every slot. For example, pass a single shader source to GLES2 with the following calls after creating a shader.
+
+```jbo
+bartu_fancu gles2 glShaderSource u32 i32 ptr ptr -> void.
+sources = ffi_alloc(8).
+ffi_write_str(sources, 0, "void main() { gl_Position = vec4(0.0); }").
+glShaderSource(shader, 1, sources, null).
+ffi_free(sources).
+```
+
+`ffi_write_str` stores a pointer to an interned string. The pool holds up to 256 distinct strings of up to 1023 bytes each. `ffi_write_ptr(buf, offset, ptr)` stores an existing pointer or `null`. Both writes return 1 on success and 0 on failure. `ffi_read_ptr(buf, offset)` returns a borrowed pointer. Freeing the slot buffer leaves its targets alone. Never free interned strings.
+
+On WebGL 1.0, use the `glfw` alias for the canvas context and either `gl` or `gles2` for the portable GLES2 calls. Declare the last parameter of `glVertexAttribPointer` and `glDrawElements` as `u64` for byte offsets into bound buffers.
+
+### Local package imports
+
+Pass a trusted parent directory with `--package-path DIR` or set
+`JBO_PACKAGE_PATH` for script outputs launched by `jbo run`. The option
+takes precedence. Without a root, require statements keep their historical
+validation-only behavior. For a checkout at `DIR/graphics`, use
+
+```jbo
+sarcu_girzu github.com/jbo-org/graphics.
+sarcu_girzu github.com/jbo-org/graphics assets.
+pilno .graphics .input.
+.pressed(0, 1).
+```
+
+The final coordinate component selects the local directory and package name.
+The optional second token selects a library output (defaulting to the
+package name). The loader compiles listed files in order, once per coordinate
+and output, restoring the caller's package and imports afterwards. Only use
+trusted checkouts. Library initialization runs with the script's FFI access.
+Local resolution ignores the host and provider for directory lookup, rejects
+version selectors, and does not fetch, run shell outputs or execute build steps. Library
+`jbo_deps` entries may name another library in the same manifest or a full
+package coordinate. The loader rejects cycles. In a WASM
+host, mount the package and manifest sources in the virtual filesystem first.
+
+### Graphics buffers and events
+
+Functions may return `ptr`, including null. Use `ffi_read_u8(buf, offset)`
+and `ffi_write_u8(buf, offset, value)` with integer byte offsets and values
+from 0 through 255. As with other raw pointer operations, the caller must
+keep the buffer alive and stay within its allocation. A successful write
+returns 1.
+
+`ffi_load_file(path, size_out)` returns an owned pointer to a binary file
+with one additional zero byte. Supply a writable four-byte buffer for the
+signed length excluding the terminator. Failure returns null and zero length.
+Free the data and size buffer separately with `ffi_free`. Files must be
+seekable and fit in a signed 32-bit length. `ffi_save_file(path, buf, size)`
+creates or overwrites a binary file, returning 1 on success and 0 on I/O
+failure. Use a file buffer with `ffi_write_ptr` for shader source exceeding
+the 1024-byte sentence limit. Interned literal addresses remain stable until
+process exit. Direct interpreter pointers no longer consume host handle slots.
+
+The CLI exposes a built-in event library alongside GLFW.
+
+```jbo
+cpacu_sorcu jbo_input "builtin".
+bartu_fancu jbo_input input_listen ptr -> i32.
+bartu_fancu jbo_input input_next ptr -> i32.
+```
+
+Call `input_listen(window)` once after opening the window. It resets the
+single-window queue, replaces native GLFW callbacks and returns 1 on success.
+Use the library alias `glfw` on desktop. After polling, call
+`input_next(record)` with 32 writable bytes until it returns zero. The return
+value is the event kind. The first four i32 fields are kind, identifier,
+action and cumulative dropped count. Two f64 fields at offsets 16 and 24
+carry additional data. The queue discards the oldest entry beyond 256 events.
+
+| Kind | Identifier | Action | Additional data |
+|---|---|---|---|
+| 1 | GLFW key | release 0, press 1, repeat 2 | native scan code and modifiers |
+| 2 | Unicode code point | 0 | unused |
+| 3 | mouse button | release 0, press 1 | native modifiers in second field or browser position |
+| 4 | 0 | 0 | horizontal and vertical scroll in backend units |
+| 5 | browser contact ID | end 0, start 1, move 2, cancel 3 | canvas x and y |
+| 6 | native joystick ID | disconnect 0, connect 1 | unused |
+
+For an offline WebGL build of the compiler, run `bash scripts/build_wasm.sh build-web`.
+Web graphics smoke tests live in the separate graphics project.

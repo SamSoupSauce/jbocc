@@ -1,11 +1,32 @@
 #include "package.h"
 #include <ctype.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
-static char current_pkg[MAX_PACKAGE_LEN];
-static char uses[MAX_USES][MAX_PACKAGE_LEN];
-static size_t nuses;
+struct PackageScope {
+    char current[MAX_PACKAGE_LEN];
+    char imports[MAX_USES][MAX_PACKAGE_LEN];
+    size_t count;
+};
+static PackageScope active;
+#define current_pkg active.current
+#define uses active.imports
+#define nuses active.count
+
+PackageScope *package_push(void) {
+    PackageScope *saved = malloc(sizeof *saved);
+    if (saved) {
+        *saved = active;
+        package_reset();
+    }
+    return saved;
+}
+
+void package_pop(PackageScope *saved) {
+    active = *saved;
+    free(saved);
+}
 
 const char *package_current(void) { return current_pkg; }
 

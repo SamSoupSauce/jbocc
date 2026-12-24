@@ -15,6 +15,7 @@
 #include "lang.h"
 #include "cimport.h"
 #include "ffi_runtime.h"
+#include "ffi_input.h"
 #include "pkg_manifest.h"
 FfiContext *g_ffi_ctx;
 const char *verbs[BASE] = {
@@ -42,7 +43,7 @@ int reserve_instruction(void) {
     return 1;
 }
 
-static void cleanup(void) { free(code); free(messages); }
+static void cleanup(void) { ffi_ctx_destroy(g_ffi_ctx); free(code); free(messages); }
 size_t count;
 
 int lookup(const char *word, const char **list, int n) {
@@ -109,6 +110,74 @@ static const char *scope_marker(int op) {
 }
 int english;
 int EVAL;
+static const char *package_path;
+/* Opt-in local package search. Never fetch or execute manifest commands here. */
+static const char *import_library(const char *coord, const char *output) {
+    static char loaded[JBO_PKG_MAX_DEPS][320];
+    static unsigned char loading[JBO_PKG_MAX_DEPS];
+    static size_t count_loaded;
+    const char *root = package_path ? package_path : getenv("JBO_PACKAGE_PATH");
+    if (!root || !*root) return NULL;
+
+    const char *name = strrchr(coord, '/');
+    if (!name || strchr(coord, '@') || !jbo_pkg_is_valid_slug(name + 1))
+        return "local imports require an unversioned package coordinate";
+    ++name;
+    if (!output) output = name;
+    if (!jbo_pkg_is_valid_slug(output)) return "invalid library output name";
+    char key[320];
+    if (snprintf(key, sizeof key, "%s:%s", coord, output) >= (int)sizeof key)
+        return "library import too long";
+    for (size_t i = 0; i < count_loaded; ++i)
+        if (!strcmp(loaded[i], key)) return loading[i] ? "cyclic library import" : NULL;
+    if (count_loaded == JBO_PKG_MAX_DEPS) return "too many package imports";
+    char path[1024], err[512];
+    if (snprintf(path, sizeof path, "%s/%s/jbo.package.json", root, name) >= (int)sizeof path)
+        return "package path too long";
+    JboPkgManifest *m = malloc(sizeof *m);
+    if (!m) return "out of memory importing package";
+    if (!jbo_pkg_load_manifest(path, m, err, sizeof err)) {
+        fprintf(stderr, "%s: %s\n", path, err);
+        free(m);
+        return "cannot load package";
+    }
+    const char *error = "missing matching library output";
+    for (size_t i = 0; i < m->noutputs; ++i) {
+        JboPkgOutput *o = &m->outputs[i];
+        if (o->type != JBO_OUT_LIBRARY || strcmp(o->name, output) || strcmp(m->name, name)) continue;
+        size_t index = count_loaded++;
+        strcpy(loaded[index], key);
+        loading[index] = 1;
+        error = NULL;
+        PackageScope *scope = package_push();
+        if (!scope) { error = "out of memory saving package scope"; break; }
+        for (size_t j = 0; j < o->njbo_deps && !error; ++j) {
+            const char *dep = o->jbo_deps[j];
+            if (!strchr(dep, '/')) error = import_library(coord, dep);
+            else {
+                char site[128], provider[128], package[128];
+                if (!jbo_pkg_parse_coord(dep, site, sizeof site, provider, sizeof provider,
+                                         package, sizeof package, NULL, 0, NULL, 0))
+                    error = "expected library name or package coordinate in jbo_deps";
+                else error = import_library(dep, NULL);
+            }
+        }
+        for (size_t j = 0; j < o->nsources && !error; ++j) {
+            if (o->sources[j][0] == '/') snprintf(path, sizeof path, "%s", o->sources[j]);
+            else snprintf(path, sizeof path, "%s/%s", m->root_dir, o->sources[j]);
+            FILE *file = fopen(path, "r");
+            if (!file || compile_source(file, NULL)) error = "cannot compile library source";
+            if (file) fclose(file);
+            if (error) { fprintf(stderr, "%s\n", path); break; }
+        }
+        package_pop(scope);
+        loading[index] = 0;
+        break;
+    }
+    free(m);
+    return error;
+}
+
 const char *compile_sentence(char *line, size_t start) {
     line_number = start;
     const char *sep = " ";
@@ -117,11 +186,21 @@ const char *compile_sentence(char *line, size_t start) {
         char coord[256];
         if (!jbo_pkg_extract_require_coord(line, coord, sizeof coord))
             return "invalid require statement (expected require <sitename>/<provider>/<package>[@n.n.n])";
-        return NULL;
+        char output[64], extra;
+        int fields = sscanf(line, "%*s %*s %63s %c", output, &extra);
+        if (fields > 1) return "expected one library output name";
+        const char *error = import_library(coord, fields == 1 ? output : NULL);
+        line_number = start;
+        return error;
     }
     if (ffi_is_stmt(line)) {
         if (listing) return NULL; /* --emit validates syntax without dlopen */
-        if (!g_ffi_ctx) g_ffi_ctx = ffi_ctx_create();
+        if (!EVAL && selected_target) return NULL; /* cross-compile must not execute host FFI calls */
+        if (!g_ffi_ctx) {
+            g_ffi_ctx = ffi_ctx_create();
+            if (!g_ffi_ctx) return "cannot allocate FFI context";
+            ffi_input_register(g_ffi_ctx);
+        }
         return ffi_stmt(g_ffi_ctx, line);
     }
     if (in_function() || !strcmp(line,"fanmo fancu") || !strcmp(line,"fanmo pamei")) return function_line(line);
@@ -558,6 +637,7 @@ int main(int argc, char **argv) {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
         OPT_BOOLEAN(0, "bind-c", &bind_c, "parse C header (+ optional .c sources) into <out>.jbo and <out>.a", NULL, 0, OPT_NONEG),
+        OPT_STRING(0, "package-path", &package_path, "local root containing package directories", NULL, 0, 0),
         OPT_STRING(0, "input-language", &input_lang, "input token language: jbo (default), en, or .json path (-il)", NULL, 0, 0),
         OPT_INTEGER('M', "max-memory", &max_mem, "limit dynamic memory pool to N bytes (0 = unlimited)", NULL, 0, 0),
         OPT_BOOLEAN(0, "emit", &listing, "show instructions", NULL, 0, OPT_NONEG),

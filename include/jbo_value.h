@@ -71,6 +71,11 @@ static inline JboValue jbo_val_i32(int32_t x) {
     v.kind = JBO_VAL_I32; v.as.i32 = x; return v;
 }
 
+static inline JboValue jbo_val_u32(uint32_t x) {
+    JboValue v = jbo_val_void();
+    v.kind = JBO_VAL_U32; v.as.u32 = x; return v;
+}
+
 static inline JboValue jbo_val_i64(int64_t x) {
     JboValue v = jbo_val_void();
     v.kind = JBO_VAL_I64; v.as.i64 = x; return v;

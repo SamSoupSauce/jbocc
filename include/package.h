@@ -13,6 +13,9 @@ int package_resolve(const char *norm_dotted,
                     int (*exists)(const char *candidate, void *ctx),
                     void *ctx,
                     char *out, size_t cap);
+typedef struct PackageScope PackageScope;
+PackageScope *package_push(void);
+void package_pop(PackageScope *scope);
 void package_reset(void);
 
 #endif

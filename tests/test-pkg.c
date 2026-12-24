@@ -22,7 +22,7 @@ static void write_file_str(const char *path, const char *content) {
 
 int main(void) {
     /* 1. Slug validation */
-    CHECK(jbo_pkg_is_valid_slug("jbogl") == 1);
+    CHECK(jbo_pkg_is_valid_slug("graphics") == 1);
     CHECK(jbo_pkg_is_valid_slug("my-cool-pkg-2") == 1);
     CHECK(jbo_pkg_is_valid_slug("BadUpper") == 0);
     CHECK(jbo_pkg_is_valid_slug("under_score") == 0);
@@ -45,17 +45,17 @@ int main(void) {
 
     /* 4. Package coordinate & require statement parsing (branch + checkout) */
     char site[64], prov[64], pkg[64], br[64], co[64], coord[256];
-    CHECK(jbo_pkg_parse_coord("github.com/SamSoupSauce/jbogl", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
-    CHECK(!strcmp(site, "github.com") && !strcmp(prov, "SamSoupSauce") && !strcmp(pkg, "jbogl") && !strcmp(br, "main") && co[0] == 0);
-    CHECK(jbo_pkg_parse_coord("github.com/jbo-org/jbogl@dev", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
+    CHECK(jbo_pkg_parse_coord("github.com/jbo-org/graphics", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
+    CHECK(!strcmp(site, "github.com") && !strcmp(prov, "jbo-org") && !strcmp(pkg, "graphics") && !strcmp(br, "main") && co[0] == 0);
+    CHECK(jbo_pkg_parse_coord("github.com/jbo-org/graphics@dev", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
     CHECK(!strcmp(br, "dev") && co[0] == 0);
-    CHECK(jbo_pkg_parse_coord("github.com/jbo-org/jbogl@dev#abc1234", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
+    CHECK(jbo_pkg_parse_coord("github.com/jbo-org/graphics@dev#abc1234", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 1);
     CHECK(!strcmp(br, "dev") && !strcmp(co, "abc1234"));
     CHECK(jbo_pkg_parse_coord("not-a-coord", site, sizeof site, prov, sizeof prov, pkg, sizeof pkg, br, sizeof br, co, sizeof co) == 0);
 
-    CHECK(jbo_pkg_is_require_stmt("require github.com/jbo-org/jbogl") == 1);
-    CHECK(jbo_pkg_extract_require_coord("require github.com/jbo-org/jbogl@dev#abc1234.", coord, sizeof coord) == 1);
-    CHECK(!strcmp(coord, "github.com/jbo-org/jbogl@dev#abc1234"));
+    CHECK(jbo_pkg_is_require_stmt("require github.com/jbo-org/graphics") == 1);
+    CHECK(jbo_pkg_extract_require_coord("require github.com/jbo-org/graphics@dev#abc1234.", coord, sizeof coord) == 1);
+    CHECK(!strcmp(coord, "github.com/jbo-org/graphics@dev#abc1234"));
 
     /* 5. Manifest loading, validation, warning, and rejection cases */
     const char *base = "/tmp/jbocc_pkg_test";
@@ -74,7 +74,7 @@ int main(void) {
         "  \"name\": \"demo-app\",\n"
         "  \"author\": \"Not An Email\",\n"
         "  \"version\": \"v0.9.0-whatever-label\",\n"
-        "  \"dependencies\": { \"github.com/jbo-org/jbogl\": { \"branch\": \"dev\", \"version\": \"decorative\" } },\n"
+        "  \"dependencies\": { \"github.com/jbo-org/graphics\": { \"branch\": \"dev\", \"version\": \"decorative\" } },\n"
         "  \"outputs\": [\n"
         "    { \"name\": \"demo-app\", \"type\": \"program\", \"sources\": [\"src/main.jbo\"], \"c_libs\": [\"m\"] },\n"
         "    { \"name\": \"demo-lib\", \"type\": \"library\", \"sources\": [\"src\"] },\n"

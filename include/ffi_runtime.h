@@ -87,6 +87,10 @@ int ffi_free_callback(FfiContext *ctx, int cb_id);
 /* Out-param / scratch buffer helpers */
 void *ffi_alloc_buffer(size_t size);
 void ffi_free_buffer(void *buf);
+/* Pointer slots borrow their targets. C callers must keep strings alive. */
+int ffi_write_ptr(void *buf, size_t offset, void *val);
+int ffi_read_ptr(const void *buf, size_t offset, void **out);
+int ffi_write_str(void *buf, size_t offset, const char *val);
 int ffi_read_i32(const void *buf, size_t offset, int32_t *out);
 int ffi_write_i32(void *buf, size_t offset, int32_t val);
 int ffi_read_f32(const void *buf, size_t offset, float *out);

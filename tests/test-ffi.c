@@ -65,6 +65,19 @@ int main(int argc, char **argv) {
     CHECK(ffi_write_i32(buf, 0, 123) == 1);
     int32_t tmp = 0;
     CHECK(ffi_read_i32(buf, 0, &tmp) == 1 && tmp == 123);
+    unsigned char slot[1 + sizeof(void *)];
+    void *out_ptr = NULL;
+    CHECK(ffi_write_ptr(slot, 1, buf));
+    CHECK(ffi_read_ptr(slot, 1, &out_ptr) && out_ptr == buf);
+    CHECK(ffi_write_ptr(slot, 1, NULL));
+    CHECK(ffi_read_ptr(slot, 1, &out_ptr) && !out_ptr);
+    CHECK(ffi_write_str(slot, 1, "shader"));
+    CHECK(ffi_read_ptr(slot, 1, &out_ptr) && !strcmp(out_ptr, "shader"));
+    CHECK(!ffi_write_ptr(NULL, 0, buf));
+    CHECK(!ffi_write_str(NULL, 0, "shader"));
+    CHECK(!ffi_read_ptr(NULL, 0, &out_ptr));
+    CHECK(!ffi_read_ptr(slot, 1, NULL));
+    CHECK(jbo_val_u32(UINT32_MAX).as.u32 == UINT32_MAX);
     ffi_free_buffer(buf);
 
     int h = ffi_handle_store(ctx, jbo_val_c_ptr((void *)(uintptr_t)0xdeadbeefULL));

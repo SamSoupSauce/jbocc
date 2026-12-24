@@ -1,15 +1,15 @@
-# jbocc — The Lojban Compiler
+# jbo — The Lojban Compiler
 
 [![CI](https://github.com/jbo-org/jbocc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jbo-org/jbocc/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/jbo-org/jbocc?label=latest%20release)](https://github.com/jbo-org/jbocc/releases/latest)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
 
-jbocc compiles a small subset of Lojban to native assembly, WebAssembly, or bare-metal firmware across 78 targets—including Linux/macOS/Windows/FreeBSD/OpenBSD/NetBSD/Android hosts, PowerPC64 LE, SPARC64, CUDA PTX, all Raspberry Pi boards, Espressif ESP8266 / ESP32 / C3 / C5 / C6 / P4 / S3 (including N8R8, N16R8, antenna switching, displays, OV2640/OV3660 cameras), RP2040/RP2350, XIAO SAMD21/MG24, Arduino UNO R3/R4/Q, Nordic nRF52/nRF54L15, Teensy 2.0++/4.1, STM32 Nucleo, Artemis ATP, ADF4351 RF, Zynq-7010 + AD9363 SDR, SenseCAP, LinkStar, and reComputer Orin NX.
+jbo compiles a small subset of Lojban to native assembly, WebAssembly, or bare-metal firmware across 78 targets—including Linux/macOS/Windows/FreeBSD/OpenBSD/NetBSD/Android hosts, PowerPC64 LE, SPARC64, CUDA PTX, all Raspberry Pi boards, Espressif ESP8266 / ESP32 / C3 / C5 / C6 / P4 / S3 (including N8R8, N16R8, antenna switching, displays, OV2640/OV3660 cameras), RP2040/RP2350, XIAO SAMD21/MG24, Arduino UNO R3/R4/Q, Nordic nRF52/nRF54L15, Teensy 2.0++/4.1, STM32 Nucleo, Artemis ATP, ADF4351 RF, Zynq-7010 + AD9363 SDR, SenseCAP, LinkStar, and reComputer Orin NX.
 
 ```sh
-jbocc --eval "mi citka ti .i mi citka ma" -o meal
+jbo --eval "mi citka ti .i mi citka ma" -o meal
 ./meal
-jbocc --run --eval "mi citka ti .i mi citka ma"
+jbo --run --eval "mi citka ti .i mi citka ma"
 # ma = ti
 ```
 
@@ -28,13 +28,13 @@ fanmo fancu.
 The call prints `42`. The dotted words form one name. Functions require a return type (`namcu`, `jetnu`, `lerfu`, or `noda`) before `gasnu`, and return values explicitly with `xruti <expr>`. The two words `fanmo fancu` close the function. With period separators the same program fits on one line or wraps across many.
 
 ```sh
-jbocc --run --eval "fancu .area .of .rectangle(w,h) namcu gasnu xruti w*h. fanmo fancu. .area .of .rectangle(6,7)."
+jbo --run --eval "fancu .area .of .rectangle(w,h) namcu gasnu xruti w*h. fanmo fancu. .area .of .rectangle(6,7)."
 ```
 
 ```sh
-jbocc --run examples/functions/functions.jbo
-jbocc --run --eval '2 ** 3 + 4 * 5'
-jbocc examples/math/math.jbo -o math-demo
+jbo --run examples/functions/functions.jbo
+jbo --run --eval '2 ** 3 + 4 * 5'
+jbo examples/math/math.jbo -o math-demo
 ./math-demo
 ```
 
@@ -74,7 +74,7 @@ archive="jbocc-$host.tar.gz"
   install -m 755 "$HOME/.local/share/jbocc/jbocc" "$HOME/.local/bin/jbocc"
 )
 export PATH="$HOME/.local/bin:$PATH"
-jbocc --help
+jbo --help
 ```
 
 ### Windows PowerShell
@@ -93,16 +93,16 @@ if (($userPath -split ';') -notcontains $bin) {
     [Environment]::SetEnvironmentVariable('Path', "$bin;$userPath", 'User')
 }
 $env:Path = "$bin;$env:Path"
-jbocc --help
+jbo --help
 ```
 
 ## Command line
 
 ```text
-jbocc [options] (FILE | - | --eval STR)
+jbo [options] (FILE | - | --eval STR)
 ```
 
-Supply exactly one input. With no input jbocc writes `Error: no input files` to stderr and exits with status 2. Use `-` explicitly to read stdin.
+Supply exactly one input. With no input jbo writes `Error: no input files` to stderr and exits with status 2. Use `-` explicitly to read stdin.
 
 | Option | Behavior |
 |---|---|
@@ -121,11 +121,11 @@ Supply exactly one input. With no input jbocc writes `Error: no input files` to 
 The default is to build an executable. Choose at most one of `-c`, `-S`, `--run`, `--emit` and `--wasm`. The options `--target` and `-o` apply to native compilation only. See the [language reference](docs/language.md) for the grammar, vocabulary, scope rules and limitations.
 
 ```sh
-jbocc --run -e --eval "mi cusku lu mi citka ti li'u"
+jbo --run -e --eval "mi cusku lu mi citka ti li'u"
 # I eat this.
-printf 'mi citka ti\nxu mi citka ti\n' | jbocc --run -
+printf 'mi citka ti\nxu mi citka ti\n' | jbo --run -
 # yes
-jbocc --emit --eval "mi citka ti"
+jbo --emit --eval "mi citka ti"
 # ASSERT citka(mi, ti)
 ```
 
@@ -134,25 +134,25 @@ jbocc --emit --eval "mi citka ti"
 Run these examples from the repository root. Each command selects a different stopping point.
 
 ```sh
-jbocc -S examples/scope/scope.jbo        # scope.S
-jbocc -c examples/scope/scope.jbo        # scope.o
-jbocc scope.o -o scope                   # link the saved object
+jbo -S examples/scope/scope.jbo        # scope.S
+jbo -c examples/scope/scope.jbo        # scope.o
+jbo scope.o -o scope                   # link the saved object
 ./scope
-jbocc examples/scope/scope.jbo -o demo   # compile and link in one command
-jbocc -S -o - examples/scope/scope.jbo   # inspect assembly on stdout
-jbocc -c -o meal.o --eval "mi citka ti"
+jbo examples/scope/scope.jbo -o demo   # compile and link in one command
+jbo -S -o - examples/scope/scope.jbo   # inspect assembly on stdout
+jbo -c -o meal.o --eval "mi citka ti"
 ```
 
-The default executable is `a.out` on Linux and macOS, or `a.exe` for Windows. With `-S` or `-c`, the compiler replaces the input extension with `.S` or `.o` in the current directory. Stdin and inline sources default to `a.S` or `a.o`. On Windows, use `jbocc examples/scope/scope.jbo -o demo.exe` and run `.\demo.exe`.
+The default executable is `a.out` on Linux and macOS, or `a.exe` for Windows. With `-S` or `-c`, the compiler replaces the input extension with `.S` or `.o` in the current directory. Stdin and inline sources default to `a.S` or `a.o`. On Windows, use `jbo examples/scope/scope.jbo -o demo.exe` and run `.\demo.exe`.
 
-**Toolchain requirements.** Assembly emission, WebAssembly and evaluation work with jbocc alone. Object generation and linking pass assembly to the system toolchain without generating C. Install GCC or Clang on Linux, Xcode Command Line Tools on macOS, or Clang with the Visual Studio C++ tools and Windows SDK on Windows. The driver uses `cc` on Linux and `clang` on Windows and macOS. Set `JBOCC_CC` to override the native tool executable. Use a single executable path without extra flags.
+**Toolchain requirements.** Assembly emission, WebAssembly and evaluation work with jbo alone. Object generation and linking pass assembly to the system toolchain without generating C. Install GCC or Clang on Linux, Xcode Command Line Tools on macOS, or Clang with the Visual Studio C++ tools and Windows SDK on Windows. The driver uses `cc` on Linux and `clang` on Windows and macOS. Set `JBOCC_CC` to override the native tool executable. Use a single executable path without extra flags.
 
 Cross-compiling uses Clang (`JBOCC_CLANG` overrides its path). Cross-linking requires a target linker and any platform SDKs or runtime libraries. Linux x64 and RV64GC use a standalone `_start` and direct Linux syscalls, with LLD for cross-linking. Other desktop targets export `main` and use the platform C runtime. The driver currently links one complete program object (`.o` or `.obj`) at a time.
 
 ```sh
-jbocc -S --target macos-arm64 examples/scope/scope.jbo -o apple.S
-jbocc -c --target windows-x64 examples/scope/scope.jbo -o win.o
-jbocc --target linux-riscv examples/scope/scope.jbo -o scope-rv
+jbo -S --target macos-arm64 examples/scope/scope.jbo -o apple.S
+jbo -c --target windows-x64 examples/scope/scope.jbo -o win.o
+jbo --target linux-riscv examples/scope/scope.jbo -o scope-rv
 qemu-riscv64 ./scope-rv
 ```
 
@@ -162,18 +162,18 @@ qemu-riscv64 ./scope-rv
 
 ```sh
 # ESP32-C3
-jbocc --target esp32-c3 -S examples/print/print.jbo -o print.S
-jbocc --target esp32-c3 -c examples/print/print.jbo -o print.o
-jbocc --target esp32-c3 examples/print/print.jbo -o print.elf
-jbocc --target esp32-c3 examples/print/print.jbo -o print.bin
+jbo --target esp32-c3 -S examples/print/print.jbo -o print.S
+jbo --target esp32-c3 -c examples/print/print.jbo -o print.o
+jbo --target esp32-c3 examples/print/print.jbo -o print.elf
+jbo --target esp32-c3 examples/print/print.jbo -o print.bin
 esptool --chip esp32c3 image-info print.bin
 
 # ESP32-C6
-jbocc --target esp32-c6 examples/print/print.jbo -o print-c6.bin
+jbo --target esp32-c6 examples/print/print.jbo -o print-c6.bin
 esptool --chip esp32c6 image-info print-c6.bin
 
 # ESP32-S3
-jbocc --target esp32-s3 examples/print/print.jbo -o print-s3.bin
+jbo --target esp32-s3 examples/print/print.jbo -o print-s3.bin
 esptool --chip esp32s3 image-info print-s3.bin
 ```
 
@@ -194,9 +194,9 @@ Open UART0 at 115200 baud, 8N1, and reset the board. The expected line after the
 With power disconnected, wire **GPIO3 → 1 kΩ resistor → red LED anode**, with the LED cathode connected to **GND**. The [ESP32-C3-DevKitM-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/user_guide.html) and [ESP32-C6-DevKitC-1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html) pinouts break out GPIO3, and GPIO3 is also supported on ESP32-S3. This uses an ordinary external LED, independent of any onboard addressable RGB LED.
 
 ```sh
-jbocc --target esp32-c3 examples/blink/blink.jbo -o blink.bin
-jbocc --target esp32-c6 examples/blink/blink.jbo -o blink-c6.bin
-jbocc --target esp32-s3 examples/blink/blink.jbo -o blink-s3.bin
+jbo --target esp32-c3 examples/blink/blink.jbo -o blink.bin
+jbo --target esp32-c6 examples/blink/blink.jbo -o blink-c6.bin
+jbo --target esp32-s3 examples/blink/blink.jbo -o blink-s3.bin
 ```
 
 [examples/blink](examples/blink/README.md) ([blink.jbo](examples/blink/blink.jbo)) sets GPIO3 high for 500 ms and low for 500 ms in a repeating loop. Only the function arguments are folded, so the GPIO transitions happen at runtime. Use the same flash precautions and offset as above. See the [ESP32 GPIO, delay and camera reference](docs/language.md#esp32-gpio-delay-and-camera).
@@ -206,15 +206,15 @@ jbocc --target esp32-s3 examples/blink/blink.jbo -o blink-s3.bin
 [examples/cam](examples/cam/README.md) ([cam.jbo](examples/cam/cam.jbo)) configures an ESP32-S3 DVP camera using board-configurable pin variables (no hardcoded pinout), initializes an OV2640 sensor over open-drain SCCB, captures a QQVGA (`160x120`) YUV422 frame via `LCD_CAM` + `GDMA` into internal SRAM, and streams the grayscale luminance channel over UART0 as a binary `P5` PGM image.
 
 ```sh
-jbocc --emit examples/cam/cam.jbo
-jbocc --target esp32-s3 -S examples/cam/cam.jbo -o cam.S
-jbocc --target esp32-s3 examples/cam/cam.jbo -o cam.bin
+jbo --emit examples/cam/cam.jbo
+jbo --target esp32-s3 -S examples/cam/cam.jbo -o cam.S
+jbo --target esp32-s3 examples/cam/cam.jbo -o cam.bin
 esptool --chip esp32s3 image-info cam.bin
 ```
 
 ### Additional targets: Raspberry Pi, RP2040, XIAO MG24, Arduino UNO R3/R4, ESP32/C5/S3 variants, Zynq-7010
 
-Run `jbocc --list-targets` to see all 78 supported targets:
+Run `jbo --list-targets` to see all 78 supported targets:
 
 - **Android (all 4 NDK ABIs, Termux auto-detected):** `android-arm64` (`arm64-v8a`), `android-armv7` (`armeabi-v7a`), `android-x64` (`x86_64`), `android-x86` (`x86`)
 
@@ -281,7 +281,7 @@ See [examples/display](examples/display/README.md) for standard ESP32-C6/C5/C3 d
 ### WebAssembly
 
 ```sh
-jbocc --wasm scope.wasm examples/scope/scope.jbo
+jbo --wasm scope.wasm examples/scope/scope.jbo
 node examples/run.mjs scope.wasm
 ```
 
@@ -316,7 +316,7 @@ Extract the downloaded ZIP. Windows includes jbocc.exe directly. On Linux and ma
 Push a version tag on a commit containing this workflow to publish a release. The workflow accepts three numeric components with an optional lowercase v prefix, such as `v1.2.3` or `1.2.3`. A suffix like `-rc.1` marks a prerelease. Build metadata such as `+build.4` is optional.
 
 ```sh
-git tag -a v1.2.3 -m "jbocc v1.2.3"
+git tag -a v1.2.3 -m "jbo v1.2.3"
 git push origin v1.2.3
 ```
 

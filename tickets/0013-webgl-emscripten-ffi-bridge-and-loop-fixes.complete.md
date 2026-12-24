@@ -1,17 +1,17 @@
 # WebGL / Emscripten FFI Bridge, Non-Blocking Frame Loop & Pure-JBO QoL Fixes
 
 ## Summary
-Enable **pure `.jbo` programs** (specifically `jbogl` and `examples/triangle/triangle.jbo`) to run identically in the **browser (WebGL 1.0 / GLSL ES 1.00 via Emscripten/WASM)** as they now do on desktop (GLFW3 + OpenGL 3.3 Core via `dlopen` + `libffi`).
+Enable **pure `.jbo` programs** (specifically `graphics` and `examples/triangle/triangle.jbo`) to run identically in the **browser (WebGL 1.0 / GLSL ES 1.00 via Emscripten/WASM)** as they now do on desktop (GLFW3 + OpenGL 3.3 Core via `dlopen` + `libffi`).
 
-Also bundles two small real-world issues discovered while running the live pure-JBO OpenGL triangle in `jbogl`:
+Also bundles two small real-world issues discovered while running the live pure-JBO OpenGL triangle in `graphics`:
 1. `cabna` loop iteration cap terminated the live render loop after ~27m 48s (~100,000 frames at 60 FPS).
 2. `\n` escape sequences inside `"..."` string literals are passed literally instead of unescaped (breaking multiline GLSL shader strings).
 
 Follows up on [0012-wire-ffi-runtime-calls-for-jbogl.complete.md](0012-wire-ffi-runtime-calls-for-jbogl.complete.md).
 
 ## Verified Baseline (Before This Ticket)
-- `jbogl`'s pure-JBO desktop app (`jbogl/examples/triangle/triangle.jbo`) compiles GLSL shaders (`vs_ok=0`, `fs_ok=0`, `link_ok=0`), opens a live GLFW3 + OpenGL 3.3 Core window, renders the RGB triangle at ~60 FPS, and exits cleanly with code `0`.
-- `jbogl`'s C/WASM backend (`src/jbogl_gl.c` and `include/jbogl_scene.h`) already compiles cleanly with `emcc 3.1.69 -std=c11 -Wall -Wextra -sUSE_WEBGL2=0`.
+- `graphics`'s pure-JBO desktop app (`graphics/examples/triangle/triangle.jbo`) compiles GLSL shaders (`vs_ok=0`, `fs_ok=0`, `link_ok=0`), opens a live GLFW3 + OpenGL 3.3 Core window, renders the RGB triangle at ~60 FPS, and exits cleanly with code `0`.
+- `graphics`'s C/WASM backend (`src/jbogl_gl.c` and `include/jbogl_scene.h`) already compiles cleanly with `emcc 3.1.69 -std=c11 -Wall -Wextra -sUSE_WEBGL2=0`.
 - Running pure JBO directly in a browser WebGL canvas is blocked because `jbocc`'s FFI runtime currently depends on POSIX `dlopen`/`dlsym` + `libffi` and `cabna` loops block synchronously.
 
 ## Specific Requirements
@@ -20,7 +20,7 @@ Follows up on [0012-wire-ffi-runtime-calls-for-jbogl.complete.md](0012-wire-ffi-
 - Add an `#ifdef __EMSCRIPTEN__` (or host-registered dispatch table) backend to `ffi_runtime.c` so `cpacu_sorcu` / `bartu_fancu` bindings work **without `dlopen`/`libffi`** in WASM:
   - Allow statically or host-registered libraries and functions (e.g., `ffi_register_static_func(ctx, lib_alias, sym_name, fn)` or a JS-side dispatch registry via `EM_JS` / `Module.jboFfi`).
   - Keep the **exact same JBO call syntax and type signatures** (`i32`, `u32`, `f32`, `f64`, `str`, `ptr`, `void`, `null`, `ffi_alloc` / `ffi_write_f32` / `ffi_free`) so `.jbo` code needs zero platform branches.
-  - Pre-bind (or expose via a thin Emscripten adapter) the `jbogl_*` C ABI (`jbogl_init`, `jbogl_viewport`, `jbogl_clear_color`, `jbogl_clear`, `jbogl_buffer_*`, `jbogl_shader_*`, `jbogl_program_*`, `jbogl_attrib_*`, `jbogl_uniform_*`, `jbogl_draw_*`, etc.) so `cpacu_sorcu jbogl "build-gl/libjbogl.so".` resolves seamlessly against the linked WASM `jbogl` module on the web.
+  - Pre-bind (or expose via a thin Emscripten adapter) the `jbogl_*` C ABI (`jbogl_init`, `jbogl_viewport`, `jbogl_clear_color`, `jbogl_clear`, `jbogl_buffer_*`, `jbogl_shader_*`, `jbogl_program_*`, `jbogl_attrib_*`, `jbogl_uniform_*`, `jbogl_draw_*`, etc.) so `cpacu_sorcu jbogl "build-gl/libjbogl.so".` resolves seamlessly against the linked WASM `graphics` module on the web.
   - Provide a minimal `glfw` web shim (or canvas lifecycle hooks for `glfwInit`, `glfwWindowHint`, `glfwCreateWindow`, `glfwMakeContextCurrent`, `glfwSwapInterval`, `glfwWindowShouldClose`, `glfwSwapBuffers`, `glfwPollEvents`, `glfwDestroyWindow`, `glfwTerminate`) targeting `#canvas` via `emscripten_webgl_create_context` (`majorVersion = 1, minorVersion = 0`).
 
 ### 2. Non-Blocking Browser Frame Loop (`requestAnimationFrame` / `emscripten_set_main_loop`)
@@ -29,7 +29,7 @@ Follows up on [0012-wire-ffi-runtime-calls-for-jbogl.complete.md](0012-wire-ffi-
 - Expose a clean single-canvas resize path so `jbogl_viewport` tracks the browser canvas dimensions.
 
 ### 3. Unlimited / Opt-Out `cabna` Loop Iteration Limit for Live FFI Apps
-- Observed failure during live testing of `jbogl/examples/triangle/triangle.jbo`:
+- Observed failure during live testing of `graphics/examples/triangle/triangle.jbo`:
   ```text
   line 139: loop iteration limit exceeded
   ```
@@ -47,11 +47,11 @@ Follows up on [0012-wire-ffi-runtime-calls-for-jbogl.complete.md](0012-wire-ffi-
 
 ## Verification & Acceptance Criteria
 - [x] Building `jbocc` with `emcc` (`-sUSE_WEBGL2=0`) succeeds cleanly with zero `dlopen`/`libffi` link errors.
-- [ ] `jbogl/examples/triangle/triangle.jbo` (or an identical JBO entry point with zero C driver code) renders the RGB triangle on a browser `<canvas>` via WebGL 1.0 (GLSL ES 1.00) using the same `bartu_fancu` / `ffi_alloc` / `ffi_write_f32` API as desktop. (Static FFI dispatch table, `glfw` WebGL 1.0 shim, canvas resize, and weak `ffi_web_register_host` hook are in place; browser canvas verification happens when linked with `jbogl`'s WebGL bindings.)
+- [ ] `graphics/examples/triangle/triangle.jbo` (or an identical JBO entry point with zero C driver code) renders the RGB triangle on a browser `<canvas>` via WebGL 1.0 (GLSL ES 1.00) using the same `bartu_fancu` / `ffi_alloc` / `ffi_write_f32` API as desktop. (Static FFI dispatch table, `glfw` WebGL 1.0 shim, canvas resize, and weak `ffi_web_register_host` hook are in place; browser canvas verification happens when linked with `graphics`'s WebGL bindings.)
 - [x] Desktop `jbocc --run examples/triangle/triangle.jbo` continues to render identically and does **not** terminate with `loop iteration limit exceeded` after 100k+ frames.
 - [x] `echo 'cusku "a\nb".' | ./build/jbocc --run -` outputs two lines (`a` then `b`).
 - [x] Existing CTest suite remains green.
 
 ---
 <!-- Context & references -->
-- **2026-12-23**: Created from `jbogl` after verifying the pure-JBO desktop GLFW3 + OpenGL 3.3 Core triangle window (all shaders `JBOGL_OK = 0`, live RGB triangle rendered, 27m 48s continuous run before hitting the `cabna` loop cap).
+- **2026-12-23**: Created from `graphics` after verifying the pure-JBO desktop GLFW3 + OpenGL 3.3 Core triangle window (all shaders `JBOGL_OK = 0`, live RGB triangle rendered, 27m 48s continuous run before hitting the `cabna` loop cap).

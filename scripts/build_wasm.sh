@@ -33,6 +33,11 @@ SRC_FILES=(
   "$REPO_ROOT/src/package.c"
   "$REPO_ROOT/src/lang.c"
   "$REPO_ROOT/src/cimport.c"
+  "$REPO_ROOT/src/ffi_runtime.c"
+  "$REPO_ROOT/src/ffi_input.c"
+  "$REPO_ROOT/src/ffi_web_glfw.c"
+  "$REPO_ROOT/src/ffi_web_gl.c"
+  "$REPO_ROOT/src/pkg_manifest.c"
   "$REPO_ROOT/src/natural.c"
   "$REPO_ROOT/src/backend.c"
   "$REPO_ROOT/src/print.c"
@@ -47,7 +52,7 @@ SRC_FILES=(
   "$REPO_ROOT/src/wasm.c"
 )
 
-emcc -O2 -std=c11 \
+emcc -DJBOCC_HAS_ASYNCIFY=1 -sASYNCIFY -O2 -std=c11 \
   -I"$REPO_ROOT/include" \
   -I"$REPO_ROOT/vendor/argparse" \
   "${SRC_FILES[@]}" \

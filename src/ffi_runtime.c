@@ -860,6 +860,22 @@ int ffi_free_callback(FfiContext *ctx, int cb_id) {
 void *ffi_alloc_buffer(size_t size) { return calloc(1, size ? size : 1); }
 void ffi_free_buffer(void *buf) { free(buf); }
 
+int ffi_write_ptr(void *buf, size_t offset, void *val) {
+    if (!buf) return 0;
+    memcpy((char *)buf + offset, &val, sizeof val);
+    return 1;
+}
+
+int ffi_read_ptr(const void *buf, size_t offset, void **out) {
+    if (!buf || !out) return 0;
+    memcpy(out, (const char *)buf + offset, sizeof *out);
+    return 1;
+}
+
+int ffi_write_str(void *buf, size_t offset, const char *val) {
+    return val && ffi_write_ptr(buf, offset, (void *)val);
+}
+
 int ffi_read_i32(const void *buf, size_t offset, int32_t *out) {
     if (!buf || !out) return 0;
     memcpy(out, (const unsigned char *)buf + offset, sizeof(*out));

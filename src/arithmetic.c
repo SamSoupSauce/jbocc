@@ -23,16 +23,28 @@ typedef struct {
     const char *str;
     unsigned char from_c;
     unsigned char gc_enabled;
-    int ffi_handle;
 } Value;
 typedef struct { char name[64]; Value value; size_t level; int fixed_type; } Binding;
 static Binding bindings[MAX_CODE];
 static size_t nbindings, statements;
 
 /* Interned string pool for inline string literals and C-returned strings in FFI calls. */
-enum { FFI_STR_POOL_MAX = 256, FFI_STR_MAX = 1024 };
-static char ffi_str_pool[FFI_STR_POOL_MAX][FFI_STR_MAX];
-static size_t ffi_str_pool_used;
+typedef struct PinnedString {
+    struct PinnedString *next;
+    size_t len;
+    char data[];
+} PinnedString;
+static PinnedString *strings[1024];
+
+static void free_strings(void) {
+    for (size_t i = 0; i < 1024; ++i) {
+        while (strings[i]) {
+            PinnedString *entry = strings[i];
+            strings[i] = entry->next;
+            free(entry);
+        }
+    }
+}
 
 static size_t ffi_unescape_str(const char *src, size_t len, char *dst, size_t cap) {
     size_t di = 0;
@@ -55,18 +67,35 @@ static size_t ffi_unescape_str(const char *src, size_t len, char *dst, size_t ca
     return di;
 }
 
+static const char *ffi_pin_str(const char *unesc, size_t ulen) {
+    static int registered;
+    if (!unesc || ulen > SIZE_MAX - sizeof(PinnedString) - 1) return NULL;
+    if (!registered && atexit(free_strings)) return NULL;
+    registered = 1;
+    size_t hash = 0;
+    for (size_t i = 0; i < ulen; ++i) hash = hash * 33 + (unsigned char)unesc[i];
+    PinnedString **bucket = &strings[hash % 1024];
+    for (PinnedString *e = *bucket; e; e = e->next)
+        if (e->len == ulen && !memcmp(e->data, unesc, ulen)) return e->data;
+    PinnedString *e = malloc(sizeof *e + ulen + 1);
+    if (!e) return NULL;
+    e->next = *bucket;
+    e->len = ulen;
+    memcpy(e->data, unesc, ulen);
+    e->data[ulen] = 0;
+    *bucket = e;
+    return e->data;
+}
+
 static const char *ffi_intern_str(const char *s, size_t len) {
-    if (!s) return NULL;
-    char unesc[FFI_STR_MAX];
-    size_t ulen = ffi_unescape_str(s, len, unesc, sizeof unesc);
-    for (size_t i = 0; i < ffi_str_pool_used; ++i) {
-        if (strlen(ffi_str_pool[i]) == ulen && !memcmp(ffi_str_pool[i], unesc, ulen))
-            return ffi_str_pool[i];
-    }
-    size_t idx = ffi_str_pool_used < FFI_STR_POOL_MAX ? ffi_str_pool_used++ : (FFI_STR_POOL_MAX - 1);
-    memcpy(ffi_str_pool[idx], unesc, ulen);
-    ffi_str_pool[idx][ulen] = 0;
-    return ffi_str_pool[idx];
+    if (!s || len == SIZE_MAX) return NULL;
+    if (!memchr(s, '\\', len)) return ffi_pin_str(s, len);
+    char *tmp = malloc(len + 1);
+    if (!tmp) return NULL;
+    size_t n = ffi_unescape_str(s, len, tmp, len + 1);
+    const char *result = ffi_pin_str(tmp, n);
+    free(tmp);
+    return result;
 }
 
 enum { MAX_ARGS = 16, MAX_FUNCTIONS = 256, MAX_OVERLOADS = 128, TY_PTR = 99, TY_FUNC_BASE = 300 };
@@ -153,13 +182,12 @@ static int truthy(double n) { return n > 0; }
 static Value number(double x) { Value v = {0}; v.n = x; v.kind = TY_F64; return v; }
 static Value boolean(int x) { Value v = {0}; v.n = !!x; v.boolean = 1; v.kind = TY_BOOL; return v; }
 static Value typed_val(double x, int kind) { Value v = {0}; v.n = x; v.boolean = (kind == TY_BOOL); v.kind = kind; return v; }
-static Value ptr_val(void *p, int handle_id) {
+static Value ptr_val(void *p) {
     Value v = {0};
     v.kind = TY_PTR;
     v.ptr = p;
     v.from_c = 1;
     v.gc_enabled = 0;
-    v.ffi_handle = handle_id;
     return v;
 }
 static Value str_val(const char *s, int from_c) {
@@ -197,6 +225,7 @@ static void next(Parser *p) {
         }
         if (*s != '"') { fail(p, "unterminated string literal"); return; }
         p->str_lit = ffi_intern_str(start, (size_t)(s - start));
+        if (!p->str_lit) fail(p, "out of memory interning FFI string");
         p->cursor = s + 1;
         p->token.op = STR_LIT;
         return;
@@ -1116,7 +1145,9 @@ static Value call_function(Parser *p, int active, int depth, int verbal) {
             next(&body);
             int assignment;
             value = parse(&body,1,1,depth+1,&assignment);
-            if (!body.error && f->ret_type < TY_STRUCT_BASE) {
+            if (!body.error && f->ret_type == TY_PTR) {
+                if (value.kind != TY_PTR) body.error = "expected pointer return value";
+            } else if (!body.error && f->ret_type < TY_STRUCT_BASE) {
                 double cast = 0;
                 const char *err = type_check_and_cast(f->ret_type, value.n, value.boolean, &cast);
                 if (err) body.error = err;
@@ -1302,9 +1333,9 @@ static Value call_method(Parser *p, int active, int depth) {
             int assignment;
             value = parse(&body, 1, 1, depth + 1, &assignment);
             if (!body.error) {
-                if (f->ret_type >= TY_STRUCT_BASE) {
+                if (f->ret_type == TY_PTR || f->ret_type >= TY_STRUCT_BASE) {
                     if (value.kind != f->ret_type)
-                        body.error = "method return struct type mismatch";
+                        body.error = "method return type mismatch";
                 } else {
                     double cast = 0;
                     const char *err = type_check_and_cast(f->ret_type, value.n, value.boolean, &cast);
@@ -1348,6 +1379,7 @@ static Value call_method(Parser *p, int active, int depth) {
 }
 
 static int parse_ret_type(const char *w) {
+    if (!strcmp(w, "ptr")) return TY_PTR;
     return type_parse(w);
 }
 
@@ -1816,7 +1848,11 @@ const char *function_line(const char *line) {
 }
 
 static int is_ffi_helper(const char *name) {
-    return !strcmp(name, "ffi_alloc") || !strcmp(name, "ffi_free") ||
+    return !strcmp(name, "ffi_load_file") || !strcmp(name, "ffi_save_file") ||
+           !strcmp(name, "ffi_alloc") || !strcmp(name, "ffi_free") ||
+           !strcmp(name, "ffi_write_str") || !strcmp(name, "ffi_write_ptr") ||
+           !strcmp(name, "ffi_read_ptr") ||
+           !strcmp(name, "ffi_read_u8") || !strcmp(name, "ffi_write_u8") ||
            !strcmp(name, "ffi_write_i32") || !strcmp(name, "ffi_read_i32") ||
            !strcmp(name, "ffi_write_f32") || !strcmp(name, "ffi_read_f32") ||
            !strcmp(name, "ffi_write_f64") || !strcmp(name, "ffi_read_f64");
@@ -1838,8 +1874,7 @@ static Value jbo_to_parser_val(const JboValue *jv) {
     case JBO_VAL_BOOL: return boolean(jv->as.b);
     case JBO_VAL_STR:  return str_val(jv->as.str, 1);
     case JBO_VAL_PTR: {
-        int hid = g_ffi_ctx ? ffi_handle_store(g_ffi_ctx, *jv) : -1;
-        return ptr_val(jv->as.ptr, hid);
+        return ptr_val(jv->as.ptr);
     }
     default: return typed_val(0, TY_VOID);
     }
@@ -1870,18 +1905,86 @@ static Value call_ffi_or_helper(Parser *p, const char *fname, int active, int de
     next(p);
     if (!active || p->error) return number(0);
 
+    if (!strcmp(fname, "ffi_load_file")) {
+        if (n != 2 || args[0].kind != TY_STR || !args[0].str ||
+            args[1].kind != TY_PTR || !args[1].ptr)
+            return fail(p, "ffi_load_file expects (path, i32 size buffer)");
+        ffi_write_i32(args[1].ptr, 0, 0);
+        FILE *file = fopen(args[0].str, "rb");
+        if (!file) return ptr_val(NULL);
+        long size = fseek(file, 0, SEEK_END) ? -1 : ftell(file);
+        unsigned char *data = NULL;
+        if (size >= 0 && size <= INT32_MAX && !fseek(file, 0, SEEK_SET)) {
+            data = ffi_alloc_buffer((size_t)size + 1);
+            if (data && fread(data, 1, (size_t)size, file) != (size_t)size) {
+                ffi_free_buffer(data);
+                data = NULL;
+            }
+        }
+        fclose(file);
+        if (data) ffi_write_i32(args[1].ptr, 0, (int32_t)size);
+        return ptr_val(data);
+    }
+    if (!strcmp(fname, "ffi_save_file")) {
+        if (n != 3 || args[0].kind != TY_STR || !args[0].str ||
+            args[1].kind != TY_PTR || !args[1].ptr || !type_is_numeric(args[2].kind) ||
+            !(args[2].n >= 0 && args[2].n <= INT32_MAX) || floor(args[2].n) != args[2].n)
+            return fail(p, "ffi_save_file expects (path, buffer, byte count)");
+        FILE *file = fopen(args[0].str, "wb");
+        if (!file) return typed_val(0, TY_I32);
+        size_t size = (size_t)args[2].n;
+        int ok = fwrite(args[1].ptr, 1, size, file) == size;
+        return typed_val(fclose(file) == 0 && ok, TY_I32);
+    }
     if (!strcmp(fname, "ffi_alloc")) {
         if (n != 1) return fail(p, "ffi_alloc expects 1 argument (byte size)");
         if (args[0].n < 0) return fail(p, "ffi_alloc size must be non-negative");
         void *buf = ffi_alloc_buffer((size_t)args[0].n);
         if (!buf) return fail(p, "ffi_alloc out of memory");
-        int hid = g_ffi_ctx ? ffi_handle_store(g_ffi_ctx, jbo_val_c_ptr(buf)) : -1;
-        return ptr_val(buf, hid);
+        return ptr_val(buf);
     }
     if (!strcmp(fname, "ffi_free")) {
         if (n != 1 || args[0].kind != TY_PTR) return fail(p, "ffi_free expects 1 pointer argument");
         ffi_free_buffer(args[0].ptr);
         return typed_val(0, TY_VOID);
+    }
+    if (!strcmp(fname, "ffi_read_u8") || !strcmp(fname, "ffi_write_u8")) {
+        int read = !strcmp(fname, "ffi_read_u8");
+        if (n != (read ? 2u : 3u) || args[0].kind != TY_PTR || !args[0].ptr ||
+            !type_is_numeric(args[1].kind) || !(args[1].n >= 0 && args[1].n < (double)SIZE_MAX) ||
+            floor(args[1].n) != args[1].n)
+            return fail(p, "expected buffer and non-negative integer byte offset");
+        unsigned char *byte = (unsigned char *)args[0].ptr + (size_t)args[1].n;
+        if (read) return typed_val(*byte, TY_U8);
+        if (!type_is_numeric(args[2].kind) || !(args[2].n >= 0 && args[2].n <= 255) ||
+            floor(args[2].n) != args[2].n) return fail(p, "expected integer byte value");
+        *byte = (unsigned char)args[2].n;
+        return typed_val(1, TY_I32);
+    }
+    if (!strcmp(fname, "ffi_write_str") || !strcmp(fname, "ffi_write_ptr") ||
+        !strcmp(fname, "ffi_read_ptr")) {
+        int read = !strcmp(fname, "ffi_read_ptr");
+        if (n != (read ? 2u : 3u) || args[0].kind != TY_PTR ||
+            !type_is_numeric(args[1].kind) || !(args[1].n >= 0 && args[1].n < (double)SIZE_MAX) ||
+            args[1].n != floor(args[1].n))
+            return fail(p, "expected buffer and non-negative integer byte offset");
+        size_t offset = (size_t)args[1].n;
+        if (read) {
+            void *out;
+            if (!ffi_read_ptr(args[0].ptr, offset, &out))
+                return fail(p, "ffi_read_ptr failed (null buffer)");
+            JboValue value = jbo_val_c_ptr(out);
+            return jbo_to_parser_val(&value);
+        }
+        if (!strcmp(fname, "ffi_write_ptr")) {
+            if (args[2].kind != TY_PTR) return fail(p, "ffi_write_ptr expects a pointer");
+            return typed_val(ffi_write_ptr(args[0].ptr, offset, args[2].ptr), TY_I32);
+        }
+        if (args[2].kind != TY_STR && !(args[2].kind >= TY_STRUCT_BASE && args[2].str))
+            return fail(p, "ffi_write_str expects a string");
+        const char *s = args[2].str;
+        if (s) s = ffi_pin_str(s, strlen(s));
+        return typed_val(ffi_write_str(args[0].ptr, offset, s), TY_I32);
     }
     if (!strcmp(fname, "ffi_write_i32")) {
         if (n != 3 || args[0].kind != TY_PTR) return fail(p, "ffi_write_i32 expects (ptr, byte_offset, val)");
@@ -2079,7 +2182,7 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
             if (sdef >= 0) {
                 left = struct_val(sdef, name);
                 if (struct_is_lerfu(name)) {
-                    char sbuf[FFI_STR_MAX];
+                    char sbuf[1024];
                     if (struct_get_lerfu_str(name, sbuf, sizeof sbuf))
                         left.str = ffi_intern_str(sbuf, strlen(sbuf));
                 }
@@ -2089,7 +2192,7 @@ static Value parse(Parser *p, int min, int active, int depth, int *assignment) {
         }
         }
     } else if (first.op == NULL_LIT) {
-        left = ptr_val(NULL, -1);
+        left = ptr_val(NULL);
         next(p);
     } else if (first.op == STR_LIT) {
         left = str_val(p->str_lit, 0);

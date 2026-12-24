@@ -29,7 +29,7 @@ mixed = test_MixedCase(7).
 mixed.
 
 # String literals containing periods (GLSL shader source, punctuation)
-cusku "jbogl triangle loaded with 54 live FFI bindings.".
+cusku "graphics triangle loaded with 54 live FFI bindings.".
 slen = test_strlen("gl_Position = vec4(aPos, 1.0);").
 slen.
 
@@ -76,7 +76,7 @@ EXPECTED="42
 14
 hello-from-c-ffi
 22
-jbogl triangle loaded with 54 live FFI bindings.
+graphics triangle loaded with 54 live FFI bindings.
 30
 true
 true
@@ -132,6 +132,29 @@ if ! printf '%s\n' "$RUN_OUT" | grep -qx "42"; then
     exit 1
 fi
 
+# Exercise an unaligned pointer slot, a shader string array and u64 GL offsets.
+cat > "$TMPDIR_TEST/slots.jbo" <<EOF
+cpacu_sorcu t "$TESTLIB".
+bartu_fancu t test_shader_source ptr u64 u64 -> i32.
+slots = ffi_alloc(24).
+ffi_write_str(slots, 0, "a\\nb").
+source = ffi_read_ptr(slots, 0).
+ffi_write_ptr(slots, 9, source).
+ffi_write_ptr(slots, 0, null).
+ffi_write_ptr(slots, 0, ffi_read_ptr(slots, 9)).
+test_shader_source(slots, 0, 12).
+ffi_free(slots).
+EOF
+SLOTS_OUT=$("$JBOCC" --run "$TMPDIR_TEST/slots.jbo")
+if [ "$SLOTS_OUT" != "1
+1
+1
+1
+1" ]; then
+    echo "FAIL: pointer slots or GL offsets: $SLOTS_OUT"
+    exit 1
+fi
+
 # Single-source script output test
 cat > "$TMPDIR_TEST/pkg/single.jbo" <<'EOF'
 cusku "single script ok.".
@@ -184,3 +207,69 @@ if [ "$LOOP_OUT" != "100005" ]; then
 fi
 
 echo "ffi_jbo_e2e PASSED"
+
+mkdir "$TMPDIR_TEST/graphics"
+cat > "$TMPDIR_TEST/graphics/jbo.package.json" <<'JSON'
+{"name":"graphics","author":"tests@example.org","version":"1.0.0","outputs":[
+ {"name":"graphics","type":"library","sources":["api.jbo"]},
+ {"name":"cycle","type":"library","sources":["extra.jbo"],"jbo_deps":["cycle"]},
+ {"name":"extra","type":"library","sources":["extra.jbo"],"jbo_deps":["graphics"]}]}
+JSON
+cat > "$TMPDIR_TEST/graphics/api.jbo" <<EOF_API
+girzu .graphics.
+cpacu_sorcu glfw "$TESTLIB".
+bartu_fancu glfw test_events ptr -> void.
+bartu_fancu glfw test_strlen str -> u64.
+cpacu_sorcu jbo_input "builtin".
+bartu_fancu jbo_input input_listen ptr -> i32.
+bartu_fancu jbo_input input_next ptr -> i32.
+fancu .allocate(size) ptr gasnu
+    xruti ffi_alloc(size).
+fanmo fancu.
+EOF_API
+echo 'girzu .graphics. fancu .answer() i32 gasnu xruti 42. fanmo fancu.' > "$TMPDIR_TEST/graphics/extra.jbo"
+cat > "$TMPDIR_TEST/app.jbo" <<EOF_APP
+girzu .client.
+pilno .graphics.
+require example.org/demo/graphics extra.
+require example.org/demo/graphics.
+.answer().
+buf = .allocate(32).
+input_listen(buf).
+test_events(buf).
+input_next(buf).
+ffi_read_i32(buf,4).
+ffi_read_i32(buf,8).
+input_next(buf).
+ffi_read_i32(buf,4).
+input_next(buf).
+ffi_read_f64(buf,24).
+input_next(buf).
+ok = ffi_write_u8(buf,0,255).
+ok = ffi_write_u8(buf,1,0).
+ok = ffi_write_u8(buf,2,128).
+ffi_save_file("$TMPDIR_TEST/bytes.bin",buf,3).
+copy = ffi_load_file("$TMPDIR_TEST/bytes.bin",buf).
+ffi_read_i32(buf,0).
+ffi_read_u8(copy,0).
+ffi_read_u8(copy,1).
+ffi_read_u8(copy,2).
+ffi_read_u8(copy,3).
+ffi_free(copy).
+ffi_free(buf).
+EOF_APP
+awk 'BEGIN {for (i=0;i<320;i++) print "len = test_strlen(\"literal" i "\")."}' >> "$TMPDIR_TEST/app.jbo"
+echo 'len.' >> "$TMPDIR_TEST/app.jbo"
+JBO_PACKAGE_PATH="$TMPDIR_TEST" "$JBOCC" --run "$TMPDIR_TEST/app.jbo" > "$TMPDIR_TEST/result"
+printf '%s\n' 42 1 1 65 2 2 955 4 -2.5 0 1 3 255 0 128 0 10 > "$TMPDIR_TEST/expected"
+diff -u "$TMPDIR_TEST/expected" "$TMPDIR_TEST/result"
+for invalid in 'ffi_write_u8(buf,0,256)' 'ffi_read_u8(buf,-1)' 'ffi_read_u8(null,0)'; do
+    if "$JBOCC" --run --eval "buf = ffi_alloc(4). $invalid." >/dev/null 2>&1; then
+        echo "accepted $invalid" >&2
+        exit 1
+    fi
+done
+if JBO_PACKAGE_PATH="$TMPDIR_TEST" "$JBOCC" --run --eval 'require example.org/demo/graphics cycle.' 2>"$TMPDIR_TEST/error"; then
+    exit 1
+fi
+grep -q 'cyclic library import' "$TMPDIR_TEST/error"

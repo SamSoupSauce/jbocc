@@ -1,11 +1,11 @@
 # Wire Runtime FFI Call Dispatch, Case-Sensitive Symbols, Pointer/Buffer Helpers & `script` Runner
 
 ## Summary
-Close the remaining `jbocc` v0.9.0 gaps discovered while building `jbogl` so that pure `.jbo` programs (with zero C driver files) can load shared libraries (`libjbogl.so`, `libglfw.so.3`, `libGL.so.1`), call bound C functions at runtime, pass opaque 64-bit pointers / `NULL` / raw float & int buffers, and run live render loops via `jbocc --run` and `jbocc run <script-output>`.
+Close the remaining `jbocc` v0.9.0 gaps discovered while building `graphics` so that pure `.jbo` programs (with zero C driver files) can load shared libraries (`libjbogl.so`, `libglfw.so.3`, `libGL.so.1`), call bound C functions at runtime, pass opaque 64-bit pointers / `NULL` / raw float & int buffers, and run live render loops via `jbocc --run` and `jbocc run <script-output>`.
 
 Follows up on [0009-real-runtime-c-ffi.complete.md](0009-real-runtime-c-ffi.complete.md) and [0011-internal-package-manager-build-system.complete.md](0011-internal-package-manager-build-system.complete.md).
 
-## Why `jbogl` Needs This
+## Why `graphics` Needs This
 In `jbocc` v0.9.0:
 - `cpacu_sorcu` (`dlopen`) and `bartu_fancu` (`dlsym` + `ffi_prep_cif`) succeed at runtime when `JBOCC_HAS_LIBFFI=1`.
 - All 54 lowercase `jbogl_*` bindings in `jbogl/jbo/jbogl.jbo` load cleanly from `build/libjbogl.so`.
@@ -27,7 +27,7 @@ In `jbocc` v0.9.0:
 
 ### 2. Preserve Case for C Symbol Names in `bartu_fancu` / `extern-fn`
 - Currently `jbocc`'s lexer/normalizer lowercases unquoted tokens before `compile_sentence()` calls `ffi_stmt()`.
-- Observed failure in `jbogl`:
+- Observed failure in `graphics`:
   ```text
   dlsym failed for 'sdl_init' in 'libSDL2-2.0.so.0': undefined symbol: sdl_init
   ```
@@ -66,7 +66,7 @@ In `jbocc` v0.9.0:
   - Calling a mixed-case C symbol (e.g., `test_MixedCase`) without lowercasing.
 - [x] String literals containing `.` (including GLSL source strings like `"gl_Position = vec4(aPos, 1.0);"`) parse cleanly in `jbocc --run`.
 - [x] `jbocc run <script-output>` invokes `--run` on the source file(s) instead of `--eval` on the path string.
-- [ ] `jbogl`'s `examples/triangle/triangle.jbo` opens a live GLFW3 + OpenGL 3.3 Core window and renders the triangle in pure JBO (zero `.c` driver files). (Verified `jbogl` loads `build/libjbogl.so` and executes cleanly via `jbocc --run`; live GLFW3 render loop migration belongs in `jbogl`.)
+- [ ] `graphics`'s `examples/triangle/triangle.jbo` opens a live GLFW3 + OpenGL 3.3 Core window and renders the triangle in pure JBO (zero `.c` driver files). (Verified `graphics` loads `build/libjbogl.so` and executes cleanly via `jbocc --run`; live GLFW3 render loop migration belongs in `graphics`.)
 - [x] Existing CTest suite remains green.
 
 ---

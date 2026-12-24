@@ -1,11 +1,11 @@
 # Internal Package Manager & Build System (`jbo.package.json`) (v0.9.0)
 
 ## Summary
-Add an internal package manager and build system directly inside `jbocc` for **v0.9.0**. Packages are addressed in `<sitename>/<provider>/<package>` format (e.g., `github.com/SamSoupSauce/jbogl`), imported in `.jbo` code via `require <package>`, described by a strictly validated `jbo.package.json` manifest at the repo root, and built into `program`, `library`, `script`, or `shell` outputs with full C library and JBO library dependency support.
+Add an internal package manager and build system directly inside `jbocc` for **v0.9.0**. Packages are addressed in `<sitename>/<provider>/<package>` format (e.g., `github.com/jbo-org/graphics`), imported in `.jbo` code via `require <package>`, described by a strictly validated `jbo.package.json` manifest at the repo root, and built into `program`, `library`, `script`, or `shell` outputs with full C library and JBO library dependency support.
 
 ## Core Requirements (User Specification)
-1. **Package coordinate format**: `<sitename>/<provider>/<package>` (e.g., `github.com/SamSoupSauce/jbogl`).
-2. **Source-level import**: `require <package>` in `.jbo` files (e.g., `require github.com/jbo-org/jbogl`).
+1. **Package coordinate format**: `<sitename>/<provider>/<package>` (e.g., `github.com/jbo-org/graphics`).
+2. **Source-level import**: `require <package>` in `.jbo` files (e.g., `require github.com/jbo-org/graphics`).
 3. **Manifest file**: `jbo.package.json` at the root of the repository with a strict, sane schema requiring:
    - `name`: `alphanum-or-hyphenated-slug` (`^[a-z0-9]+(-[a-z0-9]+)*$`).
    - `author`: any string (SHOULD be an email address; emit a warning — not a hard error — if it does not look like an email).
@@ -42,18 +42,18 @@ Add an internal package manager and build system directly inside `jbocc` for **v
 ## Example `jbo.package.json`
 ```json
 {
-  "name": "jbogl-demo",
+  "name": "graphics-demo",
   "author": "dev@example.com",
   "version": "0.1.0",
   "dependencies": {
-    "github.com/SamSoupSauce/jbogl": "0.2.0"
+    "github.com/jbo-org/graphics": "0.2.0"
   },
   "outputs": [
     {
-      "name": "jbogl-demo",
+      "name": "graphics-demo",
       "type": "program",
       "sources": ["src/main.jbo", "src/render"],
-      "jbo_deps": ["github.com/SamSoupSauce/jbogl@0.2.0"],
+      "jbo_deps": ["github.com/jbo-org/graphics@0.2.0"],
       "c_libs": ["glfw", "GL", "m"],
       "include_dirs": [],
       "link_flags": []
