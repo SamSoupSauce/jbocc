@@ -1,0 +1,12 @@
+{
+  "name": "time",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "time",
+      "type": "library",
+      "sources": ["time.jbo"]
+    }
+  ]
+}

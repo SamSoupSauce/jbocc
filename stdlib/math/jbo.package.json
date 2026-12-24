@@ -1,0 +1,12 @@
+{
+  "name": "math",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "math",
+      "type": "library",
+      "sources": ["math.jbo"]
+    }
+  ]
+}

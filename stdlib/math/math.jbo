@@ -1,0 +1,32 @@
+girzu .math.
+
+fancu .abs(x) namcu gasnu
+    ganai x < 0 gi
+        xruti -x.
+    fanmo ganai.
+    xruti x.
+fanmo fancu.
+
+fancu .min(a, b) namcu gasnu
+    ganai a < b gi
+        xruti a.
+    fanmo ganai.
+    xruti b.
+fanmo fancu.
+
+fancu .max(a, b) namcu gasnu
+    ganai a > b gi
+        xruti a.
+    fanmo ganai.
+    xruti b.
+fanmo fancu.
+
+fancu .clamp(x, lo, hi) namcu gasnu
+    ganai x < lo gi
+        xruti lo.
+    fanmo ganai.
+    ganai x > hi gi
+        xruti hi.
+    fanmo ganai.
+    xruti x.
+fanmo fancu.

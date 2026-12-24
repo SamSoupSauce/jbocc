@@ -1,0 +1,12 @@
+girzu .time.
+
+bartu_fancu libc time ptr -> i64.
+bartu_fancu libc usleep u32 -> i32.
+
+fancu .now() i64 gasnu
+    xruti time(null).
+fanmo fancu.
+
+fancu .sleep_ms(ms) i32 gasnu
+    xruti usleep(ms * 1000).
+fanmo fancu.
