@@ -27,7 +27,7 @@ jobs:
       - name: Checkout jbocc wiki source
         uses: actions/checkout@v4
         with:
-          repository: jbo-org/jbocc.wiki
+          repository: jbo-org/compiler.wiki
           path: _wiki
 
       - name: Set up Emscripten (build jbocc.wasm)

@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
-project(jbocc
+project(jbo
     VERSION 0.9.2
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
-    HOMEPAGE_URL "https://github.com/jbo-org/jbocc"
+    HOMEPAGE_URL "https://github.com/jbo-org/compiler"
     LANGUAGES C)
 
 add_library(argparse STATIC vendor/argparse/argparse.c)
@@ -183,9 +183,9 @@ install(FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 
-set(CPACK_PACKAGE_NAME "jbocc")
+set(CPACK_PACKAGE_NAME "jbo")
 set(CPACK_PACKAGE_VENDOR "jbo-org")
-set(CPACK_PACKAGE_CONTACT "jbo-org <https://github.com/jbo-org/jbocc/issues>")
+set(CPACK_PACKAGE_CONTACT "jbo-org <https://github.com/jbo-org/compiler/issues>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
 set(CPACK_PACKAGE_HOMEPAGE_URL "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")

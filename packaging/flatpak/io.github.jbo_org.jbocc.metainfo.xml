@@ -13,8 +13,8 @@
       bare-metal firmware without generating C.
     </p>
   </description>
-  <url type="homepage">https://github.com/jbo-org/jbocc</url>
-  <url type="bugtracker">https://github.com/jbo-org/jbocc/issues</url>
+  <url type="homepage">https://github.com/jbo-org/compiler</url>
+  <url type="bugtracker">https://github.com/jbo-org/compiler/issues</url>
   <provides>
     <binary>jbocc</binary>
   </provides>

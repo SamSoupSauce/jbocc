@@ -1,8 +1,8 @@
 site_name: jbocc — The Lojban Compiler
 site_description: Language specification, CLI reference, and examples for jbocc.
 site_url: https://jbo-org.github.io/jbocc/
-repo_url: https://github.com/jbo-org/jbocc
-repo_name: jbo-org/jbocc
+repo_url: https://github.com/jbo-org/compiler
+repo_name: jbo-org/compiler
 
 theme:
   name: material

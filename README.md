@@ -1,7 +1,7 @@
 # jbo — The Lojban Compiler
 
-[![CI](https://github.com/jbo-org/jbocc/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jbo-org/jbocc/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/jbo-org/jbocc?label=latest%20release)](https://github.com/jbo-org/jbocc/releases/latest)
+[![CI](https://github.com/jbo-org/compiler/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jbo-org/compiler/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/jbo-org/compiler?label=latest%20release)](https://github.com/jbo-org/compiler/releases/latest)
 [![License MPL 2.0](https://img.shields.io/badge/license-MPL--2.0-blue)](LICENSE)
 
 jbo compiles a small subset of Lojban to native assembly, WebAssembly, or bare-metal firmware across 78 targets—including Linux/macOS/Windows/FreeBSD/OpenBSD/NetBSD/Android hosts, PowerPC64 LE, SPARC64, CUDA PTX, all Raspberry Pi boards, Espressif ESP8266 / ESP32 / C3 / C5 / C6 / P4 / S3 (including N8R8, N16R8, antenna switching, displays, OV2640/OV3660 cameras), RP2040/RP2350, XIAO SAMD21/MG24, Arduino UNO R3/R4/Q, Nordic nRF52/nRF54L15, Teensy 2.0++/4.1, STM32 Nucleo, Artemis ATP, ADF4351 RF, Zynq-7010 + AD9363 SDR, SenseCAP, LinkStar, and reComputer Orin NX.
@@ -13,7 +13,7 @@ jbo --run --eval "mi citka ti .i mi citka ma"
 # ma = ti
 ```
 
-**Version note.** Math and function definitions are available on `main` after [v0.2.0](https://github.com/jbo-org/jbocc/releases/tag/v0.2.0). [Build from source](#build-from-source) or download a [recent CI artifact](https://github.com/jbo-org/jbocc/actions/workflows/ci.yml) to try them.
+**Version note.** Math and function definitions are available on `main` after [v0.2.0](https://github.com/jbo-org/compiler/releases/tag/v0.2.0). [Build from source](#build-from-source) or download a [recent CI artifact](https://github.com/jbo-org/compiler/actions/workflows/ci.yml) to try them.
 
 ## Math and functions
 
@@ -42,17 +42,17 @@ See [examples/functions](examples/functions/README.md), [examples/math](examples
 
 ## Install a release
 
-Choose the host that will **run jbocc**. Every build can generate assembly for all seven hosts and [ESP32-C3 / C6 / S3](#esp32-c3-esp32-c6-and-esp32-s3-firmware). Download the archive and [SHA256SUMS](https://github.com/jbo-org/jbocc/releases/latest/download/SHA256SUMS) from the same release.
+Choose the host that will **run jbocc**. Every build can generate assembly for all seven hosts and [ESP32-C3 / C6 / S3](#esp32-c3-esp32-c6-and-esp32-s3-firmware). Download the archive and [SHA256SUMS](https://github.com/jbo-org/compiler/releases/latest/download/SHA256SUMS) from the same release.
 
 | Host | Target name | Latest download |
 |---|---|---|
-| Linux x86-64 | `linux-x64` | [jbocc-linux-x64.tar.gz](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-linux-x64.tar.gz) |
-| Linux ARM64 | `linux-arm64` | [jbocc-linux-arm64.tar.gz](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-linux-arm64.tar.gz) |
-| Linux RISC-V 64, RV64GC LP64D | `linux-riscv` | [jbocc-linux-riscv.tar.gz](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-linux-riscv.tar.gz) |
-| macOS Intel | `macos-x64` | [jbocc-macos-x64.tar.gz](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-macos-x64.tar.gz) |
-| macOS Apple Silicon | `macos-arm64` | [jbocc-macos-arm64.tar.gz](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-macos-arm64.tar.gz) |
-| Windows x64 | `windows-x64` | [jbocc-windows-x64.zip](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-windows-x64.zip) |
-| Windows ARM64 | `windows-arm64` | [jbocc-windows-arm64.zip](https://github.com/jbo-org/jbocc/releases/latest/download/jbocc-windows-arm64.zip) |
+| Linux x86-64 | `linux-x64` | [jbocc-linux-x64.tar.gz](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-linux-x64.tar.gz) |
+| Linux ARM64 | `linux-arm64` | [jbocc-linux-arm64.tar.gz](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-linux-arm64.tar.gz) |
+| Linux RISC-V 64, RV64GC LP64D | `linux-riscv` | [jbocc-linux-riscv.tar.gz](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-linux-riscv.tar.gz) |
+| macOS Intel | `macos-x64` | [jbocc-macos-x64.tar.gz](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-macos-x64.tar.gz) |
+| macOS Apple Silicon | `macos-arm64` | [jbocc-macos-arm64.tar.gz](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-macos-arm64.tar.gz) |
+| Windows x64 | `windows-x64` | [jbocc-windows-x64.zip](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-windows-x64.zip) |
+| Windows ARM64 | `windows-arm64` | [jbocc-windows-arm64.zip](https://github.com/jbo-org/compiler/releases/latest/download/jbocc-windows-arm64.zip) |
 
 ### Linux and macOS
 
@@ -320,7 +320,7 @@ git tag -a v1.2.3 -m "jbo v1.2.3"
 git push origin v1.2.3
 ```
 
-CI waits for all seven builds and Windows ARM64 verification, checks the five tarballs and two Windows ZIPs, and attaches them with SHA256SUMS and generated notes to the [release](https://github.com/jbo-org/jbocc/releases). Pushes to main test packaging without publishing. Pull requests, manual runs and unrelated tags cannot publish. Only the publication job gets contents write permission. Use a new version for each release.
+CI waits for all seven builds and Windows ARM64 verification, checks the five tarballs and two Windows ZIPs, and attaches them with SHA256SUMS and generated notes to the [release](https://github.com/jbo-org/compiler/releases). Pushes to main test packaging without publishing. Pull requests, manual runs and unrelated tags cannot publish. Only the publication job gets contents write permission. Use a new version for each release.
 
 ## License
 
