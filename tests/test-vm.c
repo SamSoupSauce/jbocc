@@ -195,6 +195,27 @@ int main(int argc, char **argv) {
         jbo_vm_module_free(mod);
     }
 
+    /* lowering: ro loop + nago (else) */
+    {
+        const char *src =
+            "s = 0.\n"
+            "ro i 0 5 gasnu\n"
+            "  ganai i == 2\n"
+            "    s = s + 10.\n"
+            "  nago\n"
+            "    s = s + i.\n"
+            "  fanmo ganai.\n"
+            "fanmo ro.\n"
+            "xruti s.\n";
+        JboVmModule *mod = NULL;
+        const char *cerr = jbo_vm_compile(src, &mod);
+        if (cerr) fprintf(stderr, "compile error: %s\n", cerr);
+        CHECK(!cerr && mod);
+        r = run(jbo_vm_module_program(mod), NULL, NULL, &err);
+        CHECK(!err); CHECK(r.as.i64 == 18); /* 0 + 1 + 10 + 3 + 4 = 18 */
+        jbo_vm_module_free(mod);
+    }
+
     puts("vm tests passed");
     return 0;
 }

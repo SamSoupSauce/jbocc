@@ -462,6 +462,12 @@ const char *jbo_vm_compile(const char *source, JboVmModule **out_mod) {
             cf[ncf].jz_pc = cur->ncode;
             ++ncf;
             if (!emit(cur, VM_JZ, 0)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+        } else if (!strcmp(line, "nago")) {
+            if (!ncf || cf[ncf - 1].kind != 0) { snprintf(m->err, sizeof m->err, "unmatched nago"); goto fail; }
+            size_t jmp_pc = cur->ncode;
+            if (!emit(cur, VM_JMP, 0)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+            cur->insns[cf[ncf - 1].jz_pc].a = (int32_t)cur->ncode;
+            cf[ncf - 1].jz_pc = jmp_pc;
         } else if (!strcmp(line, "fanmo ganai")) {
             if (!ncf || cf[ncf - 1].kind != 0) { snprintf(m->err, sizeof m->err, "unmatched fanmo ganai"); goto fail; }
             --ncf;
@@ -481,6 +487,45 @@ const char *jbo_vm_compile(const char *source, JboVmModule **out_mod) {
         } else if (!strcmp(line, "fanmo cabna")) {
             if (!ncf || cf[ncf - 1].kind != 1) { snprintf(m->err, sizeof m->err, "unmatched fanmo cabna"); goto fail; }
             --ncf;
+            if (!emit(cur, VM_JMP, (int32_t)cf[ncf].start_pc)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+            cur->insns[cf[ncf].jz_pc].a = (int32_t)cur->ncode;
+        } else if (!strncmp(line, "ro ", 3)) {
+            if (ncf >= 32) { snprintf(m->err, sizeof m->err, "control flow too deep"); goto fail; }
+            char var[64];
+            long long start_v = 0, end_v = 0;
+            if (sscanf(line + 3, "%63s %lld %lld", var, &start_v, &end_v) != 3) {
+                snprintf(m->err, sizeof m->err, "invalid ro loop (expected ro VAR START END gasnu)");
+                goto fail;
+            }
+            int is_top = !in_fn;
+            int vi = is_top ? find_or_add_global(m, var, 1) : find_or_add_local(cur, var, 1);
+            int c_start = add_const(m, jbo_val_i64(start_v));
+            int c_end = add_const(m, jbo_val_i64(end_v));
+            if (vi < 0 || c_start < 0 || c_end < 0) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+            emit(cur, VM_PUSH_CONST, c_start);
+            emit(cur, is_top ? VM_STORE_G : VM_STORE, vi);
+            size_t loop_pc = cur->ncode;
+            emit(cur, is_top ? VM_LOAD_G : VM_LOAD, vi);
+            emit(cur, VM_PUSH_CONST, c_end);
+            emit(cur, VM_LT, 0);
+            cf[ncf].kind = 2;
+            cf[ncf].start_pc = loop_pc;
+            cf[ncf].jz_pc = cur->ncode;
+            cf[ncf].var_idx = vi;
+            cf[ncf].is_top = is_top;
+            ++ncf;
+            if (!emit(cur, VM_JZ, 0)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+        } else if (!strcmp(line, "fanmo ro")) {
+            if (!ncf || cf[ncf - 1].kind != 2) { snprintf(m->err, sizeof m->err, "unmatched fanmo ro"); goto fail; }
+            --ncf;
+            int vi = cf[ncf].var_idx;
+            int is_top = cf[ncf].is_top;
+            int c_one = add_const(m, jbo_val_i64(1));
+            if (c_one < 0) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
+            emit(cur, is_top ? VM_LOAD_G : VM_LOAD, vi);
+            emit(cur, VM_PUSH_CONST, c_one);
+            emit(cur, VM_ADD, 0);
+            emit(cur, is_top ? VM_STORE_G : VM_STORE, vi);
             if (!emit(cur, VM_JMP, (int32_t)cf[ncf].start_pc)) { snprintf(m->err, sizeof m->err, "bytecode overflow"); goto fail; }
             cur->insns[cf[ncf].jz_pc].a = (int32_t)cur->ncode;
         } else {
