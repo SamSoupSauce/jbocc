@@ -103,7 +103,7 @@ if(BUILD_TESTING)
     add_test(NAME jbo_script_vm COMMAND test_script)
 
     add_library(ffi_testlib SHARED tests/ffi_testlib.c)
-    set_target_properties(ffi_testlib PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
+    set_target_properties(ffi_testlib PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO WINDOWS_EXPORT_ALL_SYMBOLS ON)
     add_executable(test_ffi tests/test-ffi.c src/ffi_runtime.c)
     target_include_directories(test_ffi PRIVATE include)
     if(LIBFFI_FOUND)
