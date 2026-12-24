@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(jbo
-    VERSION 0.9.3
+    VERSION 0.9.4
     DESCRIPTION "Lojban-inspired compiler targeting native assembly, WebAssembly, and bare-metal firmware"
     HOMEPAGE_URL "https://github.com/jbo-org/compiler"
     LANGUAGES C)
