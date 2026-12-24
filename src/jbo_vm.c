@@ -1,7 +1,20 @@
+#ifndef _WIN32
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#endif
+
 #include "jbo_vm.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#else
+#include <unistd.h>
+#endif
 
 enum { STACK_MAX = 1024, FRAME_LOCALS_MAX = 64, DEFAULT_DEPTH = 256 };
 
@@ -105,10 +118,43 @@ static JboValue vm_cb_trampoline(size_t nargs, const JboValue *args, void *user_
     return ret;
 }
 
+static int get_exe_dir(char *buf, size_t cap) {
+#ifdef _WIN32
+    DWORD n = GetModuleFileNameA(NULL, buf, (DWORD)cap);
+    if (!n || n >= cap) return 0;
+#elif defined(__APPLE__)
+    uint32_t sz = (uint32_t)cap;
+    if (_NSGetExecutablePath(buf, &sz) != 0) return 0;
+#else
+    ssize_t n = readlink("/proc/self/exe", buf, cap - 1);
+    if (n <= 0) return 0;
+    buf[n] = 0;
+#endif
+    char *slash = strrchr(buf, '/');
+#ifdef _WIN32
+    char *bslash = strrchr(buf, '\\');
+    if (bslash && (!slash || bslash > slash)) slash = bslash;
+#endif
+    if (!slash) return 0;
+    *slash = 0;
+    return 1;
+}
+
 const char *jbo_vm_run(const JboVmProgram *p, const JboVmLimits *lim, FfiContext *ffi, JboValue *out) {
     if (!p || p->entry >= p->nfuncs) return "invalid program";
+    char exe_dir[512];
+    int has_exe_dir = get_exe_dir(exe_dir, sizeof exe_dir);
     for (size_t i = 0; i < p->nlibs; ++i) {
-        if (!ffi || !ffi_load_lib(ffi, p->libs[i].alias, p->libs[i].path)) {
+        const char *lpath = p->libs[i].path;
+        char next_to_me[1024];
+        if (has_exe_dir && lpath && lpath[0] != '/') {
+            const char *base = strrchr(lpath, '/');
+            base = base ? base + 1 : lpath;
+            snprintf(next_to_me, sizeof next_to_me, "%s/%s", exe_dir, base);
+            FILE *probe = fopen(next_to_me, "rb");
+            if (probe) { fclose(probe); lpath = next_to_me; }
+        }
+        if (!ffi || !ffi_load_lib(ffi, p->libs[i].alias, lpath)) {
             snprintf(err_buf, sizeof err_buf, "cannot load library %s (%s)", p->libs[i].alias, ffi ? ffi_last_error(ffi) : "no FFI context");
             return err_buf;
         }
