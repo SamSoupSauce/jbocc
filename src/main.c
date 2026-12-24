@@ -707,7 +707,7 @@ int main(int argc, char **argv) {
     int max_mem = 0;
     const char *source = NULL, *wasm_path = NULL;
     const char *target = NULL, *output = NULL, *input_lang = NULL;
-    const char *usage[] = {"jbocc [options] (FILE | - | --eval STR)", NULL};
+    const char *usage[] = {"jbo [options] (FILE | - | --eval STR)", NULL};
     struct argparse_option options[] = {
         OPT_HELP(),
         OPT_BOOLEAN('e', "english", &english, "translate printed quotes into English", NULL, 0, OPT_NONEG),
