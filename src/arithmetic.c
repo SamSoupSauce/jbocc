@@ -2333,7 +2333,7 @@ const char *eval_cond(const char *expr, size_t depth, int *result) {
 
 const char *compile_math(const char *line, size_t depth) {
     if (!strncmp(line,"math",4) && (!line[4] || isspace((unsigned char)line[4]))) line += 4;
-    if (++statements > 1048576 || !reserve_instruction()) return "too many statements";
+    if ((!no_loop_limit && ++statements > 1048576) || !reserve_instruction()) return "too many statements";
     if (!strncmp(line,"pamei",5) && isspace((unsigned char)line[5]))
         return define_overload(line + 5);
     /* Fixed bit-sized typed variable declaration: <type> <name> = <expr> */
