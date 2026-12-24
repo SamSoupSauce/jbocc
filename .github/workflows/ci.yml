@@ -48,9 +48,13 @@ jobs:
       - name: Configure Windows ARM64 with the static MSVC runtime
         if: matrix.target == 'windows-arm64'
         run: cmake -S . -B build -A ARM64 -DBUILD_TESTING=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - name: Install libffi (Windows x64)
+        if: matrix.target == 'windows-x64'
+        shell: pwsh
+        run: vcpkg install libffi:x64-windows-static
       - name: Configure
         if: ${{ !matrix.cross }}
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON ${{ matrix.target == 'windows-x64' && '-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static' || '' }}
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Verify RISC-V compiler and execute its output with QEMU
