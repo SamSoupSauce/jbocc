@@ -48,14 +48,23 @@ Option C. Start with A.
 - **Interpreter location:** inside the `jbo` binary itself. The VM is part of
   `jbo`; there is no separate runtime library.
 
-### Consequences to design
-- A compiled program is a copy of a `jbo` build for the target with the
-  bytecode appended (a payload/trailer that `jbo` detects at startup).
-  Cross-compiling therefore needs a `jbo` runtime for the target. Decide how
-  to obtain it: release artifacts per target, or build on demand.
-- `--ffi-pack` needs the static libraries for the target at link time; define
-  how they are located (`--ffi-pack` arguments or the package manifest).
-- `jbo` must stay small enough to be an acceptable runtime payload.
+### Resolved (2026-12-24)
+- **Runtime for a target:** built on demand when needed. Only FFI-using builds need it.
+- **Static libraries for `--ffi-pack`:** found the same way FFI libraries are
+  already found (`cpacu_sorcu` declarations, package manifest, `JBO_PACKAGE_PATH`).
+- **Two output modes:**
+  1. *No FFI:* unchanged. Same tiny output as today, with no interpreter and no
+     bytecode. Nothing in the existing backends changes.
+  2. *FFI (`--ffi-pack` or `--ffi-shared`):* compile the program to bytecode and
+     build the output from the `jbo` runtime (VM plus the FFI interface) for the
+     target. Intended for larger machines: PC, Android, and probably web.
+     Small and bare-metal targets are never given the VM.
+- Using FFI without either flag is an error that names the two flags.
+
+### Still to design
+- On-demand runtime build: toolchain discovery per target, caching, and a clear
+  error when the toolchain is missing.
+- Size budget for the FFI-enabled `jbo` runtime.
 
 ## Plan
 1. Define the bytecode and a reference interpreter; run it on the host.
