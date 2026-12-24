@@ -89,7 +89,7 @@ int main(void) {
     char err[256];
 
     /* Valid manifest: free-form decorative version, non-email author warning, object dep */
-    write_file_str("/tmp/jbocc_pkg_test/valid.json",
+    snprintf(p_buf, sizeof p_buf, "%s/valid.json", base); write_file_str(p_buf,
         "{\n"
         "  \"name\": \"demo-app\",\n"
         "  \"author\": \"Not An Email\",\n"
@@ -102,34 +102,34 @@ int main(void) {
         "    { \"name\": \"gen\",      \"type\": \"shell\",   \"command\": \"echo ok\" }\n"
         "  ]\n"
         "}\n");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/valid.json", &m, err, sizeof err) == 1);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/valid.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 1);
     CHECK(m.noutputs == 4 && m.ndeps == 1 && m.nwarnings == 1);
     CHECK(!strcmp(m.deps[0].branch, "dev") && m.deps[0].checkout[0] == 0);
 
     /* Manifest without version at all is allowed (version is decoration only) */
-    write_file_str("/tmp/jbocc_pkg_test/no_ver.json",
+    snprintf(p_buf, sizeof p_buf, "%s/no_ver.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"outputs\":[{\"name\":\"s\",\"type\":\"shell\",\"command\":\"echo x\"}]}");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/no_ver.json", &m, err, sizeof err) == 1);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/no_ver.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 1);
 
     /* Reject bad slug */
-    write_file_str("/tmp/jbocc_pkg_test/bad_name.json",
+    snprintf(p_buf, sizeof p_buf, "%s/bad_name.json", base); write_file_str(p_buf,
         "{\"name\":\"Bad_Name\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"s\",\"type\":\"shell\",\"command\":\"echo x\"}]}");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/bad_name.json", &m, err, sizeof err) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_name.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
 
     /* Reject empty directory in sources */
-    write_file_str("/tmp/jbocc_pkg_test/empty_dir.json",
+    snprintf(p_buf, sizeof p_buf, "%s/empty_dir.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"program\",\"sources\":[\"empty\"]}]}");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/empty_dir.json", &m, err, sizeof err) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/empty_dir.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
 
     /* Reject missing source file */
-    write_file_str("/tmp/jbocc_pkg_test/missing_src.json",
+    snprintf(p_buf, sizeof p_buf, "%s/missing_src.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"program\",\"sources\":[\"nope.jbo\"]}]}");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/missing_src.json", &m, err, sizeof err) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/missing_src.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
 
     /* Reject unknown output type */
-    write_file_str("/tmp/jbocc_pkg_test/bad_type.json",
+    snprintf(p_buf, sizeof p_buf, "%s/bad_type.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"wasm\",\"sources\":[\"src/main.jbo\"]}]}");
-    CHECK(jbo_pkg_load_manifest("/tmp/jbocc_pkg_test/bad_type.json", &m, err, sizeof err) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_type.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
 
     /* 6. Offline git clone + branch/checkout + ancestry check + jbo.lock */
     int git_rc = system("command -v git >/dev/null 2>&1");
@@ -142,10 +142,11 @@ int main(void) {
         setenv("GIT_CONFIG_KEY_0", "safe.bareRepository", 1);
         setenv("GIT_CONFIG_VALUE_0", "all", 1);
 #endif
+#ifndef _WIN32
         setenv("JBO_PKG_CACHE", "/tmp/jbocc_pkg_test/cache", 1);
         CHECK(system("git init --bare /tmp/jbocc_pkg_test/bare.git >/dev/null 2>&1 && git -C /tmp/jbocc_pkg_test/bare.git symbolic-ref HEAD refs/heads/main") == 0);
         CHECK(system("git init /tmp/jbocc_pkg_test/work >/dev/null 2>&1") == 0);
-        write_file_str("/tmp/jbocc_pkg_test/work/jbo.package.json",
+        snprintf(p_buf, sizeof p_buf, "%s/work/jbo.package.json", base); write_file_str(p_buf,
             "{\"name\":\"sample-lib\",\"author\":\"dev@jbo.org\",\"version\":\"anything\",\"outputs\":[{\"name\":\"s\",\"type\":\"shell\",\"command\":\"echo dep\"}]}");
         CHECK(system("cd /tmp/jbocc_pkg_test/work && git config user.email t@t.com && git config user.name t && git add . && git commit -m c1 >/dev/null 2>&1 && git remote add origin file:///tmp/jbocc_pkg_test/bare.git && git push -u origin HEAD:main >/dev/null 2>&1") == 0);
 
@@ -157,7 +158,7 @@ int main(void) {
         while (sl && (c1_sha[sl-1] == '\n' || c1_sha[sl-1] == '\r')) c1_sha[--sl] = 0;
 
         /* Second commit on main */
-        write_file_str("/tmp/jbocc_pkg_test/work/extra.txt", "v2\n");
+        snprintf(p_buf, sizeof p_buf, "%s/work/extra.txt", base); write_file_str(p_buf, "v2\n");
         CHECK(system("cd /tmp/jbocc_pkg_test/work && git add . && git commit -m c2 >/dev/null 2>&1 && git push origin HEAD:main >/dev/null 2>&1") == 0);
 
         /* Fetch default main latest */
@@ -182,9 +183,15 @@ int main(void) {
                                 err, sizeof err) == 0);
 
         CHECK(jbo_pkg_write_lock("/tmp/jbocc_pkg_test/jbo.lock", &m) == 1);
+#endif
     }
 
+#ifdef _WIN32
+    snprintf(cmd, sizeof cmd, "rmdir /s /q \"%s\" 2>nul", base);
+    CHECK(system(cmd) == 0);
+#else
     CHECK(system("rm -rf /tmp/jbocc_pkg_test") == 0);
+#endif
     printf("test_pkg PASSED\n");
     return 0;
 }
