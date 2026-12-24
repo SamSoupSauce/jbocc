@@ -114,6 +114,14 @@ int main(void) {
     /* 6. Offline git clone + branch/checkout + ancestry check + jbo.lock */
     int git_rc = system("command -v git >/dev/null 2>&1");
     if (git_rc == 0) {
+#ifndef _WIN32
+        /* Permit the test's intentionally bare fixture.  Newer Git releases
+           may default safe.bareRepository to "explicit", which rejects bare
+           repositories discovered outside a GIT_DIR/GIT_WORK_TREE setting. */
+        setenv("GIT_CONFIG_COUNT", "1", 1);
+        setenv("GIT_CONFIG_KEY_0", "safe.bareRepository", 1);
+        setenv("GIT_CONFIG_VALUE_0", "all", 1);
+#endif
         setenv("JBO_PKG_CACHE", "/tmp/jbocc_pkg_test/cache", 1);
         CHECK(system("git init --bare /tmp/jbocc_pkg_test/bare.git >/dev/null 2>&1 && git -C /tmp/jbocc_pkg_test/bare.git symbolic-ref HEAD refs/heads/main") == 0);
         CHECK(system("git init /tmp/jbocc_pkg_test/work >/dev/null 2>&1") == 0);
