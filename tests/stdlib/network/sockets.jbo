@@ -1,0 +1,41 @@
+# Exercise UDP on an ephemeral loopback port and a local stream pair.
+address = ffi_alloc(16).
+addrsize = ffi_alloc(4).
+payload = ffi_alloc(8).
+watch = ffi_alloc(8).
+pair = ffi_alloc(8).
+addrlen = .net .endpoint(address, inet_addr("127.0.0.1"), 0).
+ffi_write_i32(addrsize, 0, addrlen).
+reader = .socket .udp().
+writer = .socket .udp().
+passed = reader >= 0 && writer >= 0.
+passed = passed && bind(reader, address, addrlen) == 0.
+passed = passed && getsockname(reader, address, addrsize) == 0.
+ffi_write_i32(payload, 0, 123456).
+passed = passed && sendto(writer, payload, 4, 0, address, addrlen) == 4.
+ffi_write_i32(payload, 0, 0).
+ganai .socket .readable(watch, reader, 500) > 0 gi
+    passed = passed && recvfrom(reader, payload, 4, 0, null, null) == 4.
+fanmo ganai.
+passed = passed && ffi_read_i32(payload, 0) == 123456.
+closed = close(reader).
+closed = close(writer).
+passed = passed && socketpair(1, 1, 0, pair) == 0.
+ganai passed gi
+    writer = ffi_read_i32(pair, 0).
+    reader = ffi_read_i32(pair, 4).
+    passed = send(writer, payload, 4, nosignal) == 4.
+    ffi_write_i32(payload, 0, 0).
+    ganai .socket .readable(watch, reader, 500) > 0 gi
+        passed = passed && recv(reader, payload, 4, 0) == 4.
+    fanmo ganai.
+    passed = passed && ffi_read_i32(payload, 0) == 123456.
+    closed = close(writer).
+    closed = close(reader).
+fanmo ganai.
+ffi_free(pair).
+ffi_free(watch).
+ffi_free(payload).
+ffi_free(addrsize).
+ffi_free(address).
+passed.

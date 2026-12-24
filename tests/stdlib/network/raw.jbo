@@ -1,0 +1,9 @@
+# Open and immediately close. No packets are sent or read.
+descriptor = .socket .raw(1).
+ganai descriptor >= 0 gi
+    closed = close(descriptor).
+    cusku "raw IPv4 available".
+fanmo ganai.
+ganai descriptor < 0 gi
+    cusku "raw IPv4 unavailable".
+fanmo ganai.

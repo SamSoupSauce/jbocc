@@ -1,0 +1,10 @@
+passed = valid && status == 200 && total - headerend == 14.
+keys = "status".
+fields = 1.
+decode = 1.
+length = total - headerend.
+index = 0.
+cabna passed && index < length gasnu
+    wire[index] = message[headerend + index].
+    index = index + 1.
+fanmo cabna.

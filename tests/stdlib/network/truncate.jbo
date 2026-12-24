@@ -1,0 +1,4 @@
+# Reject a truncated record and leave the destination intact.
+length = length - 1.
+values[0] = 17.
+values[1] = 23.

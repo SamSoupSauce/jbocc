@@ -1,0 +1,25 @@
+bartu_fancu libc unlink str -> i32.
+listener = .socket .local().
+peer = .socket .local().
+passed = valid && listener >= 0 && peer >= 0.
+owned = 0.
+ganai passed gi
+    owned = bind(listener, localaddr, locallen) == 0.
+    passed = owned && listen(listener, 1) == 0.
+fanmo ganai.
+ganai passed gi
+    passed = connect(peer, localaddr, locallen) == 0.
+fanmo ganai.
+ganai passed gi
+    client = accept(listener, null, null).
+    passed = client >= 0.
+    closed = close(client).
+fanmo ganai.
+closed = close(peer).
+closed = close(listener).
+ganai owned gi
+    removed = unlink(".build/commune-test.sock").
+    passed = passed && removed == 0.
+fanmo ganai.
+ffi_free(localaddr).
+passed.

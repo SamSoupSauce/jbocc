@@ -1,0 +1,9 @@
+packages/serialization/schema.jbo
+tests/network/record.jbo
+packages/serialization/json/record.jbo
+tests/network/decode.jbo
+packages/serialization/json/record.jbo
+tests/network/assert.jbo
+tests/network/truncate.jbo
+packages/serialization/json/record.jbo
+tests/network/rejected.jbo

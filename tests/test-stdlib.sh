@@ -52,6 +52,12 @@ IOEOF
         echo "FAIL: io/file.jbo -> $io_last" >&2
         exit 1
     fi
+    sig_out=$(cat "$S/unix/linux-glibc.jbo" "$S/io/log.jbo" "$S/signals/wait.jbo" "$ROOT/tests/stdlib/signals.jbo" | "$JBO" --run --no-loop-limit -)
+    sig_last=$(printf '%s\n' "$sig_out" | tail -n 1)
+    if [ "$sig_last" != "pending TERM consumed" ]; then
+        echo "FAIL: signals.jbo -> $sig_last" >&2
+        exit 1
+    fi
 fi
 
 echo "All 8 stdlib codec tests passed."

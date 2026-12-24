@@ -1,0 +1,4 @@
+hostname = "localhost".
+port = 8787.
+secure = 0.
+request = "GET /health HTTP/1.1\r\nHost: localhost:8787\r\nConnection: close\r\n\r\n".

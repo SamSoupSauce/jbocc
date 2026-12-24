@@ -1,0 +1,5 @@
+cnino .event restored.
+restored.id = values[0].
+restored.count = values[1].
+passed = passed && valid && restored.id == event.id && restored.count == event.count.
+passed.

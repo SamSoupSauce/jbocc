@@ -1,0 +1,2 @@
+passed = passed && valid == 0 && length == 0 && values[0] == 17 && values[1] == 23.
+passed.

@@ -1,0 +1,11 @@
+# Queue TERM before waiting to exercise the startup race.
+bartu_fancu libc raise i32 -> i32.
+status = raise(15).
+ganai status != 0 gi
+    exit(1).
+fanmo ganai.
+status = .signals .wait().
+ganai status != 0 gi
+    exit(1).
+fanmo ganai.
+result = .io .line("pending TERM consumed").

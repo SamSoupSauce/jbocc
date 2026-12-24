@@ -1,0 +1,11 @@
+stura .event
+    ckaji .id klesi du u32.
+    ckaji .count klesi du u32.
+fanmo stura.
+cnino .event event.
+event.id = 4294967295.
+event.count = 0.
+keys = "id,count".
+fields = 2.
+values[0] = event.id.
+values[1] = event.count.
