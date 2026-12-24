@@ -90,7 +90,7 @@ for mode in '' --asm; do
     test ! -s "$tmp/out"
 done
 echo 'Print checks passed'
-"$compiler" --help | grep -q "^Usage: jbocc "
+"$compiler" --help | grep -q "^Usage: jbo "
 "$compiler" --help | grep -q -- '--english'
 "$compiler" -h | grep -q -- '-e'
 for args in '--c' '--bogus' '--emit --asm' 'examples/print/print.jbo examples/print/print.jbo'; do
