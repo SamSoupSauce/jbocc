@@ -1,4 +1,5 @@
 #include "jbo_vm.h"
+#include "vm_lower.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -132,6 +133,32 @@ int main(int argc, char **argv) {
         if (err) fprintf(stderr, "vm error: %s\n", err);
         CHECK(!err); CHECK(r.as.i32 == 42);
         ffi_ctx_destroy(f4);
+    }
+
+    /* lowering: compile JBO source with cpacu_sorcu, bartu_fancu, fancu + ffi_alloc/read/write */
+    {
+        char src[1024];
+        snprintf(src, sizeof src,
+            "cpacu_sorcu t \"%s\".\n"
+            "bartu_fancu t test_add_i32 i32 i32 -> i32.\n"
+            "fancu .helper(x) i32 gasnu\n"
+            "  buf = ffi_alloc(4).\n"
+            "  ffi_write_i32(buf, 0, x).\n"
+            "  v = ffi_read_i32(buf, 0).\n"
+            "  ffi_free(buf).\n"
+            "  xruti test_add_i32(v, 10).\n"
+            "fanmo fancu.\n"
+            "xruti .helper(32).\n", lib);
+        JboVmModule *mod = NULL;
+        const char *cerr = jbo_vm_compile(src, &mod);
+        if (cerr) fprintf(stderr, "compile error: %s\n", cerr);
+        CHECK(!cerr && mod);
+        FfiContext *f5 = ffi_ctx_create();
+        r = run(jbo_vm_module_program(mod), f5, NULL, &err);
+        if (err) fprintf(stderr, "vm error: %s\n", err);
+        CHECK(!err); CHECK(r.as.i32 == 42);
+        ffi_ctx_destroy(f5);
+        jbo_vm_module_free(mod);
     }
 
     puts("vm tests passed");
