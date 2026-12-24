@@ -102,3 +102,8 @@ Step 1 therefore extends this VM instead of starting a new one.
 
 This repository must not depend on any downstream project; use generic test
 fixtures.
+
+## Benchmark (2026-12-24)
+- 10,000,000-iteration `cabna` sum loop (`s = s + i; i = i + 1`) compiled
+  with `--ffi-shared` and executed via `jbo_vm`: **3.17 s** (~120M bytecode ops,
+  ~26 ns/op, matching the 5-50 ns/op estimate).
