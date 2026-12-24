@@ -1,0 +1,4 @@
+passed = valid && fields == 3 && used == 4 && ends[0] == 1 && ends[1] == 4 && ends[2] == 4.
+passed = passed && output[0] == 97 && output[1] == 44 && output[2] == 34 && output[3] == 10.
+# Drop the closing quote and trailing comma.
+size = 7.

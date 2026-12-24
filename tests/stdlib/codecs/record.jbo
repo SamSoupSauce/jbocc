@@ -1,0 +1,11 @@
+# a, followed by a quoted comma, doubled quote and LF, then an empty field.
+size = 9.
+source[0] = 97.
+source[1] = 44.
+source[2] = 34.
+source[3] = 44.
+source[4] = 34.
+source[5] = 34.
+source[6] = 10.
+source[7] = 34.
+source[8] = 44.

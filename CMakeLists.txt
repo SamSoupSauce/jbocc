@@ -136,6 +136,8 @@ if(BUILD_TESTING)
     target_include_directories(test_pkg PRIVATE include)
     set_target_properties(test_pkg PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES C_EXTENSIONS NO)
     add_test(NAME pkg_manager COMMAND test_pkg)
+    add_test(NAME stdlib_codecs
+        COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/tests/test-stdlib.sh" "$<TARGET_FILE:jbocc>")
     if(Threads_FOUND)
         add_executable(test_threads_stress tests/test-threads-stress.c src/threads.c src/mempool.c)
         target_include_directories(test_threads_stress PRIVATE include)

@@ -1,0 +1,14 @@
+size = 4.
+source[0] = 97.
+source[1] = 44.
+source[2] = 34.
+source[3] = 10.
+cnino liste expected vasru 4096 u8.
+expectedsize = 7.
+expected[0] = 34.
+expected[1] = 97.
+expected[2] = 44.
+expected[3] = 34.
+expected[4] = 34.
+expected[5] = 10.
+expected[6] = 34.

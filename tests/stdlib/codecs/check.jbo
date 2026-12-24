@@ -1,0 +1,17 @@
+# Check exact encoded bytes and feed them back into the decoder.
+passed = valid && used == expectedsize.
+cnino liste original vasru 4096 u8.
+originalsize = size.
+index = 0.
+cabna index < size gasnu
+    original[index] = source[index].
+    index = index + 1.
+fanmo cabna.
+index = 0.
+cabna index < used gasnu
+    passed = passed && output[index] == expected[index].
+    source[index] = output[index].
+    index = index + 1.
+fanmo cabna.
+size = used.
+decode = 1.

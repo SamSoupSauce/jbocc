@@ -1,0 +1,9 @@
+passed = passed && valid && used == originalsize.
+index = 0.
+cabna index < used gasnu
+    passed = passed && output[index] == original[index].
+    index = index + 1.
+fanmo cabna.
+# An unclosed quote, incomplete entity or bad Base64 padding.
+size = 1.
+source[0] = 38.
