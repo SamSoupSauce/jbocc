@@ -44,7 +44,7 @@ jobs:
           -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=riscv64
           -DCMAKE_C_COMPILER=riscv64-linux-gnu-gcc
           "-DCMAKE_C_FLAGS=-march=rv64gc -mabi=lp64d"
-          -DCMAKE_EXE_LINKER_FLAGS=-static
+          -DCMAKE_EXE_LINKER_FLAGS=-static -DJBOCC_ENABLE_LIBFFI=OFF
       - name: Configure Windows ARM64 with the static MSVC runtime
         if: matrix.target == 'windows-arm64'
         run: cmake -S . -B build -A ARM64 -DBUILD_TESTING=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
