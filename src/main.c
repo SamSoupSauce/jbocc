@@ -74,7 +74,7 @@ static size_t opening[64], depth;
 static size_t if_line[64], if_depth;
 static unsigned char if_active[64];
 enum { MAX_WHILE_DEPTH = 16, MAX_WHILE_BODY = 256, MAX_WHILE_ITERS = 100000 };
-static int no_loop_limit;
+int no_loop_limit;
 typedef struct {
     size_t start_line;
     int is_for;

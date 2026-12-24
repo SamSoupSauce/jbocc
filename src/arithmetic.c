@@ -1043,7 +1043,7 @@ static Value call_function(Parser *p, int active, int depth, int verbal) {
     }
     if (!active || p->error) return number(0);
     if (b) return device_call(p,b->op,args,n);
-    if (++calls > 65536) return fail(p,"function call budget exceeded");
+    if (!no_loop_limit && ++calls > 65536) return fail(p,"function call budget exceeded");
     Parser body = {.level=f->level+1, .base=nbindings,
                    .visible=f->visible, .function_limit=(size_t)(f-functions)+1};
     for (size_t i = 0; i < n; ++i) {
@@ -1302,7 +1302,7 @@ static Value call_method(Parser *p, int active, int depth) {
     }
     if (!f) return fail(p, "undefined method for receiver type");
     if (n != f->arity) return fail(p, "method argument count mismatch");
-    if (++calls > 65536) return fail(p, "function call budget exceeded");
+    if (!no_loop_limit && ++calls > 65536) return fail(p, "function call budget exceeded");
 
     int aliased_sevzi = 0;
     if (recv.kind >= TY_STRUCT_BASE) {

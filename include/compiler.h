@@ -43,6 +43,7 @@ extern Instruction *code;
 extern size_t count;
 extern int english;
 extern int EVAL;
+extern int no_loop_limit;
 extern char (*messages)[128];
 int reserve_instruction(void);
 const char *compile_sentence(char *text, size_t line);
