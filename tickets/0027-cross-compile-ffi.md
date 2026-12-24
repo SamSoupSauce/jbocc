@@ -26,3 +26,15 @@ cross-compiling (`src/main.c`), so it fails fast instead of hanging.
 ## Notes
 - This repository must not depend on any downstream project. Use generic
   test fixtures with a small test library.
+
+## Findings (2026-12-24)
+- `src/wasm.c` is only ~70 lines. It runs `execute()` at compile time, collects
+  the printed lines, and emits a module whose `run()` calls `env.write` once
+  with that text. There is no program logic in the output.
+- The instruction set (`Instruction {op, verb, x, y}`) has no variables,
+  arithmetic, calls, branches or loops. All of that is evaluated by the
+  compiler itself at compile time.
+- So FFI support cannot be added as one more opcode. A program like a render
+  loop needs a runtime execution model first: either a bytecode VM embedded in
+  the output, or real codegen for calls, variables and control flow.
+- Do that as a separate design ticket, then implement FFI imports on top of it.
