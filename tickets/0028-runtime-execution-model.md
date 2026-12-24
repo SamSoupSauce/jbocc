@@ -33,15 +33,29 @@ native libraries (and WebAssembly imports), on all desktop targets and wasm.
 ## Recommendation
 Option C. Start with A.
 
-## Open questions
-1. Is JBO-level loop speed a requirement? If so, set a benchmark and decide
-   when B is needed. Measure A first.
-2. Does `--run` keep its current tree-walking evaluator, or switch to the VM
-   for a single execution path?
-3. How are FFI libraries resolved in compiled output (static link, `dlopen`
-   at run time, wasm imports)? Per target.
-4. Where does the interpreter live: new `src/vm/` with its own tests, built as
-   a static library per target.
+## Decisions (2026-12-24)
+- **Approach:** option C. Build A first, add native codegen to hot backends later.
+- **Speed:** JBO-level loop speed is a requirement; benchmark A early.
+- **`--run`:** switches to the VM, so there is one execution path.
+- **FFI libraries in output** (new flags):
+  - `--ffi-pack`: statically link the FFI libraries into the output.
+  - `--ffi-shared`: load libraries from the executable's own directory
+    ("look right next to me"), never from `PATH`/`LD_LIBRARY_PATH`. Resolve
+    the executable's directory at run time (`/proc/self/exe` or
+    `_NSGetExecutablePath` on Unix, `GetModuleFileName` on Windows) and
+    `dlopen`/`LoadLibrary` by absolute path, so nothing needs `PATH` set. Works
+    on Unix and Windows.
+- **Interpreter location:** inside the `jbo` binary itself. The VM is part of
+  `jbo`; there is no separate runtime library.
+
+### Consequences to design
+- A compiled program is a copy of a `jbo` build for the target with the
+  bytecode appended (a payload/trailer that `jbo` detects at startup).
+  Cross-compiling therefore needs a `jbo` runtime for the target. Decide how
+  to obtain it: release artifacts per target, or build on demand.
+- `--ffi-pack` needs the static libraries for the target at link time; define
+  how they are located (`--ffi-pack` arguments or the package manifest).
+- `jbo` must stay small enough to be an acceptable runtime payload.
 
 ## Plan
 1. Define the bytecode and a reference interpreter; run it on the host.
