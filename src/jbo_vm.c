@@ -93,8 +93,48 @@ static size_t kind_size(JboValueKind k) {
     }
 }
 
+typedef struct { const JboVmProgram *p; FfiContext *ffi; size_t fn; } VmCbCtx;
+
+static const char *vm_exec(const JboVmProgram *p, const JboVmLimits *lim, FfiContext *ffi,
+                           size_t entry, size_t nargs, const JboValue *args, JboValue *out);
+
+static JboValue vm_cb_trampoline(size_t nargs, const JboValue *args, void *user_ctx) {
+    VmCbCtx *ctx = (VmCbCtx *)user_ctx;
+    JboValue ret = jbo_val_void();
+    vm_exec(ctx->p, NULL, ctx->ffi, ctx->fn, nargs, args, &ret);
+    return ret;
+}
+
 const char *jbo_vm_run(const JboVmProgram *p, const JboVmLimits *lim, FfiContext *ffi, JboValue *out) {
     if (!p || p->entry >= p->nfuncs) return "invalid program";
+    for (size_t i = 0; i < p->nlibs; ++i) {
+        if (!ffi || !ffi_load_lib(ffi, p->libs[i].alias, p->libs[i].path)) {
+            snprintf(err_buf, sizeof err_buf, "cannot load library %s (%s)", p->libs[i].alias, ffi ? ffi_last_error(ffi) : "no FFI context");
+            return err_buf;
+        }
+    }
+    for (size_t i = 0; i < p->nstructs; ++i) {
+        const JboVmStruct *st = &p->structs[i];
+        if (!ffi || ffi_define_struct(ffi, st->name, st->nfields, st->field_types, st->field_names) < 0) {
+            snprintf(err_buf, sizeof err_buf, "cannot define struct %s", st->name);
+            return err_buf;
+        }
+    }
+    for (size_t i = 0; i < p->nbinds; ++i) {
+        const JboVmBind *b = &p->binds[i];
+        JboValueKind k[8]; int ids[8] = {0};
+        for (size_t j = 0; j < b->nargs && j < 8; ++j) { k[j] = b->args[j]; ids[j] = b->arg_struct_ids[j]; }
+        if (!ffi || !ffi_bind_func(ffi, b->alias, b->lib, b->symbol, b->ret, b->ret_struct_id, b->nargs, k, ids, 0)) {
+            snprintf(err_buf, sizeof err_buf, "cannot bind %s", b->symbol);
+            return err_buf;
+        }
+    }
+    return vm_exec(p, lim, ffi, p->entry, 0, NULL, out);
+}
+
+static const char *vm_exec(const JboVmProgram *p, const JboVmLimits *lim, FfiContext *ffi,
+                           size_t entry, size_t nargs, const JboValue *args, JboValue *out) {
+    if (!p || entry >= p->nfuncs) return "invalid program";
     uint32_t max_depth = lim && lim->max_depth ? lim->max_depth : DEFAULT_DEPTH;
     uint64_t fuel = lim ? lim->max_fuel : 0;
     int limited = fuel != 0;
@@ -106,24 +146,9 @@ const char *jbo_vm_run(const JboVmProgram *p, const JboVmLimits *lim, FfiContext
     size_t sp = 0, nframes = 0;
     if (!stack || !locals || !globals || !frames) { err = "out of memory"; goto done; }
 
-    for (size_t i = 0; i < p->nlibs; ++i) {
-        if (!ffi || !ffi_load_lib(ffi, p->libs[i].alias, p->libs[i].path)) {
-            snprintf(err_buf, sizeof err_buf, "cannot load library %s (%s)", p->libs[i].alias, ffi ? ffi_last_error(ffi) : "no FFI context");
-            err = err_buf; goto done;
-        }
-    }
-    for (size_t i = 0; i < p->nbinds; ++i) {
-        const JboVmBind *b = &p->binds[i];
-        JboValueKind k[8]; int ids[8] = {0};
-        for (size_t j = 0; j < b->nargs && j < 8; ++j) k[j] = b->args[j];
-        if (!ffi || !ffi_bind_func(ffi, b->alias, b->lib, b->symbol, b->ret, 0, b->nargs, k, ids, 0)) {
-            snprintf(err_buf, sizeof err_buf, "cannot bind %s", b->symbol);
-            err = err_buf; goto done;
-        }
-    }
-
-    frames[0] = (Frame){p->entry, 0, 0};
+    frames[0] = (Frame){entry, 0, 0};
     nframes = 1;
+    for (size_t i = 0; i < nargs && i < FRAME_LOCALS_MAX; ++i) locals[i] = args[i];
     JboValue result = jbo_val_void();
 #define FAIL(m) do { err = (m); goto done; } while (0)
 #define PUSH(v) do { if (sp >= STACK_MAX) FAIL("stack overflow"); stack[sp++] = (v); } while (0)
@@ -222,6 +247,21 @@ const char *jbo_vm_run(const JboVmProgram *p, const JboVmLimits *lim, FfiContext
             else if (is_float(a)) printf("%g\n", jbo_val_to_double(a));
             else printf("%lld\n", (long long)to_i64(a));
             break;
+        case VM_CALLBACK: {
+            if ((size_t)in.a >= p->nfuncs || !ffi) FAIL("bad callback");
+            const JboVmFunc *callee = &p->funcs[in.a];
+            if (callee->nargs > 8) FAIL("too many callback args");
+            JboValueKind cb_args[8];
+            for (size_t j = 0; j < callee->nargs; ++j) cb_args[j] = JBO_VAL_I32;
+            VmCbCtx *ctx = malloc(sizeof *ctx);
+            if (!ctx) FAIL("out of memory");
+            ctx->p = p; ctx->ffi = ffi; ctx->fn = (size_t)in.a;
+            int cb_id = 0;
+            void *cb = ffi_create_callback(ffi, JBO_VAL_I32, callee->nargs, cb_args, vm_cb_trampoline, ctx, &cb_id);
+            if (!cb) { free(ctx); FAIL("cannot create callback"); }
+            PUSH(jbo_val_c_ptr(cb));
+            break;
+        }
         case VM_HALT: goto done;
         default: FAIL("unknown opcode");
         }

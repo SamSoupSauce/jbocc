@@ -32,6 +32,7 @@ typedef enum {
     VM_MEM_READ,     /* a = JboValueKind; pop offset, pop ptr; push value */
     VM_MEM_WRITE,    /* a = JboValueKind; pop value, pop offset, pop ptr */
     VM_FFI_CALL,     /* call binds[a]; pops its args; pushes result if non-void */
+    VM_CALLBACK,     /* create C callback for funcs[a]; pushes ptr */
     VM_PRINT,        /* pop value, print it with a trailing newline */
     VM_HALT
 } JboVmOp;
@@ -51,12 +52,21 @@ typedef struct {
 } JboVmLib;
 
 typedef struct {
+    const char *name;
+    size_t nfields;
+    JboValueKind field_types[8];
+    const char *field_names[8];
+} JboVmStruct;
+
+typedef struct {
     const char *alias;
     const char *lib;
     const char *symbol;
     JboValueKind ret;
     size_t nargs;
     JboValueKind args[8];
+    int ret_struct_id;
+    int arg_struct_ids[8];
 } JboVmBind;
 
 typedef struct {
@@ -66,6 +76,7 @@ typedef struct {
     const JboVmBind *binds; size_t nbinds;
     size_t nglobals;
     size_t entry;           /* index of the function to run first */
+    const JboVmStruct *structs; size_t nstructs;
 } JboVmProgram;
 
 typedef struct {

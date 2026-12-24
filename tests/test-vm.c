@@ -119,6 +119,21 @@ int main(int argc, char **argv) {
         ffi_ctx_destroy(f2); ffi_ctx_destroy(f3);
     }
 
+    /* callbacks: test_invoke_cb(cb, 21) where cb(x) = x * 2 -> 42 */
+    {
+        JboValue cc[] = { jbo_val_i32(2), jbo_val_i32(21) };
+        JboVmBind cbb[] = {{"inv", "t", "test_invoke_cb", JBO_VAL_I32, 2, {JBO_VAL_PTR, JBO_VAL_I32}, 0, {0, 0}}};
+        JboVmInsn cb_fn[] = {{VM_LOAD,0},{VM_PUSH_CONST,0},{VM_MUL,0},{VM_RET,0}};
+        JboVmInsn cb_main[] = {{VM_CALLBACK,1},{VM_PUSH_CONST,1},{VM_FFI_CALL,0},{VM_RET,0}};
+        JboVmFunc cbfs[] = {{cb_main, 4, 0, 0}, {cb_fn, 4, 1, 1}};
+        JboVmProgram cbp = {cbfs, 2, cc, 2, libs, 1, cbb, 1, 0, 0, NULL, 0};
+        FfiContext *f4 = ffi_ctx_create();
+        r = run(&cbp, f4, NULL, &err);
+        if (err) fprintf(stderr, "vm error: %s\n", err);
+        CHECK(!err); CHECK(r.as.i32 == 42);
+        ffi_ctx_destroy(f4);
+    }
+
     puts("vm tests passed");
     return 0;
 }
