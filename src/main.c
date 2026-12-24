@@ -646,6 +646,44 @@ static int try_run_vm_trailer(const char *exe_path) {
     return 0;
 }
 
+static int resolve_target_runtime(const char *target, const char *self_exe, char *out_path, size_t cap) {
+    if (!target) {
+        snprintf(out_path, cap, "%s", self_exe);
+        return 1;
+    }
+    const char *home = getenv("HOME");
+    char cache_dir[512];
+    snprintf(cache_dir, sizeof cache_dir, "%s/.cache/jbo/runtimes/%s", home ? home : "/tmp", target);
+    snprintf(out_path, cap, "%s/jbo%s", cache_dir, strncmp(target, "windows", 7) == 0 ? ".exe" : "");
+    FILE *probe = fopen(out_path, "rb");
+    if (probe) { fclose(probe); return 1; }
+    const char *cc = NULL;
+    if (!strcmp(target, "windows-x64")) cc = "x86_64-w64-mingw32-gcc";
+    else if (!strcmp(target, "windows-arm64")) cc = "aarch64-w64-mingw32-gcc";
+    else if (!strcmp(target, "linux-x64")) cc = "x86_64-linux-gnu-gcc";
+    else if (!strcmp(target, "linux-arm64")) cc = "aarch64-linux-gnu-gcc";
+    else if (!strcmp(target, "macos-x64")) cc = "o64-clang";
+    else if (!strcmp(target, "macos-arm64")) cc = "oa64-clang";
+    if (!cc) {
+        fprintf(stderr, "Error: on-demand FFI runtime build is not supported for target '%s'\n", target);
+        return 0;
+    }
+    char chk[256];
+    snprintf(chk, sizeof chk, "command -v %s >/dev/null 2>&1", cc);
+    if (system(chk) != 0) {
+        fprintf(stderr, "Error: missing cross-toolchain '%s' for target '%s' (cannot build FFI runtime on demand)\n", cc, target);
+        return 0;
+    }
+    char cmd[1024];
+    snprintf(cmd, sizeof cmd, "mkdir -p '%s' && cmake -S . -B '%s/build' -DCMAKE_C_COMPILER='%s' >/dev/null 2>&1 && cmake --build '%s/build' --target jbocc -j >/dev/null 2>&1 && cp '%s/build/jbo' '%s'",
+             cache_dir, cache_dir, cc, cache_dir, cache_dir, out_path);
+    if (system(cmd) != 0) {
+        fprintf(stderr, "Error: failed to build FFI runtime for target '%s' with '%s'\n", target, cc);
+        return 0;
+    }
+    return 1;
+}
+
 int main(int argc, char **argv) {
     int trailer_rc = try_run_vm_trailer(argv[0]);
     if (trailer_rc >= 0) return trailer_rc;
@@ -774,8 +812,13 @@ int main(int argc, char **argv) {
         }
         jbo_vm_module_free(mod);
         const char *out_file = output ? output : "a.out";
-        FILE *self_f = fopen(argv[0], "rb");
-        if (!self_f) { free(img); perror(argv[0]); return 1; }
+        char runtime_exe[1024];
+        if (!resolve_target_runtime(target, argv[0], runtime_exe, sizeof runtime_exe)) {
+            free(img);
+            return 1;
+        }
+        FILE *self_f = fopen(runtime_exe, "rb");
+        if (!self_f) { free(img); perror(runtime_exe); return 1; }
         FILE *out_f = fopen(out_file, "wb");
         if (!out_f) { fclose(self_f); free(img); perror(out_file); return 1; }
         unsigned char copy_buf[8192];
