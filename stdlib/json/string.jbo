@@ -1,0 +1,33 @@
+# JSON double quoted string. Use short escapes where available.
+width[34] = 2.
+escape[204] = 92.
+escape[205] = 34.
+width[92] = 2.
+escape[552] = 92.
+escape[553] = 92.
+optionalraw[47] = 1.
+width[47] = 2.
+escape[282] = 92.
+escape[283] = 47.
+octet = 0.
+cabna octet < 32 gasnu
+    slot = octet * 6.
+    width[octet] = 6.
+    escape[slot] = 92.
+    escape[slot + 1] = 117.
+    escape[slot + 2] = 48.
+    escape[slot + 3] = 48.
+    escape[slot + 4] = .bytes .hex(octet >> 4).
+    escape[slot + 5] = .bytes .hex(octet % 16).
+    octet = octet + 1.
+fanmo cabna.
+width[8] = 2.
+escape[49] = 98.
+width[9] = 2.
+escape[55] = 116.
+width[10] = 2.
+escape[61] = 110.
+width[12] = 2.
+escape[73] = 102.
+width[13] = 2.
+escape[79] = 114.

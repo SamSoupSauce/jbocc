@@ -1,0 +1,9 @@
+session = SSL_new(context).
+connected = session != null && setsockopt(peer, 1, 20, timeoutvalue, 16) == 0 && setsockopt(peer, 1, 21, timeoutvalue, 16) == 0.
+ganai connected gi
+    connected = SSL_set_fd(session, peer) == 1.
+fanmo ganai.
+ganai connected gi
+    connected = SSL_accept(session) == 1.
+fanmo ganai.
+ganai connected gi

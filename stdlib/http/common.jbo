@@ -1,0 +1,17 @@
+# Header buffer and scratch space for one connection at a time.
+cnino liste message vasru 4096 u8.
+chunk = ffi_alloc(4100).
+watch = ffi_alloc(8).
+bartu_fancu libc time ptr -> i64.
+girzu .http.
+fancu .lower(c) namcu gasnu
+    xruti c + 32 * (c >= 65 && c <= 90).
+fanmo fancu.
+girzu .
+cnino .lerfu hostnamekey.
+hostnamekey = "host".
+cnino .lerfu lengthkey.
+lengthkey = "content-length".
+cnino .lerfu transferkey.
+transferkey = "transfer-encoding".
+encrypted = 0.

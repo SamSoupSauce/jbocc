@@ -1,0 +1,14 @@
+# Caller supplies a .lerfu pathname. Use the common 104-byte path limit.
+# Reserve extra room because each native byte store touches four bytes.
+localaddr = ffi_alloc(112).
+pathbytes = gasnu .len fi pathname.
+valid = pathbytes > 0 && pathbytes <= 103.
+locallen = 106.
+ffi_write_i32(localaddr, 0, unixfamily).
+index = 0.
+cabna valid && index < pathbytes gasnu
+    octet = gasnu .at be index fi pathname.
+    valid = octet != 0.
+    ffi_write_i32(localaddr, index + 2, octet).
+    index = index + 1.
+fanmo cabna.

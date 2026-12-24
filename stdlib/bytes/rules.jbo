@@ -1,0 +1,15 @@
+# Up to six replacement bytes per input byte. Zero width means literal.
+cnino liste width vasru 256 u8.
+cnino liste escape vasru 1536 u8.
+cnino liste forbidden vasru 256 u8.
+# Reverse index by second escape byte. Links use byte + 1, zero ends a chain.
+cnino liste head vasru 256 u16.
+cnino liste link vasru 256 u16.
+cnino liste optionalraw vasru 256 u8.
+frame = 34.
+prefix = 92.
+girzu .bytes.
+fancu .hex(x) namcu gasnu
+    xruti x + 48 + 39 * (x > 9).
+fanmo fancu.
+girzu .

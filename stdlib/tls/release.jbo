@@ -1,0 +1,9 @@
+ganai session != null gi
+    ganai connected gi
+        shutdownstatus = SSL_shutdown(session).
+    fanmo ganai.
+    SSL_free(session).
+fanmo ganai.
+ganai context != null gi
+    SSL_CTX_free(context).
+fanmo ganai.

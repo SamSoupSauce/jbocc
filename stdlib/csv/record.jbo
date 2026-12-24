@@ -1,0 +1,47 @@
+fields = 0.
+used = 0.
+cursor = 0.
+valid = size >= 0 && size <= 4096 && size % 1 == 0.
+# States: 0 field start, 1 unquoted, 2 quoted, 3 after quote.
+state = 0.
+cabna valid && cursor < size gasnu
+    octet = source[cursor].
+    prior = state.
+    copybyte = 0.
+    ganai prior == 2 gi
+        copybyte = octet != 34.
+        ganai octet == 34 gi
+            state = 3.
+        fanmo ganai.
+    fanmo ganai.
+    ganai prior != 2 && octet == 44 gi
+        ends[fields] = used.
+        fields = fields + 1.
+        valid = fields < 4096.
+        state = 0.
+    fanmo ganai.
+    ganai prior != 2 && octet == 34 gi
+        valid = prior != 1.
+        copybyte = prior == 3.
+        state = 2.
+    fanmo ganai.
+    ganai prior != 2 && octet != 34 && octet != 44 gi
+        valid = prior != 3 && octet != 10 && octet != 13.
+        copybyte = 1.
+        state = 1.
+    fanmo ganai.
+    ganai copybyte gi
+        output[used] = octet.
+        used = used + 1.
+    fanmo ganai.
+    cursor = cursor + 1.
+fanmo cabna.
+valid = valid && state != 2.
+ganai valid gi
+    ends[fields] = used.
+    fields = fields + 1.
+fanmo ganai.
+ganai valid == 0 gi
+    fields = 0.
+    used = 0.
+fanmo ganai.

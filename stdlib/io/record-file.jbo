@@ -1,0 +1,40 @@
+# Read or write wire[0..length). Caller provides filename and decode.
+bartu_fancu libc fopen str str -> ptr.
+bartu_fancu libc fclose ptr -> i32.
+bartu_fancu libc fgetc ptr -> i32.
+bartu_fancu libc fputc i32 ptr -> i32.
+bartu_fancu libc ferror ptr -> i32.
+valid = decode == 1 || (decode == 0 && length >= 0 && length <= 4096 && length % 1 == 0).
+ganai valid gi
+    mode = "wb".
+    ganai decode == 1 gi
+        mode = "rb".
+        length = 0.
+    fanmo ganai.
+    file = fopen(filename, mode).
+    valid = file != null.
+    ganai valid gi
+        pos = 0.
+        ganai decode == 1 gi
+            octet = fgetc(file).
+            cabna octet >= 0 && pos < 4096 gasnu
+                wire[pos] = octet.
+                pos = pos + 1.
+                octet = fgetc(file).
+            fanmo cabna.
+            valid = octet < 0 && ferror(file) == 0.
+            length = pos.
+        fanmo ganai.
+        ganai decode == 0 gi
+            cabna valid && pos < length gasnu
+                valid = fputc(wire[pos], file) >= 0.
+                pos = pos + 1.
+            fanmo cabna.
+        fanmo ganai.
+        closed = fclose(file).
+        valid = valid && closed == 0.
+    fanmo ganai.
+fanmo ganai.
+ganai valid == 0 gi
+    length = 0.
+fanmo ganai.

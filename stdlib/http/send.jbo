@@ -1,0 +1,32 @@
+# Trusted local header literal and optional serialized body. On short
+# writes restage the remaining bytes at the start of the native buffer.
+size = strlen(header).
+sent = 0.
+sending = bodybytes >= 0 && bodybytes % 1 == 0 && size + bodybytes <= 4096.
+ganai sending gi
+    copied = strcpy(chunk, header).
+    part = 0.
+    cabna part < bodybytes gasnu
+        ffi_write_i32(chunk, size + part, wire[part]).
+        part = part + 1.
+    fanmo cabna.
+    size = size + bodybytes.
+    cabna sending && sent < size gasnu
+        ganai encrypted gi
+            written = SSL_write(session, chunk, size - sent).
+        fanmo ganai.
+        ganai encrypted == 0 gi
+            written = send(peer, chunk, size - sent, nosignal).
+        fanmo ganai.
+        sending = written > 0.
+        ganai sending gi
+            sent = sent + written.
+            part = 0.
+            cabna part < size - sent gasnu
+                bytevalue = ffi_read_i32(chunk, written + part).
+                ffi_write_i32(chunk, part, bytevalue).
+                part = part + 1.
+            fanmo cabna.
+        fanmo ganai.
+    fanmo cabna.
+fanmo ganai.

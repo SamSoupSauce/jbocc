@@ -1,0 +1,39 @@
+girzu .signals.
+bartu_fancu libc sigemptyset ptr -> i32.
+bartu_fancu libc sigaddset ptr i32 -> i32.
+bartu_fancu libc sigprocmask i32 ptr ptr -> i32.
+bartu_fancu libc sigwait ptr ptr -> i32.
+bartu_fancu libc exit i32 -> void.
+
+# Block before announcing readiness. SIGINT and SIGTERM remain pending
+# until sigwait consumes one, even if delivered before the wait starts.
+mask = ffi_alloc(128).
+received = ffi_alloc(4).
+status = sigemptyset(mask).
+ganai status != 0 gi
+    result = .io .line("signal setup failed").
+    exit(1).
+fanmo ganai.
+status = sigaddset(mask, 2).
+ganai status != 0 gi
+    result = .io .line("signal setup failed").
+    exit(1).
+fanmo ganai.
+status = sigaddset(mask, 15).
+ganai status != 0 gi
+    result = .io .line("signal setup failed").
+    exit(1).
+fanmo ganai.
+status = sigprocmask(blockmode, mask, null).
+ganai status != 0 gi
+    result = .io .line("signal setup failed").
+    exit(1).
+fanmo ganai.
+
+fancu .wait() namcu gasnu
+    error = sigwait(mask, received).
+    ffi_free(received).
+    ffi_free(mask).
+    xruti error.
+fanmo fancu.
+girzu .

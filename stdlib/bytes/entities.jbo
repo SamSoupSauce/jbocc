@@ -1,0 +1,26 @@
+# Shared XML and HTML text entities: amp, lt, gt, quot.
+frame = 0.
+prefix = 38.
+width[38] = 5.
+escape[228] = 38.
+escape[229] = 97.
+escape[230] = 109.
+escape[231] = 112.
+escape[232] = 59.
+width[60] = 4.
+escape[360] = 38.
+escape[361] = 108.
+escape[362] = 116.
+escape[363] = 59.
+width[62] = 4.
+escape[372] = 38.
+escape[373] = 103.
+escape[374] = 116.
+escape[375] = 59.
+width[34] = 6.
+escape[204] = 38.
+escape[205] = 113.
+escape[206] = 117.
+escape[207] = 111.
+escape[208] = 116.
+escape[209] = 59.

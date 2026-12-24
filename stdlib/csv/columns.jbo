@@ -1,0 +1,3 @@
+# Parse one record without its external line ending. A quoted field can
+# contain commas and line breaks. Each boundary is an exclusive byte end.
+cnino liste ends vasru 4096 u16.

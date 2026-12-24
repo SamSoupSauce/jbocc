@@ -1,0 +1,15 @@
+{
+  "name": "socket",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "socket",
+      "type": "library",
+      "sources": [
+        "posix.jbo",
+        "raw.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# &apos; and XML 1.0 ASCII character restrictions.
+width[39] = 6.
+escape[234] = 38.
+escape[235] = 97.
+escape[236] = 112.
+escape[237] = 111.
+escape[238] = 115.
+escape[239] = 59.
+octet = 0.
+cabna octet < 32 gasnu
+    forbidden[octet] = (octet != 9 && octet != 10 && octet != 13) * 1.
+    octet = octet + 1.
+fanmo cabna.

@@ -1,0 +1,8 @@
+# Reserve three scratch bytes past the logical end for i32 byte access.
+bartu_fancu libc strcpy ptr str -> ptr.
+bartu_fancu libc strlen str -> u64.
+girzu .io.
+fancu .byte(buffer, offset) namcu gasnu
+    xruti ffi_read_i32(buffer, offset) & 255.
+fanmo fancu.
+girzu .

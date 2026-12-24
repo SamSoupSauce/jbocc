@@ -1,0 +1,6 @@
+# Opt-in IPv4 SOCK_RAW. Kernel supplies the IP header by default.
+girzu .socket.
+fancu .raw(protocol) namcu gasnu
+    xruti socket(2, 3, protocol).
+fanmo fancu.
+girzu .

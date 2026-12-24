@@ -1,0 +1,9 @@
+girzu .io.
+bartu_fancu libc puts str -> i32.
+bartu_fancu libc fflush ptr -> i32.
+
+fancu .line(message) namcu gasnu
+    written = puts(message).
+    xruti fflush(null).
+fanmo fancu.
+girzu .

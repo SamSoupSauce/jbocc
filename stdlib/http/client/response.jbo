@@ -1,0 +1,64 @@
+ganai peer >= 0 gi
+    closed = close(peer).
+fanmo ganai.
+ffi_free(chunk).
+ffi_free(watch).
+status = 0.
+valid = valid && headerend >= 16 && message[0] == 72 && message[1] == 84 && message[2] == 84 && message[3] == 80 && message[4] == 47 && message[5] == 49 && message[6] == 46 && (message[7] == 48 || message[7] == 49) && message[8] == 32 && message[12] == 32.
+cursor = 9.
+cabna valid && cursor < 12 gasnu
+    valid = message[cursor] >= 48 && message[cursor] <= 57.
+    status = status * 10 + message[cursor] - 48.
+    cursor = cursor + 1.
+fanmo cabna.
+valid = valid && status >= 200 && status < 600.
+cabna cursor < headerend && message[cursor % 4096] != 13 gasnu
+    cursor = cursor + 1.
+fanmo cabna.
+valid = valid && cursor + 1 < headerend && message[(cursor + 1) % 4096] == 10.
+cursor = cursor + 2.
+declared = -1.
+cabna valid && cursor < headerend - 2 gasnu
+    start = cursor.
+    bodymatch = 1.
+    transfermatch = 1.
+    cabna valid && cursor < headerend && message[cursor % 4096] != 58 gasnu
+        c = .http .lower(message[cursor]).
+        valid = c > 32 && c < 127.
+        offset = cursor - start.
+        ganai offset < 14 gi
+            ref = gasnu .at be offset fi lengthkey.
+            bodymatch = bodymatch && c == ref.
+        fanmo ganai.
+        ganai offset < 17 gi
+            ref = gasnu .at be offset fi transferkey.
+            transfermatch = transfermatch && c == ref.
+        fanmo ganai.
+        cursor = cursor + 1.
+    fanmo cabna.
+    span = cursor - start.
+    valid = valid && span > 0 && (span != 17 || transfermatch == 0).
+    cursor = cursor + 1.
+    ganai span == 14 && bodymatch gi
+        valid = valid && declared == -1.
+        declared = 0.
+        cabna cursor < headerend && message[cursor % 4096] == 32 gasnu
+            cursor = cursor + 1.
+        fanmo cabna.
+        start = cursor.
+        cabna valid && cursor < headerend && message[cursor % 4096] != 13 gasnu
+            c = message[cursor].
+            declared = declared * 10 + c - 48.
+            valid = c >= 48 && c <= 57 && declared <= 4096.
+            cursor = cursor + 1.
+        fanmo cabna.
+        valid = valid && cursor > start.
+    fanmo ganai.
+    cabna valid && cursor < headerend && message[cursor % 4096] != 13 gasnu
+        valid = message[cursor] != 10.
+        cursor = cursor + 1.
+    fanmo cabna.
+    valid = valid && cursor + 1 < headerend && message[(cursor + 1) % 4096] == 10.
+    cursor = cursor + 2.
+fanmo cabna.
+valid = valid && cursor == headerend - 2 && (declared == -1 || declared == total - headerend).

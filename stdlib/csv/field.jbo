@@ -1,0 +1,5 @@
+# Always quote a single field, doubling embedded double quotes.
+prefix = 34.
+width[34] = 2.
+escape[204] = 34.
+escape[205] = 34.

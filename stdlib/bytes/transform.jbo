@@ -1,0 +1,108 @@
+# Apply one rule set. Do not publish partial output on error.
+valid = size >= 0 && size <= 4096 && size % 1 == 0 && (decode == 0 || decode == 1).
+used = 0.
+cursor = 0.
+limit = size.
+ganai frame != 0 gi
+    ganai decode == 0 gi
+        output[0] = frame.
+        used = 1.
+    fanmo ganai.
+    ganai decode == 1 gi
+        valid = valid && size >= 2.
+        ganai valid gi
+            valid = source[0] == frame && source[size - 1] == frame.
+            cursor = 1.
+            limit = size - 1.
+        fanmo ganai.
+    fanmo ganai.
+fanmo ganai.
+
+ganai decode == 1 gi
+    key = 0.
+    cabna key < 256 gasnu
+        head[key] = 0.
+        key = key + 1.
+    fanmo cabna.
+    candidate = 0.
+    cabna candidate < 256 gasnu
+        ganai width[candidate] > 0 gi
+            key = escape[candidate * 6 + 1].
+            link[candidate] = head[key].
+            head[key] = candidate + 1.
+        fanmo ganai.
+        candidate = candidate + 1.
+    fanmo cabna.
+fanmo ganai.
+
+cabna valid && cursor < limit gasnu
+    octet = source[cursor].
+    valid = forbidden[octet] == 0.
+    count = width[octet].
+    ganai decode == 0 && optionalraw[octet] == 1 gi
+        count = 0.
+    fanmo ganai.
+    slot = octet * 6.
+    literal = count == 0.
+    ganai decode == 0 && count > 0 gi
+        valid = valid && used + count <= 4096.
+        offset = 0.
+        cabna valid && offset < count gasnu
+            output[used] = escape[slot + offset].
+            used = used + 1.
+            offset = offset + 1.
+        fanmo cabna.
+    fanmo ganai.
+    ganai decode == 1 gi
+        ganai octet != prefix && count > 0 && optionalraw[octet] == 0 gi
+            valid = false.
+        fanmo ganai.
+        # A prefix must match a whole replacement before the closing frame.
+        ganai octet == prefix gi
+            node = 0.
+            ganai cursor + 1 < limit gi
+                key = source[cursor + 1].
+                node = head[key].
+            fanmo ganai.
+            found = 0.
+            cabna node > 0 && found == 0 gasnu
+                candidate = node - 1.
+                span = width[candidate].
+                ganai span > 0 && cursor + span <= limit gi
+                    offset = 2.
+                    match = 1.
+                    cabna match && offset < span gasnu
+                        match = source[cursor + offset] == escape[candidate * 6 + offset].
+                        offset = offset + 1.
+                    fanmo cabna.
+                    ganai match gi
+                        found = 1.
+                        octet = candidate.
+                        cursor = cursor + span - 1.
+                    fanmo ganai.
+                fanmo ganai.
+                node = link[candidate].
+            fanmo cabna.
+            valid = valid && found == 1.
+        fanmo ganai.
+        literal = 1.
+    fanmo ganai.
+    ganai literal && valid gi
+        valid = used < 4096.
+        ganai valid gi
+            output[used] = octet.
+            used = used + 1.
+        fanmo ganai.
+    fanmo ganai.
+    cursor = cursor + 1.
+fanmo cabna.
+ganai valid && decode == 0 && frame != 0 gi
+    valid = used < 4096.
+    ganai valid gi
+        output[used] = frame.
+        used = used + 1.
+    fanmo ganai.
+fanmo ganai.
+ganai valid == 0 gi
+    used = 0.
+fanmo ganai.

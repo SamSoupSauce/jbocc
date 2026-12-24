@@ -1,0 +1,64 @@
+valid = size >= 0 && size <= 4096 && size % 1 == 0.
+used = 0.
+cursor = 0.
+bits = 0.
+pending = 0.
+ganai decode == 0 gi
+    valid = valid && size <= 3072.
+    cabna valid && cursor < size gasnu
+        pending = pending * 256 + source[cursor].
+        bits = bits + 8.
+        cabna bits >= 6 gasnu
+            bits = bits - 6.
+            digit = pending >> bits.
+            output[used] = .base64 .symbol(digit).
+            used = used + 1.
+            pending = pending % (1 << bits).
+        fanmo cabna.
+        cursor = cursor + 1.
+    fanmo cabna.
+    ganai bits > 0 gi
+        digit = pending << (6 - bits).
+        output[used] = .base64 .symbol(digit).
+        used = used + 1.
+        cabna used % 4 != 0 gasnu
+            output[used] = 61.
+            used = used + 1.
+        fanmo cabna.
+    fanmo ganai.
+fanmo ganai.
+
+ganai decode == 1 gi
+    valid = valid && size % 4 == 0.
+    limit = size.
+    # Remove at most two terminal padding bytes.
+    ganai valid && size > 0 gi
+        ganai source[size - 1] == 61 gi
+            limit = limit - 1.
+            ganai source[size - 2] == 61 gi
+                limit = limit - 1.
+            fanmo ganai.
+        fanmo ganai.
+    fanmo ganai.
+    cabna valid && cursor < limit gasnu
+        digit = .base64 .value(source[cursor]).
+        valid = digit >= 0.
+        ganai valid gi
+            pending = pending * 64 + digit.
+            bits = bits + 6.
+            ganai bits >= 8 gi
+                bits = bits - 8.
+                output[used] = pending >> bits.
+                used = used + 1.
+                pending = pending % (1 << bits).
+            fanmo ganai.
+        fanmo ganai.
+        cursor = cursor + 1.
+    fanmo cabna.
+    # Unused padding bits must be zero.
+    valid = valid && pending == 0.
+fanmo ganai.
+valid = valid && (decode == 0 || decode == 1).
+ganai valid == 0 gi
+    used = 0.
+fanmo ganai.

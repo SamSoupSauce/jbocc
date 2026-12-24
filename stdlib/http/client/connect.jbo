@@ -1,0 +1,25 @@
+# Single-use Linux client. Bound socket waits and block SIGPIPE during TLS.
+bartu_fancu libc sigemptyset ptr -> i32.
+bartu_fancu libc sigaddset ptr i32 -> i32.
+bartu_fancu libc sigprocmask i32 ptr ptr -> i32.
+pipeset = ffi_alloc(128).
+guarded = sigemptyset(pipeset) == 0 && sigaddset(pipeset, 13) == 0 && sigprocmask(blockmode, pipeset, null) == 0.
+ffi_free(pipeset).
+peer = .socket .tcp().
+address = ffi_alloc(16).
+scratch = ffi_alloc(16).
+connected = guarded && peer >= 0 && port > 0 && port <= 65535 && port % 1 == 0 && strlen(hostname) > 0 && (secure == 0 || secure == 1).
+ganai connected gi
+    ffi_write_i32(scratch, 0, 4).
+    connected = setsockopt(peer, 1, 20, scratch, 16) == 0 && setsockopt(peer, 1, 21, scratch, 16) == 0.
+fanmo ganai.
+ganai connected gi
+    connected = BIO_get_host_ip(hostname, scratch) == 1.
+fanmo ganai.
+ganai connected gi
+    ip = ffi_read_i32(scratch, 0).
+    addrlen = .net .endpoint(address, ip, port).
+    connected = connect(peer, address, addrlen) == 0.
+fanmo ganai.
+ffi_free(scratch).
+ffi_free(address).

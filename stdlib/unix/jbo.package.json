@@ -1,0 +1,16 @@
+{
+  "name": "unix",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "unix",
+      "type": "library",
+      "sources": [
+        "darwin.jbo",
+        "freebsd.jbo",
+        "linux-glibc.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "html",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "html",
+      "type": "library",
+      "sources": [
+        "text.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# OpenSSL 3 legacy IPv4 resolver. Returns 1 and writes four network bytes.
+cpacu_sorcu crypto "libcrypto.so.3".
+bartu_fancu crypto BIO_get_host_ip str ptr -> i32.

@@ -1,0 +1,20 @@
+{
+  "name": "tls",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "tls",
+      "type": "library",
+      "sources": [
+        "accept.jbo",
+        "connect.jbo",
+        "finish.jbo",
+        "openssl.jbo",
+        "release.jbo",
+        "server.jbo",
+        "stop.jbo"
+      ]
+    }
+  ]
+}

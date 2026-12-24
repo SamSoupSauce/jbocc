@@ -1,0 +1,23 @@
+{
+  "name": "http",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "http",
+      "type": "library",
+      "sources": [
+        "client/connect.jbo",
+        "client/exchange.jbo",
+        "client/response.jbo",
+        "common.jbo",
+        "receive.jbo",
+        "send.jbo",
+        "server/loop.jbo",
+        "server/request.jbo",
+        "server/respond.jbo",
+        "server/stop.jbo"
+      ]
+    }
+  ]
+}

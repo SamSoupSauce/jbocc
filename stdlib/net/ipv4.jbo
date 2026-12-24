@@ -1,0 +1,12 @@
+# Little-endian sockaddr_in. The host profile supplies the first two bytes.
+bartu_fancu libc htons u16 -> u16.
+bartu_fancu libc ntohs u16 -> u16.
+bartu_fancu libc inet_addr str -> u32.
+girzu .net.
+fancu .endpoint(address, ip, port) namcu gasnu
+    first = inetfamily + htons(port) * 65536.
+    ffi_write_i32(address, 0, first - 4294967296 * (first >= 2147483648)).
+    ffi_write_i32(address, 4, ip - 4294967296 * (ip >= 2147483648)).
+    xruti 16.
+fanmo fancu.
+girzu .

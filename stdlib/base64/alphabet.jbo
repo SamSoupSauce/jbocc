@@ -1,0 +1,9 @@
+girzu .base64.
+# Standard alphabet. Invalid bytes map to -1.
+fancu .symbol(x) namcu gasnu
+    xruti x + 65 + 6 * (x >= 26) - 75 * (x >= 52) - 15 * (x == 62) - 12 * (x == 63).
+fanmo fancu.
+fancu .value(x) namcu gasnu
+    xruti (x >= 65 && x <= 90) * (x - 64) + (x >= 97 && x <= 122) * (x - 70) + (x >= 48 && x <= 57) * (x + 5) + (x == 43) * 63 + (x == 47) * 64 - 1.
+fanmo fancu.
+girzu .

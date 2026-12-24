@@ -1,0 +1,40 @@
+# Caller supplies trusted GET request with Connection: close.
+valid = connected && strlen(request) > 0 && strlen(request) <= 4096.
+total = 0.
+headerend = 0.
+eof = 0.
+ganai valid gi
+    copied = strcpy(chunk, request).
+    size = strlen(request).
+    ganai secure gi
+        valid = SSL_write(session, chunk, size) == size.
+    fanmo ganai.
+    ganai secure == 0 gi
+        valid = send(peer, chunk, size, nosignal) == size.
+    fanmo ganai.
+fanmo ganai.
+deadline = time(null) + 8.
+cabna valid && eof == 0 && total <= 4096 gasnu
+    ganai secure gi
+        got = SSL_read(session, chunk, 4097 - total).
+        ganai got <= 0 gi
+            eof = SSL_get_error(session, got) == 6.
+        fanmo ganai.
+    fanmo ganai.
+    ganai secure == 0 gi
+        got = recv(peer, chunk, 4097 - total, 0).
+        eof = got == 0.
+    fanmo ganai.
+    valid = time(null) < deadline && (got > 0 || eof) && total + got <= 4096.
+    part = 0.
+    cabna valid && part < got gasnu
+        message[total] = .io .byte(chunk, part).
+        total = total + 1.
+        part = part + 1.
+        ganai total >= 4 && headerend == 0 gi
+            ganai message[total - 4] == 13 && message[total - 3] == 10 && message[total - 2] == 13 && message[total - 1] == 10 gi
+                headerend = total.
+            fanmo ganai.
+        fanmo ganai.
+    fanmo cabna.
+fanmo cabna.

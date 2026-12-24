@@ -1,0 +1,134 @@
+# Caller supplies wire, length, and the table root page number.
+cnino liste pendingpages vasru 8 u16.
+cnino liste visitedpages vasru 9 u8.
+cnino liste columns vasru 4096 u32.
+cnino liste rowends vasru 4096 u16.
+cnino .lerfu magic.
+magic = "SQLite format 3".
+valid = length >= 512 && length <= 4096 && wire[15] == 0.
+index = 0.
+cabna valid && index < 15 gasnu
+    expected = gasnu .at be index fi magic.
+    valid = wire[index] == expected.
+    index = index + 1.
+fanmo cabna.
+pagesize = wire[16] * 256 + wire[17].
+valid = valid && (pagesize == 512 || pagesize == 1024 || pagesize == 2048 || pagesize == 4096).
+pagecount = 0.
+ganai valid gi
+    pagecount = length / pagesize.
+    valid = length % pagesize == 0 && wire[18] == 1 && wire[19] == 1 && wire[20] == 0 && root >= 1 && root <= pagecount && root % 1 == 0.
+fanmo ganai.
+rows = 0.
+cells = 0.
+depth = 0.
+ganai valid gi
+    pendingpages[0] = root.
+    depth = 1.
+fanmo ganai.
+cabna valid && depth > 0 gasnu
+    depth = depth - 1.
+    page = pendingpages[depth].
+    valid = page >= 1 && page <= pagecount.
+    ganai valid gi
+        valid = visitedpages[page] == 0.
+        visitedpages[page] = 1.
+        base = (page - 1) * pagesize.
+        endpage = base + pagesize.
+        header = base + 100 * (page == 1).
+        kind = wire[header].
+        count = wire[header + 3] * 256 + wire[header + 4].
+        pointers = header + 8 + 4 * (kind == 5).
+        valid = valid && (kind == 5 || kind == 13) && pointers + count * 2 <= endpage.
+        ganai valid && kind == 5 gi
+            childpos = header + 8.
+            index = count.
+            cabna valid && index >= 0 gasnu
+                ganai index < count gi
+                    entry = pointers + index * 2.
+                    childpos = base + wire[entry] * 256 + wire[entry + 1].
+                fanmo ganai.
+                valid = childpos >= base && childpos + 4 <= endpage && depth < 8.
+                ganai valid gi
+                    child = wire[childpos] * 16777216 + wire[childpos + 1] * 65536 + wire[childpos + 2] * 256 + wire[childpos + 3].
+                    valid = child >= 1 && child <= pagecount.
+                    ganai valid gi
+                        pendingpages[depth] = child.
+                        depth = depth + 1.
+                    fanmo ganai.
+                fanmo ganai.
+                index = index - 1.
+            fanmo cabna.
+        fanmo ganai.
+        index = 0.
+        cabna valid && kind == 13 && index < count gasnu
+            entry = pointers + index * 2.
+            pos = base + wire[entry] * 256 + wire[entry + 1].
+            valid = pos >= pointers + count * 2 && pos + 2 <= endpage.
+            payload = 0.
+            continuation = 1.
+            octets = 0.
+            cabna valid && continuation && octets < 2 gasnu
+                valid = pos < endpage.
+                ganai valid gi
+                    digit = wire[pos].
+                    payload = payload * 128 + digit % 128.
+                    continuation = digit >= 128.
+                    octets = octets + 1.
+                    pos = pos + 1.
+                fanmo ganai.
+            fanmo cabna.
+            valid = valid && continuation == 0 && payload > 0 && payload <= pagesize - 35.
+            continuation = 1.
+            octets = 0.
+            cabna valid && continuation && octets < 9 gasnu
+                valid = pos < endpage.
+                ganai valid gi
+                    continuation = wire[pos] >= 128 && octets < 8.
+                    octets = octets + 1.
+                    pos = pos + 1.
+                fanmo ganai.
+            fanmo cabna.
+            limit = pos + payload.
+            valid = valid && continuation == 0 && limit <= endpage.
+            ganai valid gi
+                headsize = wire[pos].
+                valid = headsize >= 1 && headsize < 128 && headsize <= payload.
+                data = pos + headsize.
+                serial = pos + 1.
+                cabna valid && serial < pos + headsize gasnu
+                    code = wire[serial].
+                    width = code + 1 * (code == 5) + 2 * (code == 6).
+                    ganai code == 8 || code == 9 gi
+                        width = 0.
+                    fanmo ganai.
+                    valid = ((code >= 1 && code <= 6) || code == 8 || code == 9) && data + width <= limit && cells < 4096.
+                    number = 1 * (code == 9).
+                    part = 0.
+                    cabna valid && part < width gasnu
+                        digit = wire[data].
+                        valid = (part > 0 || digit < 128) && number <= 16777215.
+                        number = number * 256 + digit.
+                        data = data + 1.
+                        part = part + 1.
+                    fanmo cabna.
+                    ganai valid gi
+                        columns[cells] = number.
+                        cells = cells + 1.
+                    fanmo ganai.
+                    serial = serial + 1.
+                fanmo cabna.
+                valid = valid && data == limit && rows < 4096.
+                ganai valid gi
+                    rowends[rows] = cells.
+                    rows = rows + 1.
+                fanmo ganai.
+            fanmo ganai.
+            index = index + 1.
+        fanmo cabna.
+    fanmo ganai.
+fanmo cabna.
+ganai valid == 0 gi
+    rows = 0.
+    cells = 0.
+fanmo ganai.

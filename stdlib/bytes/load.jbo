@@ -1,0 +1,8 @@
+# Optional adapter from a caller-supplied .lerfu named textinput.
+size = gasnu .len fi textinput.
+cursor = 0.
+cabna cursor < size gasnu
+    octet = gasnu .at be cursor fi textinput.
+    source[cursor] = octet.
+    cursor = cursor + 1.
+fanmo cabna.

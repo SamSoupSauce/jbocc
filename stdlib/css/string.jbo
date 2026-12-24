@@ -1,0 +1,14 @@
+# CSS quoted string. Terminate every hexadecimal escape with a space.
+forbidden[0] = 1.
+octet = 1.
+cabna octet < 128 gasnu
+    ganai octet < 32 || octet == 34 || octet == 92 || octet == 127 gi
+        slot = octet * 6.
+        width[octet] = 4.
+        escape[slot] = 92.
+        escape[slot + 1] = .bytes .hex(octet >> 4).
+        escape[slot + 2] = .bytes .hex(octet % 16).
+        escape[slot + 3] = 32.
+    fanmo ganai.
+    octet = octet + 1.
+fanmo cabna.

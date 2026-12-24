@@ -1,0 +1,35 @@
+# Read through the first CRLF CRLF, including any coalesced body bytes.
+total = 0.
+headerend = 0.
+reading = 1.
+deadline = time(null) + 2.
+cabna reading && total < 4096 && headerend == 0 gasnu
+    ready = 0.
+    ganai encrypted gi
+        ready = SSL_pending(session).
+    fanmo ganai.
+    ganai ready == 0 gi
+        ready = .socket .readable(watch, peer, 500).
+    fanmo ganai.
+    reading = ready > 0 && time(null) < deadline.
+    ganai reading gi
+        ganai encrypted gi
+            got = SSL_read(session, chunk, 4096 - total).
+        fanmo ganai.
+        ganai encrypted == 0 gi
+            got = recv(peer, chunk, 4096 - total, 0).
+        fanmo ganai.
+        reading = got > 0.
+        part = 0.
+        cabna part < got gasnu
+            message[total] = .io .byte(chunk, part).
+            total = total + 1.
+            part = part + 1.
+            ganai total >= 4 && headerend == 0 gi
+                ganai message[total - 4] == 13 && message[total - 3] == 10 && message[total - 2] == 13 && message[total - 1] == 10 gi
+                    headerend = total.
+                fanmo ganai.
+            fanmo ganai.
+        fanmo cabna.
+    fanmo ganai.
+fanmo cabna.

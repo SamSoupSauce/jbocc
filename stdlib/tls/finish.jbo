@@ -1,0 +1,5 @@
+    shutdownstatus = SSL_shutdown(session).
+fanmo ganai.
+ganai session != null gi
+    SSL_free(session).
+fanmo ganai.

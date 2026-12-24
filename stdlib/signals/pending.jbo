@@ -1,0 +1,8 @@
+bartu_fancu libc sigpending ptr -> i32.
+bartu_fancu libc sigismember ptr i32 -> i32.
+girzu .signals.
+fancu .pending(set) namcu gasnu
+    code = sigpending(set).
+    xruti (code != 0 || sigismember(set, 2) == 1 || sigismember(set, 15) == 1) * 1.
+fanmo fancu.
+girzu .

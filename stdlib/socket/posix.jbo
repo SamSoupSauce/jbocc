@@ -1,0 +1,31 @@
+# LP64 UNIX socket bindings. File descriptors are owned by the caller.
+bartu_fancu libc socket i32 i32 i32 -> i32.
+bartu_fancu libc bind i32 ptr u32 -> i32.
+bartu_fancu libc listen i32 i32 -> i32.
+bartu_fancu libc accept i32 ptr ptr -> i32.
+bartu_fancu libc connect i32 ptr u32 -> i32.
+bartu_fancu libc close i32 -> i32.
+bartu_fancu libc getsockname i32 ptr ptr -> i32.
+bartu_fancu libc setsockopt i32 i32 i32 ptr u32 -> i32.
+bartu_fancu libc send i32 ptr u64 i32 -> i64.
+bartu_fancu libc recv i32 ptr u64 i32 -> i64.
+bartu_fancu libc sendto i32 ptr u64 i32 ptr u32 -> i64.
+bartu_fancu libc recvfrom i32 ptr u64 i32 ptr ptr -> i64.
+bartu_fancu libc poll ptr u32 i32 -> i32.
+bartu_fancu libc socketpair i32 i32 i32 ptr -> i32.
+girzu .socket.
+fancu .tcp() namcu gasnu
+    xruti socket(2, 1, 0).
+fanmo fancu.
+fancu .udp() namcu gasnu
+    xruti socket(2, 2, 0).
+fanmo fancu.
+fancu .local() namcu gasnu
+    xruti socket(1, 1, 0).
+fanmo fancu.
+fancu .readable(watch, descriptor, timeout) namcu gasnu
+    ffi_write_i32(watch, 0, descriptor).
+    ffi_write_i32(watch, 4, 1).
+    xruti poll(watch, 1, timeout).
+fanmo fancu.
+girzu .

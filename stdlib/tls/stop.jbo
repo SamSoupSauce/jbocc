@@ -1,0 +1,2 @@
+SSL_CTX_free(context).
+ffi_free(timeoutvalue).

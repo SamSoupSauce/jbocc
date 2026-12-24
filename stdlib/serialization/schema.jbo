@@ -1,0 +1,8 @@
+# Bind fields in declaration order. Comma-separated ASCII identifiers.
+cnino .lerfu keys.
+cnino liste values vasru 32 u32.
+cnino liste staged vasru 32 u32.
+cnino liste wire vasru 4096 u8.
+fields = 0.
+length = 0.
+decode = 0.

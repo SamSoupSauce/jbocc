@@ -1,0 +1,16 @@
+{
+  "name": "net",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "net",
+      "type": "library",
+      "sources": [
+        "ipv4.jbo",
+        "local.jbo",
+        "resolve.jbo"
+      ]
+    }
+  ]
+}

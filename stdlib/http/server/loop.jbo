@@ -1,0 +1,35 @@
+# Foreground single-request connections, bounded reads, no keep-alive.
+ganai valid == 0 gi
+    result = .io .line("HTTP response serialization failed").
+    exit(1).
+fanmo ganai.
+pending = ffi_alloc(128).
+listener = .socket .tcp().
+option = ffi_alloc(4).
+ffi_write_i32(option, 0, 1).
+bound = setsockopt(listener, socketlevel, reuseoption, option, 4).
+ganai bound == 0 gi
+    bound = bind(listener, address, 16).
+fanmo ganai.
+ganai bound == 0 gi
+    bound = listen(listener, 16).
+fanmo ganai.
+ganai bound != 0 gi
+    result = .io .line("HTTP listener setup failed").
+    exit(1).
+fanmo ganai.
+result = .io .line("communed started").
+cabna .signals .pending(pending) == 0 gasnu
+    ready = .socket .readable(watch, listener, 200).
+    ganai ready < 0 gi
+        result = .io .line("HTTP poll failed").
+        exit(1).
+    fanmo ganai.
+    ganai ready > 0 gi
+        # Stop on persistent accept errors instead of spinning.
+        peer = accept(listener, null, null).
+        ganai peer < 0 gi
+            result = .io .line("HTTP accept failed").
+            exit(1).
+        fanmo ganai.
+        ganai peer >= 0 gi

@@ -1,0 +1,54 @@
+# SQL row literal for integer columns, e.g. (0,4294967295).
+valid = fields >= 1 && fields <= 32 && fields % 1 == 0 && (decode == 0 || decode == 1).
+valid = valid && (decode == 0 || (length >= 3 && length <= 353 && length % 1 == 0)).
+field = 0.
+pos = 0.
+cabna valid && field < fields gasnu
+    marker = 40 + 4 * (field > 0).
+    ganai decode == 0 gi
+        wire[pos] = marker.
+    fanmo ganai.
+    valid = wire[pos] == marker.
+    pos = pos + 1.
+    ganai decode == 0 gi
+        number = values[field].
+        power = 1.
+        cabna power * 10 <= number gasnu
+            power = power * 10.
+        fanmo cabna.
+        cabna power >= 1 gasnu
+            digit = (number - number % power) / power.
+            wire[pos] = 48 + digit.
+            pos = pos + 1.
+            number = number % power.
+            power = power / 10.
+        fanmo cabna.
+    fanmo ganai.
+    ganai decode == 1 gi
+        start = pos.
+        number = 0.
+        cabna valid && pos < length && wire[pos] >= 48 && wire[pos] <= 57 gasnu
+            number = number * 10 + wire[pos] - 48.
+            valid = number <= 4294967295 && (pos == start || wire[start] != 48).
+            pos = pos + 1.
+        fanmo cabna.
+        valid = valid && pos > start.
+        ganai valid gi
+            staged[field] = number.
+        fanmo ganai.
+    fanmo ganai.
+    field = field + 1.
+fanmo cabna.
+ganai decode == 0 && valid gi
+    wire[pos] = 41.
+    length = pos + 1.
+fanmo ganai.
+valid = valid && wire[pos] == 41 && pos + 1 == length.
+field = 0.
+cabna valid && decode == 1 && field < fields gasnu
+    values[field] = staged[field].
+    field = field + 1.
+fanmo cabna.
+ganai valid == 0 gi
+    length = 0.
+fanmo ganai.

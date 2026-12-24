@@ -1,0 +1,19 @@
+{
+  "name": "serialization",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "serialization",
+      "type": "library",
+      "sources": [
+        "binary/record.jbo",
+        "json/record.jbo",
+        "pickle/record.jbo",
+        "schema.jbo",
+        "sql/row.jbo",
+        "sqlite/table.jbo"
+      ]
+    }
+  ]
+}

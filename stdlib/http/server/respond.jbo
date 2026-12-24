@@ -1,0 +1,12 @@
+header = "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".
+bodybytes = 0.
+ganai accepted && isget == 0 gi
+    header = "HTTP/1.1 405 Method Not Allowed\r\nAllow: GET\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".
+fanmo ganai.
+ganai accepted && isget && matched == 0 gi
+    header = "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".
+fanmo ganai.
+ganai accepted && matched gi
+    header = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n".
+    bodybytes = length.
+fanmo ganai.

@@ -1,0 +1,5 @@
+# Caller fills source[0..size) and selects decode (0 or 1).
+cnino liste source vasru 4096 u8.
+cnino liste output vasru 4096 u8.
+size = 0.
+decode = 0.

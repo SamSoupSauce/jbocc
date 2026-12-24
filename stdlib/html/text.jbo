@@ -1,0 +1,8 @@
+# &#39; works in HTML text and quoted attributes.
+forbidden[0] = 1.
+width[39] = 5.
+escape[234] = 38.
+escape[235] = 35.
+escape[236] = 51.
+escape[237] = 57.
+escape[238] = 59.

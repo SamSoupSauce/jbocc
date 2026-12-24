@@ -1,0 +1,80 @@
+# Encode or validate the compact ordered representation in a single walk.
+valid = fields >= 1 && fields <= 32 && fields % 1 == 0 && (decode == 0 || decode == 1).
+keylen = gasnu .len fi keys.
+keypos = 0.
+pos = 0.
+field = 0.
+cabna valid && field < fields gasnu
+    marker = 123 - 79 * (field > 0).
+    ganai decode == 0 gi
+        wire[pos] = marker.
+        wire[pos + 1] = 34.
+    fanmo ganai.
+    valid = wire[pos] == marker && wire[pos + 1] == 34.
+    pos = pos + 2.
+    start = keypos.
+    more = 1.
+    cabna valid && more && keypos < keylen gasnu
+        symbol = gasnu .at be keypos fi keys.
+        more = symbol != 44.
+        ganai more gi
+            valid = (symbol >= 65 && symbol <= 90) || (symbol >= 97 && symbol <= 122) || symbol == 95 || (keypos > start && symbol >= 48 && symbol <= 57).
+            ganai decode == 0 gi
+                wire[pos] = symbol.
+            fanmo ganai.
+            valid = valid && wire[pos] == symbol.
+            pos = pos + 1.
+        fanmo ganai.
+        keypos = keypos + 1.
+    fanmo cabna.
+    valid = valid && keypos > start + (more == 0) && more == (field + 1 == fields).
+    ganai decode == 0 gi
+        wire[pos] = 34.
+        wire[pos + 1] = 58.
+    fanmo ganai.
+    valid = valid && wire[pos] == 34 && wire[pos + 1] == 58.
+    pos = pos + 2.
+    ganai decode == 0 gi
+        number = values[field].
+        power = 1.
+        cabna power * 10 <= number gasnu
+            power = power * 10.
+        fanmo cabna.
+        cabna power >= 1 gasnu
+            digit = (number - number % power) / power.
+            wire[pos] = 48 + digit.
+            pos = pos + 1.
+            number = number % power.
+            power = power / 10.
+        fanmo cabna.
+    fanmo ganai.
+    ganai decode == 1 gi
+        start = pos.
+        number = 0.
+        cabna valid && wire[pos] >= 48 && wire[pos] <= 57 gasnu
+            number = number * 10 + wire[pos] - 48.
+            valid = number <= 4294967295 && (pos == start || wire[start] != 48).
+            pos = pos + 1.
+        fanmo cabna.
+        valid = valid && pos > start.
+        ganai valid gi
+            staged[field] = number.
+        fanmo ganai.
+    fanmo ganai.
+    field = field + 1.
+fanmo cabna.
+ganai decode == 0 gi
+    wire[pos] = 125.
+    length = pos + 1.
+fanmo ganai.
+valid = valid && keypos == keylen && wire[pos] == 125 && pos + 1 == length.
+ganai valid && decode == 1 gi
+    field = 0.
+    cabna field < fields gasnu
+        values[field] = staged[field].
+        field = field + 1.
+    fanmo cabna.
+fanmo ganai.
+ganai valid == 0 gi
+    length = 0.
+fanmo ganai.

@@ -1,0 +1,15 @@
+{
+  "name": "base64",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "base64",
+      "type": "library",
+      "sources": [
+        "alphabet.jbo",
+        "codec.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+cpacu_sorcu libc "libc.so.7".
+blockmode = 1.
+inetfamily = 528.
+socketlevel = 65535.
+reuseoption = 4.
+unixfamily = 362.
+nosignal = 131072.

@@ -1,0 +1,63 @@
+# Origin-form GET, HTTP/1.1, one Host. Reject body framing headers.
+accepted = headerend >= 18 && total == headerend.
+lineend = 0.
+cabna lineend < headerend && message[lineend % 4096] != 13 gasnu
+    lineend = lineend + 1.
+fanmo cabna.
+accepted = accepted && lineend >= 14 && lineend + 4 <= headerend.
+ganai accepted gi
+    pos = lineend - 9.
+    accepted = message[pos] == 32 && message[pos + 1] == 72 && message[pos + 2] == 84 && message[pos + 3] == 84 && message[pos + 4] == 80 && message[pos + 5] == 47 && message[pos + 6] == 49 && message[pos + 7] == 46 && message[pos + 8] == 49 && message[lineend + 1] == 10.
+    cursor = 0.
+    cabna cursor < pos gasnu
+        accepted = accepted && message[cursor] >= 32 && message[cursor] <= 126.
+        cursor = cursor + 1.
+    fanmo cabna.
+fanmo ganai.
+hosts = 0.
+cursor = lineend + 2.
+cabna accepted && cursor < headerend - 2 gasnu
+    start = cursor.
+    # Compare names case-insensitively, including framing headers.
+    hostmatch = 1.
+    bodymatch = 1.
+    transfermatch = 1.
+    cabna accepted && cursor < headerend && message[cursor % 4096] != 58 gasnu
+        c = .http .lower(message[cursor]).
+        accepted = (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45.
+        offset = cursor - start.
+        ganai offset < 4 gi
+            ref = gasnu .at be offset fi hostnamekey.
+            hostmatch = hostmatch && c == ref.
+        fanmo ganai.
+        ganai offset < 14 gi
+            ref = gasnu .at be offset fi lengthkey.
+            bodymatch = bodymatch && c == ref.
+        fanmo ganai.
+        ganai offset < 17 gi
+            ref = gasnu .at be offset fi transferkey.
+            transfermatch = transfermatch && c == ref.
+        fanmo ganai.
+        cursor = cursor + 1.
+    fanmo cabna.
+    span = cursor - start.
+    accepted = accepted && span > 0 && (span != 14 || bodymatch == 0) && (span != 17 || transfermatch == 0).
+    cursor = cursor + 1.
+    nonempty = 0.
+    cabna accepted && cursor < headerend && message[cursor % 4096] != 13 gasnu
+        c = message[cursor].
+        accepted = c == 9 || (c >= 32 && c != 127).
+        nonempty = nonempty || c > 32.
+        cursor = cursor + 1.
+    fanmo cabna.
+    ganai hostmatch && span == 4 gi
+        hosts = hosts + 1.
+        accepted = accepted && nonempty.
+    fanmo ganai.
+    ganai cursor + 1 < headerend gi
+        accepted = accepted && message[cursor + 1] == 10.
+    fanmo ganai.
+    cursor = cursor + 2.
+fanmo cabna.
+accepted = accepted && hosts == 1 && cursor == headerend - 2.
+isget = message[0] == 71 && message[1] == 69 && message[2] == 84 && message[3] == 32 && message[4] == 47.

@@ -1,0 +1,7 @@
+cpacu_sorcu libc "/usr/lib/libSystem.B.dylib".
+blockmode = 1.
+inetfamily = 528.
+socketlevel = 65535.
+reuseoption = 4.
+unixfamily = 362.
+nosignal = 524288.

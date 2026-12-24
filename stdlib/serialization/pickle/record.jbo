@@ -1,0 +1,86 @@
+# Protocol 2 tuples of u32. Decoder accepts only the data opcodes below.
+valid = fields >= 0 && fields <= 32 && fields % 1 == 0 && (decode == 0 || decode == 1).
+pos = 2.
+field = 0.
+ganai valid && decode == 0 gi
+    wire[0] = 128.
+    wire[1] = 2.
+    wire[2] = 40.
+    pos = 3.
+    cabna field < fields gasnu
+        number = values[field].
+        count = 4.
+        opcode = 74.
+        ganai number < 65536 gi
+            count = 1 + (number >= 256).
+            opcode = 75 + 2 * (count == 2).
+        fanmo ganai.
+        ganai number >= 2147483648 gi
+            opcode = 138.
+            count = 5.
+        fanmo ganai.
+        wire[pos] = opcode.
+        pos = pos + 1.
+        ganai opcode == 138 gi
+            wire[pos] = count.
+            pos = pos + 1.
+        fanmo ganai.
+        cabna count > 0 gasnu
+            digit = number % 256.
+            wire[pos] = digit.
+            number = (number - digit) / 256.
+            pos = pos + 1.
+            count = count - 1.
+        fanmo cabna.
+        field = field + 1.
+    fanmo cabna.
+    wire[pos] = 116.
+    wire[pos + 1] = 46.
+    length = pos + 2.
+fanmo ganai.
+ganai valid && decode == 1 gi
+    # Maximum accepted size is under 256 bytes for 32 integers.
+    valid = length >= 4 && length <= 256 && length % 1 == 0 && wire[0] == 128 && wire[1] == 2.
+    marked = wire[pos] == 40.
+    pos = pos + marked * 1.
+    cabna valid && field < fields gasnu
+        opcode = wire[pos].
+        pos = pos + 1.
+        count = 1 * (opcode == 75) + 2 * (opcode == 77) + 4 * (opcode == 74).
+        ganai opcode == 138 gi
+            count = wire[pos].
+            pos = pos + 1.
+        fanmo ganai.
+        valid = count >= 1 && count <= 5 && pos + count < length.
+        number = 0.
+        factor = 1.
+        digit = 0.
+        cabna valid && count > 0 gasnu
+            digit = wire[pos].
+            number = number + factor * digit.
+            factor = factor * 256.
+            pos = pos + 1.
+            count = count - 1.
+        fanmo cabna.
+        valid = valid && number <= 4294967295 && ((opcode != 74 && opcode != 138) || digit < 128).
+        ganai valid gi
+            staged[field] = number.
+        fanmo ganai.
+        field = field + 1.
+    fanmo cabna.
+    tuplecode = wire[pos].
+    valid = valid && ((marked && tuplecode == 116) || (marked == 0 && ((fields == 0 && tuplecode == 41) || (fields >= 1 && fields <= 3 && tuplecode == 132 + fields)))).
+    pos = pos + 1.
+    ganai wire[pos] == 113 && wire[pos + 1] == 0 gi
+        pos = pos + 2.
+    fanmo ganai.
+    valid = valid && pos + 1 == length && wire[pos] == 46.
+    field = 0.
+    cabna valid && field < fields gasnu
+        values[field] = staged[field].
+        field = field + 1.
+    fanmo cabna.
+fanmo ganai.
+ganai valid == 0 gi
+    length = 0.
+fanmo ganai.

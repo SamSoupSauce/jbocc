@@ -1,0 +1,14 @@
+{
+  "name": "xml",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "xml",
+      "type": "library",
+      "sources": [
+        "text.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "yaml",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "yaml",
+      "type": "library",
+      "sources": [
+        "string.jbo"
+      ]
+    }
+  ]
+}

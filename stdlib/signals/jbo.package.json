@@ -1,0 +1,15 @@
+{
+  "name": "signals",
+  "author": "jbo-org",
+  "version": "0.9.4",
+  "outputs": [
+    {
+      "name": "signals",
+      "type": "library",
+      "sources": [
+        "pending.jbo",
+        "wait.jbo"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Fixed-width unsigned 32-bit fields, most significant byte first.
+valid = fields >= 1 && fields <= 32 && fields % 1 == 0 && (decode == 0 || decode == 1).
+valid = valid && (decode == 0 || length == fields * 4).
+field = 0.
+cabna valid && field < fields gasnu
+    number = values[field].
+    offset = field * 4.
+    ganai decode == 0 gi
+        power = 16777216.
+        part = 0.
+        cabna part < 4 gasnu
+            wire[offset + part] = (number - number % power) / power.
+            number = number % power.
+            power = power / 256.
+            part = part + 1.
+        fanmo cabna.
+    fanmo ganai.
+    ganai decode == 1 gi
+        values[field] = wire[offset] * 16777216 + wire[offset + 1] * 65536 + wire[offset + 2] * 256 + wire[offset + 3].
+    fanmo ganai.
+    field = field + 1.
+fanmo cabna.
+length = 4 * fields * valid.
