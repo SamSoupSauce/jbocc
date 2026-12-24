@@ -63,12 +63,27 @@ int main(void) {
     CHECK(!strcmp(coord, "github.com/example-org/widgets@dev#abc1234"));
 
     /* 5. Manifest loading, validation, warning, and rejection cases */
-    const char *base = "/tmp/jbocc_pkg_test";
+    char base_buf[256];
+#ifdef _WIN32
+    const char *tmp = getenv("TEMP");
+    if (!tmp) tmp = ".";
+    snprintf(base_buf, sizeof base_buf, "%s\\jbocc_pkg_test", tmp);
+    const char *base = base_buf;
+    char cmd[1024];
+    snprintf(cmd, sizeof cmd,
+             "rmdir /s /q \"%s\" 2>nul & mkdir \"%s\" \"%s\\src\" \"%s\\empty\" \"%s\\cache\" \"%s\\work\" \"%s\\bare.git\"",
+             base, base, base, base, base, base, base);
+#else
+    snprintf(base_buf, sizeof base_buf, "/tmp/jbocc_pkg_test");
+    const char *base = base_buf;
     char cmd[512];
     snprintf(cmd, sizeof cmd, "rm -rf %s && mkdir -p %s/src %s/empty %s/cache %s/work %s/bare.git",
              base, base, base, base, base, base);
+#endif
     CHECK(system(cmd) == 0);
-    write_file_str("/tmp/jbocc_pkg_test/src/main.jbo", "cusku lu \"hi\" li'u.\n");
+    char p_buf[320];
+    snprintf(p_buf, sizeof p_buf, "%s/src/main.jbo", base);
+    write_file_str(p_buf, "cusku lu \"hi\" li'u.\n");
 
     JboPkgManifest m;
     char err[256];

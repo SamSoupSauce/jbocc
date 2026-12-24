@@ -164,7 +164,7 @@ int main(int argc, char **argv) {
     } /* end if (ffi_has_libffi()) */
 
     /* lowering: control flow (ganai, cabna) + ffi_write_str + ffi_read_ptr/write_ptr */
-    {
+    if (ffi_has_libffi()) {
         char src[1024];
         snprintf(src, sizeof src,
             "cpacu_sorcu t \"%s\".\n"
