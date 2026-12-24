@@ -95,6 +95,7 @@ jobs:
             cp build/Release/jbocc.exe package/
             mv package/* dist/
           else
+            cp build/jbo package/
             cp build/jbocc package/
             tar -czf "dist/jbocc-${{ matrix.target }}.tar.gz" -C package .
           fi

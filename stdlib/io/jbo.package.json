@@ -10,7 +10,8 @@
         "buffer.jbo",
         "file.jbo",
         "log.jbo",
-        "record-file.jbo"
+        "record-file.jbo",
+        "stream.jbo"
       ]
     }
   ]

@@ -1,0 +1,16 @@
+# Streaming I/O helpers over stdlib/io/file.jbo (4096-byte chunked read/write).
+girzu .io.
+
+bartu_fancu libc feof ptr -> i32.
+
+fancu .stream_eof(handle) i32 gasnu
+    xruti feof(handle).
+fanmo fancu.
+
+fancu .stream_read_chunk(handle, buf, cap) u64 gasnu
+    xruti fread(buf, 1, cap, handle).
+fanmo fancu.
+
+fancu .stream_write_chunk(handle, buf, len) u64 gasnu
+    xruti fwrite(buf, 1, len, handle).
+fanmo fancu.
