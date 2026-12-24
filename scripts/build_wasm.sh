@@ -33,6 +33,8 @@ SRC_FILES=(
   "$REPO_ROOT/src/package.c"
   "$REPO_ROOT/src/lang.c"
   "$REPO_ROOT/src/cimport.c"
+  "$REPO_ROOT/src/jbo_vm.c"
+  "$REPO_ROOT/src/vm_lower.c"
   "$REPO_ROOT/src/ffi_runtime.c"
   "$REPO_ROOT/src/ffi_input.c"
   "$REPO_ROOT/src/ffi_web_glfw.c"
