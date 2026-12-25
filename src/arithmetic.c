@@ -861,7 +861,7 @@ static OpOverload *find_overload(const char *sym, int is_unary, int lhs_type, in
 static unsigned ov_temp_seq;
 
 static Value exec_overload(Parser *p, OpOverload *ov, Value a, Value b, int depth) {
-    if (++calls > 65536) return fail(p, "operator overload call budget exceeded");
+    if (!no_loop_limit && ++calls > 65536) return fail(p, "operator overload call budget exceeded");
     Parser body = {.level=p->level+1, .base=nbindings,
                    .visible=0, .function_limit=nfunctions};
     int saved_in_ov = in_overload_exec;
