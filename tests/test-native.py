@@ -7,7 +7,15 @@ import tempfile
 
 target = sys.argv[1]
 windows = os.name == "nt"
-compiler = Path("build/Release/jbocc.exe" if windows else "build/jbocc")
+compiler = next(
+    (p for p in (
+        Path("build/Release/jbo.exe"),
+        Path("build/Release/jbocc.exe"),
+        Path("build/jbo"),
+        Path("build/jbocc"),
+    ) if p.exists()),
+    Path("build/Release/jbocc.exe" if windows else "build/jbocc"),
+)
 clang = os.getenv("CLANG", "clang")
 cases = [
     # When compiling (EVAL == 0), bare expressions without cusku/print emit no output.
