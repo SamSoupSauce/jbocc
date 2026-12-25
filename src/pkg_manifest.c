@@ -12,6 +12,7 @@
 
 #include "pkg_manifest.h"
 #ifdef _WIN32
+#include <windows.h>
 #include <sys/stat.h>
 #ifndef S_ISREG
 #define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
