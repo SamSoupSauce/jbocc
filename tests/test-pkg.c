@@ -80,14 +80,18 @@ int main(void) {
     snprintf(cmd, sizeof cmd, "rm -rf %s && mkdir -p %s/src %s/empty %s/cache %s/work %s/bare.git",
              base, base, base, base, base, base);
 #endif
+    fprintf(stderr, "step: mkdir %s\n", base); fflush(stderr);
     CHECK(system(cmd) == 0);
+    fprintf(stderr, "step: mkdir ok\n"); fflush(stderr);
     char p_buf[320];
     snprintf(p_buf, sizeof p_buf, "%s/src/main.jbo", base);
+    fprintf(stderr, "step: write main.jbo\n"); fflush(stderr);
     write_file_str(p_buf, "cusku lu \"hi\" li'u.\n");
 
     JboPkgManifest m;
     char err[256];
 
+    fprintf(stderr, "step: load valid.json\n"); fflush(stderr);
     /* Valid manifest: free-form decorative version, non-email author warning, object dep */
     snprintf(p_buf, sizeof p_buf, "%s/valid.json", base); write_file_str(p_buf,
         "{\n"
