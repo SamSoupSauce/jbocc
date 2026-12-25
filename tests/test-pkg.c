@@ -88,7 +88,7 @@ int main(void) {
     fprintf(stderr, "step: write main.jbo\n"); fflush(stderr);
     write_file_str(p_buf, "cusku lu \"hi\" li'u.\n");
 
-    JboPkgManifest m;
+    JboPkgManifest *mp = calloc(1, sizeof *mp); CHECK(mp != NULL);
     char err[256];
 
     fprintf(stderr, "step: load valid.json\n"); fflush(stderr);
@@ -106,34 +106,34 @@ int main(void) {
         "    { \"name\": \"gen\",      \"type\": \"shell\",   \"command\": \"echo ok\" }\n"
         "  ]\n"
         "}\n");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/valid.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 1);
-    CHECK(m.noutputs == 4 && m.ndeps == 1 && m.nwarnings == 1);
-    CHECK(!strcmp(m.deps[0].branch, "dev") && m.deps[0].checkout[0] == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/valid.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 1);
+    CHECK(mp->noutputs == 4 && mp->ndeps == 1 && mp->nwarnings == 1);
+    CHECK(!strcmp(mp->deps[0].branch, "dev") && mp->deps[0].checkout[0] == 0);
 
     /* Manifest without version at all is allowed (version is decoration only) */
     snprintf(p_buf, sizeof p_buf, "%s/no_ver.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"outputs\":[{\"name\":\"s\",\"type\":\"shell\",\"command\":\"echo x\"}]}");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/no_ver.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 1);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/no_ver.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 1);
 
     /* Reject bad slug */
     snprintf(p_buf, sizeof p_buf, "%s/bad_name.json", base); write_file_str(p_buf,
         "{\"name\":\"Bad_Name\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"s\",\"type\":\"shell\",\"command\":\"echo x\"}]}");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_name.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_name.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 0);
 
     /* Reject empty directory in sources */
     snprintf(p_buf, sizeof p_buf, "%s/empty_dir.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"program\",\"sources\":[\"empty\"]}]}");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/empty_dir.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/empty_dir.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 0);
 
     /* Reject missing source file */
     snprintf(p_buf, sizeof p_buf, "%s/missing_src.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"program\",\"sources\":[\"nope.jbo\"]}]}");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/missing_src.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/missing_src.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 0);
 
     /* Reject unknown output type */
     snprintf(p_buf, sizeof p_buf, "%s/bad_type.json", base); write_file_str(p_buf,
         "{\"name\":\"ok\",\"author\":\"a@b.com\",\"version\":\"0.9.0\",\"outputs\":[{\"name\":\"p\",\"type\":\"wasm\",\"sources\":[\"src/main.jbo\"]}]}");
-    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_type.json", base), jbo_pkg_load_manifest(p_buf, &m, err, sizeof err)) == 0);
+    CHECK((snprintf(p_buf, sizeof p_buf, "%s/bad_type.json", base), jbo_pkg_load_manifest(p_buf, mp, err, sizeof err)) == 0);
 
     /* 6. Offline git clone + branch/checkout + ancestry check + jbo.lock */
     int git_rc = system("command -v git >/dev/null 2>&1");
@@ -186,7 +186,7 @@ int main(void) {
                                 local_dir, sizeof local_dir, sha, sizeof sha,
                                 err, sizeof err) == 0);
 
-        CHECK(jbo_pkg_write_lock("/tmp/jbocc_pkg_test/jbo.lock", &m) == 1);
+        CHECK(jbo_pkg_write_lock("/tmp/jbocc_pkg_test/jbo.lock", mp) == 1);
 #endif
     }
 
