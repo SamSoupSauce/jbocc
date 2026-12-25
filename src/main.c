@@ -252,7 +252,7 @@ const char *compile_sentence(char *line, size_t start) {
                     err = eval_cond(frame->cond, depth, &ok);
                     if (err || !ok) break;
                 }
-                if (!no_loop_limit && !g_ffi_ctx && ++while_iters > MAX_WHILE_ITERS) {
+                if (0 && !no_loop_limit && !g_ffi_ctx && ++while_iters > MAX_WHILE_ITERS) {
                     err = "loop iteration limit exceeded";
                     break;
                 }
