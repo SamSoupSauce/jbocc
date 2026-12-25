@@ -294,8 +294,19 @@ static int dir_has_files(const char *path) {
     closedir(d);
     return found;
 #else
-    (void)path;
-    return 1;
+    char pat[1024];
+    snprintf(pat, sizeof pat, "%s\\*", path);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int found = 0;
+    do {
+        if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+        found = 1;
+        break;
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return found;
 #endif
 }
 
